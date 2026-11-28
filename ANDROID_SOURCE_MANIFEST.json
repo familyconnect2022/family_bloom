@@ -1,8 +1,8 @@
 {
-  "release": "R16R11R116",
+  "release": "R16R11R117",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1877,
+  "fileCount": 1880,
   "files": [
     {
       "path": ".easignore",
@@ -38,26 +38,6 @@
       "path": ".prettierrc",
       "bytes": 639,
       "sha256": "4027da29b5e3e7bd9b960468f876cd6a7608779412954f4f63621de0f84cb84b"
-    },
-    {
-      "path": "Family_Bloom_BUILD_APK_TO_SHARE.bat",
-      "bytes": 443,
-      "sha256": "29db5009b3411b823b037a698309254eaa3a2dd45f1e28bb56209604f188ae1b"
-    },
-    {
-      "path": "Family_Bloom_BUILD_METRO.bat",
-      "bytes": 1148,
-      "sha256": "09fd993199124c2a4c2ff9d362ee890bad96b870f12a1b259f7fe0c7659f2c94"
-    },
-    {
-      "path": "LICENSE",
-      "bytes": 1127,
-      "sha256": "b73819c20d04c6a048933ff72a703eb616f23f8d7a72e0ca4852d25d2d556316"
-    },
-    {
-      "path": "R11R2_TO_R11R4R1.cjs",
-      "bytes": 6644,
-      "sha256": "b4e0511316cb90fa21250b986f359201d6db16269b7cafc3232f34e13c411199"
     },
     {
       "path": "app.config.js",
@@ -820,14 +800,14 @@
       "sha256": "ad3f2edb47dcd0dfec546c33dc999f5dcfeecbbfe39b3d00f5791badb574ab61"
     },
     {
-      "path": "assets/xiangqi/red_general.png",
-      "bytes": 136366,
-      "sha256": "555fbdb4b3aa39e1ab3e0fe27fbed60bc7ae5a37ee3e21d88375ba33ea0f5485"
-    },
-    {
       "path": "assets/xiangqi/red_general_modal.png",
       "bytes": 213049,
       "sha256": "1ecf0c9eb7c3d4c5731713b96c4e41c5de716ce36690757e52841681942d98e6"
+    },
+    {
+      "path": "assets/xiangqi/red_general.png",
+      "bytes": 136366,
+      "sha256": "555fbdb4b3aa39e1ab3e0fe27fbed60bc7ae5a37ee3e21d88375ba33ea0f5485"
     },
     {
       "path": "assets/xiangqi/red_horse.png",
@@ -845,6 +825,11 @@
       "sha256": "7c062f397678c6252744014d94fdd8003aff503c7a165146ff5bd56bcacf7b30"
     },
     {
+      "path": "document/android/ANDROID_SCRIPT_LAYOUT.md",
+      "bytes": 713,
+      "sha256": "7a890b35e2803af194eddc51a046ecb8889f94c2649677cd6b7ab7d073b22505"
+    },
+    {
       "path": "document/Appearance3_GlobalRead_Migration_2026-11-04.json",
       "bytes": 301,
       "sha256": "a559dc54536b2ee17b532814aa27d09b91150e74f3fa9618a0f856ff449c1ebf"
@@ -860,19 +845,9 @@
       "sha256": "cda0240c4b8c997102ebc55971a889e248e3f068f19f98cb3ad166e8d3cf96c0"
     },
     {
-      "path": "document/R3_TS_STABILIZATION_R2_README_2026-11-09.md",
-      "bytes": 1134,
-      "sha256": "1e839625a043f01b3b8fdf53adf72bd447e6d1fe0e26b3dba351300c3518dbaa"
-    },
-    {
-      "path": "document/README.md",
-      "bytes": 2757,
-      "sha256": "32f88f784e52fde67cc27a0ac98dce95cc7a35f501d154c19f2963ac16577da2"
-    },
-    {
-      "path": "document/android/ANDROID_SCRIPT_LAYOUT.md",
-      "bytes": 713,
-      "sha256": "7a890b35e2803af194eddc51a046ecb8889f94c2649677cd6b7ab7d073b22505"
+      "path": "document/architecture/appearance/ANDROID_APPEARANCE_LOCAL_FIRST_2026-11-02.md",
+      "bytes": 2207,
+      "sha256": "9fd71b3ca16d703ced4c5aebe69e7b4c47861065de6a8dbc0953202cd1584d9f"
     },
     {
       "path": "document/architecture/DATA_CONTRACTS.md",
@@ -888,11 +863,6 @@
       "path": "document/architecture/MULTI_FAMILY_DATA_ARCHITECTURE.md",
       "bytes": 4310,
       "sha256": "027bd9b1908626eebca5333cd04f1151b6f3fd9bfe30d97f8ae1435e80206424"
-    },
-    {
-      "path": "document/architecture/appearance/ANDROID_APPEARANCE_LOCAL_FIRST_2026-11-02.md",
-      "bytes": 2207,
-      "sha256": "9fd71b3ca16d703ced4c5aebe69e7b4c47861065de6a8dbc0953202cd1584d9f"
     },
     {
       "path": "document/architecture/performance/Family_Bloom_10_Van_De_Hieu_Nang_Architecture_Spec_2026-10-10.pdf",
@@ -913,6 +883,16 @@
       "path": "document/firebase/FIREBASE_DATA_SOURCE_CONTRACT_A14.md",
       "bytes": 5934,
       "sha256": "cdf8a7102e0b2e156fb20aeb7d25e44cb01ee8c1aba379ad70536a324a16075f"
+    },
+    {
+      "path": "document/guides/agents/AGENTS.md",
+      "bytes": 121,
+      "sha256": "86c66ddb4342729c93d938b0f1191c25943048fc5224a1c168d56b6a1b430e1d"
+    },
+    {
+      "path": "document/guides/agents/CLAUDE.md",
+      "bytes": 12,
+      "sha256": "d631d88045f74623d568adfb4783b72e3d1b732330d749bc6c72e6648d4581d3"
     },
     {
       "path": "document/guides/BUILD_ANDROID_TEST_APP_README.txt",
@@ -963,36 +943,6 @@
       "path": "document/guides/LEGACY_R5_README.txt",
       "bytes": 1391,
       "sha256": "28adf0e1acf72f7fcfafe1ffe3617f748831afd5c705209ebaa4c5b123f0d645"
-    },
-    {
-      "path": "document/guides/PROJECT_ROOT_STRUCTURE_STANDARD.txt",
-      "bytes": 2256,
-      "sha256": "4b14baa1055debd110e94986213c359964f14a614160d26b34e849ffe49a3f63"
-    },
-    {
-      "path": "document/guides/PROJECT_STRUCTURE.md",
-      "bytes": 1233,
-      "sha256": "f57721bc20a3358c59bf122f3d3964df478dd26f4ee65f5857506039e950c32e"
-    },
-    {
-      "path": "document/guides/REPO_SPLIT_A1_GITHUB_ANDROID.md",
-      "bytes": 3799,
-      "sha256": "64c9c18e6f5e887acbde892c3938643582d9c5b0a1206070232100fbd48cf24b"
-    },
-    {
-      "path": "document/guides/REPO_SPLIT_TEST_REPORT_A1.md",
-      "bytes": 1973,
-      "sha256": "80d7b64ae4026aac31bd8f3132e92ef7ec79e0c98c30f16f446336c18ccdd90b"
-    },
-    {
-      "path": "document/guides/agents/AGENTS.md",
-      "bytes": 121,
-      "sha256": "86c66ddb4342729c93d938b0f1191c25943048fc5224a1c168d56b6a1b430e1d"
-    },
-    {
-      "path": "document/guides/agents/CLAUDE.md",
-      "bytes": 12,
-      "sha256": "d631d88045f74623d568adfb4783b72e3d1b732330d749bc6c72e6648d4581d3"
     },
     {
       "path": "document/guides/maintenance-h25r2r7r2r3r4/00-BAT-DAU-TIEN.md",
@@ -1080,6 +1030,26 @@
       "sha256": "569c9cd2d8c7dc0e18c515f6613cbc002f0c5d281fc39f47343308d51d61271f"
     },
     {
+      "path": "document/guides/PROJECT_ROOT_STRUCTURE_STANDARD.txt",
+      "bytes": 2256,
+      "sha256": "4b14baa1055debd110e94986213c359964f14a614160d26b34e849ffe49a3f63"
+    },
+    {
+      "path": "document/guides/PROJECT_STRUCTURE.md",
+      "bytes": 1233,
+      "sha256": "f57721bc20a3358c59bf122f3d3964df478dd26f4ee65f5857506039e950c32e"
+    },
+    {
+      "path": "document/guides/REPO_SPLIT_A1_GITHUB_ANDROID.md",
+      "bytes": 3799,
+      "sha256": "64c9c18e6f5e887acbde892c3938643582d9c5b0a1206070232100fbd48cf24b"
+    },
+    {
+      "path": "document/guides/REPO_SPLIT_TEST_REPORT_A1.md",
+      "bytes": 1973,
+      "sha256": "80d7b64ae4026aac31bd8f3132e92ef7ec79e0c98c30f16f446336c18ccdd90b"
+    },
+    {
       "path": "document/h25r2r6r3r1/AUTO_UPDATE_TYPESCRIPT_PREFLIGHT_FIX.md",
       "bytes": 2356,
       "sha256": "16359b2b1bb8155e67789e6b58e7b9f5ef5f2c471f7ae5ded6ee1bcb7adeb7eb"
@@ -1095,14 +1065,14 @@
       "sha256": "b892466e311015c0e3c0c01e730d95918725993e8c5e409089b3025770e54b92"
     },
     {
-      "path": "document/history/legacy/PATCH_INFO.txt",
-      "bytes": 2844,
-      "sha256": "453f2dfb65c732441fba5944064961417fda2bae4c3986c0e6bada00336649d8"
-    },
-    {
       "path": "document/history/legacy/PATCH_INFO_8_7C.txt",
       "bytes": 768,
       "sha256": "5b791444845d3eeaf6a587c10527af97ad25fc92be30af32d2df4effaa698aac"
+    },
+    {
+      "path": "document/history/legacy/PATCH_INFO.txt",
+      "bytes": 2844,
+      "sha256": "453f2dfb65c732441fba5944064961417fda2bae4c3986c0e6bada00336649d8"
     },
     {
       "path": "document/licenses/TypeScript_5.8.3_LICENSE.txt",
@@ -1200,6 +1170,16 @@
       "sha256": "adcb456d57076787caef71dd3e60b0b975ef14db20cd0a125c2d93e6060f5c2a"
     },
     {
+      "path": "document/phase-h25/education/FAMILY_BLOOM_RULES_L1R7R1_BEFORE_LESSON_READER.rules.bak",
+      "bytes": 120696,
+      "sha256": "daba4410833594d390d3887864de7b64bc65ea3531dbe77b07e782326884b45c"
+    },
+    {
+      "path": "document/phase-h25/education/H25R2R6_EDUCATION_BRIDGE_RELEASE.md",
+      "bytes": 4646,
+      "sha256": "7f256b1e93eb86e80e222ea14c77315fd7e5681b17d56701fd00074651ff324f"
+    },
+    {
       "path": "document/phase-h25/H25R2R1_BUILD_SHARE_MOCK_FIX_REPORT_2026-10-21.md",
       "bytes": 4224,
       "sha256": "adaaac7168044f453419a2ad0d1c3856604685041261462b71333c9d4d80a385"
@@ -1240,19 +1220,14 @@
       "sha256": "f57dd7034e5a6ffcbc0e8042bdedb91831e7cdee1fbefec66eadc76bcc6486e3"
     },
     {
-      "path": "document/phase-h25/education/FAMILY_BLOOM_RULES_L1R7R1_BEFORE_LESSON_READER.rules.bak",
-      "bytes": 120696,
-      "sha256": "daba4410833594d390d3887864de7b64bc65ea3531dbe77b07e782326884b45c"
-    },
-    {
-      "path": "document/phase-h25/education/H25R2R6_EDUCATION_BRIDGE_RELEASE.md",
-      "bytes": 4646,
-      "sha256": "7f256b1e93eb86e80e222ea14c77315fd7e5681b17d56701fd00074651ff324f"
-    },
-    {
       "path": "document/phase-h25/h25r2r7r1/README.md",
       "bytes": 2327,
       "sha256": "768c5ea295d00c18e7e540f65a66dc49183c720ddf2f1a3aeb354811cb38f692"
+    },
+    {
+      "path": "document/phase-h25/study/H25R2R7R2_SUPER_BLOOM_STUDY_QA_RELEASE.md",
+      "bytes": 5907,
+      "sha256": "11c5163a7ea40a055a07a010d5ef4620fda27aa95ad04ee43afd95dbeba2fefe"
     },
     {
       "path": "document/phase-h25/study/H25R2R7R2R2_BLOOM_TOAST_KEYBOARD_RULES_FIX.md",
@@ -1268,11 +1243,6 @@
       "path": "document/phase-h25/study/H25R2R7R2R3R3_COMPOUND_FORMULA.md",
       "bytes": 4486,
       "sha256": "7dbf32cbeddc7778d830a0a598c5ddf8378f6df1ec5836dcdafc8ea112fc996d"
-    },
-    {
-      "path": "document/phase-h25/study/H25R2R7R2_SUPER_BLOOM_STUDY_QA_RELEASE.md",
-      "bytes": 5907,
-      "sha256": "11c5163a7ea40a055a07a010d5ef4620fda27aa95ad04ee43afd95dbeba2fefe"
     },
     {
       "path": "document/phase-h25/study/STUDY_SOLUTION_STRUCTURED_V1_VI.md",
@@ -1318,6 +1288,31 @@
       "path": "document/phase-h25r2r7r2r3r9/BAO_CAO_FORMULA_INLINE_AUTO_CHEM_PREVIEW.md",
       "bytes": 5529,
       "sha256": "eeeb0afd436b736c559a8c0c843f9d27449a1cac35e55c41033c05d58f4fe580"
+    },
+    {
+      "path": "document/phase-p2_37r2c-h10/BAO_CAO_H10.md",
+      "bytes": 7115,
+      "sha256": "7e91793beb9688e1aa7b3224ee310e80061f91ba647ce7cf6159627249ac9060"
+    },
+    {
+      "path": "document/phase-p2_37r2c-h10/H10_KOTLIN_COMPILE_FIX.md",
+      "bytes": 2374,
+      "sha256": "822e287dfad5f6d4d6ed60e2a67bf11408589498fdb87db2e0b3bffad773c34c"
+    },
+    {
+      "path": "document/phase-p2_37r2c-h10/H10R2_RENDER_AND_WELCOME_FIX.md",
+      "bytes": 2985,
+      "sha256": "a2ba1e0233c61b93a47941a9db1781ad53b0609e666e7a571b97fe826b936669"
+    },
+    {
+      "path": "document/phase-p2_37r2c-h10/VALIDATION.txt",
+      "bytes": 1476,
+      "sha256": "5f02476ce386fda6a7703a57a65bbe32b26ec1152b388d3e13b24981ac1b4cd9"
+    },
+    {
+      "path": "document/phase-p2_37r2c-h7/README.md",
+      "bytes": 954,
+      "sha256": "6176f53ac8eba926df472d9dbcf71a51fdeedb4e020ddc872a125f414ef59fbf"
     },
     {
       "path": "document/phase-p2/p2-37r2c-h11/H11_APK_DEVICE_CHECKLIST.txt",
@@ -1535,39 +1530,14 @@
       "sha256": "e6b465bfae2389be84ad00af9f2fd2d76e1647185081f173112d8cc7bc72a870"
     },
     {
-      "path": "document/phase-p2_37r2c-h10/BAO_CAO_H10.md",
-      "bytes": 7115,
-      "sha256": "7e91793beb9688e1aa7b3224ee310e80061f91ba647ce7cf6159627249ac9060"
-    },
-    {
-      "path": "document/phase-p2_37r2c-h10/H10R2_RENDER_AND_WELCOME_FIX.md",
-      "bytes": 2985,
-      "sha256": "a2ba1e0233c61b93a47941a9db1781ad53b0609e666e7a571b97fe826b936669"
-    },
-    {
-      "path": "document/phase-p2_37r2c-h10/H10_KOTLIN_COMPILE_FIX.md",
-      "bytes": 2374,
-      "sha256": "822e287dfad5f6d4d6ed60e2a67bf11408589498fdb87db2e0b3bffad773c34c"
-    },
-    {
-      "path": "document/phase-p2_37r2c-h10/VALIDATION.txt",
-      "bytes": 1476,
-      "sha256": "5f02476ce386fda6a7703a57a65bbe32b26ec1152b388d3e13b24981ac1b4cd9"
-    },
-    {
-      "path": "document/phase-p2_37r2c-h7/README.md",
-      "bytes": 954,
-      "sha256": "6176f53ac8eba926df472d9dbcf71a51fdeedb4e020ddc872a125f414ef59fbf"
+      "path": "document/phases/phase-01/PHASE1_CHANGELOG_SERVICES.md",
+      "bytes": 2022,
+      "sha256": "0c8d24639d443ba243b632b795e79c08dbb9ee59c82ced090d58a35e229cfd17"
     },
     {
       "path": "document/phases/phase-01/PHASE1_CHANGELOG.md",
       "bytes": 683,
       "sha256": "d64bc7434b2c85da21a078943ea912bdcadb748270b0ef53a48ec0c1ce10a029"
-    },
-    {
-      "path": "document/phases/phase-01/PHASE1_CHANGELOG_SERVICES.md",
-      "bytes": 2022,
-      "sha256": "0c8d24639d443ba243b632b795e79c08dbb9ee59c82ced090d58a35e229cfd17"
     },
     {
       "path": "document/phases/phase-01/PHASE1_MIGRATION_GUIDE.md",
@@ -1595,31 +1565,6 @@
       "sha256": "00b5a109db7a32a15a7300bead3a4e991cf1a1eac7d176e142b3b225b9feb495"
     },
     {
-      "path": "document/phases/phase-02/PHASE2.1_ARCHITECTURE_FINAL.md",
-      "bytes": 2231,
-      "sha256": "789bc51f74cd5feafbbdc4299f40471cbe6577e24d166d87394a7044c9d5a716"
-    },
-    {
-      "path": "document/phases/phase-02/PHASE2.1_DEBUG_NOTES.md",
-      "bytes": 2109,
-      "sha256": "d4f1a3fad755648481761eec757ce97665c6763ae12bdd3e3637be6040ef591f"
-    },
-    {
-      "path": "document/phases/phase-02/PHASE2.1_FIX_PROFILE_MEDIA_AND_CLOUDINARY.md",
-      "bytes": 2101,
-      "sha256": "03af8877c4034bd472227e901be860812a27e246c6c9e8cad1eeb42f10da62ce"
-    },
-    {
-      "path": "document/phases/phase-02/PHASE2.1_TEST_CHECKLIST.md",
-      "bytes": 2695,
-      "sha256": "4418536b82429c6849bc079bd400bc67e6a2c491e19fb09564a24d0d7ccd15a9"
-    },
-    {
-      "path": "document/phases/phase-02/PHASE2.1_TEST_REPORT.md",
-      "bytes": 1560,
-      "sha256": "6831aefc50ee7fa26ef6cc4250d1b318c7e5dd6200d40fb13ef3979ac30ff6e3"
-    },
-    {
       "path": "document/phases/phase-02/PHASE2_FINAL_FULL_BUILD.md",
       "bytes": 1177,
       "sha256": "f4806601109890407910bdfe94b333395bc8c6d3864e146f9bb712fb7f9ef503"
@@ -1645,6 +1590,31 @@
       "sha256": "25fb8ff22589a8d7255135084dc0d21abba17d15caaffa705399123595baf542"
     },
     {
+      "path": "document/phases/phase-02/PHASE2.1_ARCHITECTURE_FINAL.md",
+      "bytes": 2231,
+      "sha256": "789bc51f74cd5feafbbdc4299f40471cbe6577e24d166d87394a7044c9d5a716"
+    },
+    {
+      "path": "document/phases/phase-02/PHASE2.1_DEBUG_NOTES.md",
+      "bytes": 2109,
+      "sha256": "d4f1a3fad755648481761eec757ce97665c6763ae12bdd3e3637be6040ef591f"
+    },
+    {
+      "path": "document/phases/phase-02/PHASE2.1_FIX_PROFILE_MEDIA_AND_CLOUDINARY.md",
+      "bytes": 2101,
+      "sha256": "03af8877c4034bd472227e901be860812a27e246c6c9e8cad1eeb42f10da62ce"
+    },
+    {
+      "path": "document/phases/phase-02/PHASE2.1_TEST_CHECKLIST.md",
+      "bytes": 2695,
+      "sha256": "4418536b82429c6849bc079bd400bc67e6a2c491e19fb09564a24d0d7ccd15a9"
+    },
+    {
+      "path": "document/phases/phase-02/PHASE2.1_TEST_REPORT.md",
+      "bytes": 1560,
+      "sha256": "6831aefc50ee7fa26ef6cc4250d1b318c7e5dd6200d40fb13ef3979ac30ff6e3"
+    },
+    {
       "path": "document/phases/phase-03/PHASE3A_KEYBOARD_FOUNDATION_V43.md",
       "bytes": 1444,
       "sha256": "a2a74ba415bd533fa71be49b4afb470de0c040c866ffd9537727233be313f7d0"
@@ -1658,11 +1628,6 @@
       "path": "document/phases/phase-03/PHASE3A_V4_STABILITY_FIX.md",
       "bytes": 2967,
       "sha256": "cf3192e4e449fceb28c8158a37eba1435426de86833dbe25860ed78e979edfe5"
-    },
-    {
-      "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_3.txt",
-      "bytes": 1635,
-      "sha256": "105cda1dbf9b65c5ad896f66e6688b1df69bf3a12a4ed1817b1849828c7448cc"
     },
     {
       "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_3_CENTER_PORT.txt",
@@ -1715,9 +1680,9 @@
       "sha256": "d47f746a815953d61c9d3918fe48014a95436384d5acd47d7f87e5a954439ff7"
     },
     {
-      "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_4.txt",
-      "bytes": 634,
-      "sha256": "6a575649e39e0352f417213c19d3ba0308b23245d2bb6c4231e77102b090a31e"
+      "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_3.txt",
+      "bytes": 1635,
+      "sha256": "105cda1dbf9b65c5ad896f66e6688b1df69bf3a12a4ed1817b1849828c7448cc"
     },
     {
       "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_4_FOCUS_CONNECTOR.txt",
@@ -1728,6 +1693,11 @@
       "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_4_VISUAL_COMPAT.txt",
       "bytes": 546,
       "sha256": "23edae009a1dc7ff467e8a52c410509f2bd104de53d1b6b5c989b04c78bf137c"
+    },
+    {
+      "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_4.txt",
+      "bytes": 634,
+      "sha256": "6a575649e39e0352f417213c19d3ba0308b23245d2bb6c4231e77102b090a31e"
     },
     {
       "path": "document/phases/phase-06/BUILD_CHECK_REPORT_PHASE_6_5.txt",
@@ -1743,11 +1713,6 @@
       "path": "document/phases/phase-06/DANH_SACH_FILE_CAP_NHAT_PHASE_6_2_CURRENT.txt",
       "bytes": 1899,
       "sha256": "c1466149dd9ae9c9fd020aafdd975dfdd666e0a8060c0f7bc7e0e78fea396326"
-    },
-    {
-      "path": "document/phases/phase-06/DANH_SACH_FILE_CAP_NHAT_PHASE_6_3.txt",
-      "bytes": 1155,
-      "sha256": "723dafb36615b5eec8b1b975a5cb6c0cb5a0c88df07c7de4a3e140ee54cfbe50"
     },
     {
       "path": "document/phases/phase-06/DANH_SACH_FILE_CAP_NHAT_PHASE_6_3_DG11_VISUAL.txt",
@@ -1768,6 +1733,11 @@
       "path": "document/phases/phase-06/DANH_SACH_FILE_CAP_NHAT_PHASE_6_3_REFINEMENT.txt",
       "bytes": 875,
       "sha256": "4f7a3c0782d3ffd3508fb0bbfdfd263003e316ffca174c43c1b22ffacf59697e"
+    },
+    {
+      "path": "document/phases/phase-06/DANH_SACH_FILE_CAP_NHAT_PHASE_6_3.txt",
+      "bytes": 1155,
+      "sha256": "723dafb36615b5eec8b1b975a5cb6c0cb5a0c88df07c7de4a3e140ee54cfbe50"
     },
     {
       "path": "document/phases/phase-06/DANH_SACH_FILE_CAP_NHAT_PHASE_6_4.txt",
@@ -2010,9 +1980,19 @@
       "sha256": "7e5072280cb89545118a7c7dcd4fab0c23cf1d15575ccca7fbecfd626773276b"
     },
     {
+      "path": "document/phases/phase-08/history/PATCH_8_7A_INFO.txt",
+      "bytes": 685,
+      "sha256": "ccd9de8e29dd270dd8223e0bcbf39d6ad32b5f4cebfcfce16450c2c3e3ace14f"
+    },
+    {
       "path": "document/phases/phase-08/PHASE_8_1_AUTOMATED_PERFORMANCE_TEST_BUILD.md",
       "bytes": 3692,
       "sha256": "3cb2bf1b152b291ca5613c925f88c231ee6d568f84a32729f95010c882821ae0"
+    },
+    {
+      "path": "document/phases/phase-08/PHASE_8_2_GRAPH_PERFORMANCE_OPTIMIZATION.md",
+      "bytes": 5561,
+      "sha256": "7b823d852024751751ed78d66a3485a32458ce579f4edd9473a70ab56662688f"
     },
     {
       "path": "document/phases/phase-08/PHASE_8_2B_FIRST_FRAME_JS_YIELD.md",
@@ -2023,11 +2003,6 @@
       "path": "document/phases/phase-08/PHASE_8_2C_TAB_REGRESSION_CORRECTION.md",
       "bytes": 3004,
       "sha256": "3a27024a9b1aeae5a21dd20f8c300236f495bd4a43a0b7bbb3997221f05d3c28"
-    },
-    {
-      "path": "document/phases/phase-08/PHASE_8_2_GRAPH_PERFORMANCE_OPTIMIZATION.md",
-      "bytes": 5561,
-      "sha256": "7b823d852024751751ed78d66a3485a32458ce579f4edd9473a70ab56662688f"
     },
     {
       "path": "document/phases/phase-08/PHASE_8_3_TO_8_5_RELIABILITY_POLISH_REALTIME.md",
@@ -2060,11 +2035,6 @@
       "sha256": "bc72d5a07c7949c3aaa2cb9a50fa93626fccf738afe74ecc11ef54e1d19ece1d"
     },
     {
-      "path": "document/phases/phase-08/history/PATCH_8_7A_INFO.txt",
-      "bytes": 685,
-      "sha256": "ccd9de8e29dd270dd8223e0bcbf39d6ad32b5f4cebfcfce16450c2c3e3ace14f"
-    },
-    {
       "path": "document/phases/phase-09/PHASE_9_0_9_1_PERSON_MEMORY_ON_THIS_DAY.md",
       "bytes": 1711,
       "sha256": "c4bac14d96897cdb9a34a3c13843f08c79bed81ef07fed679188cd29f75f0749"
@@ -2073,6 +2043,16 @@
       "path": "document/phases/phase-09/PHASE_9_2_MEMORY_BOOK.md",
       "bytes": 701,
       "sha256": "9c426b28a511fd78107e8c6b19d50040ed9f7c5b4e4b4c04088e7fa037ac93f4"
+    },
+    {
+      "path": "document/phases/phase-10/history/PATCH_INFO_PHASE_10_PERF_LAB_HOTFIX.txt",
+      "bytes": 773,
+      "sha256": "4d8184248c1bbb986b671c1ac4c8a12edb6f478ac8fc43307aa3909e1c1bc774"
+    },
+    {
+      "path": "document/phases/phase-10/history/PATCH_INFO_PHASE_10_STRESS_MEDIA_RUNTIME_HOTFIX.txt",
+      "bytes": 761,
+      "sha256": "bce8cb98a6dde6cc4483963ae57200af261b6d755e2de5435ee4dec81187b051"
     },
     {
       "path": "document/phases/phase-10/PHASE_10_PERFORMANCE_LAB_HOTFIX.md",
@@ -2095,84 +2075,9 @@
       "sha256": "7a7d94d9cc31f9db98b029a358134ed2e4e4eae81407dd3af2f235573ea26585"
     },
     {
-      "path": "document/phases/phase-10/history/PATCH_INFO_PHASE_10_PERF_LAB_HOTFIX.txt",
-      "bytes": 773,
-      "sha256": "4d8184248c1bbb986b671c1ac4c8a12edb6f478ac8fc43307aa3909e1c1bc774"
-    },
-    {
-      "path": "document/phases/phase-10/history/PATCH_INFO_PHASE_10_STRESS_MEDIA_RUNTIME_HOTFIX.txt",
-      "bytes": 761,
-      "sha256": "bce8cb98a6dde6cc4483963ae57200af261b6d755e2de5435ee4dec81187b051"
-    },
-    {
       "path": "document/phases/phase-11/BUILD_CHECK_REPORT_PHASE_11_FINAL_PERFORMANCE_GATE.txt",
       "bytes": 1844,
       "sha256": "acd256a582984aab617b2c62eab752b6b2f8ef6942f5c5699c808afe895e33ad"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_BADGE_DEEPLINK_GRAPH_HOTFIX.md",
-      "bytes": 1598,
-      "sha256": "7a2d49978f5bfc53e29dbf1cc5d77050ddbb7d4bf7fd3869346e1a7b4ff62b8e"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_CENTER.md",
-      "bytes": 4568,
-      "sha256": "5fc59636880d99f2da7a9afdc0e7e28acb83256c9a8f2f68fa546a8375e2b4bc"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_NAVIGATION_HOTFIX.md",
-      "bytes": 557,
-      "sha256": "e312822b514dac5e818f7f3d20c19495098304a48e70b854c8ca08a345dfd979"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_PERFORMANCE_OPTIMIZATION.md",
-      "bytes": 2572,
-      "sha256": "a1a94718789f1bc2265dbb23403ed8488d101642e672eb70dae353aebd591305"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_1_SMART_FAMILY_REMINDERS.md",
-      "bytes": 2065,
-      "sha256": "54cb3cb879be9d2a1bce8d40347a25e96edb55405114cd82b3d1099d79bd3a44"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_2A_LOCAL_FIRST_NO_FUNCTIONS.md",
-      "bytes": 1544,
-      "sha256": "2a8408ecca1e8fcb5f5796f2334bbd5de545de054255bc9bb31d68fa0e14c951"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_2_ANDROID_FCM_AND_BLOOM_TIME_PICKER.md",
-      "bytes": 3181,
-      "sha256": "6d58550fdead722239b51a756302e641b375097b0952b8d750e8708374342495"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_FINAL_PERFORMANCE_GATE.md",
-      "bytes": 2170,
-      "sha256": "0a8f373af2d006ba481cd9560cf05796b17fe3762f5f77dd1ffa28498f70ee1b"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_FINAL_PERFORMANCE_GATE_SCROLL_HOTFIX.md",
-      "bytes": 923,
-      "sha256": "8f60f86cb03c6f5aebf9df8b0197c805cb13f0955b4ed02191d09179a6a00af4"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_PERFORMANCE_HOTFIX_2.md",
-      "bytes": 848,
-      "sha256": "61cae7d62503adab3d2b643229cfb7dbbc48fd4451674ecf7b02ca1489e89490"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_PERFORMANCE_HOTFIX_2026-09-27.md",
-      "bytes": 1021,
-      "sha256": "798808145bc7acf35bc7d54a050297f7d8c2fa0346b2574de39cd82a58e8fd2c"
-    },
-    {
-      "path": "document/phases/phase-11/PHASE_11_PERFORMANCE_HOTFIX_3.md",
-      "bytes": 1492,
-      "sha256": "0247611bf63bdfac0275020fd8cf976a3e08f067f608ae151a5c5bfbee0caa40"
-    },
-    {
-      "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_0.txt",
-      "bytes": 1043,
-      "sha256": "65b83b132d401ba2af65ea400566190f69a191d8c6d2739b9991a58e930e0e82"
     },
     {
       "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_0_ACTIVITY_HOTFIX.txt",
@@ -2180,9 +2085,19 @@
       "sha256": "01bdb2262172cd44b22cb1a42b328896718bf2401d237d2806d1de79206ac3c3"
     },
     {
+      "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_0.txt",
+      "bytes": 1043,
+      "sha256": "65b83b132d401ba2af65ea400566190f69a191d8c6d2739b9991a58e930e0e82"
+    },
+    {
       "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_1_SMART_REMINDERS.txt",
       "bytes": 2108,
       "sha256": "a935168835751664607513dc29b2fb40bee43cf560e958b275b0946d45b0db96"
+    },
+    {
+      "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_2_ANDROID_PUSH.txt",
+      "bytes": 846,
+      "sha256": "6fc2a382d9836e44c5dfeb079335998821c52d90dd0e77ae8589f6dcde4903bf"
     },
     {
       "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_2A_ANDROID_BUILD_HOTFIX.txt",
@@ -2235,11 +2150,6 @@
       "sha256": "e2ab28fbffb035be4a7ef37fdc0c1dd47cbcd7a131fd901dd77832728300735a"
     },
     {
-      "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_2_ANDROID_PUSH.txt",
-      "bytes": 846,
-      "sha256": "6fc2a382d9836e44c5dfeb079335998821c52d90dd0e77ae8589f6dcde4903bf"
-    },
-    {
       "path": "document/phases/phase-11/history/PATCH_INFO_PHASE_11_ACTIVITY_PERFORMANCE.txt",
       "bytes": 616,
       "sha256": "b910f9117709872ad8fae9a82a5e6154240009d8e1b416fbde4aa5edf040780f"
@@ -2250,29 +2160,64 @@
       "sha256": "50cfad1f1d4f8da97f11cd59d87268c9dcb607cfdfed21248c43f0fe879ac594"
     },
     {
-      "path": "document/phases/phase-12/PHASE_12_BLOOM_SUPPER_RELIABILITY.md",
-      "bytes": 2895,
-      "sha256": "9d92d67df698470579acbecdf53705a34dc6ae3f5f9a19a29d8610cb02271b95"
+      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_BADGE_DEEPLINK_GRAPH_HOTFIX.md",
+      "bytes": 1598,
+      "sha256": "7a2d49978f5bfc53e29dbf1cc5d77050ddbb7d4bf7fd3869346e1a7b4ff62b8e"
     },
     {
-      "path": "document/phases/phase-12/PHASE_12_BLOOM_SUPPER_TAB_HEADER_HOTFIX.md",
-      "bytes": 602,
-      "sha256": "635ed7f457ef4fc8e07af9ac2728859adec07eeda39f30f01c1a7d9890e1e5e1"
+      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_CENTER.md",
+      "bytes": 4568,
+      "sha256": "5fc59636880d99f2da7a9afdc0e7e28acb83256c9a8f2f68fa546a8375e2b4bc"
     },
     {
-      "path": "document/phases/phase-12/PHASE_12_BLOOM_VISUAL_SYSTEM_POLISH.md",
-      "bytes": 789,
-      "sha256": "5116edd41455a847f939d207d30a1c95cfd13ab144dae244c2eb5cf62e52e3a8"
+      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_NAVIGATION_HOTFIX.md",
+      "bytes": 557,
+      "sha256": "e312822b514dac5e818f7f3d20c19495098304a48e70b854c8ca08a345dfd979"
     },
     {
-      "path": "document/phases/phase-12/PHASE_12_FULLSCREEN_FLOW_UI.md",
-      "bytes": 1426,
-      "sha256": "40e463dccd438600155f54430fa6f814ce5add8169e46c1a0c13abf2a67c40fc"
+      "path": "document/phases/phase-11/PHASE_11_0_ACTIVITY_PERFORMANCE_OPTIMIZATION.md",
+      "bytes": 2572,
+      "sha256": "a1a94718789f1bc2265dbb23403ed8488d101642e672eb70dae353aebd591305"
     },
     {
-      "path": "document/phases/phase-12/PHASE_12_PURPOSE_AWARE_HERO_UI.md",
-      "bytes": 1950,
-      "sha256": "8e58ac0cfd8d85732891b61fa5b54d06735e415fa7ae1c81d0a5aeb4053558f2"
+      "path": "document/phases/phase-11/PHASE_11_1_SMART_FAMILY_REMINDERS.md",
+      "bytes": 2065,
+      "sha256": "54cb3cb879be9d2a1bce8d40347a25e96edb55405114cd82b3d1099d79bd3a44"
+    },
+    {
+      "path": "document/phases/phase-11/PHASE_11_2_ANDROID_FCM_AND_BLOOM_TIME_PICKER.md",
+      "bytes": 3181,
+      "sha256": "6d58550fdead722239b51a756302e641b375097b0952b8d750e8708374342495"
+    },
+    {
+      "path": "document/phases/phase-11/PHASE_11_2A_LOCAL_FIRST_NO_FUNCTIONS.md",
+      "bytes": 1544,
+      "sha256": "2a8408ecca1e8fcb5f5796f2334bbd5de545de054255bc9bb31d68fa0e14c951"
+    },
+    {
+      "path": "document/phases/phase-11/PHASE_11_FINAL_PERFORMANCE_GATE_SCROLL_HOTFIX.md",
+      "bytes": 923,
+      "sha256": "8f60f86cb03c6f5aebf9df8b0197c805cb13f0955b4ed02191d09179a6a00af4"
+    },
+    {
+      "path": "document/phases/phase-11/PHASE_11_FINAL_PERFORMANCE_GATE.md",
+      "bytes": 2170,
+      "sha256": "0a8f373af2d006ba481cd9560cf05796b17fe3762f5f77dd1ffa28498f70ee1b"
+    },
+    {
+      "path": "document/phases/phase-11/PHASE_11_PERFORMANCE_HOTFIX_2.md",
+      "bytes": 848,
+      "sha256": "61cae7d62503adab3d2b643229cfb7dbbc48fd4451674ecf7b02ca1489e89490"
+    },
+    {
+      "path": "document/phases/phase-11/PHASE_11_PERFORMANCE_HOTFIX_2026-09-27.md",
+      "bytes": 1021,
+      "sha256": "798808145bc7acf35bc7d54a050297f7d8c2fa0346b2574de39cd82a58e8fd2c"
+    },
+    {
+      "path": "document/phases/phase-11/PHASE_11_PERFORMANCE_HOTFIX_3.md",
+      "bytes": 1492,
+      "sha256": "0247611bf63bdfac0275020fd8cf976a3e08f067f608ae151a5c5bfbee0caa40"
     },
     {
       "path": "document/phases/phase-12/history/PATCH_INFO_PHASE_12_BLOOM_SUPPER_COLORS_HOTFIX.txt",
@@ -2300,14 +2245,39 @@
       "sha256": "7860e6ae96bc1efb05f34528200781cd2d8787b85daf2bd47c5f4eba34d4e89b"
     },
     {
-      "path": "document/phases/phase-13/PHASE_13_RELEASE_CANDIDATE.md",
-      "bytes": 1366,
-      "sha256": "c97e6abae5b59a3fe751981e8f52660d6eda67e679ca90663050a7f9079de977"
+      "path": "document/phases/phase-12/PHASE_12_BLOOM_SUPPER_RELIABILITY.md",
+      "bytes": 2895,
+      "sha256": "9d92d67df698470579acbecdf53705a34dc6ae3f5f9a19a29d8610cb02271b95"
+    },
+    {
+      "path": "document/phases/phase-12/PHASE_12_BLOOM_SUPPER_TAB_HEADER_HOTFIX.md",
+      "bytes": 602,
+      "sha256": "635ed7f457ef4fc8e07af9ac2728859adec07eeda39f30f01c1a7d9890e1e5e1"
+    },
+    {
+      "path": "document/phases/phase-12/PHASE_12_BLOOM_VISUAL_SYSTEM_POLISH.md",
+      "bytes": 789,
+      "sha256": "5116edd41455a847f939d207d30a1c95cfd13ab144dae244c2eb5cf62e52e3a8"
+    },
+    {
+      "path": "document/phases/phase-12/PHASE_12_FULLSCREEN_FLOW_UI.md",
+      "bytes": 1426,
+      "sha256": "40e463dccd438600155f54430fa6f814ce5add8169e46c1a0c13abf2a67c40fc"
+    },
+    {
+      "path": "document/phases/phase-12/PHASE_12_PURPOSE_AWARE_HERO_UI.md",
+      "bytes": 1950,
+      "sha256": "8e58ac0cfd8d85732891b61fa5b54d06735e415fa7ae1c81d0a5aeb4053558f2"
     },
     {
       "path": "document/phases/phase-13/history/PATCH_INFO_PHASE_13_ANDROID_RC1.txt",
       "bytes": 377,
       "sha256": "75a273cfa51591541544d5853aa1b19798378f52d7c0d530e2b1165473b267ef"
+    },
+    {
+      "path": "document/phases/phase-13/PHASE_13_RELEASE_CANDIDATE.md",
+      "bytes": 1366,
+      "sha256": "c97e6abae5b59a3fe751981e8f52660d6eda67e679ca90663050a7f9079de977"
     },
     {
       "path": "document/phases/phase-14/chess/BUILD_CHECK_REPORT_CHESS_BASELINE_CLEANUP.txt",
@@ -2323,6 +2293,11 @@
       "path": "document/phases/phase-14/chess/BUILD_CHECK_REPORT_CHESS_PHASE_14V1.txt",
       "bytes": 3265,
       "sha256": "006eb75bee36bfb9a38c4cc51c5edf56be4144a73ca8a96b8277457b522d1021"
+    },
+    {
+      "path": "document/phases/phase-14/chess/BUILD_CHECK_REPORT_CHESS_PHASE_14V2_TEST_BOT.txt",
+      "bytes": 2899,
+      "sha256": "e2253e919edfbb884c219e77a592a75ccf7eec0ab5ddf465ea21ff494ac5c7a8"
     },
     {
       "path": "document/phases/phase-14/chess/BUILD_CHECK_REPORT_CHESS_PHASE_14V2A.txt",
@@ -2343,11 +2318,6 @@
       "path": "document/phases/phase-14/chess/BUILD_CHECK_REPORT_CHESS_PHASE_14V2D.txt",
       "bytes": 2295,
       "sha256": "12f1837bb9e7add915c6c093c89fb3272386cbdca34d4d0c0a7d8ba7938c9720"
-    },
-    {
-      "path": "document/phases/phase-14/chess/BUILD_CHECK_REPORT_CHESS_PHASE_14V2_TEST_BOT.txt",
-      "bytes": 2899,
-      "sha256": "e2253e919edfbb884c219e77a592a75ccf7eec0ab5ddf465ea21ff494ac5c7a8"
     },
     {
       "path": "document/phases/phase-14/chess/BUILD_CHECK_REPORT_CHESS_PHASE_14V3C.txt",
@@ -2385,6 +2355,11 @@
       "sha256": "394e871889e597e2c78e699d9b4a0a8c23a5fd11bf138f2acd1d5c69e40188e7"
     },
     {
+      "path": "document/phases/phase-14/chess/DANH_SACH_FILE_CAP_NHAT_CHESS_PHASE_14V2_TEST_BOT.txt",
+      "bytes": 1412,
+      "sha256": "217fc1cc9be58ce3147a43b30701c9ca8620548d7aef87ab395ef8352bb26fa5"
+    },
+    {
       "path": "document/phases/phase-14/chess/DANH_SACH_FILE_CAP_NHAT_CHESS_PHASE_14V2A.txt",
       "bytes": 677,
       "sha256": "eec8793c260a03fa3ca56b436e5f208a42a10593b0c79683fbdb6badf6889adc"
@@ -2398,11 +2373,6 @@
       "path": "document/phases/phase-14/chess/DANH_SACH_FILE_CAP_NHAT_CHESS_PHASE_14V2C.txt",
       "bytes": 413,
       "sha256": "9c17ffc86aca2579ce9117dc08e63e37acfce86aab27c5ec852d31f55e5bc9df"
-    },
-    {
-      "path": "document/phases/phase-14/chess/DANH_SACH_FILE_CAP_NHAT_CHESS_PHASE_14V2_TEST_BOT.txt",
-      "bytes": 1412,
-      "sha256": "217fc1cc9be58ce3147a43b30701c9ca8620548d7aef87ab395ef8352bb26fa5"
     },
     {
       "path": "document/phases/phase-14/chess/DANH_SACH_FILE_CAP_NHAT_CHESS_PHASE_14V3C.txt",
@@ -2455,14 +2425,19 @@
       "sha256": "4d3a74ce60ad1b8d6c74f0aba60cd262724dfabdffc7eeeac44098e687a449ed"
     },
     {
+      "path": "document/phases/phase-14/chess/PHASE_14V3N_CHESS_PERSISTENT_PIECE_LAYER.md",
+      "bytes": 2796,
+      "sha256": "0e681a01bec6c5d3d54bf6fbd18423f58ab6c87275b6486dfcddf12ac2f435df"
+    },
+    {
       "path": "document/phases/phase-14/chess/PHASE_14V3N1_CHESS_PIECE_VISIBILITY_HOTFIX.md",
       "bytes": 1352,
       "sha256": "9451d59b05baeb3360d29b93f514e53783c9554258762c27660c64382c577ff7"
     },
     {
-      "path": "document/phases/phase-14/chess/PHASE_14V3N_CHESS_PERSISTENT_PIECE_LAYER.md",
-      "bytes": 2796,
-      "sha256": "0e681a01bec6c5d3d54bf6fbd18423f58ab6c87275b6486dfcddf12ac2f435df"
+      "path": "document/phases/phase-14/chess/PHASE_14V4_CHESS_RENDERER_V2.md",
+      "bytes": 6637,
+      "sha256": "c3431e72030ff5a924fd4018cada893b3fcf59bd90e43b1911c87898c015fd35"
     },
     {
       "path": "document/phases/phase-14/chess/PHASE_14V4A_CHESS_SERVER_CAPTURE_TYPE_HOTFIX.md",
@@ -2543,11 +2518,6 @@
       "path": "document/phases/phase-14/chess/PHASE_14V4P_CHESS_BOARD_LOCAL_OVERLAY_HOST.md",
       "bytes": 1331,
       "sha256": "fe4cc3d15b7d7bc061fbc8ec5561a6ffa8773c61b91b9f3e266a9096331bb66e"
-    },
-    {
-      "path": "document/phases/phase-14/chess/PHASE_14V4_CHESS_RENDERER_V2.md",
-      "bytes": 6637,
-      "sha256": "c3431e72030ff5a924fd4018cada893b3fcf59bd90e43b1911c87898c015fd35"
     },
     {
       "path": "document/phases/phase-14/history/APPLY_PHASE_14J.txt",
@@ -2680,11 +2650,6 @@
       "sha256": "4df02c7d8a951abd88a966909b518354e912de98baa599ed157f10ed110d6169"
     },
     {
-      "path": "document/phases/phase-14/history/PATCH_README_PHASE_14S.txt",
-      "bytes": 2231,
-      "sha256": "8f43d0ac58bbe53d4464dfb9b22b8def81256d7d89f707ba89489be675f8bf00"
-    },
-    {
       "path": "document/phases/phase-14/history/PATCH_README_PHASE_14S_1.txt",
       "bytes": 1098,
       "sha256": "61d6888c5a1f72db07e5f544890df1b6877688100e2c6046bf2a90d0adb1b2d3"
@@ -2695,14 +2660,19 @@
       "sha256": "fc824e75ec0ed203584a5e903c8b29b1a12524049da93a22fb12ab9cacf4ff7b"
     },
     {
-      "path": "document/phases/phase-14/history/PATCH_README_PHASE_14T.txt",
-      "bytes": 2216,
-      "sha256": "19e8b02f294d11c838f9c1d5a24a538bceb7f4f760ced816cced7a3493622241"
+      "path": "document/phases/phase-14/history/PATCH_README_PHASE_14S.txt",
+      "bytes": 2231,
+      "sha256": "8f43d0ac58bbe53d4464dfb9b22b8def81256d7d89f707ba89489be675f8bf00"
     },
     {
       "path": "document/phases/phase-14/history/PATCH_README_PHASE_14T_0A.txt",
       "bytes": 760,
       "sha256": "3d0db68750bf5ece7b8b4d54d4979532308166d5858a60bf92d64bce4088c488"
+    },
+    {
+      "path": "document/phases/phase-14/history/PATCH_README_PHASE_14T.txt",
+      "bytes": 2216,
+      "sha256": "19e8b02f294d11c838f9c1d5a24a538bceb7f4f760ced816cced7a3493622241"
     },
     {
       "path": "document/phases/phase-14/history/PHASE_14N_INFO.txt",
@@ -2850,6 +2820,11 @@
       "sha256": "f642fb403cbc740dd8c39a6d3e08d9fe343c01bad0182563acafd25e06532854"
     },
     {
+      "path": "document/phases/phase-14/time-capsule/PHASE_14R_4_TIME_CAPSULE_UX_REALTIME_HOTFIX.md",
+      "bytes": 3523,
+      "sha256": "e9beec1296c6e9381b39e0a3b5d35890f17f12cc0eaeee01deda88aa513fb7e6"
+    },
+    {
       "path": "document/phases/phase-14/time-capsule/PHASE_14R_4A_BUILD_IMPORT_HOTFIX.md",
       "bytes": 701,
       "sha256": "57e6d9a30beeecfecb71225c2fe4ca37c74ec1a5042474c9dd7f937dce329c05"
@@ -2858,16 +2833,6 @@
       "path": "document/phases/phase-14/time-capsule/PHASE_14R_4E_TIME_CAPSULE_LIVE_STATE_DUAL_INSTALL.md",
       "bytes": 2600,
       "sha256": "110dd60a89b18316014413551021ca093f757dffb13084fc2999e700693fafe6"
-    },
-    {
-      "path": "document/phases/phase-14/time-capsule/PHASE_14R_4_TIME_CAPSULE_UX_REALTIME_HOTFIX.md",
-      "bytes": 3523,
-      "sha256": "e9beec1296c6e9381b39e0a3b5d35890f17f12cc0eaeee01deda88aa513fb7e6"
-    },
-    {
-      "path": "document/phases/phase-14/time-capsule/PHASE_14R_5A_DEVICE_CHECKLIST.txt",
-      "bytes": 1178,
-      "sha256": "1e64591dde2d7e81fef2e6ed54ccf4b2bb624963b2981f30073e06e7ca790fbd"
     },
     {
       "path": "document/phases/phase-14/time-capsule/PHASE_14R_5_DEVICE_CHECKLIST.txt",
@@ -2885,9 +2850,24 @@
       "sha256": "2ca02a42c99e12e7b3f36bf4ae6b9397123406ebe9152ffbbccb9e6ec0960989"
     },
     {
+      "path": "document/phases/phase-14/time-capsule/PHASE_14R_5A_DEVICE_CHECKLIST.txt",
+      "bytes": 1178,
+      "sha256": "1e64591dde2d7e81fef2e6ed54ccf4b2bb624963b2981f30073e06e7ca790fbd"
+    },
+    {
       "path": "document/phases/phase-14/time-capsule/PHASE_14R_TIME_CAPSULE_FUNCTIONAL_V1.md",
       "bytes": 5537,
       "sha256": "e9ab4ea502c3a9b7a87ad0743a979473dd8caa1b18db0d4b454fcd62a478ea90"
+    },
+    {
+      "path": "document/phases/phase-15/PHASE_15A_BUILD_REPORT.md",
+      "bytes": 4102,
+      "sha256": "f3dfa99e2003ea50ddb41536931e0c472dfa9880a5c13645a36a0081d27baab0"
+    },
+    {
+      "path": "document/phases/phase-15/PHASE_15A_STRUCTURE_BLOOM_SUPPER_CONSISTENCY.md",
+      "bytes": 2344,
+      "sha256": "2621a97ad699684750c5fe76a93eaffb07f9d4d5587a79fd0237afe348ddf4e0"
     },
     {
       "path": "document/phases/phase-15/PHASE_15A1_ANDROID_BUILD_GATE_HOTFIX.md",
@@ -2920,14 +2900,9 @@
       "sha256": "fe66047b61e8c3fa64921b4379a447c311787a314ed828be9406726da46a53c1"
     },
     {
-      "path": "document/phases/phase-15/PHASE_15A_BUILD_REPORT.md",
-      "bytes": 4102,
-      "sha256": "f3dfa99e2003ea50ddb41536931e0c472dfa9880a5c13645a36a0081d27baab0"
-    },
-    {
-      "path": "document/phases/phase-15/PHASE_15A_STRUCTURE_BLOOM_SUPPER_CONSISTENCY.md",
-      "bytes": 2344,
-      "sha256": "2621a97ad699684750c5fe76a93eaffb07f9d4d5587a79fd0237afe348ddf4e0"
+      "path": "document/phases/phase-15/PHASE_15B_APP_WIDE_AUTOMATED_PERFORMANCE.md",
+      "bytes": 6097,
+      "sha256": "282657b7dfef786344ea3b679fd177224ff1be7c0b38bfc4c2a53a3620461b36"
     },
     {
       "path": "document/phases/phase-15/PHASE_15B1_PROGRESS_DRIVER_HOTFIX.md",
@@ -2945,9 +2920,9 @@
       "sha256": "35097a8dabc9a1e6aee68ec040662d6ac5159cd01b352802d7fcd79c9b4af307"
     },
     {
-      "path": "document/phases/phase-15/PHASE_15B_APP_WIDE_AUTOMATED_PERFORMANCE.md",
-      "bytes": 6097,
-      "sha256": "282657b7dfef786344ea3b679fd177224ff1be7c0b38bfc4c2a53a3620461b36"
+      "path": "document/phases/phase-16/PHASE_16A_XIANGQI_VISUAL_FOUNDATION.md",
+      "bytes": 2096,
+      "sha256": "d6f4affe42bb02d7534cc974de404a7239373640f003ee05bf0d1135ce2ef8f7"
     },
     {
       "path": "document/phases/phase-16/PHASE_16A2_BUILD_REPORT.md",
@@ -2960,9 +2935,14 @@
       "sha256": "968d5cb7256e404a5c87ca41a225dde544406576dfae5f4fa27c38ba9049ac90"
     },
     {
-      "path": "document/phases/phase-16/PHASE_16A_XIANGQI_VISUAL_FOUNDATION.md",
-      "bytes": 2096,
-      "sha256": "d6f4affe42bb02d7534cc974de404a7239373640f003ee05bf0d1135ce2ef8f7"
+      "path": "document/phases/phase-16/PHASE_16B_XIANGQI_PLAYABLE_PERF_CHESS_LAYER_HOTFIX.md",
+      "bytes": 2767,
+      "sha256": "69b03264864e80f1a45d2afee0e7506705e5fef0a3d06c29afdb6c797718f051"
+    },
+    {
+      "path": "document/phases/phase-16/PHASE_16B1_CHESS_PERF_XIANGQI_HOTFIX.md",
+      "bytes": 2776,
+      "sha256": "fe290f72af8bd6ee94243988a8a76d8badac2804f49e57cc58c5dc315c82a1e1"
     },
     {
       "path": "document/phases/phase-16/PHASE_16B10_CHESS_DEV_BOT_SERVER_AUTHORITY.md",
@@ -2973,11 +2953,6 @@
       "path": "document/phases/phase-16/PHASE_16B13_SHAREDVALUE_RECONNECT_MOTION.md",
       "bytes": 1938,
       "sha256": "320b336120181f75b3de4d4f9f083ba422a7c4db19a94ee1f88e1d182fb57336"
-    },
-    {
-      "path": "document/phases/phase-16/PHASE_16B1_CHESS_PERF_XIANGQI_HOTFIX.md",
-      "bytes": 2776,
-      "sha256": "fe290f72af8bd6ee94243988a8a76d8badac2804f49e57cc58c5dc315c82a1e1"
     },
     {
       "path": "document/phases/phase-16/PHASE_16B4_INPUT_RUNTIME_RECOVERY.md",
@@ -2995,11 +2970,6 @@
       "sha256": "ebb6f26d56e80c72bdd33859682a4de5dfb0e5f8307552cf89be3f56b3e23cc3"
     },
     {
-      "path": "document/phases/phase-16/PHASE_16B_XIANGQI_PLAYABLE_PERF_CHESS_LAYER_HOTFIX.md",
-      "bytes": 2767,
-      "sha256": "69b03264864e80f1a45d2afee0e7506705e5fef0a3d06c29afdb6c797718f051"
-    },
-    {
       "path": "document/phases/phase-17/PHASE_17_1_TAB_SWITCH_HOTFIX.md",
       "bytes": 5243,
       "sha256": "0159cb24e1047c5b9b070550f6650c03901f958929e4f799e83ed9e1c668c3b7"
@@ -3008,6 +2978,11 @@
       "path": "document/phases/phase-17/PHASE_17_2_PERFORMANCE_RUNNER_RECOVERY.md",
       "bytes": 4022,
       "sha256": "89083b284e35ebfeac1c489d869fe48e41534ef1ebfa808598d72ebc83246ef5"
+    },
+    {
+      "path": "document/phases/phase-17/PHASE_17_5_GUIDED_MANUAL_PERFORMANCE.md",
+      "bytes": 4061,
+      "sha256": "f46f7d5ec4d2da372dbe8f3beec58bd0d5f64a0dfe1a99c09f6429ece9ee697a"
     },
     {
       "path": "document/phases/phase-17/PHASE_17_5A_MANUAL_CONFIRM_PERFORMANCE.md",
@@ -3025,11 +3000,6 @@
       "sha256": "cb1315756eb4b053822fb8f7485e981b2287ce6699b129dc5aa29cc9cff536f3"
     },
     {
-      "path": "document/phases/phase-17/PHASE_17_5_GUIDED_MANUAL_PERFORMANCE.md",
-      "bytes": 4061,
-      "sha256": "f46f7d5ec4d2da372dbe8f3beec58bd0d5f64a0dfe1a99c09f6429ece9ee697a"
-    },
-    {
       "path": "document/phases/phase-22/H22R1_BLOOM_BOT_INVITATION_COUNTDOWN.md",
       "bytes": 4231,
       "sha256": "78a1f7a430b75b23f4b99836dd504f513f919a43df920cc234bc3cbd535041de"
@@ -3040,6 +3010,16 @@
       "sha256": "38031b187ea6f8c1f3151f7a7e87a31447281c4f13524f324d6ba6fde6e53005"
     },
     {
+      "path": "document/R3_TS_STABILIZATION_R2_README_2026-11-09.md",
+      "bytes": 1134,
+      "sha256": "1e839625a043f01b3b8fdf53adf72bd447e6d1fe0e26b3dba351300c3518dbaa"
+    },
+    {
+      "path": "document/README.md",
+      "bytes": 2757,
+      "sha256": "32f88f784e52fde67cc27a0ac98dce95cc7a35f501d154c19f2963ac16577da2"
+    },
+    {
       "path": "document/releases/A3R4_M3R2_AVATAR_REPAIR_2026-10-29.md",
       "bytes": 2948,
       "sha256": "26a0345055c92a119df9386ea3adfee2b32f7bc52463cfc01ac4ae3a837ea4c8"
@@ -3048,6 +3028,26 @@
       "path": "document/releases/A3R4_M3R3_GRAPH_AVATAR_SECURITY_2026-10-29.md",
       "bytes": 3419,
       "sha256": "10f00e178737e386f34f5a06947edeec65d6275ff72bc2ae48f6bfc049fa8170"
+    },
+    {
+      "path": "document/releases/a3r4m3r1/README_BAO_MAT_MOMENT_M3R1.md",
+      "bytes": 3494,
+      "sha256": "b0402ddd0f70070e6665b457cfd76a004ff0083b70f3eca6bd0ba09e09e78da8"
+    },
+    {
+      "path": "document/releases/android-only-split/RELEASE_NOTES.md",
+      "bytes": 1796,
+      "sha256": "a0982d8126c4460a3e4f60d48c27caf08d1c586429a5d6c35021945a02dfcc11"
+    },
+    {
+      "path": "document/releases/android-r10-card-typography/RELEASE_NOTES.md",
+      "bytes": 1291,
+      "sha256": "2315e585d2455142bfddc5fff71bc78dc358e96067f5ef334a9cc5f5428c0d33"
+    },
+    {
+      "path": "document/releases/android-r9-build-gates/RELEASE_NOTES.md",
+      "bytes": 1740,
+      "sha256": "069dc4cdc18f67d5a38bfbf1c4d0f6e77371201ddf7111eb0af5bfd8d0ba2819"
     },
     {
       "path": "document/releases/APPEARANCE3_CORE_INTEGRATION_TRIAL_2026-11-03.md",
@@ -3065,14 +3065,34 @@
       "sha256": "8cad6222a3f6ac8abc092a22e140821d93f228ff9b5b6e7bf39f470c01e257be"
     },
     {
+      "path": "document/releases/appearance3/READING_VEIL_2026-11-04.md",
+      "bytes": 2461,
+      "sha256": "770406235bfa65d38ee0c63de12d8aab049e8ec13c9b848963d47f91406fe5c8"
+    },
+    {
+      "path": "document/releases/blaze/R3R13_BLAZE_CLOUD_READY.md",
+      "bytes": 4647,
+      "sha256": "a8b907d99f9d5350c53841a68bc2b1384a80d7c2efc2172294f0560dc5cdd81f"
+    },
+    {
+      "path": "document/releases/copy-over/COPY_OVER_README.txt",
+      "bytes": 5267,
+      "sha256": "c46937bb77a00777d532f9bd36355578effa02db12da3302d04f26a64be6be38"
+    },
+    {
+      "path": "document/releases/copy-over/P2_20_COPY_OVER_README.txt",
+      "bytes": 1242,
+      "sha256": "ba06eae51a19eb7d52f5460111d47faa308bda941d17e6b42492fbc8cd9c4d3d"
+    },
+    {
+      "path": "document/releases/copy-over/P2_28_R2_COPY_OVER_README.txt",
+      "bytes": 834,
+      "sha256": "bc9147f72bee6ccc6c28185349dc0251b313e70f034c0e8d627a0cfe3b6618f0"
+    },
+    {
       "path": "document/releases/FAMILY_BLOOM_M3R4R8R1_FIREBASE_SESSION_GATE_2026-10-30.md",
       "bytes": 3333,
       "sha256": "347de424c9a2d2e69ddab419a0e457217ed52c2426d269ebf081c652bae93265"
-    },
-    {
-      "path": "document/releases/FAMILY_BLOOM_R3R3D7R2R3_APPEARANCE_ARCHITECTURE_2026-11-02.md",
-      "bytes": 3713,
-      "sha256": "ecddd52e7e046f52a0966542c99e0ae10b2bb57e5262cf3f049efb4b0013f9ba"
     },
     {
       "path": "document/releases/Family_Bloom_R3R14R3R8_A2_SERVER_STATUS_RELEASE_REPORT_2026-10-28.md",
@@ -3083,6 +3103,121 @@
       "path": "document/releases/Family_Bloom_R3R14R3R8_A3_RENDER_URL_CONFIG_2026-10-28.md",
       "bytes": 893,
       "sha256": "b5aff029e8568094e3d2365ab64002c67d7456c29616174fde1d5dfe445d40e7"
+    },
+    {
+      "path": "document/releases/FAMILY_BLOOM_R3R3D7R2R3_APPEARANCE_ARCHITECTURE_2026-11-02.md",
+      "bytes": 3713,
+      "sha256": "ecddd52e7e046f52a0966542c99e0ae10b2bb57e5262cf3f049efb4b0013f9ba"
+    },
+    {
+      "path": "document/releases/fb-node-3d-r3-20261104/patch-manifest.json",
+      "bytes": 2026,
+      "sha256": "25903c1f5515bc926dc41f68917e1b5fab836917fcc361f760c56c59bf8d253c"
+    },
+    {
+      "path": "document/releases/fb-node-3d-r3-20261104/RELEASE_NOTES.txt",
+      "bytes": 1651,
+      "sha256": "5cffdc2de7b08fb39d91ab9c0c44e6e37d59eca3d19fafe3a3a40aca79a35c86"
+    },
+    {
+      "path": "document/releases/fb-node-3d-r4-20261104/patch-manifest.json",
+      "bytes": 2242,
+      "sha256": "8eff584a9ac3baa39d970fc74a2364baa6906b86f2414ca70930753e98d593dc"
+    },
+    {
+      "path": "document/releases/fb-node-3d-r4-20261104/RELEASE_NOTES.txt",
+      "bytes": 2251,
+      "sha256": "3ec98baaa4da4d3197c460151c69cbb67efd422dc3f8d39316fb5ea26c1b70e9"
+    },
+    {
+      "path": "document/releases/fb-node-3d-r5-20261104/patch-manifest.json",
+      "bytes": 1355,
+      "sha256": "f5ac1023743afa2f5330d93463df37e8b8f2b9d1d1fac9a1d889762590ea429d"
+    },
+    {
+      "path": "document/releases/fb-node-3d-r5-20261104/RELEASE_NOTES.txt",
+      "bytes": 1212,
+      "sha256": "29d5fae571da62f0d491dc003e82f874e7c43231d0b71a59dffa93c25cef86e0"
+    },
+    {
+      "path": "document/releases/fb-node-r2-20261104/patch-manifest.json",
+      "bytes": 585,
+      "sha256": "f63f4c591847769a65eea48410c0a24eb32a08972f23f3d74e88504372bf45c5"
+    },
+    {
+      "path": "document/releases/fb-node-r2-20261104/RELEASE_NOTES.txt",
+      "bytes": 967,
+      "sha256": "a92b43dd281b850a7401578c68ad4e8af5a50c0cefaf080db6cb78c3830bef60"
+    },
+    {
+      "path": "document/releases/fb-node-r6-20261104/asset-cleanup.json",
+      "bytes": 2570,
+      "sha256": "9b0b4c7996e5bf9da5e5e07154b6afe0d07e5dfb1e728b75f49b55220af6af25"
+    },
+    {
+      "path": "document/releases/fb-node-r6-20261104/patch-manifest.json",
+      "bytes": 8485,
+      "sha256": "7067ec72a1023d4a3e9623bd8798c12c694ffe255ac2832d20f8f18ec17402c0"
+    },
+    {
+      "path": "document/releases/fb-node-r6-20261104/RELEASE_NOTES.txt",
+      "bytes": 1125,
+      "sha256": "050ae298f1f0ed4d1bda30eb5f48b40b41cd41bbc274ebfd85602a5766095bb0"
+    },
+    {
+      "path": "document/releases/fb-node-r7-20261105/patch-manifest.json",
+      "bytes": 840,
+      "sha256": "76e9c3e3ae9981854cea653bde77da143118f6df0f3eb0e67bde8c5d62250c6d"
+    },
+    {
+      "path": "document/releases/fb-node-r7-20261105/RELEASE_NOTES.txt",
+      "bytes": 1517,
+      "sha256": "343ecdded3d43c20d065be665fab35832a2c5adafc604ecf3282653ba9f43b04"
+    },
+    {
+      "path": "document/releases/fb-r11-motion-manifest.json",
+      "bytes": 2404,
+      "sha256": "6a8f1b7e0a6c339d933e1d3714c179fc92e05414358f1217c733dc67b8c65bfd"
+    },
+    {
+      "path": "document/releases/fb-r11r3-motion-manifest.json",
+      "bytes": 4193,
+      "sha256": "57f57cc50fac42663915e1e25954f391ea1d73d79c09909c867c93325d4d6706"
+    },
+    {
+      "path": "document/releases/fb-r11r4-motion-manifest.json",
+      "bytes": 4413,
+      "sha256": "2f9485e9f659ab36acc876a5b2f37e5a179b4416397a98ea96a1eb43159b25ed"
+    },
+    {
+      "path": "document/releases/fb0110-20261104/patch-manifest.json",
+      "bytes": 5078,
+      "sha256": "608d7707b0b52d045d4c4d8007503d0f0b766aef060ccc14b3be7b41541f9594"
+    },
+    {
+      "path": "document/releases/fb0110-20261104/RELEASE_NOTES.txt",
+      "bytes": 3516,
+      "sha256": "478c0b2ff90b9fee7655be9cda22bcac7cf6b486c265d28937a62dc097acd60c"
+    },
+    {
+      "path": "document/releases/fb1215-node-note-20261104/NOTIFICATION_AUDIT.md",
+      "bytes": 3600,
+      "sha256": "4e43d6477e4b2e610d493e014a7aabdf7fde0f1ded601ddcfe6d3d270b4e12aa"
+    },
+    {
+      "path": "document/releases/fb1215-node-note-20261104/patch-manifest.json",
+      "bytes": 8901,
+      "sha256": "435e82eeb179311eac67f967be1d92c6d41e1f0f788321f871af1fb3d4f134c2"
+    },
+    {
+      "path": "document/releases/fb1215-node-note-20261104/RELEASE_NOTES.txt",
+      "bytes": 1798,
+      "sha256": "cdc8ed4216e7f7b172d7e62ff45e161e04055027a41ec5077f1e806af100aa93"
+    },
+    {
+      "path": "document/releases/fb1215-node-note-20261104/VALIDATION_REPORT.txt",
+      "bytes": 2520,
+      "sha256": "0baaeb7e9c43c5a932498f29f3c7d2018b74fe7d72141e57f289ae29da463b28"
     },
     {
       "path": "document/releases/H21R4_CHESS_READY_AND_BUILD_SHARE_AUDIT_2026-10-19.md",
@@ -3098,6 +3233,11 @@
       "path": "document/releases/H21R6_RENDER_TS2322_SERVER_BUILD_GATE_FIX_2026-10-19.md",
       "bytes": 3828,
       "sha256": "5e2e7f050749552e12e04991c49386c750a6db0551cff98a97f2fd095553163c"
+    },
+    {
+      "path": "document/releases/H22_XIANGQI_PARITY_2026-10-19.md",
+      "bytes": 5742,
+      "sha256": "46633b9d8ce83a44ac78113b4d116453fb7729d70553cc722f3645c3340a88b3"
     },
     {
       "path": "document/releases/H22R3_WINDOWS_BUILD_PREFLIGHT_FIX_2026-10-19.md",
@@ -3155,9 +3295,14 @@
       "sha256": "97e3736a23e56ea1e5b0b7dce8f3c0cf60650549d08058be64b676938c260906"
     },
     {
-      "path": "document/releases/H22_XIANGQI_PARITY_2026-10-19.md",
-      "bytes": 5742,
-      "sha256": "46633b9d8ce83a44ac78113b4d116453fb7729d70553cc722f3645c3340a88b3"
+      "path": "document/releases/H23_FAMILY_GAME_ARENAS_2026-10-20.md",
+      "bytes": 1697,
+      "sha256": "151a9ef015aa2b161a97a44dc79a799b01d99a13561a9de711e1ed3ad9aa4241"
+    },
+    {
+      "path": "document/releases/H23_RESTORED_CHESS_PIECES_MANIFEST.json",
+      "bytes": 1609,
+      "sha256": "deeaf7300c95892f5b3e4db7d6c43384f27d2bcff44363e496d38bb6bd0283c4"
     },
     {
       "path": "document/releases/H23R1_EXPO_ROUTER_UNIQUE_FIX_2026-10-20.md",
@@ -3175,16 +3320,6 @@
       "sha256": "c91bc61a058032a4126b2ddcb091c91333b4eeff2dd9cecfb22f644b92148d38"
     },
     {
-      "path": "document/releases/H23_FAMILY_GAME_ARENAS_2026-10-20.md",
-      "bytes": 1697,
-      "sha256": "151a9ef015aa2b161a97a44dc79a799b01d99a13561a9de711e1ed3ad9aa4241"
-    },
-    {
-      "path": "document/releases/H23_RESTORED_CHESS_PIECES_MANIFEST.json",
-      "bytes": 1609,
-      "sha256": "deeaf7300c95892f5b3e4db7d6c43384f27d2bcff44363e496d38bb6bd0283c4"
-    },
-    {
       "path": "document/releases/H25/FAMILY_BLOOM_H25_CHECKLIST_2026-10-21.md",
       "bytes": 6166,
       "sha256": "ac782282e6eb5dc5213ea3b9e70c31a90b565f1dd772e6529962c407fabd6210"
@@ -3198,6 +3333,11 @@
       "path": "document/releases/H25/H25R1_FULL_ARCHIVE_RECOVERY_2026-10-21.md",
       "bytes": 1867,
       "sha256": "a90b527e903e3c9b2933fd1790b4418d9579ec713987a414f815f20c09f4aa3a"
+    },
+    {
+      "path": "document/releases/H25/H25R2_DELTA_SYNC_BLACK_TURN_NATIVE_REPORT_2026-10-21.md",
+      "bytes": 3978,
+      "sha256": "c3a1dc7a8b1b3ef2dda66ce1d577e28307a07290108cdb358702f939a1f101cf"
     },
     {
       "path": "document/releases/H25/H25R2R7/BAO_CAO_H25R2R7_SUPER_BLOOM_UI_2026-10-23.md",
@@ -3215,9 +3355,9 @@
       "sha256": "eb895ac5f69af2af578f5a791a623751aee85be4ed497450182f2127d0f75621"
     },
     {
-      "path": "document/releases/H25/H25R2_DELTA_SYNC_BLACK_TURN_NATIVE_REPORT_2026-10-21.md",
-      "bytes": 3978,
-      "sha256": "c3a1dc7a8b1b3ef2dda66ce1d577e28307a07290108cdb358702f939a1f101cf"
+      "path": "document/releases/H25R2R7R2R3_VISUAL_FORMULA_SLOTS_2026-10-23.md",
+      "bytes": 5011,
+      "sha256": "9bdefa445d5cb5c2f106b9e8a68aeca8b268321c8933e9e3ae7e8192d1170cc6"
     },
     {
       "path": "document/releases/H25R2R7R2R3R2_BUILD_SHARE_FIREBASE_CONFIG_ROUTING_2026-10-23.md",
@@ -3230,14 +3370,114 @@
       "sha256": "ef35337514fa883a55bca6628ea4d35a989bcd49e731be4c9c35245723518ae2"
     },
     {
-      "path": "document/releases/H25R2R7R2R3_VISUAL_FORMULA_SLOTS_2026-10-23.md",
-      "bytes": 5011,
-      "sha256": "9bdefa445d5cb5c2f106b9e8a68aeca8b268321c8933e9e3ae7e8192d1170cc6"
+      "path": "document/releases/m3r4-avatar/README_AVATAR_M3R4_VI.md",
+      "bytes": 4510,
+      "sha256": "5f571aa12ecefa2445d94830da8b1dc9d4c5a2e4f166f415243b58b4f2e31709"
+    },
+    {
+      "path": "document/releases/m3r4r3-avatar-toast/README_M3R4R3_VI.md",
+      "bytes": 4970,
+      "sha256": "79867bd71578e393d79801dd3960e610448cb80e89ee96b6c50986fe1d38e7ff"
+    },
+    {
+      "path": "document/releases/m3r4r3-avatar-toast/VERIFICATION_LOG.txt",
+      "bytes": 4921,
+      "sha256": "021c889195290d4e7b8a63b5c80fb1e4307494f87841c3d930f1f973df1d0073"
     },
     {
       "path": "document/releases/M3R4R4_FAMILY_CV_AVATAR_SQUARE_ANDROID.md",
       "bytes": 3353,
       "sha256": "60633aac81f3bd662c0e191a73e08fd0bcaca6516618182ba16386e10f1cc1ef"
+    },
+    {
+      "path": "document/releases/m3r4r5/known-source-lineages.json",
+      "bytes": 138644,
+      "sha256": "d14fa7df9d25b560c4e424d0d5ab2fca3956f520028f16432a148b3a165ead8d"
+    },
+    {
+      "path": "document/releases/m3r4r5/R3_TO_R5_DIRECT_VALIDATION.txt",
+      "bytes": 1865,
+      "sha256": "e4daac4d1a43c728dbcb6fe55ea55535f51a009ecc266016bc3ba5e3d8514653"
+    },
+    {
+      "path": "document/releases/m3r4r5/R3R3D7R2R3R3_APPEARANCE_METRO_QUIET_2026-11-03.md",
+      "bytes": 2837,
+      "sha256": "2102e4d80332210b3ae2cddd9ac100c72d04b3c5a1c471b55cda21173449df15"
+    },
+    {
+      "path": "document/releases/m3r4r5/R3R3D7R2R3R3R1_LOGIN_CRASH_P0_2026-11-03.md",
+      "bytes": 3047,
+      "sha256": "989e881ffbab4866e48f8eaa5874d08bafa155a3926949fa00e4c27162fe6ac5"
+    },
+    {
+      "path": "document/releases/m3r4r5/R3R3D7R2R3R3R1_VERIFICATION_2026-11-03.txt",
+      "bytes": 1594,
+      "sha256": "8966e302e5e9a704eb71698341ef5a08a7f58b29513c5acb75d9428fa739e275"
+    },
+    {
+      "path": "document/releases/m3r4r5/R5_VERIFICATION.txt",
+      "bytes": 3839,
+      "sha256": "906a35fe18a2671067b9c31d324ad37597982c21d24eac968aa2fdeb422ad486"
+    },
+    {
+      "path": "document/releases/m3r4r5/README_M3R4R5_SAFE_FUNCTIONAL_REPAIR.md",
+      "bytes": 5695,
+      "sha256": "81ef4c83f30c9ca0805356c97ed7ad1d0464c785036fb832fe265baa5954a57c"
+    },
+    {
+      "path": "document/releases/m3r4r5/README_R3_TO_R5_DIRECT_UPDATE.md",
+      "bytes": 1025,
+      "sha256": "8580d9423c3693b49a8618bc6a1162369e3faa5bd4a1ab95178bcdfcaa9f39fe"
+    },
+    {
+      "path": "document/releases/m3r4r6/VERIFICATION.txt",
+      "bytes": 2218,
+      "sha256": "ee60c574fdb3c29634801dd56d6fdbe321fc22486949fa1e2c82289d0d9ca3f8"
+    },
+    {
+      "path": "document/releases/m3r4r6r1/P237_GATE_REPAIR_README_VI.txt",
+      "bytes": 1586,
+      "sha256": "c1c999bc701677af13d894f25871b112147994b6733bcc37da867ea354a1f1e5"
+    },
+    {
+      "path": "document/releases/m3r4r7/approved-family-cv-mockup.png",
+      "bytes": 1618263,
+      "sha256": "32ce2fc06d4cddd69db8bd04f347f44257879738feaf8c3e09d5037c866e169c"
+    },
+    {
+      "path": "document/releases/m3r4r7/README.md",
+      "bytes": 3843,
+      "sha256": "e91f748be8e5fa37736b3fc358b304d867bc3c60d2cd11d0fcdd0f8bb5ee7090"
+    },
+    {
+      "path": "document/releases/m3r4r7/verification.txt",
+      "bytes": 2320,
+      "sha256": "d2673c0c1b1b32af101b4894bd5d3f3d2b9d301205b7c9038954a685eca7a3e3"
+    },
+    {
+      "path": "document/releases/m3r4r8/README_P0_BOOTSTRAP_FIX_2026-10-30.md",
+      "bytes": 3633,
+      "sha256": "68fde5a86ef9b7e7c696c263f94e51479895e404878072a076727243323d2a7e"
+    },
+    {
+      "path": "document/releases/moments/FAMILY_BLOOM_R3R14R3_MOMENT_CANCEL_10_MEDIA.md",
+      "bytes": 6149,
+      "sha256": "a71939bb37b6f7c315efaacf6ad5097d5b5aa00e88216a81830ec73f3ac113ae"
+    },
+    {
+      "path": "document/releases/moments/R3R14R3_SOURCE_DIFF_REPORT.json",
+      "bytes": 953,
+      "sha256": "6e21a7f99c33fb9d60bcf8614f913e675d7d42ee09f082bcf983799246d00274"
+    },
+    {
+      "path": "document/releases/moments/R3R14R3_SOURCE_SHA256_MANIFEST.txt",
+      "bytes": 176234,
+      "sha256": "0cd77e203e47edf488fb158b8811f3c3dab1628a3b3d11ef9eed70ad26a2aee0"
+    },
+    {
+      "path": "document/releases/moments/R3R14R3R2_FIX_WELCOME_GATE_DEV_MENU_2026-10-27.md",
+      "bytes": 2299,
+      "sha256": "2e6a5203679229e2da0660d735857ee29e5b4e1b7e25bfd321f19ecf02f59918"
     },
     {
       "path": "document/releases/P2_21_COPY_OVER_README.txt",
@@ -3288,6 +3528,236 @@
       "path": "document/releases/P2_28_R2_BUILD_FIX_REPORT.md",
       "bytes": 1558,
       "sha256": "0434ae2d98623051738ec541fdd0fa1d7c79d4aaadc80a286a100be801b77dc9"
+    },
+    {
+      "path": "document/releases/p2/P2_37R2C_H4_ROOT_NAVIGATION_LAYOUT_AND_ANDROID_SCRIPT_GOVERNANCE.md",
+      "bytes": 1443,
+      "sha256": "7a5c06808e63abcbe8a3b1f957e361f7653c42366c5ecab7989a5b45dc3775ce"
+    },
+    {
+      "path": "document/releases/performance/p1/PHASE_P1_1_NATIVE_FEEL_TAB_SURFACE_BUILD_REPORT.md",
+      "bytes": 2738,
+      "sha256": "f26d8b6586bc62de158e120e8ba414386785308295062762ca1bf29a470b5c0c"
+    },
+    {
+      "path": "document/releases/performance/p1/PHASE_P1_2_OPAQUE_SURFACE_HANDOFF_BUILD_REPORT.md",
+      "bytes": 3153,
+      "sha256": "463f3c13fb18d9df9e03fa06ab30bd41600e5b0b49536272cecf792a227fb27c"
+    },
+    {
+      "path": "document/releases/performance/p1/PHASE_P1_ANDROID_PERFORMANCE_FOUNDATION_BUILD_REPORT.md",
+      "bytes": 2636,
+      "sha256": "995311f7939c71a9a7cf8fecb85cc61ed1f99ed92d43e5658ef4689c05bca5b9"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_1_CODE_AUDIT_FIX_BUILD_REPORT.md",
+      "bytes": 5250,
+      "sha256": "53a8e00a377ed06ccee5c4e31d18ca89e650a3166578e41b8815fdbe3d1656a1"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_10_BRANCH_CAMERA_CHESS_ACTION_AUDIO_XIANGQI_ICON_BUILD_REPORT.md",
+      "bytes": 7396,
+      "sha256": "9175ae71405389abde6f80e54d8d6956aaf7a20410cdbea8d41a2d70b786a1cf"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_11_1_BLOOM_SCENE_HYDRATION_FAMILY_GRAPH_BUILD_REPORT.md",
+      "bytes": 5112,
+      "sha256": "c59104e78f70bf3d5109df552d5c2551ed3414f05e7b0224c3279d76b99ce249"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_11_2_BSH_FOCUS_RUNTIME_PRESENTATION_BUILD_REPORT.md",
+      "bytes": 5210,
+      "sha256": "a5645ea7720ea731a197181afa1594a443b628e8125c8303da23e090dcec0457"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_11_3_BSH_CANCEL_FIRST_FOCUS_BUILD_REPORT.md",
+      "bytes": 5384,
+      "sha256": "e658c90fa2ac7e539f63038f607a31a764b17c2c1ae81bc30c65f7fed72fcfde"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_11_4_BSH_RETAINED_CHUNKS_INTERRUPTIBLE_FOCUS_BUILD_REPORT.md",
+      "bytes": 7207,
+      "sha256": "0cbc50aa0ed69ce8b65c5d8e05c62c58722bef753dca97daf1e166d0d8aa76ec"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_11_FAMILY_GRAPH_TOPOLOGY_RETAINED_CAMERA_BUILD_REPORT.md",
+      "bytes": 6809,
+      "sha256": "be69b2bc9cef2c516f892c9856a331728f7e8ab1e32fc95dc4e5995e51b33142"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_1_NATIVE_MODAL_FOCUS_HANDOFF_BUILD_REPORT.md",
+      "bytes": 3208,
+      "sha256": "9ec6ecbbbe15d82a49de2510c5f8db65148d7e4241e354c71dc4826b7389fade"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_2_BLOOM_SURFACE_STACK_DIRECT_FOCUS_BUILD_REPORT.md",
+      "bytes": 3635,
+      "sha256": "ea9f2bdb0a681c428653bc16953d711cd144633bd8b7bdf6a6902868e38538dd"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_3_FOCUS_NATIVE_MODAL_RECOVERY_BUILD_REPORT.md",
+      "bytes": 3700,
+      "sha256": "d8f2a43a7f27322efb5adf5f4e2dfa9f4f8c3fbf2e53e582536204907ced62f1"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_4_BUILD_INTEGRITY_CHESS_AUDIO_RECOVERY_BUILD_REPORT.md",
+      "bytes": 6287,
+      "sha256": "f5be75605ee1ec350d2b64db4785029f49e2e09895d5174ccd70025041a83f3b"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_5_REMOTE_STANDALONE_APK_SHARE_BUILD_REPORT.md",
+      "bytes": 1288,
+      "sha256": "57fc942e206c43e5bcf903ac4f0e40a1228bf71c2371faa58d7ae1902bae2f39"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_6_BUILD_DEPENDENCY_CONTRACT_FIX_BUILD_REPORT.md",
+      "bytes": 2192,
+      "sha256": "575a711d5cffd4873a815a2abe216f0f2e892be406d4cf710dff279ac012087f"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_7_EXPO_ASSET_PEER_DEPENDENCY_RECOVERY_BUILD_REPORT.md",
+      "bytes": 902,
+      "sha256": "2d83aeb29e4f60f8f44126d2a1ad1f08f194f628438882d275bf0295a2c9e4e4"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_8_WINDOWS_EXPO_DOCTOR_NODE_CLI_LAUNCH_BUILD_REPORT.md",
+      "bytes": 2141,
+      "sha256": "63d127d656983a8095b8f6c14f3bf946d3ff740049d9215ca12d60ab779e4530"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_12_BSH_PERSISTENT_SURFACES_RETAINED_GRAPH_BUILD_REPORT.md",
+      "bytes": 7141,
+      "sha256": "50b9e64e8f0947af8f22476eb2feb115d84e4fcd9709f1839cc99593fdfb5316"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_2_PROVIDER_BOUNDARY_ROUTE_SAFETY_BUILD_REPORT.md",
+      "bytes": 5541,
+      "sha256": "2a51c212374bbddb9addb12b757cef493ddf2b7d8d8e1ed116bb69e429b9b22a"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_3_ZERO_WORK_TAB_PRESS_BUILD_REPORT.md",
+      "bytes": 5618,
+      "sha256": "6b520d260082201ceac797f3fad50921fbc1ce4194ff3a03a21fd562bffd079f"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_31_CHANGED_FILES.txt",
+      "bytes": 2351,
+      "sha256": "28ac356e175764bd8a359e7cdd5bd8847cff2caf88880f46afa1081f31c2d61e"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_31_ROUTE_OWNED_GAME_ACTIVE_MINI_BUILD_REPORT.md",
+      "bytes": 6972,
+      "sha256": "f0f923e32c02ae90598526cf40da7d7504c8c466f9cb255103e97f55dcfa3948"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_34_CHANGED_FILES.txt",
+      "bytes": 1012,
+      "sha256": "93fac49603f87380a3923dd9627345c5b2c0de8275350c5bc6f204e859d946d3"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_34_SESSION_PRESENTATION_BRIDGE_STACKED_VIEWS_BUILD_REPORT.md",
+      "bytes": 2989,
+      "sha256": "751cb1b97b65d40f1e42afc0fd772884ae7eb80f06a7a39d3073ce2fd7b278ea"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_35_ALREADY_IN_GAME_RECOVERY_SURFACE_BUILD_REPORT.md",
+      "bytes": 6583,
+      "sha256": "edff75e1275016318399022b8618455262dd1194987eba706f5f66bfb28ddfc1"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_35_CHANGED_FILES.txt",
+      "bytes": 1333,
+      "sha256": "2a99d9fae6ceae9273a24c595149b2b83c2a72b895e92f45acddc6731d9a81b8"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_36_ANDROID_NATIVE_PRESENTATION_PLANE_BUILD_REPORT.md",
+      "bytes": 6760,
+      "sha256": "262df941817c490cc268ae6e96243254e8c7b3d49ebece2c737d75245c9e951f"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_36_CHANGED_FILES.txt",
+      "bytes": 1601,
+      "sha256": "63a2b6e4611c4501f1b78239246ccc678ce2a89218f7a552e90b2a339594c6be"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37_AUTHENTICATED_NATIVE_SIBLING_PRESENTATION_BUILD_REPORT.md",
+      "bytes": 6618,
+      "sha256": "3aa457d26ed6a5274f17ac064535104c9d547ae7b4385f97f28ee190c48c038b"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37_CHANGED_FILES.txt",
+      "bytes": 1389,
+      "sha256": "82a0d76522009ad3f86fc99f7f9b7a604068a7f7a05e97a5f65b8252e24cdda3"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37R1_CHANGED_FILES.txt",
+      "bytes": 1230,
+      "sha256": "fe6ea3a29d87f89ec615ff028586b96d30460eaea0ab8be770f304e089230be7"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37R1_NATIVE_BINARY_PROOF_BUILD_REPORT.md",
+      "bytes": 5719,
+      "sha256": "f47e5be817ca56724c13cd8ed3cbc43ed6ca2e2c0583307abf92e789eafdccfd"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37R2_CHANGED_FILES.txt",
+      "bytes": 1293,
+      "sha256": "ca8b277d3d4d318e91109ec5b06b9f14c0ddb8e71034cc89ca57d7d82e4ad330"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37R2_FULL_COPY_IMPORT_NATIVE_INTEGRITY.md",
+      "bytes": 5161,
+      "sha256": "6f7b7c26e370da2cb541677db46e48449a4fa46057d58394315f53d7879acc51"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37R2C_BINARY_IDENTITY_LOCK_BUILD_REPORT.md",
+      "bytes": 1754,
+      "sha256": "8a3da7e72985d666561ef5441a90c2b081c98aa1b8e8418cd1a6caad04b10435"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37R2C_CHANGED_FILES.txt",
+      "bytes": 1530,
+      "sha256": "eef24b2bc23a7e8d7634b852d6481f585d33330d287943e19f0fe3ed80954cc2"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_37R2C_DEVELOPMENT_CLIENT_BINARY_PROOF.md",
+      "bytes": 3342,
+      "sha256": "68ceb2028ed940cc1a07d9d9b35868865c13c40ff8b6c7cbf2407591152234ca"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_4_FROZEN_TAB_SURFACES_HARD_RENDER_ISOLATION_BUILD_REPORT.md",
+      "bytes": 7793,
+      "sha256": "d8b30418643f0da556fe43eb04547e9b0495ea1b50653f60723f799507e271c0"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_5_VISUAL_READY_NO_RELOAD_BUILD_REPORT.md",
+      "bytes": 5257,
+      "sha256": "788f28cb600a75d9b977685f09a13b0e03080d5f4f008d9d2ae53f169d8e563c"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_6_INTERACTION_DETAIL_SCROLL_POLISH_BUILD_REPORT.md",
+      "bytes": 4071,
+      "sha256": "297f68a48ac551d39b08237fb5f6799154da4c599ef13a44ef10c4b8a8082397"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_7_HARD_ISOLATED_TABBAR_BRANCH_VISUAL_READY_BUILD_REPORT.md",
+      "bytes": 7467,
+      "sha256": "c7057192b08137097766f3a9eb9c18b688e329955fdb40726c45497a7236d66f"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_8_MOMENTS_BRANCH_CHESS_AUDIO_TABBAR_STABILIZATION_BUILD_REPORT.md",
+      "bytes": 10264,
+      "sha256": "b3924ba8f0c8ffda8bfc96a553ccab9ad0a9b6979851d777d24533df1c23fb33"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_9_SOURCE_STRUCTURE_DOCUMENT_GOVERNANCE_BUILD_REPORT.md",
+      "bytes": 6763,
+      "sha256": "f7be3cd16a06ffa4f8c778e21d87dbb262e57f7f03b211556bd87aec72afe876"
+    },
+    {
+      "path": "document/releases/performance/p2/PHASE_P2_TEN_BOTTLENECK_ARCHITECTURE_REFACTOR_BUILD_REPORT.md",
+      "bytes": 15255,
+      "sha256": "0d8160f7a2fd936e279826a0c2c23b02a181a5664665f70849151d70fe8f092e"
     },
     {
       "path": "document/releases/PHASE_P2_21_BUILD_REPORT.md",
@@ -3380,6 +3850,46 @@
       "sha256": "8272d35ed5c7182e7f78b1054a35be40f7d5d796b2ecd98164363646325f305b"
     },
     {
+      "path": "document/releases/phase-17/native/PHASE_17_9A14_BUILD_REPORT.md",
+      "bytes": 6397,
+      "sha256": "a8c005595378bf98799f0cae2fc68b762053a8da7640ffa8b74b3649e03541c7"
+    },
+    {
+      "path": "document/releases/phase-17/native/PHASE_17_9A14R1_BUILD_REPORT.md",
+      "bytes": 1040,
+      "sha256": "1d056137fc070eaeb259431e2e193859c67996949fd29f066d705cb05a76d191"
+    },
+    {
+      "path": "document/releases/phase-17/native/PHASE_17_9A15_BUILD_REPORT.md",
+      "bytes": 6614,
+      "sha256": "3f1c6d885bdb364bc947d556d094cdbb14fa1068c2595dbea97198f420e7302c"
+    },
+    {
+      "path": "document/releases/phase-17/native/PHASE_17_9A16_BUILD_REPORT.md",
+      "bytes": 6201,
+      "sha256": "a8080f1a186a8cf8411541400382f569e491e12a3acf8fdc317dda42bf09f5c1"
+    },
+    {
+      "path": "document/releases/phase-17/native/PHASE_17_9A17_BUILD_REPORT.md",
+      "bytes": 4532,
+      "sha256": "6d0fbf265762c8dbf95e6d9da1c35a07fff1f4772f289a5af8aff3655f979726"
+    },
+    {
+      "path": "document/releases/planner/R3R14R3R4_EVENT_TABS_EMPTY_STATES.md",
+      "bytes": 2146,
+      "sha256": "dbf3dcd22c068697aeb7aaa757be08577f87e6967f7ef232773bf9551c232564"
+    },
+    {
+      "path": "document/releases/planner/R3R14R3R4_KET_QUA_KIEM_TRA.md",
+      "bytes": 2808,
+      "sha256": "9d41cad0c6e1ebc42c8d0b5687f8eae1d285e64bc2a10fa7ebebbfdad61e6c15"
+    },
+    {
+      "path": "document/releases/R11_MOTION_TEST_PLAN.md",
+      "bytes": 2517,
+      "sha256": "3b2935251951fd78320200c8b17e50b7db85a90bceb198e12711e293ef1d28c5"
+    },
+    {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
       "bytes": 3166,
       "sha256": "6437089097f2d1e67a173b28c93d0062a99616c48f875cd2940414661f928127"
@@ -3393,6 +3903,16 @@
       "path": "document/releases/R11R3_MOTION_RECOVERY_GUIDE_VI.txt",
       "bytes": 1234,
       "sha256": "f40c3dab639a5fc2e6fb2368fac167e1862e0e063ad2cb6dfd6c726ae4d1d541"
+    },
+    {
+      "path": "document/releases/R11R4_AUTH_WELCOME_TABS_GUIDE_VI.txt",
+      "bytes": 2095,
+      "sha256": "1a0e6fee7a0925f65ac20ecaf8daf7a7f4268edc9f9086c15630ff246121a8a4"
+    },
+    {
+      "path": "document/releases/R11R4R2_RELEASE_NOTES.txt",
+      "bytes": 749,
+      "sha256": "147cdef95af00500e59e342afc95300ea60b3c05d16ceb19f9d2702f66996a30"
     },
     {
       "path": "document/releases/R11R4R2R1_ROOT_CLEANUP_NOTES.txt",
@@ -3425,24 +3945,54 @@
       "sha256": "11237f6394bb3a04f6a08b94377bec692e066e1138ad24fe516b58ab096c5a46"
     },
     {
-      "path": "document/releases/R11R4R2_RELEASE_NOTES.txt",
-      "bytes": 749,
-      "sha256": "147cdef95af00500e59e342afc95300ea60b3c05d16ceb19f9d2702f66996a30"
-    },
-    {
-      "path": "document/releases/R11R4_AUTH_WELCOME_TABS_GUIDE_VI.txt",
-      "bytes": 2095,
-      "sha256": "1a0e6fee7a0925f65ac20ecaf8daf7a7f4268edc9f9086c15630ff246121a8a4"
-    },
-    {
-      "path": "document/releases/R11_MOTION_TEST_PLAN.md",
-      "bytes": 2517,
-      "sha256": "3b2935251951fd78320200c8b17e50b7db85a90bceb198e12711e293ef1d28c5"
-    },
-    {
       "path": "document/releases/R16R11R10_GOOGLE_METRO_FIX.md",
       "bytes": 1414,
       "sha256": "432796c5d1dd512819da0c26f0859a751e6626cafb16918f188aa29f6f34134e"
+    },
+    {
+      "path": "document/releases/r3r14/approved-letter-paragraphs.snapshot.json",
+      "bytes": 3315,
+      "sha256": "38cea9c4e29668891d8c21c4600f755efde2e9aa032eb15293a890cb14b4cf4d"
+    },
+    {
+      "path": "document/releases/r3r14/R3R14_FILE_HASHES.json",
+      "bytes": 183986,
+      "sha256": "d32c4cd5a2aeee46e8a7213535a6723088f26a508e7d284a8599a01c8f41b4cc"
+    },
+    {
+      "path": "document/releases/r3r14/R3R14_THREE_STATES_REFERENCE.jpg",
+      "bytes": 141514,
+      "sha256": "36f7d72e0a754b7b8e67dbb81f71545ca9d45b961b9217833e70e33a65f07c69"
+    },
+    {
+      "path": "document/releases/r3r14/R3R14_THU_NGO_ANIMATION_BAO_CAO.md",
+      "bytes": 4629,
+      "sha256": "b36cba9d8b5ed28936369772ca875c1086b60ae1fd643816197de83295d91a83"
+    },
+    {
+      "path": "document/releases/r3r14r1/R3R14R1_SUA_LOI_KHONG_NHAN_CHAM_THU_NGO.md",
+      "bytes": 3972,
+      "sha256": "4020ff059a36fe82d6b9f60cb522a43517d8c951a10614ebaa33a74077a91577"
+    },
+    {
+      "path": "document/releases/r3r14r2/R3R14R2_FIX_STUDY_QUESTION_RAW_JSX_TEXT.md",
+      "bytes": 1698,
+      "sha256": "bc416e0b7f5ea223aa246e79c7bdd832489150b51f891be94a499d7016474556"
+    },
+    {
+      "path": "document/releases/r3r14r3r1/HUONG_DAN_BAT_KHONG_TRUNG_GOC.md",
+      "bytes": 2225,
+      "sha256": "6c3e7f91f46ff500b1b416cda3806cb978fd59f28df66b29dc4b39f10b1e596a"
+    },
+    {
+      "path": "document/releases/r3r14r3r2/R3R14R3R2_FIX_REPORT.md",
+      "bytes": 1870,
+      "sha256": "0b6e522f4fbde9b724e46aa6cfa4bd6dc35343295f6f8e4ec4cd71590a288ce5"
+    },
+    {
+      "path": "document/releases/r3r14r3r2/R3R14R3R2_SOURCE_CHANGE_AUDIT.json",
+      "bytes": 1134,
+      "sha256": "b7f7d9aafefd4c23e4f2ce1df0e84d71002056428ad18c4d0e60e71b0ae567d7"
     },
     {
       "path": "document/releases/R3R14R3R3_MENU_FIREBASE_GATE_FIX_2026-10-27.md",
@@ -3495,604 +4045,9 @@
       "sha256": "2b91c98d687772564374cdb878f8563c7f5a58d3c088b064ff2c8ccbe70509a4"
     },
     {
-      "path": "document/releases/R3R3D7R1_FULL_BLEED_SAFE_TEXT_VI.md",
-      "bytes": 968,
-      "sha256": "e8798058e39b8090307693e89205d61fa07b1b2fb1f1b830333d996e237d146c"
-    },
-    {
-      "path": "document/releases/R3R3D7R2R3R1_SAFE_UPDATER_FROM_R2R1_2026-11-02.md",
-      "bytes": 1350,
-      "sha256": "a745e30b68665ebc04b9a5d966223870020d0490f92fa21becb82003c41f1b94"
-    },
-    {
       "path": "document/releases/R3R3D7_WELCOME_SINGLE_PAPER_VI.md",
       "bytes": 3213,
       "sha256": "560fdb626597ead8c3a984ed9621bded1e58a30f79536cff99986deeffaeac67"
-    },
-    {
-      "path": "document/releases/R8R4R3_README.md",
-      "bytes": 3081,
-      "sha256": "c2247c9fb38e20152676e7f0fcbe5a7ab69a48cc3708b9deeae576e11a032a63"
-    },
-    {
-      "path": "document/releases/R8R4R3_TICH_HOP_R8R4R2_DOC_TRUC_TIEP_2026-10-31.txt",
-      "bytes": 2001,
-      "sha256": "ab3a042587ebc8b53bd0bd9827d22cd9fb678f41762ec138c38259d47e5c8590"
-    },
-    {
-      "path": "document/releases/R8R4R3_TICH_HOP_R8R4R2_MANIFEST.json",
-      "bytes": 2234,
-      "sha256": "45b30b66ed448e1eb64590f07becfbe636d096a42925f773780bae90ac972c60"
-    },
-    {
-      "path": "document/releases/a3r4m3r1/README_BAO_MAT_MOMENT_M3R1.md",
-      "bytes": 3494,
-      "sha256": "b0402ddd0f70070e6665b457cfd76a004ff0083b70f3eca6bd0ba09e09e78da8"
-    },
-    {
-      "path": "document/releases/android-only-split/RELEASE_NOTES.md",
-      "bytes": 1796,
-      "sha256": "a0982d8126c4460a3e4f60d48c27caf08d1c586429a5d6c35021945a02dfcc11"
-    },
-    {
-      "path": "document/releases/android-r10-card-typography/RELEASE_NOTES.md",
-      "bytes": 1291,
-      "sha256": "2315e585d2455142bfddc5fff71bc78dc358e96067f5ef334a9cc5f5428c0d33"
-    },
-    {
-      "path": "document/releases/android-r9-build-gates/RELEASE_NOTES.md",
-      "bytes": 1740,
-      "sha256": "069dc4cdc18f67d5a38bfbf1c4d0f6e77371201ddf7111eb0af5bfd8d0ba2819"
-    },
-    {
-      "path": "document/releases/appearance3/READING_VEIL_2026-11-04.md",
-      "bytes": 2461,
-      "sha256": "770406235bfa65d38ee0c63de12d8aab049e8ec13c9b848963d47f91406fe5c8"
-    },
-    {
-      "path": "document/releases/blaze/R3R13_BLAZE_CLOUD_READY.md",
-      "bytes": 4647,
-      "sha256": "a8b907d99f9d5350c53841a68bc2b1384a80d7c2efc2172294f0560dc5cdd81f"
-    },
-    {
-      "path": "document/releases/copy-over/COPY_OVER_README.txt",
-      "bytes": 5267,
-      "sha256": "c46937bb77a00777d532f9bd36355578effa02db12da3302d04f26a64be6be38"
-    },
-    {
-      "path": "document/releases/copy-over/P2_20_COPY_OVER_README.txt",
-      "bytes": 1242,
-      "sha256": "ba06eae51a19eb7d52f5460111d47faa308bda941d17e6b42492fbc8cd9c4d3d"
-    },
-    {
-      "path": "document/releases/copy-over/P2_28_R2_COPY_OVER_README.txt",
-      "bytes": 834,
-      "sha256": "bc9147f72bee6ccc6c28185349dc0251b313e70f034c0e8d627a0cfe3b6618f0"
-    },
-    {
-      "path": "document/releases/fb-node-3d-r3-20261104/RELEASE_NOTES.txt",
-      "bytes": 1651,
-      "sha256": "5cffdc2de7b08fb39d91ab9c0c44e6e37d59eca3d19fafe3a3a40aca79a35c86"
-    },
-    {
-      "path": "document/releases/fb-node-3d-r3-20261104/patch-manifest.json",
-      "bytes": 2026,
-      "sha256": "25903c1f5515bc926dc41f68917e1b5fab836917fcc361f760c56c59bf8d253c"
-    },
-    {
-      "path": "document/releases/fb-node-3d-r4-20261104/RELEASE_NOTES.txt",
-      "bytes": 2251,
-      "sha256": "3ec98baaa4da4d3197c460151c69cbb67efd422dc3f8d39316fb5ea26c1b70e9"
-    },
-    {
-      "path": "document/releases/fb-node-3d-r4-20261104/patch-manifest.json",
-      "bytes": 2242,
-      "sha256": "8eff584a9ac3baa39d970fc74a2364baa6906b86f2414ca70930753e98d593dc"
-    },
-    {
-      "path": "document/releases/fb-node-3d-r5-20261104/RELEASE_NOTES.txt",
-      "bytes": 1212,
-      "sha256": "29d5fae571da62f0d491dc003e82f874e7c43231d0b71a59dffa93c25cef86e0"
-    },
-    {
-      "path": "document/releases/fb-node-3d-r5-20261104/patch-manifest.json",
-      "bytes": 1355,
-      "sha256": "f5ac1023743afa2f5330d93463df37e8b8f2b9d1d1fac9a1d889762590ea429d"
-    },
-    {
-      "path": "document/releases/fb-node-r2-20261104/RELEASE_NOTES.txt",
-      "bytes": 967,
-      "sha256": "a92b43dd281b850a7401578c68ad4e8af5a50c0cefaf080db6cb78c3830bef60"
-    },
-    {
-      "path": "document/releases/fb-node-r2-20261104/patch-manifest.json",
-      "bytes": 585,
-      "sha256": "f63f4c591847769a65eea48410c0a24eb32a08972f23f3d74e88504372bf45c5"
-    },
-    {
-      "path": "document/releases/fb-node-r6-20261104/RELEASE_NOTES.txt",
-      "bytes": 1125,
-      "sha256": "050ae298f1f0ed4d1bda30eb5f48b40b41cd41bbc274ebfd85602a5766095bb0"
-    },
-    {
-      "path": "document/releases/fb-node-r6-20261104/asset-cleanup.json",
-      "bytes": 2570,
-      "sha256": "9b0b4c7996e5bf9da5e5e07154b6afe0d07e5dfb1e728b75f49b55220af6af25"
-    },
-    {
-      "path": "document/releases/fb-node-r6-20261104/patch-manifest.json",
-      "bytes": 8485,
-      "sha256": "7067ec72a1023d4a3e9623bd8798c12c694ffe255ac2832d20f8f18ec17402c0"
-    },
-    {
-      "path": "document/releases/fb-node-r7-20261105/RELEASE_NOTES.txt",
-      "bytes": 1517,
-      "sha256": "343ecdded3d43c20d065be665fab35832a2c5adafc604ecf3282653ba9f43b04"
-    },
-    {
-      "path": "document/releases/fb-node-r7-20261105/patch-manifest.json",
-      "bytes": 840,
-      "sha256": "76e9c3e3ae9981854cea653bde77da143118f6df0f3eb0e67bde8c5d62250c6d"
-    },
-    {
-      "path": "document/releases/fb-r11-motion-manifest.json",
-      "bytes": 2404,
-      "sha256": "6a8f1b7e0a6c339d933e1d3714c179fc92e05414358f1217c733dc67b8c65bfd"
-    },
-    {
-      "path": "document/releases/fb-r11r3-motion-manifest.json",
-      "bytes": 4193,
-      "sha256": "57f57cc50fac42663915e1e25954f391ea1d73d79c09909c867c93325d4d6706"
-    },
-    {
-      "path": "document/releases/fb-r11r4-motion-manifest.json",
-      "bytes": 4413,
-      "sha256": "2f9485e9f659ab36acc876a5b2f37e5a179b4416397a98ea96a1eb43159b25ed"
-    },
-    {
-      "path": "document/releases/fb0110-20261104/RELEASE_NOTES.txt",
-      "bytes": 3516,
-      "sha256": "478c0b2ff90b9fee7655be9cda22bcac7cf6b486c265d28937a62dc097acd60c"
-    },
-    {
-      "path": "document/releases/fb0110-20261104/patch-manifest.json",
-      "bytes": 5078,
-      "sha256": "608d7707b0b52d045d4c4d8007503d0f0b766aef060ccc14b3be7b41541f9594"
-    },
-    {
-      "path": "document/releases/fb1215-node-note-20261104/NOTIFICATION_AUDIT.md",
-      "bytes": 3600,
-      "sha256": "4e43d6477e4b2e610d493e014a7aabdf7fde0f1ded601ddcfe6d3d270b4e12aa"
-    },
-    {
-      "path": "document/releases/fb1215-node-note-20261104/RELEASE_NOTES.txt",
-      "bytes": 1798,
-      "sha256": "cdc8ed4216e7f7b172d7e62ff45e161e04055027a41ec5077f1e806af100aa93"
-    },
-    {
-      "path": "document/releases/fb1215-node-note-20261104/VALIDATION_REPORT.txt",
-      "bytes": 2520,
-      "sha256": "0baaeb7e9c43c5a932498f29f3c7d2018b74fe7d72141e57f289ae29da463b28"
-    },
-    {
-      "path": "document/releases/fb1215-node-note-20261104/patch-manifest.json",
-      "bytes": 8901,
-      "sha256": "435e82eeb179311eac67f967be1d92c6d41e1f0f788321f871af1fb3d4f134c2"
-    },
-    {
-      "path": "document/releases/m3r4-avatar/README_AVATAR_M3R4_VI.md",
-      "bytes": 4510,
-      "sha256": "5f571aa12ecefa2445d94830da8b1dc9d4c5a2e4f166f415243b58b4f2e31709"
-    },
-    {
-      "path": "document/releases/m3r4r3-avatar-toast/README_M3R4R3_VI.md",
-      "bytes": 4970,
-      "sha256": "79867bd71578e393d79801dd3960e610448cb80e89ee96b6c50986fe1d38e7ff"
-    },
-    {
-      "path": "document/releases/m3r4r3-avatar-toast/VERIFICATION_LOG.txt",
-      "bytes": 4921,
-      "sha256": "021c889195290d4e7b8a63b5c80fb1e4307494f87841c3d930f1f973df1d0073"
-    },
-    {
-      "path": "document/releases/m3r4r5/R3R3D7R2R3R3R1_LOGIN_CRASH_P0_2026-11-03.md",
-      "bytes": 3047,
-      "sha256": "989e881ffbab4866e48f8eaa5874d08bafa155a3926949fa00e4c27162fe6ac5"
-    },
-    {
-      "path": "document/releases/m3r4r5/R3R3D7R2R3R3R1_VERIFICATION_2026-11-03.txt",
-      "bytes": 1594,
-      "sha256": "8966e302e5e9a704eb71698341ef5a08a7f58b29513c5acb75d9428fa739e275"
-    },
-    {
-      "path": "document/releases/m3r4r5/R3R3D7R2R3R3_APPEARANCE_METRO_QUIET_2026-11-03.md",
-      "bytes": 2837,
-      "sha256": "2102e4d80332210b3ae2cddd9ac100c72d04b3c5a1c471b55cda21173449df15"
-    },
-    {
-      "path": "document/releases/m3r4r5/R3_TO_R5_DIRECT_VALIDATION.txt",
-      "bytes": 1865,
-      "sha256": "e4daac4d1a43c728dbcb6fe55ea55535f51a009ecc266016bc3ba5e3d8514653"
-    },
-    {
-      "path": "document/releases/m3r4r5/R5_VERIFICATION.txt",
-      "bytes": 3839,
-      "sha256": "906a35fe18a2671067b9c31d324ad37597982c21d24eac968aa2fdeb422ad486"
-    },
-    {
-      "path": "document/releases/m3r4r5/README_M3R4R5_SAFE_FUNCTIONAL_REPAIR.md",
-      "bytes": 5695,
-      "sha256": "81ef4c83f30c9ca0805356c97ed7ad1d0464c785036fb832fe265baa5954a57c"
-    },
-    {
-      "path": "document/releases/m3r4r5/README_R3_TO_R5_DIRECT_UPDATE.md",
-      "bytes": 1025,
-      "sha256": "8580d9423c3693b49a8618bc6a1162369e3faa5bd4a1ab95178bcdfcaa9f39fe"
-    },
-    {
-      "path": "document/releases/m3r4r5/known-source-lineages.json",
-      "bytes": 138644,
-      "sha256": "d14fa7df9d25b560c4e424d0d5ab2fca3956f520028f16432a148b3a165ead8d"
-    },
-    {
-      "path": "document/releases/m3r4r6/VERIFICATION.txt",
-      "bytes": 2218,
-      "sha256": "ee60c574fdb3c29634801dd56d6fdbe321fc22486949fa1e2c82289d0d9ca3f8"
-    },
-    {
-      "path": "document/releases/m3r4r6r1/P237_GATE_REPAIR_README_VI.txt",
-      "bytes": 1586,
-      "sha256": "c1c999bc701677af13d894f25871b112147994b6733bcc37da867ea354a1f1e5"
-    },
-    {
-      "path": "document/releases/m3r4r7/README.md",
-      "bytes": 3843,
-      "sha256": "e91f748be8e5fa37736b3fc358b304d867bc3c60d2cd11d0fcdd0f8bb5ee7090"
-    },
-    {
-      "path": "document/releases/m3r4r7/approved-family-cv-mockup.png",
-      "bytes": 1618263,
-      "sha256": "32ce2fc06d4cddd69db8bd04f347f44257879738feaf8c3e09d5037c866e169c"
-    },
-    {
-      "path": "document/releases/m3r4r7/verification.txt",
-      "bytes": 2320,
-      "sha256": "d2673c0c1b1b32af101b4894bd5d3f3d2b9d301205b7c9038954a685eca7a3e3"
-    },
-    {
-      "path": "document/releases/m3r4r8/README_P0_BOOTSTRAP_FIX_2026-10-30.md",
-      "bytes": 3633,
-      "sha256": "68fde5a86ef9b7e7c696c263f94e51479895e404878072a076727243323d2a7e"
-    },
-    {
-      "path": "document/releases/moments/FAMILY_BLOOM_R3R14R3_MOMENT_CANCEL_10_MEDIA.md",
-      "bytes": 6149,
-      "sha256": "a71939bb37b6f7c315efaacf6ad5097d5b5aa00e88216a81830ec73f3ac113ae"
-    },
-    {
-      "path": "document/releases/moments/R3R14R3R2_FIX_WELCOME_GATE_DEV_MENU_2026-10-27.md",
-      "bytes": 2299,
-      "sha256": "2e6a5203679229e2da0660d735857ee29e5b4e1b7e25bfd321f19ecf02f59918"
-    },
-    {
-      "path": "document/releases/moments/R3R14R3_SOURCE_DIFF_REPORT.json",
-      "bytes": 953,
-      "sha256": "6e21a7f99c33fb9d60bcf8614f913e675d7d42ee09f082bcf983799246d00274"
-    },
-    {
-      "path": "document/releases/moments/R3R14R3_SOURCE_SHA256_MANIFEST.txt",
-      "bytes": 176234,
-      "sha256": "0cd77e203e47edf488fb158b8811f3c3dab1628a3b3d11ef9eed70ad26a2aee0"
-    },
-    {
-      "path": "document/releases/p2/P2_37R2C_H4_ROOT_NAVIGATION_LAYOUT_AND_ANDROID_SCRIPT_GOVERNANCE.md",
-      "bytes": 1443,
-      "sha256": "7a5c06808e63abcbe8a3b1f957e361f7653c42366c5ecab7989a5b45dc3775ce"
-    },
-    {
-      "path": "document/releases/performance/p1/PHASE_P1_1_NATIVE_FEEL_TAB_SURFACE_BUILD_REPORT.md",
-      "bytes": 2738,
-      "sha256": "f26d8b6586bc62de158e120e8ba414386785308295062762ca1bf29a470b5c0c"
-    },
-    {
-      "path": "document/releases/performance/p1/PHASE_P1_2_OPAQUE_SURFACE_HANDOFF_BUILD_REPORT.md",
-      "bytes": 3153,
-      "sha256": "463f3c13fb18d9df9e03fa06ab30bd41600e5b0b49536272cecf792a227fb27c"
-    },
-    {
-      "path": "document/releases/performance/p1/PHASE_P1_ANDROID_PERFORMANCE_FOUNDATION_BUILD_REPORT.md",
-      "bytes": 2636,
-      "sha256": "995311f7939c71a9a7cf8fecb85cc61ed1f99ed92d43e5658ef4689c05bca5b9"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_10_BRANCH_CAMERA_CHESS_ACTION_AUDIO_XIANGQI_ICON_BUILD_REPORT.md",
-      "bytes": 7396,
-      "sha256": "9175ae71405389abde6f80e54d8d6956aaf7a20410cdbea8d41a2d70b786a1cf"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_11_1_BLOOM_SCENE_HYDRATION_FAMILY_GRAPH_BUILD_REPORT.md",
-      "bytes": 5112,
-      "sha256": "c59104e78f70bf3d5109df552d5c2551ed3414f05e7b0224c3279d76b99ce249"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_11_2_BSH_FOCUS_RUNTIME_PRESENTATION_BUILD_REPORT.md",
-      "bytes": 5210,
-      "sha256": "a5645ea7720ea731a197181afa1594a443b628e8125c8303da23e090dcec0457"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_11_3_BSH_CANCEL_FIRST_FOCUS_BUILD_REPORT.md",
-      "bytes": 5384,
-      "sha256": "e658c90fa2ac7e539f63038f607a31a764b17c2c1ae81bc30c65f7fed72fcfde"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_11_4_BSH_RETAINED_CHUNKS_INTERRUPTIBLE_FOCUS_BUILD_REPORT.md",
-      "bytes": 7207,
-      "sha256": "0cbc50aa0ed69ce8b65c5d8e05c62c58722bef753dca97daf1e166d0d8aa76ec"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_11_FAMILY_GRAPH_TOPOLOGY_RETAINED_CAMERA_BUILD_REPORT.md",
-      "bytes": 6809,
-      "sha256": "be69b2bc9cef2c516f892c9856a331728f7e8ab1e32fc95dc4e5995e51b33142"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_1_NATIVE_MODAL_FOCUS_HANDOFF_BUILD_REPORT.md",
-      "bytes": 3208,
-      "sha256": "9ec6ecbbbe15d82a49de2510c5f8db65148d7e4241e354c71dc4826b7389fade"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_2_BLOOM_SURFACE_STACK_DIRECT_FOCUS_BUILD_REPORT.md",
-      "bytes": 3635,
-      "sha256": "ea9f2bdb0a681c428653bc16953d711cd144633bd8b7bdf6a6902868e38538dd"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_3_FOCUS_NATIVE_MODAL_RECOVERY_BUILD_REPORT.md",
-      "bytes": 3700,
-      "sha256": "d8f2a43a7f27322efb5adf5f4e2dfa9f4f8c3fbf2e53e582536204907ced62f1"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_4_BUILD_INTEGRITY_CHESS_AUDIO_RECOVERY_BUILD_REPORT.md",
-      "bytes": 6287,
-      "sha256": "f5be75605ee1ec350d2b64db4785029f49e2e09895d5174ccd70025041a83f3b"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_5_REMOTE_STANDALONE_APK_SHARE_BUILD_REPORT.md",
-      "bytes": 1288,
-      "sha256": "57fc942e206c43e5bcf903ac4f0e40a1228bf71c2371faa58d7ae1902bae2f39"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_6_BUILD_DEPENDENCY_CONTRACT_FIX_BUILD_REPORT.md",
-      "bytes": 2192,
-      "sha256": "575a711d5cffd4873a815a2abe216f0f2e892be406d4cf710dff279ac012087f"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_7_EXPO_ASSET_PEER_DEPENDENCY_RECOVERY_BUILD_REPORT.md",
-      "bytes": 902,
-      "sha256": "2d83aeb29e4f60f8f44126d2a1ad1f08f194f628438882d275bf0295a2c9e4e4"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_8_WINDOWS_EXPO_DOCTOR_NODE_CLI_LAUNCH_BUILD_REPORT.md",
-      "bytes": 2141,
-      "sha256": "63d127d656983a8095b8f6c14f3bf946d3ff740049d9215ca12d60ab779e4530"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_12_BSH_PERSISTENT_SURFACES_RETAINED_GRAPH_BUILD_REPORT.md",
-      "bytes": 7141,
-      "sha256": "50b9e64e8f0947af8f22476eb2feb115d84e4fcd9709f1839cc99593fdfb5316"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_1_CODE_AUDIT_FIX_BUILD_REPORT.md",
-      "bytes": 5250,
-      "sha256": "53a8e00a377ed06ccee5c4e31d18ca89e650a3166578e41b8815fdbe3d1656a1"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_2_PROVIDER_BOUNDARY_ROUTE_SAFETY_BUILD_REPORT.md",
-      "bytes": 5541,
-      "sha256": "2a51c212374bbddb9addb12b757cef493ddf2b7d8d8e1ed116bb69e429b9b22a"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_31_CHANGED_FILES.txt",
-      "bytes": 2351,
-      "sha256": "28ac356e175764bd8a359e7cdd5bd8847cff2caf88880f46afa1081f31c2d61e"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_31_ROUTE_OWNED_GAME_ACTIVE_MINI_BUILD_REPORT.md",
-      "bytes": 6972,
-      "sha256": "f0f923e32c02ae90598526cf40da7d7504c8c466f9cb255103e97f55dcfa3948"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_34_CHANGED_FILES.txt",
-      "bytes": 1012,
-      "sha256": "93fac49603f87380a3923dd9627345c5b2c0de8275350c5bc6f204e859d946d3"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_34_SESSION_PRESENTATION_BRIDGE_STACKED_VIEWS_BUILD_REPORT.md",
-      "bytes": 2989,
-      "sha256": "751cb1b97b65d40f1e42afc0fd772884ae7eb80f06a7a39d3073ce2fd7b278ea"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_35_ALREADY_IN_GAME_RECOVERY_SURFACE_BUILD_REPORT.md",
-      "bytes": 6583,
-      "sha256": "edff75e1275016318399022b8618455262dd1194987eba706f5f66bfb28ddfc1"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_35_CHANGED_FILES.txt",
-      "bytes": 1333,
-      "sha256": "2a99d9fae6ceae9273a24c595149b2b83c2a72b895e92f45acddc6731d9a81b8"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_36_ANDROID_NATIVE_PRESENTATION_PLANE_BUILD_REPORT.md",
-      "bytes": 6760,
-      "sha256": "262df941817c490cc268ae6e96243254e8c7b3d49ebece2c737d75245c9e951f"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_36_CHANGED_FILES.txt",
-      "bytes": 1601,
-      "sha256": "63a2b6e4611c4501f1b78239246ccc678ce2a89218f7a552e90b2a339594c6be"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37R1_CHANGED_FILES.txt",
-      "bytes": 1230,
-      "sha256": "fe6ea3a29d87f89ec615ff028586b96d30460eaea0ab8be770f304e089230be7"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37R1_NATIVE_BINARY_PROOF_BUILD_REPORT.md",
-      "bytes": 5719,
-      "sha256": "f47e5be817ca56724c13cd8ed3cbc43ed6ca2e2c0583307abf92e789eafdccfd"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37R2C_BINARY_IDENTITY_LOCK_BUILD_REPORT.md",
-      "bytes": 1754,
-      "sha256": "8a3da7e72985d666561ef5441a90c2b081c98aa1b8e8418cd1a6caad04b10435"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37R2C_CHANGED_FILES.txt",
-      "bytes": 1530,
-      "sha256": "eef24b2bc23a7e8d7634b852d6481f585d33330d287943e19f0fe3ed80954cc2"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37R2C_DEVELOPMENT_CLIENT_BINARY_PROOF.md",
-      "bytes": 3342,
-      "sha256": "68ceb2028ed940cc1a07d9d9b35868865c13c40ff8b6c7cbf2407591152234ca"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37R2_CHANGED_FILES.txt",
-      "bytes": 1293,
-      "sha256": "ca8b277d3d4d318e91109ec5b06b9f14c0ddb8e71034cc89ca57d7d82e4ad330"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37R2_FULL_COPY_IMPORT_NATIVE_INTEGRITY.md",
-      "bytes": 5161,
-      "sha256": "6f7b7c26e370da2cb541677db46e48449a4fa46057d58394315f53d7879acc51"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37_AUTHENTICATED_NATIVE_SIBLING_PRESENTATION_BUILD_REPORT.md",
-      "bytes": 6618,
-      "sha256": "3aa457d26ed6a5274f17ac064535104c9d547ae7b4385f97f28ee190c48c038b"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_37_CHANGED_FILES.txt",
-      "bytes": 1389,
-      "sha256": "82a0d76522009ad3f86fc99f7f9b7a604068a7f7a05e97a5f65b8252e24cdda3"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_3_ZERO_WORK_TAB_PRESS_BUILD_REPORT.md",
-      "bytes": 5618,
-      "sha256": "6b520d260082201ceac797f3fad50921fbc1ce4194ff3a03a21fd562bffd079f"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_4_FROZEN_TAB_SURFACES_HARD_RENDER_ISOLATION_BUILD_REPORT.md",
-      "bytes": 7793,
-      "sha256": "d8b30418643f0da556fe43eb04547e9b0495ea1b50653f60723f799507e271c0"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_5_VISUAL_READY_NO_RELOAD_BUILD_REPORT.md",
-      "bytes": 5257,
-      "sha256": "788f28cb600a75d9b977685f09a13b0e03080d5f4f008d9d2ae53f169d8e563c"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_6_INTERACTION_DETAIL_SCROLL_POLISH_BUILD_REPORT.md",
-      "bytes": 4071,
-      "sha256": "297f68a48ac551d39b08237fb5f6799154da4c599ef13a44ef10c4b8a8082397"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_7_HARD_ISOLATED_TABBAR_BRANCH_VISUAL_READY_BUILD_REPORT.md",
-      "bytes": 7467,
-      "sha256": "c7057192b08137097766f3a9eb9c18b688e329955fdb40726c45497a7236d66f"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_8_MOMENTS_BRANCH_CHESS_AUDIO_TABBAR_STABILIZATION_BUILD_REPORT.md",
-      "bytes": 10264,
-      "sha256": "b3924ba8f0c8ffda8bfc96a553ccab9ad0a9b6979851d777d24533df1c23fb33"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_9_SOURCE_STRUCTURE_DOCUMENT_GOVERNANCE_BUILD_REPORT.md",
-      "bytes": 6763,
-      "sha256": "f7be3cd16a06ffa4f8c778e21d87dbb262e57f7f03b211556bd87aec72afe876"
-    },
-    {
-      "path": "document/releases/performance/p2/PHASE_P2_TEN_BOTTLENECK_ARCHITECTURE_REFACTOR_BUILD_REPORT.md",
-      "bytes": 15255,
-      "sha256": "0d8160f7a2fd936e279826a0c2c23b02a181a5664665f70849151d70fe8f092e"
-    },
-    {
-      "path": "document/releases/phase-17/native/PHASE_17_9A14R1_BUILD_REPORT.md",
-      "bytes": 1040,
-      "sha256": "1d056137fc070eaeb259431e2e193859c67996949fd29f066d705cb05a76d191"
-    },
-    {
-      "path": "document/releases/phase-17/native/PHASE_17_9A14_BUILD_REPORT.md",
-      "bytes": 6397,
-      "sha256": "a8c005595378bf98799f0cae2fc68b762053a8da7640ffa8b74b3649e03541c7"
-    },
-    {
-      "path": "document/releases/phase-17/native/PHASE_17_9A15_BUILD_REPORT.md",
-      "bytes": 6614,
-      "sha256": "3f1c6d885bdb364bc947d556d094cdbb14fa1068c2595dbea97198f420e7302c"
-    },
-    {
-      "path": "document/releases/phase-17/native/PHASE_17_9A16_BUILD_REPORT.md",
-      "bytes": 6201,
-      "sha256": "a8080f1a186a8cf8411541400382f569e491e12a3acf8fdc317dda42bf09f5c1"
-    },
-    {
-      "path": "document/releases/phase-17/native/PHASE_17_9A17_BUILD_REPORT.md",
-      "bytes": 4532,
-      "sha256": "6d0fbf265762c8dbf95e6d9da1c35a07fff1f4772f289a5af8aff3655f979726"
-    },
-    {
-      "path": "document/releases/planner/R3R14R3R4_EVENT_TABS_EMPTY_STATES.md",
-      "bytes": 2146,
-      "sha256": "dbf3dcd22c068697aeb7aaa757be08577f87e6967f7ef232773bf9551c232564"
-    },
-    {
-      "path": "document/releases/planner/R3R14R3R4_KET_QUA_KIEM_TRA.md",
-      "bytes": 2808,
-      "sha256": "9d41cad0c6e1ebc42c8d0b5687f8eae1d285e64bc2a10fa7ebebbfdad61e6c15"
-    },
-    {
-      "path": "document/releases/r3r14/R3R14_FILE_HASHES.json",
-      "bytes": 183986,
-      "sha256": "d32c4cd5a2aeee46e8a7213535a6723088f26a508e7d284a8599a01c8f41b4cc"
-    },
-    {
-      "path": "document/releases/r3r14/R3R14_THREE_STATES_REFERENCE.jpg",
-      "bytes": 141514,
-      "sha256": "36f7d72e0a754b7b8e67dbb81f71545ca9d45b961b9217833e70e33a65f07c69"
-    },
-    {
-      "path": "document/releases/r3r14/R3R14_THU_NGO_ANIMATION_BAO_CAO.md",
-      "bytes": 4629,
-      "sha256": "b36cba9d8b5ed28936369772ca875c1086b60ae1fd643816197de83295d91a83"
-    },
-    {
-      "path": "document/releases/r3r14/approved-letter-paragraphs.snapshot.json",
-      "bytes": 3315,
-      "sha256": "38cea9c4e29668891d8c21c4600f755efde2e9aa032eb15293a890cb14b4cf4d"
-    },
-    {
-      "path": "document/releases/r3r14r1/R3R14R1_SUA_LOI_KHONG_NHAN_CHAM_THU_NGO.md",
-      "bytes": 3972,
-      "sha256": "4020ff059a36fe82d6b9f60cb522a43517d8c951a10614ebaa33a74077a91577"
-    },
-    {
-      "path": "document/releases/r3r14r2/R3R14R2_FIX_STUDY_QUESTION_RAW_JSX_TEXT.md",
-      "bytes": 1698,
-      "sha256": "bc416e0b7f5ea223aa246e79c7bdd832489150b51f891be94a499d7016474556"
-    },
-    {
-      "path": "document/releases/r3r14r3r1/HUONG_DAN_BAT_KHONG_TRUNG_GOC.md",
-      "bytes": 2225,
-      "sha256": "6c3e7f91f46ff500b1b416cda3806cb978fd59f28df66b29dc4b39f10b1e596a"
-    },
-    {
-      "path": "document/releases/r3r14r3r2/R3R14R3R2_FIX_REPORT.md",
-      "bytes": 1870,
-      "sha256": "0b6e522f4fbde9b724e46aa6cfa4bd6dc35343295f6f8e4ec4cd71590a288ce5"
-    },
-    {
-      "path": "document/releases/r3r14r3r2/R3R14R3R2_SOURCE_CHANGE_AUDIT.json",
-      "bytes": 1134,
-      "sha256": "b7f7d9aafefd4c23e4f2ce1df0e84d71002056428ad18c4d0e60e71b0ae567d7"
     },
     {
       "path": "document/releases/r3r3d7/historical-visual-tests/test-r3r14-welcome-envelope-motion.cjs",
@@ -4125,6 +4080,11 @@
       "sha256": "ab6b724dd4398280f99c36ad72152d4da3ba99a379ad654c2e5335119c3d6875"
     },
     {
+      "path": "document/releases/R3R3D7R1_FULL_BLEED_SAFE_TEXT_VI.md",
+      "bytes": 968,
+      "sha256": "e8798058e39b8090307693e89205d61fa07b1b2fb1f1b830333d996e237d146c"
+    },
+    {
       "path": "document/releases/r3r3d7r2/FAMILY_BLOOM_R3R3D7R2_RELEASE_NOTES_VI.md",
       "bytes": 6578,
       "sha256": "4a44fe8632b9fdee5b3bddc882238f5d426219af0f11911f96b34f4f2fbc29b6"
@@ -4138,6 +4098,11 @@
       "path": "document/releases/r3r3d7r2r2/RELEASE_NOTES_VI.txt",
       "bytes": 2695,
       "sha256": "5ae343e6bf57d6d68d31657c42b0348e7341b4827853bf448a0fd6182e4f2f4e"
+    },
+    {
+      "path": "document/releases/R3R3D7R2R3R1_SAFE_UPDATER_FROM_R2R1_2026-11-02.md",
+      "bytes": 1350,
+      "sha256": "a745e30b68665ebc04b9a5d966223870020d0490f92fa21becb82003c41f1b94"
     },
     {
       "path": "document/releases/r8r3/README_R8R3R1_UPDATE_PRECHECK_FIX_VI.md",
@@ -4175,9 +4140,19 @@
       "sha256": "99874543b00fec9f466b7d893fb04839d88291ddb1b33df5dc931c799381db14"
     },
     {
-      "path": "document/releases/r8r4r4/README_R8R4R4R1_PACKAGE_REPAIR.md",
-      "bytes": 1554,
-      "sha256": "75b95d9185ef25bf9795be3719fb52becd902051328202d6242b272f15407068"
+      "path": "document/releases/R8R4R3_README.md",
+      "bytes": 3081,
+      "sha256": "c2247c9fb38e20152676e7f0fcbe5a7ab69a48cc3708b9deeae576e11a032a63"
+    },
+    {
+      "path": "document/releases/R8R4R3_TICH_HOP_R8R4R2_DOC_TRUC_TIEP_2026-10-31.txt",
+      "bytes": 2001,
+      "sha256": "ab3a042587ebc8b53bd0bd9827d22cd9fb678f41762ec138c38259d47e5c8590"
+    },
+    {
+      "path": "document/releases/R8R4R3_TICH_HOP_R8R4R2_MANIFEST.json",
+      "bytes": 2234,
+      "sha256": "45b30b66ed448e1eb64590f07becfbe636d096a42925f773780bae90ac972c60"
     },
     {
       "path": "document/releases/r8r4r4/README_R8R4R4_ORIGINAL.txt",
@@ -4188,6 +4163,11 @@
       "path": "document/releases/r8r4r4/README_R8R4R4_THEME_COHESION.md",
       "bytes": 3323,
       "sha256": "69a7b1ecc007d6495b5b772fc0815a9ff660a64a41c65213bece0a4e742fa69d"
+    },
+    {
+      "path": "document/releases/r8r4r4/README_R8R4R4R1_PACKAGE_REPAIR.md",
+      "bytes": 1554,
+      "sha256": "75b95d9185ef25bf9795be3719fb52becd902051328202d6242b272f15407068"
     },
     {
       "path": "document/releases/r8r4r4r2/HERO_OPTIMIZATION_STATS.json",
@@ -4205,14 +4185,14 @@
       "sha256": "29bdc127dce41038f06ef686e3d8c93e75b0692897cab3fd4bf4943bc38e5778"
     },
     {
-      "path": "document/releases/r8r4r4r3/README_VI.md",
-      "bytes": 2540,
-      "sha256": "258ea031f65ecdcf8fb06bf9d99f807666273a65b8224adbb4b9e11139c0fc4c"
-    },
-    {
       "path": "document/releases/r8r4r4r3/generate_theme_hero_assets.py",
       "bytes": 11839,
       "sha256": "79d0154df561ce7e68dc4e1225571f3d261cd0a54ca54cfbc367b6b98cc1e5b1"
+    },
+    {
+      "path": "document/releases/r8r4r4r3/README_VI.md",
+      "bytes": 2540,
+      "sha256": "258ea031f65ecdcf8fb06bf9d99f807666273a65b8224adbb4b9e11139c0fc4c"
     },
     {
       "path": "document/releases/r8r4r4r3r1/APPROVED_HERO_ASSETS.json",
@@ -4268,11 +4248,6 @@
       "path": "document/reports/APPEARANCE_3_SAME_APK_AB_LAB_2026-11-03.md",
       "bytes": 3675,
       "sha256": "327b2caba4e7e45f11d4c1e6d564bf420c0b171d21200ce781c0840e8c7f244c"
-    },
-    {
-      "path": "document/reports/Family_Bloom_R8R4R4_24_HERO_PREVIEW.jpg",
-      "bytes": 354107,
-      "sha256": "14daf9ec19a26df597a71415f167a18092ba98349d21c44142c4342bd73741e7"
     },
     {
       "path": "document/reports/device/PHASE_11_2A_FINAL_TEST_CHECKLIST.txt",
@@ -4355,14 +4330,14 @@
       "sha256": "10d8b0c36b04ac7eb3a3bcabbc71df3e084bd8046542543ded185378a2c731fd"
     },
     {
-      "path": "document/reports/device/PHASE_14S_1A_DEVICE_CHECKLIST.txt",
-      "bytes": 1422,
-      "sha256": "e320f91b2fa6aa455279c10c87d306ae3bd6d85c6689555103d3cfba9d674a7b"
-    },
-    {
       "path": "document/reports/device/PHASE_14S_1_DEVICE_CHECKLIST.txt",
       "bytes": 3378,
       "sha256": "5be8bb15bf5e763aeb3654f6b61f5f77a74dbbac5b4d17dcc9d8805b621df067"
+    },
+    {
+      "path": "document/reports/device/PHASE_14S_1A_DEVICE_CHECKLIST.txt",
+      "bytes": 1422,
+      "sha256": "e320f91b2fa6aa455279c10c87d306ae3bd6d85c6689555103d3cfba9d674a7b"
     },
     {
       "path": "document/reports/device/PHASE_14S_DEVICE_CHECKLIST.txt",
@@ -4385,6 +4360,11 @@
       "sha256": "932b277c9c8672afededb7f6d8b46e143b2b09b414f600377ec8c059e5f45e69"
     },
     {
+      "path": "document/reports/device/PHASE_14V2_CHESS_TEST_BOT_ONE_DEVICE_CHECKLIST.txt",
+      "bytes": 3902,
+      "sha256": "e127135b0b6e58a7e0691bd19cc09379b4fa5331b0563b0c9a60eafba8fb4397"
+    },
+    {
       "path": "document/reports/device/PHASE_14V2A_CHESS_CONNECTION_DIAGNOSTIC_CHECKLIST.txt",
       "bytes": 1432,
       "sha256": "f59c5e607f9097f67ba6454fd0d5df1f00b6047d57a2b6a0084f755ddf317eff"
@@ -4393,11 +4373,6 @@
       "path": "document/reports/device/PHASE_14V2B_CHESS_CONNECTION_RETEST.txt",
       "bytes": 1741,
       "sha256": "db13ae27c6e4ffc58bbf92ef2dd032e62446c3bd966e48ecdc83be766f4d5503"
-    },
-    {
-      "path": "document/reports/device/PHASE_14V2_CHESS_TEST_BOT_ONE_DEVICE_CHECKLIST.txt",
-      "bytes": 3902,
-      "sha256": "e127135b0b6e58a7e0691bd19cc09379b4fa5331b0563b0c9a60eafba8fb4397"
     },
     {
       "path": "document/reports/device/PHASE_14V3C_CHESS_SMOOTH_MOTION_CHECKLIST.txt",
@@ -4443,6 +4418,11 @@
       "path": "document/reports/device/PHASE_14V4P_CHESS_DEVICE_CHECKLIST.txt",
       "bytes": 594,
       "sha256": "d2693294f3acba505e258bb5cefe8190f31f5412eb7a7c38737898a181a40b6c"
+    },
+    {
+      "path": "document/reports/Family_Bloom_R8R4R4_24_HERO_PREVIEW.jpg",
+      "bytes": 354107,
+      "sha256": "14daf9ec19a26df597a71415f167a18092ba98349d21c44142c4342bd73741e7"
     },
     {
       "path": "document/reports/phase16b4/PHASE_16B4_STATIC_VALIDATION.txt",
@@ -4585,14 +4565,14 @@
       "sha256": "6b99fa757e6684cb10d329fcf24138ba001f1b68ff199172ee0f6bf86a9ddfca"
     },
     {
-      "path": "document/reports/validation/R3R12R1_KIEM_TRA_DONG_GOI_FULL_SOURCE_2026-10-24.md",
-      "bytes": 8004,
-      "sha256": "d20f8d12961b3bbb2a51e10bc9afcd3da53add8060f6024abf5f8f417ff15d58"
-    },
-    {
       "path": "document/reports/validation/R3R12_THU_NGO_TEN_GIOI_THIEU_VA_DAU_CAN_2026-10-24.md",
       "bytes": 5009,
       "sha256": "eab27ba4f412ef19078de58910b33aca4b7cc0c0d09b087e27a0c0b1efee2f91"
+    },
+    {
+      "path": "document/reports/validation/R3R12R1_KIEM_TRA_DONG_GOI_FULL_SOURCE_2026-10-24.md",
+      "bytes": 8004,
+      "sha256": "d20f8d12961b3bbb2a51e10bc9afcd3da53add8060f6024abf5f8f417ff15d58"
     },
     {
       "path": "document/verification/A16_VERIFICATION_LOG.txt",
@@ -4623,6 +4603,16 @@
       "path": "eas.json",
       "bytes": 458,
       "sha256": "d8b44342c7b894e703a353682b38080871f9e15d6f4581cf928cc99b4fa3e164"
+    },
+    {
+      "path": "Family_Bloom_BUILD_APK_TO_SHARE.bat",
+      "bytes": 443,
+      "sha256": "29db5009b3411b823b037a698309254eaa3a2dd45f1e28bb56209604f188ae1b"
+    },
+    {
+      "path": "Family_Bloom_BUILD_METRO.bat",
+      "bytes": 1148,
+      "sha256": "09fd993199124c2a4c2ff9d362ee890bad96b870f12a1b259f7fe0c7659f2c94"
     },
     {
       "path": "firebase.json",
@@ -4678,6 +4668,11 @@
       "path": "functions/test-familyGraphCore.js",
       "bytes": 2025,
       "sha256": "76cbc8bb8276366cc88de5a1e8a6732c7064c743d7e8dcef333998497197f9df"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1127,
+      "sha256": "b73819c20d04c6a048933ff72a703eb616f23f8d7a72e0ca4852d25d2d556316"
     },
     {
       "path": "metro.config.js",
@@ -4960,9 +4955,9 @@
       "sha256": "931d290633ab8a433861ccbe19bf04d61dbd86a4f52820e02fd5fcdd0539b951"
     },
     {
-      "path": "scripts/android/Family_Bloom_MENU.bat",
-      "bytes": 5756,
-      "sha256": "f3d4e0a56f3aa927f0aef8f9e7c9ff343a81731a175ed8126f7474aa69daefe1"
+      "path": "R11R2_TO_R11R4R1.cjs",
+      "bytes": 6644,
+      "sha256": "b4e0511316cb90fa21250b986f359201d6db16269b7cafc3232f34e13c411199"
     },
     {
       "path": "scripts/android/build/Build-And-Sign.ps1",
@@ -4970,14 +4965,19 @@
       "sha256": "a8a85aac6103f17ad025b60ee77bba67028ae103189c87d3b42230bd71ab7c53"
     },
     {
-      "path": "scripts/android/build/Family_Bloom_Android_RUN_TEST.bat",
-      "bytes": 1842,
-      "sha256": "a3a8f4bf1e75488ac00c0495878caa4995aea4e44205740e7cd0e6fa4a9c0c03"
+      "path": "scripts/android/build/diagnose-build-location.cjs",
+      "bytes": 2135,
+      "sha256": "dfb371ff39c21ebf4a1113ac7a80bf5cb7d91a7c55af03a7acfefe31da89d343"
     },
     {
       "path": "scripts/android/build/Family_Bloom_Android_Release_Build_APK_And_Share.bat",
       "bytes": 13143,
       "sha256": "3d7b48c3ed46676f5c7aee6d801131bdf3ee7c0ac0f95d9ba137a9b117818f87"
+    },
+    {
+      "path": "scripts/android/build/Family_Bloom_Android_RUN_TEST.bat",
+      "bytes": 1842,
+      "sha256": "a3a8f4bf1e75488ac00c0495878caa4995aea4e44205740e7cd0e6fa4a9c0c03"
     },
     {
       "path": "scripts/android/build/Family_Bloom_Android_Test_App_RELEASE.bat",
@@ -5010,16 +5010,6 @@
       "sha256": "f5051d9bb35a5b0b932ed93f9d80fd2716a6bdab7360be705db5d70ef006f052"
     },
     {
-      "path": "scripts/android/build/Select-GoogleServicesFile.ps1",
-      "bytes": 800,
-      "sha256": "35f2761d1d8473980661ea365a7c85af723c7f361df1d74efa05d48dab4dc84d"
-    },
-    {
-      "path": "scripts/android/build/diagnose-build-location.cjs",
-      "bytes": 2135,
-      "sha256": "dfb371ff39c21ebf4a1113ac7a80bf5cb7d91a7c55af03a7acfefe31da89d343"
-    },
-    {
       "path": "scripts/android/build/fb-release-signing.cjs",
       "bytes": 6004,
       "sha256": "a967957a56bea57adaf3656b556c025fba0f0843afbda84d3ca7b109bea143f7"
@@ -5033,6 +5023,11 @@
       "path": "scripts/android/build/resolve-build-target.cjs",
       "bytes": 4589,
       "sha256": "abd3cfc6529182b4fa259f89113ebfc0fa70719c09acdeb3ca5d881724447368"
+    },
+    {
+      "path": "scripts/android/build/Select-GoogleServicesFile.ps1",
+      "bytes": 800,
+      "sha256": "35f2761d1d8473980661ea365a7c85af723c7f361df1d74efa05d48dab4dc84d"
     },
     {
       "path": "scripts/android/configure-main-env.cjs",
@@ -5058,6 +5053,11 @@
       "path": "scripts/android/eas/Family_Bloom_EAS_UPDATE_TEST.bat",
       "bytes": 4606,
       "sha256": "85c40053769f74943c14fbcd5c6c13dd2a1b855fc162ab27a869f0b229bcf350"
+    },
+    {
+      "path": "scripts/android/Family_Bloom_MENU.bat",
+      "bytes": 5756,
+      "sha256": "f3d4e0a56f3aa927f0aef8f9e7c9ff343a81731a175ed8126f7474aa69daefe1"
     },
     {
       "path": "scripts/android/install/Family_Bloom_Android_Install_Last_APK.bat",
@@ -5095,11 +5095,6 @@
       "sha256": "649d8d60d706bbac23068ce788aba721aac31e68baf6c74bec6d8e6b63b9f025"
     },
     {
-      "path": "scripts/android/maintenance/Select-FamilyBloomProjectFolder.ps1",
-      "bytes": 882,
-      "sha256": "77194b474e26f5228fe813a5ca3e7fdfb4dab6e560670fc57090acdabaf091f3"
-    },
-    {
       "path": "scripts/android/maintenance/legacy/00_CAP_NHAT_R11R2_LEN_R11R4R1.cmd",
       "bytes": 1198,
       "sha256": "1670ddf3857d90b270d3cfc64133524aa8b04bcd6c3f5f4aaf800374f6991dc8"
@@ -5130,6 +5125,11 @@
       "sha256": "e335029adf55f0c3b35e88dd54fcfce1932558f46b68396a0fdd0df23dcfadd3"
     },
     {
+      "path": "scripts/android/maintenance/legacy/R11_MOTION_SAFE_UPDATE.cmd",
+      "bytes": 253,
+      "sha256": "72ad750d9407b75662131e74bf69b2e7fd461836d27d1e841c1ba7065edee86f"
+    },
+    {
       "path": "scripts/android/maintenance/legacy/R11R3_MOTION_RECOVERY.cmd",
       "bytes": 1055,
       "sha256": "03b24ae7e7fcd16ec3d0933bf7ca1d31aa53dad58b719058150ca3633a7fe873"
@@ -5140,9 +5140,9 @@
       "sha256": "261d25ea83b685f459380d2105bf957cf75d5a9d97768c44f7631dd857048a3e"
     },
     {
-      "path": "scripts/android/maintenance/legacy/R11_MOTION_SAFE_UPDATE.cmd",
-      "bytes": 253,
-      "sha256": "72ad750d9407b75662131e74bf69b2e7fd461836d27d1e841c1ba7065edee86f"
+      "path": "scripts/android/maintenance/Select-FamilyBloomProjectFolder.ps1",
+      "bytes": 882,
+      "sha256": "77194b474e26f5228fe813a5ca3e7fdfb4dab6e560670fc57090acdabaf091f3"
     },
     {
       "path": "scripts/android/prepare-android-local.cjs",
@@ -5210,21 +5210,6 @@
       "sha256": "357b8032c77960925aa9275d72dd1d2d5e95768249f9de9281f4a2fd1f1d8cc5"
     },
     {
-      "path": "scripts/maintenance/Family_Bloom_Cleanup_Expo_Route_JS.bat",
-      "bytes": 1071,
-      "sha256": "a4b1a7b7ff43cd8ae7a24e676a3f2ba226504b0ea12cf5d388d2fcec89695356"
-    },
-    {
-      "path": "scripts/maintenance/Family_Bloom_Cleanup_Generated_JS.bat",
-      "bytes": 63,
-      "sha256": "eb921c6946f9061e3c832da2a658cbe99b480fb74b5481e942d880ca68d5ed1c"
-    },
-    {
-      "path": "scripts/maintenance/Family_Bloom_Refresh_Vietnamese_Music.bat",
-      "bytes": 882,
-      "sha256": "1ab0388693027c506a252d328d96dd6c6e212bbf78ce400608e346a207ceeda0"
-    },
-    {
       "path": "scripts/maintenance/auto-update-full.cjs",
       "bytes": 44108,
       "sha256": "6b3afc4e8de492c155ba1ec6e73fd933b2b38014cfd860733684630a50c3ff5b"
@@ -5243,6 +5228,21 @@
       "path": "scripts/maintenance/check-r1r4-source-lineage.cjs",
       "bytes": 6124,
       "sha256": "632ac319c38a13d2955a6d5df06c5b9717fb8fa6d49437dc7bc4b31c4638fe39"
+    },
+    {
+      "path": "scripts/maintenance/Family_Bloom_Cleanup_Expo_Route_JS.bat",
+      "bytes": 1071,
+      "sha256": "a4b1a7b7ff43cd8ae7a24e676a3f2ba226504b0ea12cf5d388d2fcec89695356"
+    },
+    {
+      "path": "scripts/maintenance/Family_Bloom_Cleanup_Generated_JS.bat",
+      "bytes": 63,
+      "sha256": "eb921c6946f9061e3c832da2a658cbe99b480fb74b5481e942d880ca68d5ed1c"
+    },
+    {
+      "path": "scripts/maintenance/Family_Bloom_Refresh_Vietnamese_Music.bat",
+      "bytes": 882,
+      "sha256": "1ab0388693027c506a252d328d96dd6c6e212bbf78ce400608e346a207ceeda0"
     },
     {
       "path": "scripts/maintenance/fb-01-10-safe-update.cjs",
@@ -5363,16 +5363,6 @@
       "path": "scripts/reset-project.js",
       "bytes": 3710,
       "sha256": "549922a40b983de34068b36d7879fcc8aed6c60b8d45b3c7b866267e766ae9fe"
-    },
-    {
-      "path": "scripts/setup/Family_Bloom_Install_And_Doctor.bat",
-      "bytes": 2020,
-      "sha256": "f22437ea280300c34c1b0c0c4c585f0a7bb4cd25355cd450e11c24047122f13d"
-    },
-    {
-      "path": "scripts/setup/Family_Bloom_Sync_Dependencies.bat",
-      "bytes": 1533,
-      "sha256": "ab0c545aad466b2df9f00a291aa1056b5b0cc580afd5744dbcfd05b1c67f01f7"
     },
     {
       "path": "scripts/setup/adapt-r66-editor.cjs",
@@ -5525,6 +5515,16 @@
       "sha256": "d97bc307481ab204371e9a56ef8b2ca549f24400d1fc76c29328d773965df199"
     },
     {
+      "path": "scripts/setup/Family_Bloom_Install_And_Doctor.bat",
+      "bytes": 2020,
+      "sha256": "f22437ea280300c34c1b0c0c4c585f0a7bb4cd25355cd450e11c24047122f13d"
+    },
+    {
+      "path": "scripts/setup/Family_Bloom_Sync_Dependencies.bat",
+      "bytes": 1533,
+      "sha256": "ab0c545aad466b2df9f00a291aa1056b5b0cc580afd5744dbcfd05b1c67f01f7"
+    },
+    {
       "path": "scripts/setup/family-bloom-source-release.json",
       "bytes": 842,
       "sha256": "4f5bfb166e18675ad5bb0f2f9c61e1f1a1a91aca0af6a2c7256a6a353137c384"
@@ -5562,7 +5562,7 @@
     {
       "path": "scripts/setup/verify-release-source.cjs",
       "bytes": 2891,
-      "sha256": "219dea4bff7794d6ea69de4b2bb14030548f801b44f52638adf0a14b053011f1"
+      "sha256": "9c7d2b442650e5c68712dc707d8ffcc843319531f40b0601cd8b39dd2258d8f5"
     },
     {
       "path": "scripts/setup/write-ci-google-services.cjs",
@@ -5650,11 +5650,6 @@
       "sha256": "7193a825d08b35866c6b138c66be5153297d33b4727ff017a7c716c3c5eadbfd"
     },
     {
-      "path": "scripts/tests/history/test-phase-p1-android-performance-foundation.js",
-      "bytes": 9631,
-      "sha256": "d78088a78f14b00d6589159bc058c6d3b356480f266f11d170e9ea9ef9fbb312"
-    },
-    {
       "path": "scripts/tests/history/test-phase-p1_1-native-feel-tab-surface.js",
       "bytes": 8839,
       "sha256": "4bdd6dc7f23aeab7c921f382f9736d2bb676803d5ad00fabfb3fe0758b57e10b"
@@ -5665,14 +5660,14 @@
       "sha256": "6504070cac7c6bf36fe5e7b2ee81860ffa2eb46e6d5d71658d0519cc951fadc2"
     },
     {
+      "path": "scripts/tests/history/test-phase-p1-android-performance-foundation.js",
+      "bytes": 9631,
+      "sha256": "d78088a78f14b00d6589159bc058c6d3b356480f266f11d170e9ea9ef9fbb312"
+    },
+    {
       "path": "scripts/tests/history/test-phase-p2_1-architecture-audit-fixes.js",
       "bytes": 10737,
       "sha256": "9149016895acc53f5fe611e1014f3caac2332039bbf5624e0fbd262d48aaae64"
-    },
-    {
-      "path": "scripts/tests/history/test-phase-p2_11-family-graph-topology-retained-camera.js",
-      "bytes": 15593,
-      "sha256": "5e55fd3f64f45824f5860fd5e9adc14ad0b4e10ca1888acb9db65014918335e8"
     },
     {
       "path": "scripts/tests/history/test-phase-p2_11_1-family-graph-scene-runtime.js",
@@ -5695,9 +5690,9 @@
       "sha256": "7f6874ce7c44c8cc6c71fe2e732c23125d7fc618704769480c41b6ef939ccabb"
     },
     {
-      "path": "scripts/tests/history/test-phase-p2_12-bsh-persistent-surfaces-retained-graph.js",
-      "bytes": 14390,
-      "sha256": "7de0f1f3fe1693f569bee8df219d66e2108965d0b6353ecdfb1ec691c792553b"
+      "path": "scripts/tests/history/test-phase-p2_11-family-graph-topology-retained-camera.js",
+      "bytes": 15593,
+      "sha256": "5e55fd3f64f45824f5860fd5e9adc14ad0b4e10ca1888acb9db65014918335e8"
     },
     {
       "path": "scripts/tests/history/test-phase-p2_12_1-native-modal-focus-handoff.js",
@@ -5728,6 +5723,11 @@
       "path": "scripts/tests/history/test-phase-p2_12_8-windows-expo-doctor-node-cli-launch.js",
       "bytes": 4831,
       "sha256": "4bcc55be06a7b0f76fdef41b388489c18c54b5091520be413546567ab2b0f38e"
+    },
+    {
+      "path": "scripts/tests/history/test-phase-p2_12-bsh-persistent-surfaces-retained-graph.js",
+      "bytes": 14390,
+      "sha256": "7de0f1f3fe1693f569bee8df219d66e2108965d0b6353ecdfb1ec691c792553b"
     },
     {
       "path": "scripts/tests/history/test-phase-p2_15_1-focus-shell-first-copy-over-integrity.js",
@@ -5788,11 +5788,6 @@
       "path": "scripts/tests/history/test-phase-p2_37r2-full-copy-integrity.js",
       "bytes": 8227,
       "sha256": "feb9ae472d1454c84fee8ff01c942139b5175aaa6527cc9eb1c318e380f156be"
-    },
-    {
-      "path": "scripts/tests/history/test-phase-p2_37r2c-binary-identity-lock.js",
-      "bytes": 3427,
-      "sha256": "c2a88895c356da88686310a5e59db052865483815f5da50b3b3d6a8c353bd906"
     },
     {
       "path": "scripts/tests/history/test-phase-p2_37r2c_h1-kotlin-event-payload.js",
@@ -5943,6 +5938,11 @@
       "path": "scripts/tests/history/test-phase-p2_37r2c_h9b-bloom-super-hero-ui.js",
       "bytes": 5246,
       "sha256": "494442918ff4e875ebb4003ce9c1ee96c41d47f22b6655763a86f7a7e098f2ad"
+    },
+    {
+      "path": "scripts/tests/history/test-phase-p2_37r2c-binary-identity-lock.js",
+      "bytes": 3427,
+      "sha256": "c2a88895c356da88686310a5e59db052865483815f5da50b3b3d6a8c353bd906"
     },
     {
       "path": "scripts/tests/history/test-phase-p2_5-visual-ready-no-reload.js",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 8490,
-      "sha256": "30a849a69e2a3c57860b5e9acf3e330aa24e2503efe3d36c58efa53ff8604465"
+      "bytes": 10171,
+      "sha256": "7f9d0433feca3c9e1ec73c716fe7fa53da2caab89f891a99935b56048e0ae0cc"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -6762,7 +6762,7 @@
     {
       "path": "scripts/tests/release/test-r16r11r15-local-preflight.cjs",
       "bytes": 6483,
-      "sha256": "ea71f5fc33f4a6e17a692d6687a066c0c2ef3dae068040bfad31389fbd9f9b3e"
+      "sha256": "7d58c52eecbd25197df206be61042fb6b70fb4ad00660c68b783bf8cc010ee56"
     },
     {
       "path": "scripts/tests/release/test-r16r11r2-node-login-tabbar.cjs",
@@ -7145,6 +7145,11 @@
       "sha256": "d79c2c269c0058f923a33caf153ce8f26de5a6b704b0033efac8e584f6eef141"
     },
     {
+      "path": "src/app/_layout.tsx",
+      "bytes": 29472,
+      "sha256": "23db99fa4c9f6c2e477557a55a39045ad860216a3f563e180257ea639b3ecdac"
+    },
+    {
       "path": "src/app/(activity)/(notifications)/notification-preferences.tsx",
       "bytes": 11443,
       "sha256": "07c5dae6b8e01d25cbb85ba6aa3ad4e54dbc17de4e2ccee1b9803192c24243ff"
@@ -7475,11 +7480,6 @@
       "sha256": "9e690094eb3937eaceb8230df3d17dcb4b65063048822fddb9cfd6039571e0ff"
     },
     {
-      "path": "src/app/_layout.tsx",
-      "bytes": 29472,
-      "sha256": "23db99fa4c9f6c2e477557a55a39045ad860216a3f563e180257ea639b3ecdac"
-    },
-    {
       "path": "src/app/session-gate.tsx",
       "bytes": 14963,
       "sha256": "b0d3630ed734350a72c0ea82008956583511c169580eeb292eb00af9142d35d2"
@@ -7495,14 +7495,14 @@
       "sha256": "a6df80308fa0887670e3ab70015a6d1f58dd0c9305cd49e857e3653071c8233a"
     },
     {
-      "path": "src/appearance3/ab/UncompiledScenario.tsx",
-      "bytes": 5165,
-      "sha256": "2dd845ceb0a24ee3ffbce3d5df946694da4d2b3d58a1dfb21469b538554391ec"
-    },
-    {
       "path": "src/appearance3/ab/types.ts",
       "bytes": 1378,
       "sha256": "38fdb922c59f8b8fee21549e5ee78ff1a6196e75ee5aa347e9a02911f4fe7f46"
+    },
+    {
+      "path": "src/appearance3/ab/UncompiledScenario.tsx",
+      "bytes": 5165,
+      "sha256": "2dd845ceb0a24ee3ffbce3d5df946694da4d2b3d58a1dfb21469b538554391ec"
     },
     {
       "path": "src/appearance3/coldStartCheck.ts",
@@ -7545,56 +7545,6 @@
       "sha256": "79d9d519602df96d48867f6b53e56a83bdbf849518c97c034bad87f394b112cd"
     },
     {
-      "path": "src/components/familyGraph/FamilyGraphFocusHost.tsx",
-      "bytes": 10373,
-      "sha256": "54ca574beee66f19ae2d84bbbbdf568f01b354469e96fe668ef93aa890ed5d35"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphFocusView.tsx",
-      "bytes": 26312,
-      "sha256": "abdad8de91a795ae73dd9719cff439eaf0386b42f9b1082efaecaf89d5f41a87"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphPersonSheet.tsx",
-      "bytes": 86173,
-      "sha256": "5e8ca9261578fddb651f58bd9f6e72e32ace7af6a9023116067312010edd960e"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphPortrait.tsx",
-      "bytes": 1191,
-      "sha256": "6a88afca6f32a3a593746197e0280fb490a62a36e9764ecf6201c93993bae9c9"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphPrototype.tsx",
-      "bytes": 138013,
-      "sha256": "5219d26e8219007c2234e291838b171b7ad4105cce520ccd6ac872081bdd00df"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphRelationPlate.tsx",
-      "bytes": 1722,
-      "sha256": "e3dba61d572e71958de81789a9451ad186db527b50fce41741e7cc8f202894b9"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphUnionLines.tsx",
-      "bytes": 6403,
-      "sha256": "caf79e2a1c9d479c8b28df68f878296eac068c63f57a2a2bfee3a9745cfa5415"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphWebDashboard.tsx",
-      "bytes": 15170,
-      "sha256": "eda79007549ae3959c00ca27b8811b9c830e878e48c19b3380d14993839e2232"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyGraphWebHero.tsx",
-      "bytes": 6223,
-      "sha256": "9f982278d953c689dbd7958c4d65f19afa45e40fb97fef9d86c76f3b9ca79d9c"
-    },
-    {
-      "path": "src/components/familyGraph/FamilyPersonMultiPicker.tsx",
-      "bytes": 11041,
-      "sha256": "f7f890b1c4bda3658644f0d077adb0ca3978a1f28d1ef5cbd96eb24f8116a116"
-    },
-    {
       "path": "src/components/familyGraph/familyGraphBshCache.ts",
       "bytes": 4313,
       "sha256": "7f87f6e6df4396fd92baeceb4c6c046a4a5c0426d1faed58005ed3b773b3ea77"
@@ -7615,9 +7565,19 @@
       "sha256": "7ca44df3c45714f5841f1ac7d2a1de47252302f8fcb4c44a207e9cecb9cdea65"
     },
     {
+      "path": "src/components/familyGraph/FamilyGraphFocusHost.tsx",
+      "bytes": 10373,
+      "sha256": "54ca574beee66f19ae2d84bbbbdf568f01b354469e96fe668ef93aa890ed5d35"
+    },
+    {
       "path": "src/components/familyGraph/familyGraphFocusRuntimeCache.ts",
       "bytes": 2865,
       "sha256": "fe2d4e4dbefb57ae94c45907a178f9dfc86a90e3558a35dd0182630194815dfe"
+    },
+    {
+      "path": "src/components/familyGraph/FamilyGraphFocusView.tsx",
+      "bytes": 26312,
+      "sha256": "abdad8de91a795ae73dd9719cff439eaf0386b42f9b1082efaecaf89d5f41a87"
     },
     {
       "path": "src/components/familyGraph/familyGraphGeometry.ts",
@@ -7650,9 +7610,29 @@
       "sha256": "3a2a506359f2f98daaa3d7b3bd10325234426882870b640cb42fbaa84a0871da"
     },
     {
+      "path": "src/components/familyGraph/FamilyGraphPersonSheet.tsx",
+      "bytes": 86173,
+      "sha256": "5e8ca9261578fddb651f58bd9f6e72e32ace7af6a9023116067312010edd960e"
+    },
+    {
+      "path": "src/components/familyGraph/FamilyGraphPortrait.tsx",
+      "bytes": 1191,
+      "sha256": "6a88afca6f32a3a593746197e0280fb490a62a36e9764ecf6201c93993bae9c9"
+    },
+    {
+      "path": "src/components/familyGraph/FamilyGraphPrototype.tsx",
+      "bytes": 138013,
+      "sha256": "5219d26e8219007c2234e291838b171b7ad4105cce520ccd6ac872081bdd00df"
+    },
+    {
       "path": "src/components/familyGraph/familyGraphPrototypeData.ts",
       "bytes": 19399,
       "sha256": "bfc468dbb733d9ab7f3506bf83ca0ec2e5d88073dbb502fa139059ce32481c37"
+    },
+    {
+      "path": "src/components/familyGraph/FamilyGraphRelationPlate.tsx",
+      "bytes": 1722,
+      "sha256": "e3dba61d572e71958de81789a9451ad186db527b50fce41741e7cc8f202894b9"
     },
     {
       "path": "src/components/familyGraph/familyGraphRevision.ts",
@@ -7670,6 +7650,11 @@
       "sha256": "c99b84dae65becc01847dff6cb8ba5909306674a6b7b09025d589475b047fccc"
     },
     {
+      "path": "src/components/familyGraph/FamilyGraphUnionLines.tsx",
+      "bytes": 6403,
+      "sha256": "caf79e2a1c9d479c8b28df68f878296eac068c63f57a2a2bfee3a9745cfa5415"
+    },
+    {
       "path": "src/components/familyGraph/familyGraphViewport.ts",
       "bytes": 8255,
       "sha256": "f85e491cd1d7b15ba0e87677f3722a3d107593b89256ee08e3d5eaf9420ff99e"
@@ -7685,14 +7670,29 @@
       "sha256": "939cca20f1e4b5a12d8a41fa5a1604795a32fa30aa4cf3b7233b16f1e08f172c"
     },
     {
+      "path": "src/components/familyGraph/FamilyGraphWebDashboard.tsx",
+      "bytes": 15170,
+      "sha256": "eda79007549ae3959c00ca27b8811b9c830e878e48c19b3380d14993839e2232"
+    },
+    {
       "path": "src/components/familyGraph/familyGraphWebDashboardModel.ts",
       "bytes": 3732,
       "sha256": "88767b952c9674e64e83ec12eac300914129e4b61ea5fb79b66ef446c796bdcc"
     },
     {
+      "path": "src/components/familyGraph/FamilyGraphWebHero.tsx",
+      "bytes": 6223,
+      "sha256": "9f982278d953c689dbd7958c4d65f19afa45e40fb97fef9d86c76f3b9ca79d9c"
+    },
+    {
       "path": "src/components/familyGraph/familyGraphWebSubtreeLayout.ts",
       "bytes": 7376,
       "sha256": "ac2720ff61e3f9abab7b941c11d972874ef2de883e27796fe024a5c2950955e4"
+    },
+    {
+      "path": "src/components/familyGraph/FamilyPersonMultiPicker.tsx",
+      "bytes": 11041,
+      "sha256": "f7f890b1c4bda3658644f0d077adb0ca3978a1f28d1ef5cbd96eb24f8116a116"
     },
     {
       "path": "src/components/games/BoardGamePresentationRoot.android.tsx",
@@ -7815,6 +7815,11 @@
       "sha256": "f2793f59de88141bdfcb08f43a3d50f013e606e06bb5308878fd9296c427d7ea"
     },
     {
+      "path": "src/components/ui/bloomAbsoluteFill.ts",
+      "bytes": 341,
+      "sha256": "41b73f89f59a80cbf0b82f043b11543b0d817087a2409095c2ddbe1a01831678"
+    },
+    {
       "path": "src/components/ui/BloomActionCard.tsx",
       "bytes": 3359,
       "sha256": "f8965a11d478ed9172bd0212b1d5027d1bcd40adc8e61ae50c667ad6c07cfdd0"
@@ -7920,6 +7925,11 @@
       "sha256": "df0f55eda03b9eb77c46754c8d7e2ce2f97131318ecb65723a4465598f80a350"
     },
     {
+      "path": "src/components/ui/BloomInputComponents/avatarCropMath.ts",
+      "bytes": 1732,
+      "sha256": "9edbda36c06f82def605e768cf1460e15fc5b33f741e94c8d28efeb315943fc2"
+    },
+    {
       "path": "src/components/ui/BloomInputComponents/AvatarSourceSheet.tsx",
       "bytes": 4561,
       "sha256": "cbbe8bb49bc989145a6a3018cb3d2053eeaf1c7b6970b9821ec190d350569727"
@@ -7958,11 +7968,6 @@
       "path": "src/components/ui/BloomInputComponents/BloomTextInput.tsx",
       "bytes": 9098,
       "sha256": "c7d3f0542a8081d5d0987554f68fe22f256ca6d5d282e6c8c3b80de812023db5"
-    },
-    {
-      "path": "src/components/ui/BloomInputComponents/avatarCropMath.ts",
-      "bytes": 1732,
-      "sha256": "9edbda36c06f82def605e768cf1460e15fc5b33f741e94c8d28efeb315943fc2"
     },
     {
       "path": "src/components/ui/BloomInputComponents/index.ts",
@@ -8018,11 +8023,6 @@
       "path": "src/components/ui/BloomToast.tsx",
       "bytes": 15685,
       "sha256": "83751fe437cfef537fde8693f1fe7a1ffa902097727f82d480b1e6de280f306c"
-    },
-    {
-      "path": "src/components/ui/bloomAbsoluteFill.ts",
-      "bytes": 341,
-      "sha256": "41b73f89f59a80cbf0b82f043b11543b0d817087a2409095c2ddbe1a01831678"
     },
     {
       "path": "src/config/env.ts",
@@ -8096,8 +8096,8 @@
     },
     {
       "path": "src/context/AuthContext.tsx",
-      "bytes": 49834,
-      "sha256": "5eeca872016996ea53aa9d91152b1a91f4f7deb9ed7ad3654303500a72f4de22"
+      "bytes": 50073,
+      "sha256": "e0497cad449fa09caa8b1161d8d8e4a7cf135ecd7f9ba6d0eda3ee9211b4c112"
     },
     {
       "path": "src/context/FamilyRealtimeContext.tsx",
@@ -8165,14 +8165,14 @@
       "sha256": "8a85b54b5b36ebcda4949a6379ce00de6a32105bd9603ab8ec767c6daae0bd85"
     },
     {
-      "path": "src/diagnostics/SessionDiagnosticCard.tsx",
-      "bytes": 7420,
-      "sha256": "b33278de54f3219b2fb2b6a6fc313feb44efb4ebe28bb3a7ee7d298e86e50593"
-    },
-    {
       "path": "src/diagnostics/metroLogging.ts",
       "bytes": 372,
       "sha256": "e72db90bb71a0140e05b76aadd806b4c736784f42a88d27bc5191bce289c1959"
+    },
+    {
+      "path": "src/diagnostics/SessionDiagnosticCard.tsx",
+      "bytes": 7420,
+      "sha256": "b33278de54f3219b2fb2b6a6fc313feb44efb4ebe28bb3a7ee7d298e86e50593"
     },
     {
       "path": "src/diagnostics/sessionDiagnostics.ts",
@@ -8205,29 +8205,19 @@
       "sha256": "3a3a364bfccdc518b47b924fd72d21ad08ac971f0214f72576d938a808cca800"
     },
     {
-      "path": "src/features/learning/ArticleConfirmationDialog.tsx",
-      "bytes": 1013,
-      "sha256": "d91be9507a1baeabac9c3817d66273378b1b423aeeef29b1790eeb732008dd9c"
+      "path": "src/features/learning/ArticleCatalogGarden.tsx",
+      "bytes": 14205,
+      "sha256": "1e5ca16e64c448fb6c94ede10dad5e467caa8357948c7a92618485aca52dbc38"
     },
     {
-      "path": "src/features/learning/ArticleReaderPanes.tsx",
-      "bytes": 817,
-      "sha256": "42a71d4bd9ee69ced1ea18d4f2c51f43da9ac5221bc4022eb0a835d1cdea6fea"
+      "path": "src/features/learning/articleCatalogSession.cjs",
+      "bytes": 6440,
+      "sha256": "c4c23940b4d7a5ad5f7bf7b075c122d0b1fed2baa47762a0faaa5e0659654d64"
     },
     {
-      "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 28936,
-      "sha256": "0834f3fa4eb1cf19d2caa5061ca6f6da99b13a599c47a541cc6b27d287c49378"
-    },
-    {
-      "path": "src/features/learning/LearningHub.tsx",
-      "bytes": 9581,
-      "sha256": "c9825177e2c62abd654e6fdcc66e4696a701b08442a814c3a72a61da59b646ed"
-    },
-    {
-      "path": "src/features/learning/LessonRichView.tsx",
-      "bytes": 6266,
-      "sha256": "7e004388a5bfaec4c1e9b4bf472946387e90955e2af862494004b4e7a6da1d03"
+      "path": "src/features/learning/articleCatalogSession.d.cts",
+      "bytes": 1607,
+      "sha256": "2994dadca5276be6301e3ae4948bc056b4cd36eb6bc81e168f90bcb6b735fc5a"
     },
     {
       "path": "src/features/learning/articleCategories.cjs",
@@ -8240,6 +8230,11 @@
       "sha256": "cc20307565938ab3d00a06731ae278f04cf1dd08fdaf3fdb9edf9c3dfb8dfe77"
     },
     {
+      "path": "src/features/learning/ArticleConfirmationDialog.tsx",
+      "bytes": 1013,
+      "sha256": "d91be9507a1baeabac9c3817d66273378b1b423aeeef29b1790eeb732008dd9c"
+    },
+    {
       "path": "src/features/learning/articleContract.ts",
       "bytes": 4219,
       "sha256": "9269d44a974a4c41ca18b674f05e901edef69e15f301417fac1eedc6d94b26ca"
@@ -8250,9 +8245,14 @@
       "sha256": "55f57577c4f3f9db5e2d26f3d4ec9d22c0e072ede6a1824e9675531c55e2ac1c"
     },
     {
+      "path": "src/features/learning/ArticleReaderPanes.tsx",
+      "bytes": 817,
+      "sha256": "42a71d4bd9ee69ced1ea18d4f2c51f43da9ac5221bc4022eb0a835d1cdea6fea"
+    },
+    {
       "path": "src/features/learning/articleRefresh.ts",
-      "bytes": 187,
-      "sha256": "d15cd5c08bb02fd40bf117edb5a33ca2ab066001a5cdc3d3d3a692fa5508072b"
+      "bytes": 284,
+      "sha256": "37fd05f4c903c48d6c0f7de8347c79063caf61ca6455660c56b08169f519629d"
     },
     {
       "path": "src/features/learning/articleSearch.cjs",
@@ -8265,24 +8265,9 @@
       "sha256": "ca157879ee1a811f69262f5079eed068a09a3ec12c447a6d2435c3c5eccddb38"
     },
     {
-      "path": "src/features/learning/familyDocument/DraftCatalogue.tsx",
-      "bytes": 7522,
-      "sha256": "a43f13514276777bf4590b455dc6ac9a1a0ac959bba7e8975d39d90499773431"
-    },
-    {
-      "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 16707,
-      "sha256": "d72979909c702dd4e48b356c64c9a13443af98e3b4ff5e707bab4b5bbce95106"
-    },
-    {
-      "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
-      "bytes": 7443,
-      "sha256": "569f3adb2bd4e5899bd3148f894bb07530a5a02cdbc1533d1cc028b39d4a9b47"
-    },
-    {
-      "path": "src/features/learning/familyDocument/MomentDraftPanel.tsx",
-      "bytes": 18699,
-      "sha256": "9167747015a2d7fac186c4cd6201c0aad3c9d7b5e64e01bfa843fbd8ccfca26e"
+      "path": "src/features/learning/FamilyArticles.tsx",
+      "bytes": 29376,
+      "sha256": "6f3e8abd1756f9bc8b2bdbe6874e82838e430edd2d5003eb12498d40d6e55f13"
     },
     {
       "path": "src/features/learning/familyDocument/directFormVideo.ts",
@@ -8305,9 +8290,19 @@
       "sha256": "f191abfe992522d0746e2f11f108e6e3e7a60a06663dcd682447d642489e598b"
     },
     {
+      "path": "src/features/learning/familyDocument/DraftCatalogue.tsx",
+      "bytes": 7522,
+      "sha256": "a43f13514276777bf4590b455dc6ac9a1a0ac959bba7e8975d39d90499773431"
+    },
+    {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 2896,
-      "sha256": "d86488e8d9b79d10a986dc610ed839ccf2b7daf5b5aeed6eec621c8f2b7cabd7"
+      "bytes": 2957,
+      "sha256": "324be1327c205e602880f056537ea40fff91c7841d3c35a3c15b537b0d79c443"
+    },
+    {
+      "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
+      "bytes": 16707,
+      "sha256": "d72979909c702dd4e48b356c64c9a13443af98e3b4ff5e707bab4b5bbce95106"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -8330,6 +8325,11 @@
       "sha256": "ace190e20b9aad2936684a32a0f79f4ad27e741debb04642211cfa7e7963f0ef"
     },
     {
+      "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
+      "bytes": 7443,
+      "sha256": "569f3adb2bd4e5899bd3148f894bb07530a5a02cdbc1533d1cc028b39d4a9b47"
+    },
+    {
       "path": "src/features/learning/familyDocument/localMomentStore.ts",
       "bytes": 2598,
       "sha256": "53621b7b2041b3b0d9ae6d3907a5fb96c4198512f5ba556e005e11d3ee550ff5"
@@ -8338,6 +8338,11 @@
       "path": "src/features/learning/familyDocument/momentDraftImages.ts",
       "bytes": 2914,
       "sha256": "06bb3c663d5f3e89a19a6a2ceb887554b35f1fec79d74f08ff1b0016fe52a4b5"
+    },
+    {
+      "path": "src/features/learning/familyDocument/MomentDraftPanel.tsx",
+      "bytes": 18699,
+      "sha256": "9167747015a2d7fac186c4cd6201c0aad3c9d7b5e64e01bfa843fbd8ccfca26e"
     },
     {
       "path": "src/features/learning/familyDocument/momentDraftResume.cjs",
@@ -8400,6 +8405,16 @@
       "sha256": "78fd0da37af7a16266b559b1b7e3c71b2acebbfe4924bc1f904d00c5cd12431e"
     },
     {
+      "path": "src/features/learning/LearningHub.tsx",
+      "bytes": 9581,
+      "sha256": "c9825177e2c62abd654e6fdcc66e4696a701b08442a814c3a72a61da59b646ed"
+    },
+    {
+      "path": "src/features/learning/LessonRichView.tsx",
+      "bytes": 6266,
+      "sha256": "7e004388a5bfaec4c1e9b4bf472946387e90955e2af862494004b4e7a6da1d03"
+    },
+    {
       "path": "src/features/learning/nativeRecentArticles.ts",
       "bytes": 1826,
       "sha256": "a7a0e132f293c9e7ae23275fc6eaa8ab1915bfc625e17538efc05e3549e6e71e"
@@ -8445,6 +8460,11 @@
       "sha256": "1fab694af5551978524dfe38a4d72bc61a8b47d82cba5e7d8e464c04280df7d8"
     },
     {
+      "path": "src/features/study/studyFeedback.ts",
+      "bytes": 1912,
+      "sha256": "309b95780a74b5b11cfdd254e2a9e69375fb6ba4a038f33fcf174096e6f4f2fb"
+    },
+    {
       "path": "src/features/study/StudyFormula.tsx",
       "bytes": 9606,
       "sha256": "d8467da6c7cb2745f09c4f4edde09321489949ee6f0f374cd94f077c08cd6a5d"
@@ -8470,19 +8490,14 @@
       "sha256": "bfb724fd5c6973d8c3306e18e46a1c4051a6bc9badfcb183e25ca7de5c895ac2"
     },
     {
-      "path": "src/features/study/StudySolutionModel.ts",
-      "bytes": 346,
-      "sha256": "584f0b7ec2ca9928e44202ca098dc28ea029f171b146d86fb3596378231d37e6"
-    },
-    {
-      "path": "src/features/study/studyFeedback.ts",
-      "bytes": 1912,
-      "sha256": "309b95780a74b5b11cfdd254e2a9e69375fb6ba4a038f33fcf174096e6f4f2fb"
-    },
-    {
       "path": "src/features/study/studyRepository.ts",
       "bytes": 7744,
       "sha256": "d40aa86758f0b939e16e5ea85315c2cf4f50a3e3b4306fbe803c342769aff771"
+    },
+    {
+      "path": "src/features/study/StudySolutionModel.ts",
+      "bytes": 346,
+      "sha256": "584f0b7ec2ca9928e44202ca098dc28ea029f171b146d86fb3596378231d37e6"
     },
     {
       "path": "src/hooks/family/useFamilyDashboard.ts",
@@ -8905,14 +8920,14 @@
       "sha256": "974fae20317317bfbe9767eeb7ed8ced388e4f39fd2ac7fc9994e6ff5de11866"
     },
     {
-      "path": "src/services/moments/momentUploadToastStore.ts",
-      "bytes": 1271,
-      "sha256": "2a14674b8c02bddd66a5cd7162eed67215fff97ad07f58e812559f5174829fe3"
-    },
-    {
       "path": "src/services/moments/momentsService.ts",
       "bytes": 28060,
       "sha256": "7a76aa5391094baec97aff2d341f0ba46cdc95e4c64b544c1899cd41bd9ed570"
+    },
+    {
+      "path": "src/services/moments/momentUploadToastStore.ts",
+      "bytes": 1271,
+      "sha256": "2a14674b8c02bddd66a5cd7162eed67215fff97ad07f58e812559f5174829fe3"
     },
     {
       "path": "src/services/navigation/authoritativeMembershipProof.ts",
@@ -9060,6 +9075,11 @@
       "sha256": "3e81018623073965fe1b08a6378526fe81322d0655c10fd62cd380923b728460"
     },
     {
+      "path": "src/theme/appearanceCloudSync.ts",
+      "bytes": 11391,
+      "sha256": "2527dfa1c0b2cb48d708b1906f9cd2c5e4d2bbbc84cb64ff0510d9c72637901f"
+    },
+    {
       "path": "src/theme/BloomAppearanceAccountBridge.tsx",
       "bytes": 2623,
       "sha256": "89b09f3b0123ffa678298923634a5de6fed6b6b276b6b9a23377e6c67abc37b2"
@@ -9073,11 +9093,6 @@
       "path": "src/theme/BloomThemeProvider.tsx",
       "bytes": 4770,
       "sha256": "b9f7d1b77466af40e78791b8cf72106e80f76cd6eafdb8a12bf67aace7c8f3ac"
-    },
-    {
-      "path": "src/theme/appearanceCloudSync.ts",
-      "bytes": 11391,
-      "sha256": "2527dfa1c0b2cb48d708b1906f9cd2c5e4d2bbbc84cb64ff0510d9c72637901f"
     },
     {
       "path": "src/theme/bloomTypographyRegistry.ts",
@@ -9305,11 +9320,6 @@
       "sha256": "782b84581966722fda2e363935b1bfcb84f9d723322fb6ee5bdf33e12b890508"
     },
     {
-      "path": "updates/android-web-split/payload/Family_Bloom_AUTO_UPDATE_FULL.bat",
-      "bytes": 3412,
-      "sha256": "2ad071c93fc7d2011ccbe71ef13a113c826a61a3fbb385e9f95d6056fc154331"
-    },
-    {
       "path": "updates/android-web-split/payload/app.json",
       "bytes": 2366,
       "sha256": "6f7298097af5e9558d62d23b0afe13e4cd11df3ec134c8ddea99689afdc27407"
@@ -9328,6 +9338,11 @@
       "path": "updates/android-web-split/payload/document/releases/android-only-split/RELEASE_NOTES.md",
       "bytes": 1796,
       "sha256": "a0982d8126c4460a3e4f60d48c27caf08d1c586429a5d6c35021945a02dfcc11"
+    },
+    {
+      "path": "updates/android-web-split/payload/Family_Bloom_AUTO_UPDATE_FULL.bat",
+      "bytes": 3412,
+      "sha256": "2ad071c93fc7d2011ccbe71ef13a113c826a61a3fbb385e9f95d6056fc154331"
     },
     {
       "path": "updates/android-web-split/payload/package.json",
@@ -9390,6 +9405,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R116",
+  "candidate": "R16R11R117",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }

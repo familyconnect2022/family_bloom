@@ -1,6 +1,7 @@
 import { familyBloomSessionDiagnostics as diagnostic } from "../diagnostics/sessionDiagnostics";
 import { metroTestLogsEnabled } from "../diagnostics/metroLogging";
 import { sha256 } from "../features/learning/familyDocument/nativePublishJournal.cjs";
+import { setArticleCatalogScope } from "../features/learning/articleCatalogSession.cjs";
 import { setRecentCoverScope } from "../features/learning/recentArticles.cjs";
 import { useBloomToast } from "@/components/ui/BloomToast";
 import { parseAppError } from "@/constants/errorConstants";
@@ -884,7 +885,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useLayoutEffect(() => {
     const ready=profileStatus==="ready"&&membershipStatus==="ready";
     setRecentCoverScope(ready?user?.uid:null,ready?activeMembership?.familyId:null,learningSessionEpoch??'');
-    return()=>setRecentCoverScope(null,null);
+    setArticleCatalogScope(ready?user?.uid:null,ready?activeMembership?.familyId:null,learningSessionEpoch??'');
+    return()=>{setRecentCoverScope(null,null);setArticleCatalogScope(null,null);};
   },[user?.uid,activeMembership?.familyId,learningSessionEpoch,profileStatus,membershipStatus]);
   const learningScopeRef = useRef({uid:user?.uid,familyId:activeMembership?.familyId});
   learningScopeRef.current={uid:user?.uid,familyId:activeMembership?.familyId};
