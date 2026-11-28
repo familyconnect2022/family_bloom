@@ -16,7 +16,7 @@ function getCatalogFeed(uid,fid,scope){
 const live=f=>f.session.alive&&current===f.session;
 const emit=f=>{if(live(f))for(const fn of f.listeners)fn();};
 function validStats(s){return !!s&&s.version===1&&Number.isSafeInteger(s.revision)&&s.revision>=0&&s.counts&&typeof s.counts==='object'&&Number.isSafeInteger(s.counts.all)&&s.counts.all>=0&&Object.values(s.counts).every(n=>Number.isSafeInteger(n)&&n>=0);}
-function acceptStats(f,s){if(!live(f)||!validStats(s))return false;if(f.stats&&s.revision<f.stats.revision)return false;if(f.stats&&f.stats.revision===s.revision){if(JSON.stringify(f.stats.counts)!==JSON.stringify(s.counts)){f.statsError=true;emit(f);return false;}return true;}if(f.stats){f.generation++;f.pages.clear();f.flights.clear();}f.stats=s;emit(f);return true;}
+function acceptStats(f,s){if(!live(f)||!validStats(s))return false;if(f.stats&&s.revision<f.stats.revision)return false;if(f.stats&&f.stats.revision===s.revision){if(Object.keys({...f.stats.counts,...s.counts}).some(k=>f.stats.counts[k]!==s.counts[k])){f.statsError=true;emit(f);return false;}return true;}if(f.stats){f.generation++;f.pages.clear();f.flights.clear();}f.stats=s;emit(f);return true;}
 function subscribeStats(f,fn){f.listeners.add(fn);return()=>f.listeners.delete(fn);}
 function startStats(f,request,watch){if(!live(f)||f.watching)return;f.watching=true;
  const bootstrap=()=>{if(!live(f)||f.bootstrap)return;const job=Promise.resolve().then(()=>request({action:'getArticleStats',scope:f.scope})).then(r=>{if(!acceptStats(f,r.stats))throw Error('INVALID_STATS');}).catch(()=>{if(live(f)){f.statsError=true;emit(f);}}).finally(()=>{if(f.bootstrap===job)f.bootstrap=null;});f.bootstrap=job;};
@@ -28,7 +28,7 @@ const queryKey=(category,query)=>JSON.stringify([category,query]);
 function cachedPage(f,category,q){if(!live(f))return null;const key=queryKey(category,q),entry=f.pages.get(key);if(!entry||q&&Date.now()-entry.at>QUERY_TTL)return null;f.pages.delete(key);f.pages.set(key,entry);return entry;}
 async function loadCatalogPage(f,category,q,request,validate,cursor=null,force=false){
  if(!live(f))throw Error('CATALOG_SCOPE_CHANGED');
- const key=queryKey(category,q),existing=cachedPage(f,category,q);
+ const key=queryKey(category,q),existing=cursor?f.pages.get(key):cachedPage(f,category,q);
  if(!cursor&&!force&&existing)return existing;
  if(cursor&&(!existing||existing.cursor!==cursor))return existing;
  const token=JSON.stringify([key,cursor]),inflight=f.flights.get(token);if(inflight)return inflight;
@@ -39,7 +39,7 @@ async function loadCatalogPage(f,category,q,request,validate,cursor=null,force=f
   const old=cursor?f.pages.get(key):null;if(cursor&&old?.cursor!==cursor)return old??null;
   const rows=new Map((old?.rows??[]).map(a=>[a.articleId,a]));for(const a of r.articles){const previous=rows.get(a.articleId);rows.set(a.articleId,previous&&JSON.stringify(previous)===JSON.stringify(a)?previous:a);}
   const entry={rows:[...rows.values()].slice(0,MAX_ROWS),cursor:rows.size>=MAX_ROWS?null:r.cursor,at:Date.now()};
-  f.pages.delete(key);f.pages.set(key,entry);while(f.pages.size>MAX_QUERY_CACHE)f.pages.delete(f.pages.keys().next().value);return entry;
+  f.pages.delete(key);f.pages.set(key,entry);while(f.pages.size>MAX_QUERY_CACHE||f.pages.size>1&&[...f.pages.values()].reduce((n,v)=>n+v.rows.length,0)>4000)f.pages.delete(f.pages.keys().next().value);return entry;
  }).finally(()=>{if(f.flights.get(token)===job)f.flights.delete(token);});f.flights.set(token,job);return job;
 }
 const coverKey=(f,a)=>JSON.stringify([f.scope,a.articleId,a.articleRevision,a.coverMediaId]);
