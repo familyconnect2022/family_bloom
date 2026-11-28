@@ -15,7 +15,7 @@ function createNativeEditorTransport({request,authorize,active,reply,setTimer=se
   void Promise.resolve().then(async()=>{
    if(!active()||controller.signal.aborted)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
    if(action==='nativeAuthorizePublication'){await authorize();return {ok:true};}
-   if(['publishLocalArticle','publishArticle','withdrawArticle','setLearningPenName','commit','remove'].includes(action))await authorize();
+   if(['publishLocalArticle','publishArticle','withdrawArticle','deleteArticle','setLearningPenName','commit','remove'].includes(action))await authorize();
    if(!active()||controller.signal.aborted)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
    return request(body,controller.signal);
   }).then(v=>finish(true,v),e=>finish(false,code(e)));

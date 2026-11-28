@@ -1,5 +1,5 @@
 {
-  "release": "R16R11R113",
+  "release": "R16R11R115",
   "version": "1.3.82",
   "versionCode": 143092,
   "fileCount": 1877,
@@ -5562,7 +5562,7 @@
     {
       "path": "scripts/setup/verify-release-source.cjs",
       "bytes": 2891,
-      "sha256": "d8fc53c3ff7eebb171465b7d53b92427238c1740eddf16eeb54bf2740c469202"
+      "sha256": "a2f36326c474fddeb45954e8f2ef1c7a3b27a9e4fee1ea3a7d070aeb6b64f392"
     },
     {
       "path": "scripts/setup/write-ci-google-services.cjs",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 7780,
-      "sha256": "91f8d7c7a27874965f85d6e82e935bd6a978a5f75268bbe7a756f000e81314ad"
+      "bytes": 8490,
+      "sha256": "30a849a69e2a3c57860b5e9acf3e330aa24e2503efe3d36c58efa53ff8604465"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -6762,7 +6762,7 @@
     {
       "path": "scripts/tests/release/test-r16r11r15-local-preflight.cjs",
       "bytes": 6483,
-      "sha256": "5fc9793440d1bd80822fcbbe60e2eb76b21eb4fa39b6b0be90ba828f0b39354e"
+      "sha256": "720def2b6fc1bb00211825cd176c75c558136c7e4d937805d5a5878653592a9a"
     },
     {
       "path": "scripts/tests/release/test-r16r11r2-node-login-tabbar.cjs",
@@ -7281,8 +7281,8 @@
     },
     {
       "path": "src/app/(home)/(learning)/learning-articles.tsx",
-      "bytes": 3124,
-      "sha256": "ad3f500b1b1e099d32f786d122b5d4941b74760ec4875e368ae47b8a5bec7841"
+      "bytes": 3155,
+      "sha256": "2617443c67879974af952d7c1c497ee9b78abc0f2b4fde47fcc3579bde54a8f8"
     },
     {
       "path": "src/app/(home)/(learning)/learning-editor.tsx",
@@ -8216,8 +8216,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 27257,
-      "sha256": "f7375b6b8522a045c3936d0e85125124125914a78c948bb3d67b6cfbde5daf1a"
+      "bytes": 28936,
+      "sha256": "0834f3fa4eb1cf19d2caa5061ca6f6da99b13a599c47a541cc6b27d287c49378"
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
@@ -8306,8 +8306,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 2880,
-      "sha256": "36517198ee0346ad0f02675af8fea2068fceb51ba1d8aeaeb9c589fa369f4488"
+      "bytes": 2896,
+      "sha256": "d86488e8d9b79d10a986dc610ed839ccf2b7daf5b5aeed6eec621c8f2b7cabd7"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -8361,8 +8361,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/nativeEditorTransport.cjs",
-      "bytes": 1838,
-      "sha256": "6c33dc27c52a5c160507e3443154d158d12cac0f386d20006159ab065145c5d4"
+      "bytes": 1854,
+      "sha256": "61adc766de3bd4af126901d5dc4b6fa8dd9b4fc2f87f119f710600cfc1221833"
     },
     {
       "path": "src/features/learning/familyDocument/nativeEditorTransport.d.cts",
@@ -9390,6 +9390,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R113",
+  "candidate": "R16R11R115",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }
