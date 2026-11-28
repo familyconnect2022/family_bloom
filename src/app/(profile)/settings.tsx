@@ -64,12 +64,11 @@ export default function SettingsScreen(){
           <SettingRow icon="notifications-outline" title="Thông báo & lời nhắc" caption="Chọn những điều Bloom được phép nhắc trên thiết bị" onPress={()=>router.push('/notification-preferences' as never)}/>
         </BloomCard>
       </View>
-      {user&&activeFamilyId&&<View style={__a3_styles.section}>
+      {user&&activeFamilyId&&process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'&&<View style={__a3_styles.section}>
         <BloomSectionHeader title="Bản nháp của tôi" subtitle="Quản lý những nội dung đang viết trong nhà này"/>
         <BloomCard style={__a3_styles.listCard}>
-          <SettingRow icon="book-outline" title="Góc học tập" caption="Mở bản nháp tài liệu và bài học" onPress={()=>router.push('/learning-editor' as never)}/>
-          {process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'&&<><View style={__a3_styles.divider}/><SettingRow icon="images-outline" title="Kỷ niệm" caption="Mở bản nháp ảnh, video và lời nhắn" onPress={()=>router.push({pathname:'/(tabs)/moments',params:{drafts:'1'}} as never)}/></>}
-          <DraftCatalogue uid={user.uid} familyId={activeFamilyId} key={JSON.stringify([user.uid,activeFamilyId])} learning={process.env.EXPO_PUBLIC_FAMILY_EDITOR_DRAFTS_ENABLED==='1'} moment={process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'} colors={__a3Colors} request={async body=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),35000);try{return await nativeDraftRequest(user.uid,activeFamilyId,body,ctrl.signal);}finally{clearTimeout(timer);}}} onOpen={kind=>kind==='learning'?router.push('/learning-editor' as never):router.push({pathname:'/(tabs)/moments',params:{drafts:'1'}} as never)}/>
+          {process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'&&<><SettingRow icon="images-outline" title="Kỷ niệm" caption="Mở bản nháp ảnh, video và lời nhắn" onPress={()=>router.push({pathname:'/(tabs)/moments',params:{drafts:'1'}} as never)}/></>}
+          <DraftCatalogue uid={user.uid} familyId={activeFamilyId} key={JSON.stringify([user.uid,activeFamilyId])} learning={false} moment={process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'} colors={__a3Colors} request={async body=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),35000);try{return await nativeDraftRequest(user.uid,activeFamilyId,body,ctrl.signal);}finally{clearTimeout(timer);}}} onOpen={kind=>kind==='learning'?router.push('/learning-editor' as never):router.push({pathname:'/(tabs)/moments',params:{drafts:'1'}} as never)}/>
         </BloomCard>
       </View>}
       <View style={__a3_styles.section}>

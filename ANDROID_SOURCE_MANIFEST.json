@@ -1,5 +1,5 @@
 {
-  "release": "R16R11R119",
+  "release": "R16R11R121",
   "version": "1.3.82",
   "versionCode": 143092,
   "fileCount": 1880,
@@ -5562,7 +5562,7 @@
     {
       "path": "scripts/setup/verify-release-source.cjs",
       "bytes": 2891,
-      "sha256": "1cf9def22448e78dc3dd9c943b3070450ea3ba5b24731d8ad82e2c1af2a7d80d"
+      "sha256": "7b16deca9f40a0d114d072d232a763f5fc55d83fe69fba0c544724961f66b361"
     },
     {
       "path": "scripts/setup/write-ci-google-services.cjs",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 10171,
-      "sha256": "7f9d0433feca3c9e1ec73c716fe7fa53da2caab89f891a99935b56048e0ae0cc"
+      "bytes": 10912,
+      "sha256": "a15c507eb64cd64cf87e18e095d4d6b2f7b90d3c31b15385120ab7c4273f6f7d"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -6762,7 +6762,7 @@
     {
       "path": "scripts/tests/release/test-r16r11r15-local-preflight.cjs",
       "bytes": 6483,
-      "sha256": "0b6fbce9ecb9979a24a4ad4cc836e68aa784a851d80dc2c48b23536fa95ac42d"
+      "sha256": "714a31cc1ef9ac9873df1b757000848e353219e2645be6f4b6341c2bf239dc1f"
     },
     {
       "path": "scripts/tests/release/test-r16r11r2-node-login-tabbar.cjs",
@@ -7226,8 +7226,8 @@
     },
     {
       "path": "src/app/(family)/(membership)/family-join-requests.tsx",
-      "bytes": 9744,
-      "sha256": "a51e0d3d609930a5828b82adb535f10c9d988adecf42f8cc6953f1f512054c6d"
+      "bytes": 11069,
+      "sha256": "861eac248309507ed7d6e6601b7a3effc2320c94492266dcbcee562975ad49fa"
     },
     {
       "path": "src/app/(family)/(membership)/family-memberships.tsx",
@@ -7441,13 +7441,13 @@
     },
     {
       "path": "src/app/(profile)/profile.tsx",
-      "bytes": 45289,
-      "sha256": "c98358f2e7194f0db7c2beb7ec61ab9d5fea835a7ececff8b84fe9ed2af2bb8f"
+      "bytes": 45316,
+      "sha256": "f7df8e11e685be867098cc8ae05daaf8d53a84282fef8104537e232565abbddf"
     },
     {
       "path": "src/app/(profile)/settings.tsx",
-      "bytes": 8858,
-      "sha256": "f0be522c49daa5c1b72124e32eb0a61fb6772930c5e607809b3dabd615d66024"
+      "bytes": 8650,
+      "sha256": "12098d7ba15d1ba6f8fd97fe40f835b0650b527dd8f124a80688f074caf53ad2"
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
@@ -8266,8 +8266,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 29420,
-      "sha256": "816b1f03539e3fe400453dd859fbf6049ce1e4114ec679cf177090a1ddc3e263"
+      "bytes": 32078,
+      "sha256": "82463783d4ae3b2f02feb9b5b5462af7d67b65178e2dd307b22901bdd0246d48"
     },
     {
       "path": "src/features/learning/familyDocument/directFormVideo.ts",
@@ -9405,6 +9405,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R119",
+  "candidate": "R16R11R121",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }

@@ -2,7 +2,8 @@ import { getBloomStatusBarStyle } from "../../../constants/theme";
 import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import { useEffect, useState } from "react";
-import { FlatList, Image, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ActivityIndicator, FlatList, Image, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../../components/ui/BloomText';
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -34,20 +35,19 @@ export default function FamilyJoinRequestsScreen() {
   const { confirm } = useBloomDialog();
   const [items, setItems] = useState<FamilyJoinRequest[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [reviewState,setReviewState]=useState<'loading'|'ready'|'error'>('loading');
+  const [retry,setRetry]=useState(0);
 
   const familyId = userProfile?.activeFamilyId;
   const current = families.find((family) => family.familyId === familyId);
   const isAdmin = current?.role === "admin" || current?.role === "owner";
 
   useEffect(() => {
-    if (!familyId || !isAdmin) return;
-
-    return familyJoinService.watchPending(
-      familyId,
-      setItems,
-      (error) => showToast({ ...parseAppError(error), duration: 3500 }),
-    );
-  }, [familyId, isAdmin, showToast]);
+    setItems([]);setReviewState('loading');if (!familyId || !isAdmin) return;
+    let live=true;
+    const stop=familyJoinService.watchPending(familyId,rows=>{if(live){setItems(rows);setReviewState('ready');}},error=>{if(live){setReviewState('error');showToast({...parseAppError(error),duration:3500});}});
+    return()=>{live=false;stop();};
+  }, [familyId, isAdmin, showToast,retry]);
 
   if (!isAdmin) return null;
 
@@ -100,7 +100,7 @@ export default function FamilyJoinRequestsScreen() {
       <BloomHeroHeader
         eyebrow="CỬA NHÀ ĐANG CHỜ"
         title="Chào đúng người vào nhà"
-        subtitle={`${items.length} yêu cầu đang chờ · Xem hồ sơ và lời nhắn trước khi mở cửa cho một thành viên mới.`}
+        subtitle={reviewState==='ready'?`${items.length} yêu cầu đang chờ · Xem hồ sơ và lời nhắn trước khi mở cửa cho một thành viên mới.`:'Xem hồ sơ và lời nhắn trước khi mở cửa cho một thành viên mới.'}
         variant="moderation"
         onBack={() => router.back()}
       />
@@ -111,11 +111,10 @@ export default function FamilyJoinRequestsScreen() {
         contentContainerStyle={__a3_styles.listContent}
         ListEmptyComponent={
           <View style={__a3_styles.empty}>
-            <Text style={__a3_styles.emptyEmoji}>🌷</Text>
-            <Text style={__a3_styles.emptyTitle}>Chưa có yêu cầu mới</Text>
-            <Text style={__a3_styles.emptyText}>
-              Khi có người nhập Family ID và gửi yêu cầu, họ sẽ xuất hiện ở đây.
-            </Text>
+            <View style={__a3_styles.emptyIcon}>{reviewState==='loading'?<ActivityIndicator size="large" color={__a3Colors.primary}/>:<Ionicons name={reviewState==='error'?'cloud-offline-outline':'people-outline'} size={32} color={__a3Colors.primary}/>}</View>
+            <Text style={__a3_styles.emptyTitle}>{reviewState==='loading'?'Đang kiểm tra lời xin vào nhà…':reviewState==='error'?'Chưa tải được lời xin gia nhập':'Mọi lời xin đã được xử lý'}</Text>
+            <Text style={__a3_styles.emptyText}>{reviewState==='loading'?'Bloom đang cập nhật danh sách.':reviewState==='error'?'Bạn kiểm tra kết nối rồi thử lại nhé.':'Hiện không có lời xin gia nhập nào đang chờ. Khi người thân gửi yêu cầu, bạn có thể xét duyệt tại đây.'}</Text>
+            {reviewState==='error'&&<BloomButton title="Thử lại" variant="outline" onPress={()=>setRetry(v=>v+1)}/>}
           </View>
         }
         renderItem={({ item }) => (
@@ -235,7 +234,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
   approve: { flex: 1 },
   reject: { backgroundColor: COLORS.surface, borderWidth: 1.5, borderColor: COLORS.destructive, minWidth: 112 },
   rejectText: { color: COLORS.destructive },
-  empty: { alignItems: "center", padding: 45 },
+  empty: { alignItems: "center", padding: 24, gap: 10, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 22 },
+  emptyIcon: { width: 64, height: 64, borderRadius: 20, backgroundColor: COLORS.accentBg, alignItems: "center", justifyContent: "center" },
   emptyEmoji: { fontSize: 42 },
   emptyTitle: { fontSize: 18, fontWeight: "800", color: COLORS.primaryText, marginTop: 12 },
   emptyText: { textAlign: "center", color: COLORS.secondaryText, marginTop: 6, lineHeight: 20 },

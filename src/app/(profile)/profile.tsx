@@ -549,7 +549,7 @@ export default function Profile() {
         <BloomButton
           title="Đăng xuất"
           variant="outline"
-          icon={<Ionicons name="log-out-outline" size={18} />}
+          icon={<Ionicons name="log-out-outline" size={18} color={__a3Colors.primary} />}
           onPress={confirmLogout}
           customStyle={__a3_styles.logoutButton}
         />
