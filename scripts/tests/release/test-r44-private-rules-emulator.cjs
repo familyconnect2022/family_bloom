@@ -50,4 +50,12 @@ const privatePaths=['familyEditorDraftUsers/alice/houses/house/drafts/lesson','f
  await assertSucceeds(rename(owner,legacyId,'Nhà-legacy1234','Legacy Bloom'));
  await assertFails(rename(owner,legacyId,'Legacy Bloom','Legacy Twice'));
  console.log('PASS family introduction name: first custom rename, legacy bootstrap, second/reset/outsider denied; house code preserved');
+
+ const statsPaths=['familyLearningArticleStats/house','bloomCommunityLearningArticleStats/global'];
+ await env.withSecurityRulesDisabled(async ctx=>{for(const p of statsPaths)await setDoc(doc(ctx.firestore(),p),{version:1,revision:0,counts:{all:0}});});
+ const anonymous=env.unauthenticatedContext().firestore();
+ await assertSucceeds(getDoc(doc(owner,statsPaths[0])));await assertFails(getDoc(doc(outsider,statsPaths[0])));await assertFails(getDoc(doc(anonymous,statsPaths[0])));
+ await assertSucceeds(getDoc(doc(owner,statsPaths[1])));await assertSucceeds(getDoc(doc(outsider,statsPaths[1])));await assertFails(getDoc(doc(anonymous,statsPaths[1])));
+ for(const db of [owner,outsider,anonymous])for(const p of statsPaths){await assertFails(setDoc(doc(db,p),{counts:{all:999}}));await assertFails(updateDoc(doc(db,p),{revision:99}));await assertFails(deleteDoc(doc(db,p)));await assertFails(getDocs(collection(db,p.split('/')[0])));}
+ console.log('PASS read-only article statistics rules: member scope, public aggregate, denied writes and collection listing');
  }finally{await env.cleanup();}})().catch(e=>{console.error(e);process.exitCode=1;});

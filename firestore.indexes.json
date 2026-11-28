@@ -131,6 +131,34 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "articles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "catalogKeys",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "publishedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "bloomCommunityLearningArticles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "catalogKeys",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "publishedAt",
+          "order": "DESCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -143,6 +171,16 @@
           "queryScope": "COLLECTION_GROUP"
         }
       ]
+    },
+    {
+      "collectionGroup": "articles",
+      "fieldPath": "catalogKeys",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "bloomCommunityLearningArticles",
+      "fieldPath": "catalogKeys",
+      "indexes": []
     }
   ]
 }

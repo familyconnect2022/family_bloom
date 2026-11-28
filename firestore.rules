@@ -2497,6 +2497,16 @@ service cloud.firestore {
     match /familyEditorFormMediaIndex/{document=**} { allow read, write: if false; }
     match /familyEditorFormMediaReview/{document=**} { allow read, write: if false; }
 
+    // Article counts are server-maintained; only aggregate data may be observed.
+    match /familyLearningArticleStats/{familyId} {
+      allow get: if familyAccess(familyId);
+      allow list, create, update, delete: if false;
+    }
+    match /bloomCommunityLearningArticleStats/global {
+      allow get: if signedIn();
+      allow list, create, update, delete: if false;
+    }
+    match /familyLearningArticlePurgeJobs/{document=**} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }
   }
 }

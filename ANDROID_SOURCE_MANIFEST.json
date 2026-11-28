@@ -1,5 +1,5 @@
 {
-  "release": "R16R11R115",
+  "release": "R16R11R116",
   "version": "1.3.82",
   "versionCode": 143092,
   "fileCount": 1877,
@@ -4631,18 +4631,18 @@
     },
     {
       "path": "firestore.cloud.rules",
-      "bytes": 131004,
-      "sha256": "1702ffafe6562a9274ce6d7679b69fdc3d5db81ff28f75607e8f16b9097925f7"
+      "bytes": 131473,
+      "sha256": "2bfe22905406df1ca5dd4146cff186f746842b470ef4ce44fb48ad1867e1a849"
     },
     {
       "path": "firestore.indexes.json",
-      "bytes": 3058,
-      "sha256": "25a05539ae3fc6776c37ca94ce691c9e5a3d205197257d721742d74fe57bc2c4"
+      "bytes": 3900,
+      "sha256": "0034e9956a6878f6ccf90309eb6c189e9908d8ecd59ed950459ba61c5c2139b3"
     },
     {
       "path": "firestore.rules",
-      "bytes": 151447,
-      "sha256": "d511b6053995cd5f63e13eb33dfa36d856dcfaa7075d48bc2b80f63556f4b408"
+      "bytes": 151916,
+      "sha256": "1355f30d3abb174b661e95166912ebe79be07efaf99cc14e4211a241b236539e"
     },
     {
       "path": "functions/cloudFeatureFlags.js",
@@ -5206,8 +5206,8 @@
     },
     {
       "path": "scripts/firestore.rules",
-      "bytes": 150764,
-      "sha256": "4f705e24c9daa8472a441a48deda5316831626c7c307b8d69e3d9ff876b6b8af"
+      "bytes": 151233,
+      "sha256": "357b8032c77960925aa9275d72dd1d2d5e95768249f9de9281f4a2fd1f1d8cc5"
     },
     {
       "path": "scripts/maintenance/Family_Bloom_Cleanup_Expo_Route_JS.bat",
@@ -5562,7 +5562,7 @@
     {
       "path": "scripts/setup/verify-release-source.cjs",
       "bytes": 2891,
-      "sha256": "a2f36326c474fddeb45954e8f2ef1c7a3b27a9e4fee1ea3a7d070aeb6b64f392"
+      "sha256": "219dea4bff7794d6ea69de4b2bb14030548f801b44f52638adf0a14b053011f1"
     },
     {
       "path": "scripts/setup/write-ci-google-services.cjs",
@@ -6762,7 +6762,7 @@
     {
       "path": "scripts/tests/release/test-r16r11r15-local-preflight.cjs",
       "bytes": 6483,
-      "sha256": "720def2b6fc1bb00211825cd176c75c558136c7e4d937805d5a5878653592a9a"
+      "sha256": "ea71f5fc33f4a6e17a692d6687a066c0c2ef3dae068040bfad31389fbd9f9b3e"
     },
     {
       "path": "scripts/tests/release/test-r16r11r2-node-login-tabbar.cjs",
@@ -6986,8 +6986,8 @@
     },
     {
       "path": "scripts/tests/release/test-r44-private-rules-emulator.cjs",
-      "bytes": 5862,
-      "sha256": "8623fdab157f747054e8432c76d752b79e5cd3b8fd7b138d796922baa2970973"
+      "bytes": 6924,
+      "sha256": "5386fea2fdc60ecfe9160e88411acd8d563d1ddda9ed58cee15555df397a3817"
     },
     {
       "path": "scripts/tests/release/test-r8r2-profile-welcome-save-flow.cjs",
@@ -9390,6 +9390,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R115",
+  "candidate": "R16R11R116",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }
