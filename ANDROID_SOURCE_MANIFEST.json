@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 15925,
-      "sha256": "fca12293fb84de76a2d92183ffeee6be82a508820a60717cf74e2b674e7972bd"
+      "bytes": 17458,
+      "sha256": "9bb7fab25642c2e458ae28d5b51ff7a081c763c057ffbf1d83a87b498c36ef2c"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -7286,8 +7286,8 @@
     },
     {
       "path": "src/app/(home)/(learning)/learning-articles.tsx",
-      "bytes": 3273,
-      "sha256": "c99a20a46be7dd4e7e2a481e3e0820372ba2513f4e753336b70e60497537a3e0"
+      "bytes": 3405,
+      "sha256": "41fd15f78b92edef680645658c81ac25bca9301d89c6c1b8996024082dc4886a"
     },
     {
       "path": "src/app/(home)/(learning)/learning-editor.tsx",
@@ -8206,13 +8206,13 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 15657,
-      "sha256": "b0e57de9b690db39ea5deb8f52dcbb605180edd116411e04941fc945af6b57dd"
+      "bytes": 15600,
+      "sha256": "b96e118d74c05ce4ca49cc7912051b7e51d19f5c6094948f8d66e6624e5e923b"
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
-      "bytes": 6614,
-      "sha256": "a53d69fdbb5a2a7ce23500948165196804c835a75cea8f39fe444a27c8dcaa96"
+      "bytes": 6846,
+      "sha256": "238e49c2da8d6a87f2037d76590b4e16c71afabcdc873f0c4304b54935f0f71a"
     },
     {
       "path": "src/features/learning/articleCatalogSession.d.cts",
@@ -8266,8 +8266,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 34863,
-      "sha256": "001e1c7ddb954a0b4694651014a600e9c3c55139c6f64edb2386b7d264ca4d4f"
+      "bytes": 36541,
+      "sha256": "721e3b7529ebc66c3187aabfe3f709d433081099795533bfb50792296ca4bbc2"
     },
     {
       "path": "src/features/learning/familyDocument/directFormVideo.ts",
@@ -8466,8 +8466,8 @@
     },
     {
       "path": "src/features/study/StudyFormula.tsx",
-      "bytes": 9606,
-      "sha256": "d8467da6c7cb2745f09c4f4edde09321489949ee6f0f374cd94f077c08cd6a5d"
+      "bytes": 10039,
+      "sha256": "afdde19e1230c3bc2e4a41f3c5ebcc0ad450210ca93d9cea1c292a4566881367"
     },
     {
       "path": "src/features/study/StudyFormulaEditor.tsx",
@@ -9405,6 +9405,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R126-DEV06-AW",
+  "candidate": "R16R11R126-DEV08-AW",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }

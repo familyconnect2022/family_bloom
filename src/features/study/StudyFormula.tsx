@@ -86,12 +86,13 @@ const Ink=React.memo(function Ink({node,scale=1,compact=false}:Props):React.Reac
  }
 });
 /** Component stays View-based: scrolling overflow instead of clipping formula or truncating TeX. */
-export const NativeFormula=React.memo(function NativeFormula({tex}:{tex:string}){
+export const NativeFormula=React.memo(function NativeFormula({tex,display='block',align='left',textScale=1}:{tex:string;display?:'inline'|'block';align?:'left'|'center'|'right';textScale?:number}){
   useBloomThemeRevision();
  const ast=React.useMemo(()=>parseStudyMath(tex),[tex]);
  const label=React.useMemo(()=>studyMathPlain(ast),[ast]);
- return <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={s.scrollContent} accessibilityLabel={'Công thức '+label}>
-  <Ink node={ast}/>
+ if(display==='inline'&&tex.length<100)return <View accessibilityLabel={'Công thức '+label} style={{maxWidth:'100%',alignSelf:'flex-start'}}><Ink node={ast} scale={textScale}/></View>;
+ return <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={[s.scrollContent,{flexGrow:1,paddingRight:0,justifyContent:align==='center'?'center':align==='right'?'flex-end':'flex-start'}]} accessibilityLabel={'Công thức '+label}>
+  <Ink node={ast} scale={textScale}/>
  </ScrollView>;
 });
 /** A relation is a semantic link to the previous math step, not raw TeX.

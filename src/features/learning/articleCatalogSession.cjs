@@ -30,6 +30,7 @@ async function loadCatalogPage(f,category,q,request,validate,cursor=null,force=f
  if(!live(f))throw Error('CATALOG_SCOPE_CHANGED');
  const key=queryKey(category,q),existing=cursor?f.pages.get(key):cachedPage(f,category,q);
  if(!cursor&&!force&&existing)return existing;
+ if(!cursor&&!force&&!f.statsError&&f.stats?.counts[category]===0){const entry={rows:[],cursor:null,at:Date.now()};f.pages.set(key,entry);while(f.pages.size>MAX_QUERY_CACHE)f.pages.delete(f.pages.keys().next().value);return entry;}
  if(cursor&&(!existing||existing.cursor!==cursor))return existing;
  const token=JSON.stringify([key,cursor]),inflight=f.flights.get(token);if(inflight)return inflight;
  const generation=f.generation;
