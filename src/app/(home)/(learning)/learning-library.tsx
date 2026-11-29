@@ -26,7 +26,7 @@ function LearningCatalog({initialSubject}:{initialSubject?:string}){
 
   
  const router=useRouter();const [items,setItems]=useState<PublishedBloomLesson[]>([]);const [cursor,setCursor]=useState<any>(null);
- const [more,setMore]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [more,setMore]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState('');
  const [catalogOpen,setCatalogOpen]=useState(true);
  const [subject,setSubject]=useState(initialSubject&&subjects[initialSubject]?initialSubject:'all'),[grade,setGrade]=useState(0),[search,setSearch]=useState('');
  const fetchPage=useCallback(async(reset=false)=>{
@@ -45,14 +45,14 @@ function LearningCatalog({initialSubject}:{initialSubject?:string}){
   <BloomHeroHeader variant="learning" compact roundedBottom eyebrow="VƯỜN TRI THỨC NỞ HOA" title="Kho bài học" subtitle="Khám phá bài học theo môn và lớp." onBack={()=>router.back()}/>
   <ScrollView contentContainerStyle={__a3_s.body} keyboardShouldPersistTaps="handled">
    {catalogOpen&&<>
-   <BloomScaledInput style={__a3_s.input} value={search} onChangeText={setSearch} placeholder="Tìm tên bài học, chương, chủ đề…" placeholderTextColor={__a3Colors.secondaryText}/>
+   {items.length>0&&<><BloomScaledInput style={__a3_s.input} value={search} onChangeText={setSearch} placeholder="Tìm tên bài học, chương, chủ đề…" placeholderTextColor={__a3Colors.secondaryText}/>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={__a3_s.filters}>
     {['all',...Object.keys(subjects)].map(k=><Pressable key={k} onPress={()=>setSubject(k)} style={[__a3_s.filter,subject===k&&__a3_s.active]}><Text style={[__a3_s.filterText,subject===k&&__a3_s.activeText]}>{subjects[k]||'Tất cả môn'}</Text></Pressable>)}
    </ScrollView>
    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={__a3_s.filters}>
     {[0,...Array.from({length:12},(_,i)=>i+1)].map(g=><Pressable key={g} onPress={()=>setGrade(g)} style={[__a3_s.gradeChip,grade===g&&__a3_s.active]}><Text style={[__a3_s.filterText,grade===g&&__a3_s.activeText]}>{g?'Lớp '+g:'Mọi lớp'}</Text></Pressable>)}
    </ScrollView>
-   <Text style={__a3_s.meta}>{shown.length} bài học</Text>
+   <Text style={__a3_s.meta}>{shown.length} bài học</Text></>}
    {shown.map(x=><Pressable key={x.id} onPress={()=>router.push({pathname:'/learning-lesson',params:{lessonId:x.id}} as never)} style={({pressed})=>[__a3_s.card,pressed&&{opacity:.72}]}>
     <View style={__a3_s.cardTop}><Text style={__a3_s.eyebrow}>{subjects[x.subject]||x.subject} · LỚP {x.grade}</Text><Ionicons name="chevron-forward" color={__a3Colors.primary} size={18}/></View>
     <Text style={__a3_s.title}>{x.title}</Text><Text style={__a3_s.caption}>{x.unit} · {x.topic||'Bài học Super Bloom'}</Text>
@@ -60,7 +60,7 @@ function LearningCatalog({initialSubject}:{initialSubject?:string}){
    </Pressable>)}
    {!!error&&<View style={__a3_s.warn}><Text style={__a3_s.warnText}>{error}</Text><Pressable onPress={()=>void fetchPage(true)}><Text style={__a3_s.link}>Thử tải lại</Text></Pressable></View>}
    {!busy&&!error&&items.length>0&&!shown.length&&<Text style={__a3_s.empty}>Không tìm thấy bài học phù hợp.</Text>}
-   {!busy&&!error&&!items.length&&<Text style={__a3_s.empty}>Những bài học mới sẽ xuất hiện tại đây.</Text>}
+   {!busy&&!error&&!items.length&&!more&&<Text style={__a3_s.empty}>Những bài học mới sẽ xuất hiện tại đây.</Text>}
    {busy&&<ActivityIndicator color={__a3Colors.primary} size="large"/>}
    {more&&!busy&&<Pressable style={__a3_s.more} onPress={()=>void fetchPage(false)}><Text style={__a3_s.moreText}>Xem thêm bài học</Text></Pressable>}
    </>}

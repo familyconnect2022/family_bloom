@@ -92,9 +92,9 @@ function ScopedPanel(props:Props){
   {mode&&<View style={{gap:8}}>
    <Text style={{color:colors.primaryText,fontWeight:'700'}}>{mode==='trash'?'Thùng rác':'Bản nháp đã lưu'}</Text>
    {mode==='active'&&!canReplace(props)&&<Text style={{color:colors.secondaryText}}>Lưu thay đổi hoặc mở biểu mẫu trống trước khi mở bản nháp khác.</Text>}
-   {!rows.length&&<Text style={{color:colors.secondaryText}}>{cursor?'Trang này không có bản nháp phù hợp.':'Không có bản nháp.'}</Text>}
-   <TextInput accessibilityLabel="Tìm bản nháp đã tải" placeholder="Tìm trong các bản nháp đã tải" placeholderTextColor={colors.secondaryText} value={search} onChangeText={setSearch} style={{borderWidth:1,borderColor:colors.border,borderRadius:10,padding:9,color:colors.primaryText}}/>
-   {search.trim()&&!rows.some(row=>(row.summary?.preview??'').toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')))&&<Text style={{color:colors.secondaryText}}>Không có kết quả trong các trang đã tải.</Text>}
+   {!busy&&!rows.length&&<Text style={{color:colors.secondaryText}}>{cursor?'Trang này không có bản nháp phù hợp.':'Không có bản nháp.'}</Text>}
+   {rows.length>0&&<TextInput accessibilityLabel="Tìm bản nháp đã tải" placeholder="Tìm trong các bản nháp đã tải" placeholderTextColor={colors.secondaryText} value={search} onChangeText={setSearch} style={{borderWidth:1,borderColor:colors.border,borderRadius:10,padding:9,color:colors.primaryText}}/>}
+   {!busy&&rows.length>0&&search.trim()&&!rows.some(row=>(row.summary?.preview??'').toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')))&&<Text style={{color:colors.secondaryText}}>Không có kết quả trong các trang đã tải.</Text>}
    {rows.filter(row=>!search.trim()||(row.summary?.preview??'').toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi'))).map(row=><View key={row.draftId} style={{gap:5,borderTopWidth:1,borderColor:colors.border,paddingTop:8}}>
     {row.summary&&<Text style={{color:colors.primaryText,fontWeight:'700'}}>{row.summary.preview||'Bản nháp không có lời nhắn'}{row.summary.imageCount?` · ${row.summary.imageCount} ${row.summary.hasVideos?'tệp ảnh/video':'ảnh'}`:''}</Text>}
     <Text style={{color:colors.primaryText}}>{new Date(row.updatedAt).toLocaleString('vi-VN')} · #{row.draftId.slice(0,8)} · v{row.revision}</Text>

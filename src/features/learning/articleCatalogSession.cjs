@@ -19,7 +19,7 @@ function validStats(s){return !!s&&s.version===1&&Number.isSafeInteger(s.revisio
 function acceptStats(f,s){if(!live(f)||!validStats(s))return false;if(f.stats&&s.revision<f.stats.revision)return false;if(f.stats&&f.stats.revision===s.revision){if(Object.keys({...f.stats.counts,...s.counts}).some(k=>f.stats.counts[k]!==s.counts[k])){f.statsError=true;emit(f);return false;}return true;}if(f.stats){f.generation++;f.pages.clear();f.flights.clear();}f.stats=s;emit(f);return true;}
 function subscribeStats(f,fn){f.listeners.add(fn);return()=>f.listeners.delete(fn);}
 function startStats(f,request,watch){if(!live(f)||f.watching)return;f.watching=true;
- const bootstrap=()=>{if(!live(f)||f.bootstrap)return;const job=Promise.resolve().then(()=>request({action:'getArticleStats',scope:f.scope})).then(r=>{if(!acceptStats(f,r.stats))throw Error('INVALID_STATS');}).catch(()=>{if(live(f)){f.statsError=true;emit(f);}}).finally(()=>{if(f.bootstrap===job)f.bootstrap=null;});f.bootstrap=job;};
+ const bootstrap=()=>{if(!live(f)||f.bootstrap)return;const job=Promise.resolve().then(()=>request({action:'getArticleStats',scope:f.scope})).then(r=>{if(!acceptStats(f,r.stats))throw Error('INVALID_STATS');if(f.statsError){f.statsError=false;emit(f);}}).catch(()=>{if(live(f)){f.statsError=true;emit(f);}}).finally(()=>{if(f.bootstrap===job)f.bootstrap=null;});f.bootstrap=job;};
  const failed=()=>{if(!live(f))return;f.statsError=true;emit(f);if(!f.stats)bootstrap();};
  try{f.stop=watch(s=>{if(!live(f))return;if(s===null){bootstrap();return;}if(!validStats(s)){failed();return;}const hadError=f.statsError;f.statsError=false;acceptStats(f,s);if(hadError)emit(f);},failed);}catch{failed();}
 }
