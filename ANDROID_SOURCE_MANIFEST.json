@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 14220,
-      "sha256": "603ea32da26bbd7c35a1353669235297073f60ab9c02f0be01336966cc0f2a66"
+      "bytes": 14645,
+      "sha256": "54e2b509830eadceb52af8cf7041cbbaca021e22c1fec5ee32abb038bb4faa80"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8406,8 +8406,8 @@
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
-      "bytes": 9388,
-      "sha256": "b97ca8874399c0d7f0d5ec2ef9a6d00d5ab15373e43c51115dc3b408173ba307"
+      "bytes": 8497,
+      "sha256": "fb1e10bfe075e437c9b6ea907908b60c9a8c91c1511d2d5bdac47500285ac282"
     },
     {
       "path": "src/features/learning/LessonRichView.tsx",
@@ -9405,6 +9405,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R126-DEV03-AW",
+  "candidate": "R16R11R126-DEV04-AW",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }
