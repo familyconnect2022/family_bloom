@@ -57,6 +57,7 @@ export const BloomButton: React.FC<BloomButtonProps> = ({
   const wrapperLayoutStyle: StyleProp<ViewStyle> = [
     hasPercentageWidth && __a3_styles.percentageWidthWrapper,
     typeof flattenedCustomStyle?.flex === "number" ? { flex: flattenedCustomStyle.flex } : undefined,
+    flattenedCustomStyle?.alignSelf != null ? { alignSelf: flattenedCustomStyle.alignSelf } : undefined,
     flattenedCustomStyle?.zIndex != null ? { zIndex: flattenedCustomStyle.zIndex } : undefined,
   ];
 
@@ -108,6 +109,7 @@ export const BloomButton: React.FC<BloomButtonProps> = ({
           isLoading && variant === "primary" && [__a3_styles.loadingPrimaryButton, { backgroundColor: preserveLoadingLabel ? colors.primary : colors.selectedBackground }],
           pressed && variant !== "primary" && { opacity: 0.7 },
           customStyle,
+          typeof flattenedCustomStyle?.flex === 'number' && flattenedCustomStyle.flex>0 ? {flex:undefined,flexGrow:1,alignSelf:'stretch'} : undefined,
         ]}
         {...rest}
       >

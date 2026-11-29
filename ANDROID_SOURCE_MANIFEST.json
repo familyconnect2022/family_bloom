@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 13289,
-      "sha256": "10250b6b9cd360658f43588b498b964c74879eb5bf17abb7cf0957555dbbcf75"
+      "bytes": 14220,
+      "sha256": "603ea32da26bbd7c35a1353669235297073f60ab9c02f0be01336966cc0f2a66"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -7831,8 +7831,8 @@
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomButton.tsx",
-      "bytes": 8274,
-      "sha256": "f8668c146a406f48609cb3fa7fbeed6068f2df6c2374ede140b641b66ddeb604"
+      "bytes": 8530,
+      "sha256": "e231e27ff08b2b41b45a3dd20c634fc3e4aa3ea281ff81c72dba753ebfc9e5d1"
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomChipButton.tsx",
@@ -8206,8 +8206,8 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 15732,
-      "sha256": "0301085c4e9a5dc38dc67fb683d714de30c3d14ec39e9f209c598610045898c2"
+      "bytes": 16057,
+      "sha256": "eb89210cbe3f8564c76e82aac6d073094cfd2c26396762a6234fe12a5143ab15"
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
@@ -8266,8 +8266,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 32881,
-      "sha256": "1dae966eddbc43896c06ff3f30eaea224ba58e7a7db414f0562eb70df55aac77"
+      "bytes": 33921,
+      "sha256": "c71705156e918de9e893afb6a7f6a1399cf0bb0af3379f543ebfddff0ad7d1a6"
     },
     {
       "path": "src/features/learning/familyDocument/directFormVideo.ts",
@@ -8406,8 +8406,8 @@
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
-      "bytes": 9434,
-      "sha256": "f786ce3a5d3f0687648cf62430d75945cb376b677eb243cbb4a98653e7678615"
+      "bytes": 9388,
+      "sha256": "b97ca8874399c0d7f0d5ec2ef9a6d00d5ab15373e43c51115dc3b408173ba307"
     },
     {
       "path": "src/features/learning/LessonRichView.tsx",
@@ -9405,6 +9405,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R126-DEV02-AW",
+  "candidate": "R16R11R126-DEV03-AW",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }
