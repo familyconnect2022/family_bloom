@@ -137,17 +137,17 @@
     {
       "path": "assets/editor/bundle-provenance.json",
       "bytes": 407,
-      "sha256": "2bb037324e9b3d75b47f876e09d6cc1d0b5e52e07ca8b055cacbae9e21ceb4be"
+      "sha256": "4b63da2d143ea4cf8ed97b2a94d8849fd5732b71e780a408b66b84cfa1a6ae7a"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 1187423,
-      "sha256": "f51941a91fa032bf020c5dd9f200d84be1f91613283f4eeb1469824a45caa012"
+      "bytes": 1196465,
+      "sha256": "1611da553b2860b839a7d378c60e5aedb6605166c15992089b5998a84a796150"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "8e20a0faf8615d7c150c10b0a71b6866cc3f13dc220450e752c598c5ff29bbd3"
+      "sha256": "999dfe6a969bc9af99364536e5437e300dadeec9564cab6320afab5d15b9c746"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 12123,
-      "sha256": "1d2eff096589ef44a2b9e9a675981946667929826d2318a30be5f937bae572c2"
+      "bytes": 12428,
+      "sha256": "546cefa21cebd6ab2bbd1cff27fee416176c9fc4ecd858a351c768c496fcbcb1"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -6356,8 +6356,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 3231,
-      "sha256": "b7eeb2acc04fff6d274d70d55370ff0241c9c9b3425a2c228dad7bbdce98959f"
+      "bytes": 3396,
+      "sha256": "7bc3d9748081f489ba54b974de590bd107b9b47163616f42a7b3cc891f00e25c"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -8266,8 +8266,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 32627,
-      "sha256": "5c37cc6376561129580992c1e1e8e37d974850a975e9389b03826ed6daa8c7f1"
+      "bytes": 32618,
+      "sha256": "945e4288c42d7b23e61fa02475a9fb3822b3ad6b7789b2eacc9d1c712d94c862"
     },
     {
       "path": "src/features/learning/familyDocument/directFormVideo.ts",
@@ -9405,6 +9405,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R126",
+  "candidate": "R16R11R126-DEV01-A",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }
