@@ -1,0 +1,55 @@
+name: Export exact source for Family Bloom V2 archive
+on:
+  push:
+    branches: [archive/v2-001-source]
+    paths: ['.github/workflows/archive-v2-001-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f5e320291ebddce1b77562fd69e80338b7b9377a
+          persist-credentials: false
+      - name: Export only pinned tracked Git blob bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import subprocess, zipfile, hashlib, pathlib, json, stat
+          def git(*args): return subprocess.check_output(['git', *args])
+          commit=git('rev-parse','HEAD').decode().strip()
+          assert commit=='f5e320291ebddce1b77562fd69e80338b7b9377a',commit
+          tree=git('rev-parse','HEAD^{tree}').decode().strip()
+          files=[]
+          with zipfile.ZipFile('pinned-source.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+              for entry in git('ls-tree','-r','-z','HEAD').split(b'\0'):
+                  if not entry: continue
+                  meta, name=entry.split(b'\t',1)
+                  mode, kind, oid=meta.decode().split()
+                  path=name.decode('utf-8')
+                  assert mode in ('100644','100755') and kind=='blob',path
+                  p=pathlib.PurePosixPath(path)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in path,path
+                  b=git('cat-file','blob',oid)
+                  assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==oid,path
+                  info=zipfile.ZipInfo(path);info.create_system=3
+                  info.external_attr=(stat.S_IFREG|int(mode[-3:],8))<<16
+                  info.compress_type=zipfile.ZIP_DEFLATED
+                  z.writestr(info,b)
+                  files.append({'path':path,'mode':mode,'gitBlob':oid,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()})
+          out={'repository':'familyconnect2022/family_bloom','commit':commit,'tree':tree,'fileCount':len(files),'files':files}
+          pathlib.Path('pinned-source-manifest.json').write_text(json.dumps(out,indent=2)+'\n',encoding='utf-8')
+          print('Verified Git blob count:',len(files),'tree:',tree)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pinned-source-family_bloom
+          path: |
+            pinned-source.zip
+            pinned-source-manifest.json
+          if-no-files-found: error
+          retention-days: 7
