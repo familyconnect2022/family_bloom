@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 14645,
-      "sha256": "54e2b509830eadceb52af8cf7041cbbaca021e22c1fec5ee32abb038bb4faa80"
+      "bytes": 15925,
+      "sha256": "fca12293fb84de76a2d92183ffeee6be82a508820a60717cf74e2b674e7972bd"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8206,8 +8206,8 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 16057,
-      "sha256": "eb89210cbe3f8564c76e82aac6d073094cfd2c26396762a6234fe12a5143ab15"
+      "bytes": 15657,
+      "sha256": "b0e57de9b690db39ea5deb8f52dcbb605180edd116411e04941fc945af6b57dd"
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
@@ -8266,8 +8266,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 33921,
-      "sha256": "c71705156e918de9e893afb6a7f6a1399cf0bb0af3379f543ebfddff0ad7d1a6"
+      "bytes": 34863,
+      "sha256": "001e1c7ddb954a0b4694651014a600e9c3c55139c6f64edb2386b7d264ca4d4f"
     },
     {
       "path": "src/features/learning/familyDocument/directFormVideo.ts",
@@ -8301,8 +8301,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 16707,
-      "sha256": "d72979909c702dd4e48b356c64c9a13443af98e3b4ff5e707bab4b5bbce95106"
+      "bytes": 16930,
+      "sha256": "347a190830272957c759e947693bd91aa69243b99217ca4a3233d646ddd604a4"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -8376,8 +8376,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/nativeImagePicker.ts",
-      "bytes": 2070,
-      "sha256": "c64d4f0e3a25164bc32b1f16f27eebda88895a47c75767fd4d56587a2e52223e"
+      "bytes": 2131,
+      "sha256": "43b65ea1ecc29dbdae8f7e64b20711ab013a1a38a30a09825e7a432a464f8b20"
     },
     {
       "path": "src/features/learning/familyDocument/nativePublishJournal.cjs",
@@ -9405,6 +9405,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R126-DEV05-AW",
+  "candidate": "R16R11R126-DEV06-AW",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }

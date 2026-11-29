@@ -3,11 +3,11 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import {File} from 'expo-file-system';
 const MAX=2*1024*1024;
 // The bridge sends one bounded image at a time, never an Android content/file URI.
-export async function chooseEditorImages(send:(index:number,total:number,mime:string,data:string,error:string)=>void,active:()=>boolean){
+export async function chooseEditorImages(send:(index:number,total:number,mime:string,data:string,error:string)=>void,active:()=>boolean,onSelected?:(count:number)=>void){
  const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsMultipleSelection:true,selectionLimit:20,quality:1});
  if(!active())return;
  if(result.canceled){send(0,0,'','','CANCELLED');return;}
- const assets=result.assets.slice(0,20);if(!assets.length){send(0,0,'','','');return;}
+ const assets=result.assets.slice(0,20);if(!assets.length){send(0,0,'','','');return;}onSelected?.(assets.length);
  for(let i=0;i<assets.length;i++){
   if(!active())return;const asset=assets[i];let file=new File(asset.uri),mime=asset.mimeType||'',temp:File|null=null;
   try{
