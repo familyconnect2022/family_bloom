@@ -91,7 +91,7 @@ export const NativeFormula=React.memo(function NativeFormula({tex,display='block
  const ast=React.useMemo(()=>parseStudyMath(tex),[tex]);
  const label=React.useMemo(()=>studyMathPlain(ast),[ast]);
  if(display==='inline'&&tex.length<100)return <View accessibilityLabel={'Công thức '+label} style={{maxWidth:'100%',alignSelf:'flex-start'}}><Ink node={ast} scale={textScale}/></View>;
- return <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={[s.scrollContent,{flexGrow:1,paddingRight:0,justifyContent:align==='center'?'center':align==='right'?'flex-end':'flex-start'}]} accessibilityLabel={'Công thức '+label}>
+ return <ScrollView horizontal nestedScrollEnabled style={{alignSelf:'stretch'}} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={[s.scrollContent,{flexGrow:1,paddingRight:0,justifyContent:align==='center'?'center':align==='right'?'flex-end':'flex-start'}]} accessibilityLabel={'Công thức '+label}>
   <Ink node={ast} scale={textScale}/>
  </ScrollView>;
 });
