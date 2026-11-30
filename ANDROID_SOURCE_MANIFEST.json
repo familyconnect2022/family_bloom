@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 17703,
-      "sha256": "4bcdabf7e28860284f0762db728c2d8968354a535c36de3c1bf9eae362736504"
+      "bytes": 17734,
+      "sha256": "fcabb6116f6f0d52505a249be7d128623570c547d6a4d001c0028fb00f3a5292"
     },
     {
       "path": ".gitignore",
@@ -157,17 +157,17 @@
     {
       "path": "assets/editor/bundle-provenance.json",
       "bytes": 408,
-      "sha256": "227828cfb4c214d8a3024446dfaa60d68f35d202b448594011e81adeff061108"
+      "sha256": "909a3d1d70f30fd6d78ffe4b2025776eb094bb37c22838e1304ef968e85a6ded"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 1207315,
-      "sha256": "e45f3edab9b97e26ec8e01a4c9abfa301095ad3f49ce986b0b681185e2da2095"
+      "bytes": 1226312,
+      "sha256": "fe584a735a6ff70c9296dffd9eb20b0f73208f676f6d32223d83d6be6954e13d"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "5bae36585ce38b5261ebf4bbe3ca8d4549f4547150955094e870f2fee960bc52"
+      "sha256": "abcd73c1522d42f2f1ac3d94448e03c186ac18782c6aa3c82a2c2633d6d05d87"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6361,8 +6361,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 4243,
-      "sha256": "22f75efdaa26b0a3ebed3ea99cddbd72d1d4ccbc499b855b1cf81656a978af43"
+      "bytes": 4921,
+      "sha256": "f1c98eab288a876455085ffd924b4816079948735a6a65e79ecf88abb91dd02e"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -7291,8 +7291,8 @@
     },
     {
       "path": "src/app/(home)/(learning)/learning-articles.tsx",
-      "bytes": 3405,
-      "sha256": "41fd15f78b92edef680645658c81ac25bca9301d89c6c1b8996024082dc4886a"
+      "bytes": 3510,
+      "sha256": "a22c48c12e26475e3103320622aa096e3e274ef9c5756a0f590422a2db220147"
     },
     {
       "path": "src/app/(home)/(learning)/learning-editor.tsx",
@@ -8236,8 +8236,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 38044,
-      "sha256": "b30e3d9dbf9990a5404acf06a86d477f4a878a75e08e1ad8e8925c37fe032c37"
+      "bytes": 38313,
+      "sha256": "80c414c4cd3baf25946a4e571dabe95bac2cdda619e65c61b11697cc2e3cbd8f"
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
@@ -8251,8 +8251,8 @@
     },
     {
       "path": "src/features/learning/PublishedArticleImage.tsx",
-      "bytes": 3571,
-      "sha256": "0f485e8236b25478853aca232dcdf0497c0375a9864953dba30470b97f6c733d"
+      "bytes": 3814,
+      "sha256": "49c64b46150459203adcb34475763b8f9b83d116b437d46e006afd8ddbbdad1f"
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
@@ -8336,8 +8336,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 16930,
-      "sha256": "347a190830272957c759e947693bd91aa69243b99217ca4a3233d646ddd604a4"
+      "bytes": 17168,
+      "sha256": "1baf82cd90a99a1a15b3c310a67969964f1041b2db45d098a6da4027017462a0"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
