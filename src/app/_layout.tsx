@@ -34,6 +34,8 @@ import { MomentUploadToast } from "../components/moments/MomentUploadToast";
 import { TabStartupProvider, useTabStartup } from "../context/TabStartupContext";
 import { HomeMusicPlayerProvider } from "../context/HomeMusicPlayerContext";
 import { runtimeDiagnosticsService } from "../services/error/runtimeDiagnosticsService";
+import { setDeveloperCrashScope, setDeveloperCrashScreen } from "../services/error/developerCrashJournal";
+import { isVerifiedDeveloperAccount as isCrashDeveloper } from "../constants/performanceTest";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { bootstrapCoordinator } from "../services/bootstrap/bootstrapCoordinator";
 import { bloomTaskScheduler } from "../services/performance/bloomTaskScheduler";
@@ -197,6 +199,8 @@ const RootNavigator = ({ runtimeReady, criticalVisualAssetsReady }: { runtimeRea
   const segments = useSegments();
   const pathname = usePathname();
   const { families, familySelectionRequired } = useAuth();
+  useEffect(() => { setDeveloperCrashScope(authStatus === "signed-in" && isCrashDeveloper(user)); }, [authStatus, user?.uid, user?.email, user?.emailVerified]);
+  useEffect(() => { setDeveloperCrashScreen(pathname); }, [pathname]);
   const verifiedProfile = !!user && !!userProfile && userProfile.uid === user.uid
     && authStatus === "signed-in" && profileStatus === "ready" &&
     (singleSessionStatus === 'off' || singleSessionStatus === 'active');

@@ -110,7 +110,7 @@ const s=createBloomStyles(() => StyleSheet.create({
  row:{flexDirection:'row',alignItems:'center'},rootContainer:{flexDirection:'row',alignItems:'stretch',marginHorizontal:3,marginTop:3},scrollContent:{alignItems:'center',minHeight:30,paddingRight:8},
  mathText:{color:COLORS.primaryText,fontWeight:'600',includeFontPadding:false},
  fraction:{minWidth:25,alignItems:'stretch',justifyContent:'center'},fractionCenter:{alignItems:'center',paddingHorizontal:4},
- fractionLine:{height:1.6,backgroundColor:COLORS.primaryText,marginVertical:3},
+ fractionLine:{height:1.6,backgroundColor:COLORS.primaryText,marginVertical:5},
  rootBody:{borderColor:COLORS.primaryText,paddingHorizontal:6,justifyContent:'center',alignSelf:'stretch'},
  scriptColumn:{justifyContent:'center',alignItems:'flex-start',marginLeft:1},
  largeGroup:{alignItems:'center',justifyContent:'center',marginHorizontal:3},largeSymbol:{color:COLORS.secondaryText,includeFontPadding:false,fontWeight:'500'},

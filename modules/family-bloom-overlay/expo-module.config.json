@@ -1,6 +1,11 @@
 {
-  "platforms": ["android"],
+  "platforms": [
+    "android"
+  ],
   "android": {
-    "modules": ["expo.modules.familybloomoverlay.FamilyBloomOverlayModule"]
+    "modules": [
+      "expo.modules.familybloomoverlay.FamilyBloomOverlayModule",
+      "expo.modules.familybloomoverlay.BloomCrashJournalModule"
+    ]
   }
 }

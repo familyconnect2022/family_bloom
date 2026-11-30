@@ -1,4 +1,6 @@
 import Constants from "expo-constants";
+import { reportDeveloperCrash } from "./developerCrashJournal";
+import { isVerifiedDeveloperAccount } from "../../constants/performanceTest";
 import { Platform } from "react-native";
 import { getAuth } from "@react-native-firebase/auth";
 import { doc, getFirestore, setDoc } from "@react-native-firebase/firestore";
@@ -17,7 +19,9 @@ const makeId = () => `diag_${Date.now()}_${Math.random().toString(36).slice(2, 8
 
 export const runtimeDiagnosticsService = {
   async report(error: unknown, context = "runtime", fatal = false) {
-    const uid = getAuth().currentUser?.uid;
+    const user = getAuth().currentUser;
+    if (isVerifiedDeveloperAccount(user)) { reportDeveloperCrash(error, context, fatal); return; }
+    const uid = user?.uid;
     if (!uid) return;
     const source = (error && typeof error === "object" ? error : {}) as ErrorLike;
     const code = safeToken(source.code ?? source.name, "UNKNOWN");
@@ -47,7 +51,7 @@ export const runtimeDiagnosticsService = {
     if (!errorUtils?.setGlobalHandler) return () => undefined;
     const previous = errorUtils.getGlobalHandler?.();
     errorUtils.setGlobalHandler((error, isFatal) => {
-      void this.report(error, "global_js", !!isFatal);
+      void this.report(error, "global_js", !!isFatal).catch(() => undefined);
       previous?.(error, isFatal);
     });
     return () => {

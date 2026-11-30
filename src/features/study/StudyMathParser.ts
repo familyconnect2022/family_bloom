@@ -22,6 +22,10 @@ const largeSymbols:Record<string,string>={int:'∫',iint:'∬',oint:'∮',sum:'�
 const textNode=(value:string):MathNode=>({kind:'text',value});
 const row=(children:MathNode[]):MathNode=>children.length===1?children[0]:{kind:'row',children};
 export function parseStudyMath(input:string):MathNode {
+ try{return parseStudyMathBounded(input,{count:0},0)}catch{return textNode(String(input||'').trim().slice(0,2400));}
+}
+function parseStudyMathBounded(input:string,budget:{count:number},matrixDepth:number):MathNode {
+ if(matrixDepth>8)throw new Error('formula nesting limit');
  let value=String(input||'').trim().slice(0,2400);
  // Strip display delimiters at render time only. Saved content stays untouched.
  if(value.startsWith('$$')&&value.endsWith('$$'))value=value.slice(2,-2);
@@ -32,15 +36,16 @@ export function parseStudyMath(input:string):MathNode {
  value=value.replace(/\\ce\{([^{}]{1,512})\}/g,(_,chemical:string)=>chemical
   .replace(/<=>/g,'\\rightleftharpoons').replace(/->/g,'\\rightarrow')
   .replace(/([A-Za-z\)])(\d+)/g,'$1_{$2}'));
- let i=0;let count=0;
- const bounded=()=>{if(++count>480)throw new Error('formula too long')};
+ let i=0;
+ const bounded=()=>{if(++budget.count>480)throw new Error('formula too long')};
  const parse=(close?:string,depth=0):MathNode=>{
   if(depth>16)throw new Error('formula nesting limit');
   const children:MathNode[]=[];
   while(i<value.length){
    if(close&&value[i]===close){i++;break;}
+   bounded();
    if(value[i]==='}'||value[i]===']'){children.push(textNode(value[i++]));continue;}
-   bounded();let n:MathNode;
+   let n:MathNode;
    if(value[i]==='{'){i++;n=parse('}',depth+1)}
    else if(value[i]==='\\'){
     i++;const rest=/^[A-Za-z]+/.exec(value.slice(i));let cmd='';
@@ -59,7 +64,7 @@ export function parseStudyMath(input:string):MathNode {
        const cells=body.split(/\\\\/).map(line=>line.split('&'));
        const countCells=cells.reduce((total,line)=>total+line.length,0);
        if(cells.length>8||countCells>64||cells.some(line=>line.length>8))n=textNode('□');
-       else n={kind:'matrix',style:env,rows:cells.map(line=>line.map(cell=>parseStudyMath(cell.trim())))};
+       else n={kind:'matrix',style:env,rows:cells.map(line=>line.map(cell=>parseStudyMathBounded(cell.trim(),budget,matrixDepth+1)))};
       }
      }
     }
@@ -71,10 +76,10 @@ export function parseStudyMath(input:string):MathNode {
     else if(['vec','overrightarrow','hat','bar','overline'].includes(cmd))n={kind:'accent',symbol:cmd==='vec'||cmd==='overrightarrow'?'→':cmd==='hat'?'^':'¯',body:arg()};
     else if(cmd==='lim')n={kind:'limit'};
     else if(cmd==='limits'||cmd==='nolimits'||cmd==='displaystyle'||cmd==='textstyle'){continue;}
-    else if(cmd in largeSymbols)n={kind:'large',symbol:largeSymbols[cmd]};
+    else if(Object.prototype.hasOwnProperty.call(largeSymbols,cmd))n={kind:'large',symbol:largeSymbols[cmd]};
     else if(cmd==='left'||cmd==='right'||cmd==='middle'){continue;}
     else if([',',';',':',' ','quad','qquad','!'].includes(cmd))n=textNode(cmd==='!'?'':cmd==='quad'?'  ':cmd==='qquad'?'    ':' ');
-    else if(cmd in aliases)n=textNode(aliases[cmd]);
+    else if(Object.prototype.hasOwnProperty.call(aliases,cmd))n=textNode(aliases[cmd]);
     else if(['{','}','[',']','_','^','$','%','#','&','\\'].includes(cmd))n=textNode(cmd);
     else n=textNode('\\'+cmd); // never silently discard unsupported mathematics
    }else n=textNode(value[i++]);
@@ -96,11 +101,11 @@ export function parseStudyMath(input:string):MathNode {
   if(i>=value.length)return textNode('');
   if(value[i]==='{'){i++;return parse('}',depth)}
   if(value[i]==='\\'){ // a single escaped symbol as script
-   const m=/^\\[A-Za-z]+/.exec(value.slice(i));if(m){i+=m[0].length;return textNode(aliases[m[0].slice(1)]||m[0])}
+   const m=/^\\[A-Za-z]+/.exec(value.slice(i));if(m){i+=m[0].length;return textNode(Object.prototype.hasOwnProperty.call(aliases,m[0].slice(1))?aliases[m[0].slice(1)]:m[0])}
   }
   return textNode(value[i++]);
  };
- try{return parse()}catch{return textNode(value)};
+ return parse();
 }
 export function studyMathPlain(node:MathNode):string{
  switch(node.kind){

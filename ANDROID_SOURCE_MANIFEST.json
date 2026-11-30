@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1885,
+  "fileCount": 1891,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 17535,
-      "sha256": "b6223cf29abec680612fcb14838b147739cf2157d9dd434fd2522ede7485f724"
+      "bytes": 17703,
+      "sha256": "4bcdabf7e28860284f0762db728c2d8968354a535c36de3c1bf9eae362736504"
     },
     {
       "path": ".gitignore",
@@ -4695,6 +4695,11 @@
       "sha256": "343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066"
     },
     {
+      "path": "modules/family-bloom-overlay/android/src/main/java/expo/modules/familybloomoverlay/BloomCrashJournalModule.kt",
+      "bytes": 4547,
+      "sha256": "67f7c6df5ad4c6718e00a9f686fb3f51e5025f7295b7686086fee3a2737dd864"
+    },
+    {
       "path": "modules/family-bloom-overlay/android/src/main/java/expo/modules/familybloomoverlay/ChessBoardOrientationPolicy.kt",
       "bytes": 1239,
       "sha256": "6a386c3856e09b1eb50fdad84801d1774b2e7c2d48ecffa8d92b3c2b95176aae"
@@ -4926,8 +4931,8 @@
     },
     {
       "path": "modules/family-bloom-overlay/expo-module.config.json",
-      "bytes": 127,
-      "sha256": "6c3c8965c1d369d010e543b0a395c3b15271f6a594127124b3d434dfe58c5c2c"
+      "bytes": 212,
+      "sha256": "6da21b689a23254f0dfc2bd6837837cc6bc13a6a6719bcd3d7edbc1d258b9fd4"
     },
     {
       "path": "modules/family-bloom-overlay/index.ts",
@@ -6680,6 +6685,11 @@
       "sha256": "7e05fffd85d9903e5691157242a33416dba6cfd65a70c4b7eac4df5d4c2b43cc"
     },
     {
+      "path": "scripts/tests/release/test-plan1-crash-diagnostics.cjs",
+      "bytes": 2331,
+      "sha256": "45404ac821b0f0bf3376fd913e5383c057035e2139d830c0fd3042910f14a4b9"
+    },
+    {
       "path": "scripts/tests/release/test-r10-home-event-card-typography.cjs",
       "bytes": 2269,
       "sha256": "bce153f1adaf9cb3eb99f60a9e527f238abc7725ac6c2a81e5c1026c7e11edd7"
@@ -7381,8 +7391,8 @@
     },
     {
       "path": "src/app/(internal)/developer-tools.tsx",
-      "bytes": 18353,
-      "sha256": "830d368d18f25dc3ab6dc1983b33b6d6010bb1da074c34d4a8b097fc741b5483"
+      "bytes": 21906,
+      "sha256": "8de2e59b3a607f79611ad51fdecf1363761e5223aa0fe99420804da8f2db658a"
     },
     {
       "path": "src/app/(internal)/family-graph-integrity-test.tsx",
@@ -7476,8 +7486,8 @@
     },
     {
       "path": "src/app/_layout.tsx",
-      "bytes": 29472,
-      "sha256": "23db99fa4c9f6c2e477557a55a39045ad860216a3f563e180257ea639b3ecdac"
+      "bytes": 29906,
+      "sha256": "e4626bae6fc9ff8c68e9c2eb0d5f19930e21710475f3badb086c855357a35d26"
     },
     {
       "path": "src/app/session-gate.tsx",
@@ -8220,9 +8230,14 @@
       "sha256": "42a71d4bd9ee69ced1ea18d4f2c51f43da9ac5221bc4022eb0a835d1cdea6fea"
     },
     {
+      "path": "src/features/learning/ArticleRenderBoundary.tsx",
+      "bytes": 546,
+      "sha256": "6b0c1e33ab1a9199501bb7636e21fa5d81bf6ce966871238eb7f6644ab60d5d7"
+    },
+    {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 37313,
-      "sha256": "ef8c92d1268902e18d38273e95eeb9604d95fa964b78a3019907b8e628c10591"
+      "bytes": 38044,
+      "sha256": "b30e3d9dbf9990a5404acf06a86d477f4a878a75e08e1ad8e8925c37fe032c37"
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
@@ -8263,6 +8278,16 @@
       "path": "src/features/learning/articleContract.ts",
       "bytes": 4219,
       "sha256": "9269d44a974a4c41ca18b674f05e901edef69e15f301417fac1eedc6d94b26ca"
+    },
+    {
+      "path": "src/features/learning/articleFormulaBudget.cjs",
+      "bytes": 480,
+      "sha256": "e8d69b8b2946ce3a566103000e99fcc1c7eca5def92884c3121867904ace9dac"
+    },
+    {
+      "path": "src/features/learning/articleFormulaBudget.d.cts",
+      "bytes": 102,
+      "sha256": "8c4b9caa271b2faa6f576419657514303f39b69e868a40de9c58a7aba6735385"
     },
     {
       "path": "src/features/learning/articleImageGeometry.cjs",
@@ -8487,7 +8512,7 @@
     {
       "path": "src/features/study/StudyFormula.tsx",
       "bytes": 10069,
-      "sha256": "3f1c5c6851b62bf6c9395c024a4ada1e2350125c1380883363676b15ea0f6718"
+      "sha256": "e9cfbed206aa6e4db9fe7c05c6c26278ee1a38eb82141b92e179d4ef00a8430b"
     },
     {
       "path": "src/features/study/StudyFormulaEditor.tsx",
@@ -8506,8 +8531,8 @@
     },
     {
       "path": "src/features/study/StudyMathParser.ts",
-      "bytes": 7975,
-      "sha256": "bfb724fd5c6973d8c3306e18e46a1c4051a6bc9badfcb183e25ca7de5c895ac2"
+      "bytes": 8373,
+      "sha256": "1fd5c594c4fd6f87a7c9be642037f8ab3c41344f8f220a2a21fc4ad54689f228"
     },
     {
       "path": "src/features/study/StudySolutionModel.ts",
@@ -8680,14 +8705,19 @@
       "sha256": "3a673eb62539e6eb8ab84cde54d318ff994fdb4a0570ce0094bba1bfbfa91c9e"
     },
     {
+      "path": "src/services/error/developerCrashJournal.ts",
+      "bytes": 4230,
+      "sha256": "1189930fd790a3a883e5ee8b644362267ea99c9e07cab3fd7e501f8c55f5d809"
+    },
+    {
       "path": "src/services/error/errorService.ts",
       "bytes": 18042,
       "sha256": "76b2d4afd52fdf1f016b7b59f9e2fe7349a14af72079bc71d9807cadf0aafce6"
     },
     {
       "path": "src/services/error/runtimeDiagnosticsService.ts",
-      "bytes": 2466,
-      "sha256": "99ecdf8aaafdb63c17ddeffce0dc60d06a6cf9c18c83326b6a24d28f161ed901"
+      "bytes": 2753,
+      "sha256": "1cee08d31093fb10ccf83f30bda2d6bab146715f2c46975e95717b8aa70771fd"
     },
     {
       "path": "src/services/error/userFacingMessage.ts",
