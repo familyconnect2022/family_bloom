@@ -157,17 +157,17 @@
     {
       "path": "assets/editor/bundle-provenance.json",
       "bytes": 408,
-      "sha256": "f766b5c0f45518c5acf173c61d4ce71271ca5bbdeb6868d9b0311d19f3d725aa"
+      "sha256": "227828cfb4c214d8a3024446dfaa60d68f35d202b448594011e81adeff061108"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 1206635,
-      "sha256": "9ca075a50d6a8a60f7df28dc07e785ef966d7bb893a680a984ef02991aec1411"
+      "bytes": 1207315,
+      "sha256": "e45f3edab9b97e26ec8e01a4c9abfa301095ad3f49ce986b0b681185e2da2095"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "06dafd9360ba761d235e0e6cdf76112c563709e358114df26fd53163eac31c88"
+      "sha256": "5bae36585ce38b5261ebf4bbe3ca8d4549f4547150955094e870f2fee960bc52"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6357,7 +6357,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 4243,
-      "sha256": "3aac70c1b4ec328288a0b2eab4bd470d0f3b9887264ed939f8ca8ce49865e704"
+      "sha256": "22f75efdaa26b0a3ebed3ea99cddbd72d1d4ccbc499b855b1cf81656a978af43"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -9430,6 +9430,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R126-DEV14-A",
+  "candidate": "R16R11R126-DEV16-AW",
   "candidateStatus": "NOT_RELEASED_CI_PENDING"
 }
