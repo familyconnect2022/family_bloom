@@ -28,9 +28,11 @@ import { familyHomeWarmCache } from "../services/bootstrap/familyHomeWarmCache";
 import { localNotificationService } from "../services/push/localNotificationService";
 import { pushTokenService } from "../services/push/pushTokenService";
 import { resetSharedRealtimeRegistry } from "../services/realtime/sharedRealtimeRegistry";
-import { ConfirmationResult, User } from "@react-native-firebase/auth";
+import { ConfirmationResult, User, getAuth } from "@react-native-firebase/auth";
+import { NativeDraftLogoutHost, type NativeDraftLogoutJob } from "../features/learning/familyDocument/NativeDraftLogoutHost";
+import { prepareDraftLogout, type LogoutAction, type LogoutChoice, type LogoutPhase, type LogoutResult } from "../features/learning/familyDocument/nativeDraftLogoutPolicy.cjs";
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, Alert } from "react-native";
 import { AuthStatus, ProfileStatus, UserFamilyMembership, UserProfile } from "../types";
 import { readMembership } from "../utils/dataBoundary";
 import {
@@ -712,7 +714,50 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [showToast, welcomeTarget]);
 
+  const logoutFlight=useRef(false);
+  const logoutSerial=useRef(0);
+  const logoutResolver=useRef<{id:number;resolve:(value:LogoutResult)=>void}|null>(null);
+  const [logoutJob,setLogoutJob]=useState<NativeDraftLogoutJob|null>(null);
+  const finishDraftLogoutJob=useCallback((id:number,result:LogoutResult)=>{
+    const current=logoutResolver.current;
+    if(!current||current.id!==id)return;
+    logoutResolver.current=null;
+    setLogoutJob(old=>old?.id===id?null:old);
+    current.resolve(result);
+  },[]);
+  const runDraftLogoutJob=useCallback((job:Omit<NativeDraftLogoutJob,'id'>)=>new Promise<LogoutResult>(resolve=>{
+    if(logoutResolver.current||!job.active()){resolve({ok:false,pending:0,failed:1});return;}
+    const id=++logoutSerial.current;
+    logoutResolver.current={id,resolve};setLogoutJob({...job,id});
+  }),[]);
+  const askDraftLogout=useCallback((phase:LogoutPhase,pending:number)=>new Promise<LogoutChoice>(resolve=>{
+    const confirm=phase==='confirm';
+    Alert.alert(confirm?'Bản nháp chưa đồng bộ':phase==='check-error'?'Chưa kiểm tra được bản nháp':'Chưa lưu hết bản nháp',
+      confirm?'Bạn có '+pending+' bản nháp hoặc thay đổi chưa đồng bộ. Bạn muốn lưu lên tài khoản trước khi đăng xuất không?':'Nội dung trên thiết bị vẫn được giữ. Bạn có thể thử lưu lại, đăng xuất không đồng bộ hoặc hủy.',
+      [{text:'Hủy',style:'cancel',onPress:()=>resolve('cancel')},{text:'Không đồng bộ',onPress:()=>resolve('leave')},{text:confirm?'Lưu và đăng xuất':'Thử lưu lại',onPress:()=>resolve('sync')}],{cancelable:false});
+  }),[]);
+  useEffect(()=>()=>{const current=logoutResolver.current;logoutResolver.current=null;current?.resolve({ok:false,pending:0,failed:1});},[]);
+
   const logout = useCallback(async () => {
+    if(logoutFlight.current)return;
+    logoutFlight.current=true;
+    try{
+      if(user){
+        const uid=user.uid,epoch=authEpochRef.current;
+        const active=()=>authUidRef.current===uid&&authEpochRef.current===epoch&&getAuth().currentUser?.uid===uid;
+        const verified=()=>verifiedMembershipUidRef.current===uid;
+        const familyIds=Array.from(new Set(familiesRef.current.map(m=>m.familyId)));
+        const sessionEpoch=sha256(JSON.stringify(['learning-native-v1',uid,sessionLeaseRef.current?.token??user.metadata?.lastSignInTime??String(epoch)])).slice(0,32);
+        const scopeActive=(familyId:string)=>active()&&verified()&&familiesRef.current.some(m=>m.familyId===familyId);
+        const authorize=async(familyId:string)=>{
+          const fail=(code:string)=>Object.assign(Error(code),{code});
+          if(!scopeActive(familyId))throw fail('AUTH_CHANGED');
+          if(singleSessionEnabled(uid)){const lease=sessionLeaseRef.current;if(!lease||lease.uid!==uid)throw fail('SESSION_UNAVAILABLE');const result=await checkAndroidSession(user,lease);if(result!=='active'||sessionLeaseRef.current!==lease||!scopeActive(familyId))throw fail('SESSION_REPLACED');}
+          if(!scopeActive(familyId))throw fail('AUTH_CHANGED');
+        };
+        const proceed=verified()?await prepareDraftLogout({families:familyIds,active:()=>active()&&verified(),ask:askDraftLogout,run:(familyId,action:LogoutAction)=>runDraftLogoutJob({uid,familyId,action,sessionEpoch,active:()=>scopeActive(familyId),authorize:()=>authorize(familyId)})}):await askDraftLogout('check-error',0)==='leave';
+        if(!proceed||!active())return;
+      }
     clearAndroidLoginIntent();
     setSingleSessionNotice(null);
     const lease = sessionLeaseRef.current;
@@ -742,7 +787,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setFamilyTransition(null);
     setWelcomeTarget(null);
     setWelcomeCheckedKey(null);
-  }, [user]);
+    }finally{logoutFlight.current=false;}
+  }, [user,askDraftLogout,runDraftLogoutJob]);
 
   const ensureInternetForAuth = useCallback(async () => {
     // The 5G/Wi-Fi icon can remain visible when mobile data is exhausted.
@@ -945,7 +991,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     singleSessionStatus, singleSessionNotice, retrySingleSession,
   ]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{children}{logoutJob&&<NativeDraftLogoutHost key={logoutJob.id} job={logoutJob} onResult={finishDraftLogoutJob}/>}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

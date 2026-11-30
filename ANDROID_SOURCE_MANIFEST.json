@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1891,
+  "fileCount": 1894,
   "files": [
     {
       "path": ".easignore",
@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 408,
-      "sha256": "909a3d1d70f30fd6d78ffe4b2025776eb094bb37c22838e1304ef968e85a6ded"
+      "bytes": 445,
+      "sha256": "e88f2241e0f517a0e71c215a190c615d2d731aef905f8e99c7a794a9d179af44"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 1226312,
-      "sha256": "fe584a735a6ff70c9296dffd9eb20b0f73208f676f6d32223d83d6be6954e13d"
+      "bytes": 1227151,
+      "sha256": "6c2ffff49d12e552c9695f006841d5faabfc93126b5f8cd752bb683c572c9cce"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "abcd73c1522d42f2f1ac3d94448e03c186ac18782c6aa3c82a2c2633d6d05d87"
+      "sha256": "1c965d78f559d7164b71d25c414860c6da52b1e5899637f56d69116c57ab9651"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6361,8 +6361,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 4921,
-      "sha256": "f1c98eab288a876455085ffd924b4816079948735a6a65e79ecf88abb91dd02e"
+      "bytes": 7529,
+      "sha256": "756833b15d7b4b03992044de689d9b204cba7e152eab108b72a70e979593542c"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -7291,8 +7291,8 @@
     },
     {
       "path": "src/app/(home)/(learning)/learning-articles.tsx",
-      "bytes": 3510,
-      "sha256": "a22c48c12e26475e3103320622aa096e3e274ef9c5756a0f590422a2db220147"
+      "bytes": 3562,
+      "sha256": "e2bbb246ae33f4d7614a1c111970170567aa1b048927a254465179c43a51898d"
     },
     {
       "path": "src/app/(home)/(learning)/learning-editor.tsx",
@@ -8106,8 +8106,8 @@
     },
     {
       "path": "src/context/AuthContext.tsx",
-      "bytes": 50073,
-      "sha256": "e0497cad449fa09caa8b1161d8d8e4a7cf135ecd7f9ba6d0eda3ee9211b4c112"
+      "bytes": 54026,
+      "sha256": "af44ec0e6bc1eafd5fe56967dec3ee5b8fa7aac47f555af021c5a8e7556c44a3"
     },
     {
       "path": "src/context/FamilyRealtimeContext.tsx",
@@ -8236,8 +8236,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 38313,
-      "sha256": "80c414c4cd3baf25946a4e571dabe95bac2cdda619e65c61b11697cc2e3cbd8f"
+      "bytes": 38460,
+      "sha256": "d8b3017b92f3b1cacf96c85939fce118570dd06ff6c414dffcb8ca9c6ba4a257"
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
@@ -8336,8 +8336,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 17168,
-      "sha256": "1baf82cd90a99a1a15b3c310a67969964f1041b2db45d098a6da4027017462a0"
+      "bytes": 17602,
+      "sha256": "b947cb64383208de8926c0f8ae471fee9cfb8143988ec916963b1661c9434a33"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
@@ -8348,6 +8348,11 @@
       "path": "src/features/learning/familyDocument/MomentDraftPanel.tsx",
       "bytes": 18745,
       "sha256": "b1629f9488a879e232134b1b80d37250415743dee54754c5edf1c6fdeabfdbdc"
+    },
+    {
+      "path": "src/features/learning/familyDocument/NativeDraftLogoutHost.tsx",
+      "bytes": 5918,
+      "sha256": "27146b71c2752d09d795d181fee6ccfdc3c8076d0edca14428d47e2171b297d7"
     },
     {
       "path": "src/features/learning/familyDocument/directFormVideo.ts",
@@ -8423,6 +8428,16 @@
       "path": "src/features/learning/familyDocument/momentFormDraft.d.cts",
       "bytes": 1731,
       "sha256": "d79e67d92c4ac1cbabe3e2f478c687cc212f09108169d22361d666c1190ae506"
+    },
+    {
+      "path": "src/features/learning/familyDocument/nativeDraftLogoutPolicy.cjs",
+      "bytes": 1562,
+      "sha256": "db62b7c4bffded96630a85c4c80453155471875d3cbd015903e7867a18c50fc7"
+    },
+    {
+      "path": "src/features/learning/familyDocument/nativeDraftLogoutPolicy.d.cts",
+      "bytes": 611,
+      "sha256": "d446c3407a0e9d058dbcdf92aeb2850c6735fb2e9489cc211fc6995b0d9c9785"
     },
     {
       "path": "src/features/learning/familyDocument/nativeEditorTransport.cjs",

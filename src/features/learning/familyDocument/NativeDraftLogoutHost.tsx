@@ -1,0 +1,33 @@
+import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {ActivityIndicator,Modal,View,Text} from 'react-native';
+import {Asset} from 'expo-asset';
+import {File} from 'expo-file-system';
+import {WebView,type WebViewMessageEvent} from 'react-native-webview';
+import {nativeDraftRequest} from './draftRequest';
+import {createNativeEditorTransport} from './nativeEditorTransport.cjs';
+import {allowLogoutRequest,decodeLogoutResult,type LogoutAction,type LogoutResult} from './nativeDraftLogoutPolicy.cjs';
+import {reportDeveloperCrash} from '../../../services/error/developerCrashJournal';
+import {useA3Theme} from '../../../appearance3/useAppearance3';
+const ORIGIN='https://family-editor.invalid/';
+const localDocumentUrl=(url:string)=>url===ORIGIN||url===ORIGIN.slice(0,-1)||url==='about:blank';
+const ASSET=require('../../../../assets/editor/family-editor.html');
+export type NativeDraftLogoutJob={id:number;uid:string;familyId:string;sessionEpoch:string;action:LogoutAction;active:()=>boolean;authorize:()=>Promise<void>};
+const failed:LogoutResult={ok:false,pending:0,failed:1};
+const encode=(value:unknown)=>JSON.stringify(value).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+const bridgeColors={primaryText:'#222222',secondaryText:'#444444',primary:'#a64b72',onPrimary:'#ffffff',background:'#ffffff',surface:'#ffffff',border:'#dddddd',softSurface:'#eeeeee',accentBg:'#f7e8ef'};
+export function NativeDraftLogoutHost({job,onResult}:{job:NativeDraftLogoutJob;onResult:(id:number,result:LogoutResult)=>void}){
+ const c=useA3Theme().colors;
+ const web=useRef<WebView>(null),done=useRef(false),started=useRef(false),[html,setHtml]=useState<string|null>(null);
+ const active=useCallback(()=>!done.current&&job.active(),[job]);
+ const transport=useMemo(()=>createNativeEditorTransport({request:(body,signal)=>nativeDraftRequest(job.uid,job.familyId,body,signal),authorize:job.authorize,active,reply:(id,ok,value)=>web.current?.injectJavaScript('window.familyBloomDraftReply && window.familyBloomDraftReply(...'+encode([id,ok,value])+');true;')}),[job,active]);
+ const finish=useCallback((result:LogoutResult)=>{if(done.current)return;done.current=true;transport.cancel();onResult(job.id,result);},[job.id,onResult,transport]);
+ useEffect(()=>{let live=true;void(async()=>{try{const asset=await Asset.fromModule(ASSET).downloadAsync();if(!asset.localUri)throw Error('Missing editor asset');const value=await new File(asset.localUri).text();if(!value.includes('Content-Security-Policy')||!value.includes("connect-src 'none'")||!value.includes('draftLogoutResult'))throw Error('Invalid logout bundle');if(live)setHtml(value);}catch{if(live)finish(failed);}})();return()=>{live=false;};},[finish]);
+ useEffect(()=>{const timer=setTimeout(()=>finish(failed),job.action==='check'?20000:240000);const guard=setInterval(()=>{if(!active())finish(failed);},500);return()=>{clearTimeout(timer);clearInterval(guard);transport.cancel();};},[job.action,active,finish,transport]);
+ const start=useCallback(()=>{if(!active()||started.current||!web.current)return;started.current=true;web.current.injectJavaScript('window.familyBloomStart && window.familyBloomStart('+encode({uid:job.uid,familyId:job.familyId,sessionEpoch:job.sessionEpoch,syncEnabled:true,logoutAction:job.action,colors:bridgeColors,scale:100})+');true;');},[job,active]);
+ const handshake=useCallback(()=>{web.current?.injectJavaScript("(function(){if(typeof window.familyBloomStart==='function'&&window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({protocol:1,type:'ready'}));}})();true;");},[]);
+ useEffect(()=>{if(!html)return;const timer=setInterval(()=>{if(!started.current)handshake();},500);return()=>clearInterval(timer);},[html,handshake]);
+ const receive=useCallback((event:WebViewMessageEvent)=>{if(!active())return;const {data,url}=event.nativeEvent;if(!localDocumentUrl(url)||data.length>3500000)return;try{const m=JSON.parse(data);if(m.protocol!==1)return;if(m.type==='ready'){start();return;}if(m.type==='error'){finish(failed);return;}if(!started.current)return;if(m.type==='draftLogoutResult'){finish(decodeLogoutResult(m,job.action));return;}if(m.type==='draftRequest'&&allowLogoutRequest(job.action,m.body))transport.receive(m.id,m.body);}catch{/* ignore malformed bridge messages */}},[active,start,finish,transport,job.action]);
+ const source=useMemo(()=>html?{html,baseUrl:ORIGIN}:null,[html]);
+ const webError=()=>{reportDeveloperCrash(Error('Draft logout WebView interrupted'),'editor_webview',false);finish(failed);};
+ return <Modal visible transparent animationType="none" onRequestClose={()=>finish(failed)}><View style={{flex:1,justifyContent:'center',alignItems:'center',backgroundColor:'#0008'}}><View style={{backgroundColor:c.surface,borderRadius:20,padding:24,maxWidth:'90%',gap:12,alignItems:'center'}}><ActivityIndicator color={c.primary}/><Text style={{color:c.primaryText,textAlign:'center'}}>{job.action==='check'?'Đang kiểm tra bản nháp trên thiết bị…':'Đang lưu bản nháp lên tài khoản…'}</Text><Text style={{color:c.secondaryText,textAlign:'center',fontSize:13}}>Bản nháp trên thiết bị vẫn được giữ.</Text></View>{source&&<View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{position:'absolute',width:1,height:1,opacity:0}}><WebView ref={web} source={source} style={{width:1,height:1}} originWhitelist={['*']} onShouldStartLoadWithRequest={r=>localDocumentUrl(r.url)} onLoadEnd={handshake} onMessage={receive} javaScriptEnabled domStorageEnabled allowFileAccess={false} allowFileAccessFromFileURLs={false} allowUniversalAccessFromFileURLs={false} javaScriptCanOpenWindowsAutomatically={false} setSupportMultipleWindows={false} mixedContentMode="never" thirdPartyCookiesEnabled={false} sharedCookiesEnabled={false} onError={webError} onRenderProcessGone={webError}/></View>}</View></Modal>;
+}
