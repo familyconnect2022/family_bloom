@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1894,
+  "fileCount": 1896,
   "files": [
     {
       "path": ".easignore",
@@ -3380,6 +3380,11 @@
       "sha256": "8272d35ed5c7182e7f78b1054a35be40f7d5d796b2ecd98164363646325f305b"
     },
     {
+      "path": "document/releases/PLAN2_ANDROID_INTEGRATION.md",
+      "bytes": 826,
+      "sha256": "92e66f5c67f8e63c5ef90644b205ffd22e5aeb9555e2910e7f2f793c4ebd0b1b"
+    },
+    {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
       "bytes": 3166,
       "sha256": "6437089097f2d1e67a173b28c93d0062a99616c48f875cd2940414661f928127"
@@ -6690,6 +6695,11 @@
       "sha256": "45404ac821b0f0bf3376fd913e5383c057035e2139d830c0fd3042910f14a4b9"
     },
     {
+      "path": "scripts/tests/release/test-plan2-native-formula-reader.cjs",
+      "bytes": 2353,
+      "sha256": "d714b9ef0ca9a1f34cb58a0f1a4f48d54de87f3738776285852005a456aed328"
+    },
+    {
       "path": "scripts/tests/release/test-r10-home-event-card-typography.cjs",
       "bytes": 2269,
       "sha256": "bce153f1adaf9cb3eb99f60a9e527f238abc7725ac6c2a81e5c1026c7e11edd7"
@@ -8526,8 +8536,8 @@
     },
     {
       "path": "src/features/study/StudyFormula.tsx",
-      "bytes": 10069,
-      "sha256": "e9cfbed206aa6e4db9fe7c05c6c26278ee1a38eb82141b92e179d4ef00a8430b"
+      "bytes": 11255,
+      "sha256": "416084806b56fe014e4bafbefd094914fd80d9587d07ce2b4c7e2b285555f1c3"
     },
     {
       "path": "src/features/study/StudyFormulaEditor.tsx",
@@ -8546,8 +8556,8 @@
     },
     {
       "path": "src/features/study/StudyMathParser.ts",
-      "bytes": 8373,
-      "sha256": "1fd5c594c4fd6f87a7c9be642037f8ab3c41344f8f220a2a21fc4ad54689f228"
+      "bytes": 9838,
+      "sha256": "329af35ed30d652a4f154a7b19f96a0e1f0fa17d4e176138126aeba20545c55a"
     },
     {
       "path": "src/features/study/StudySolutionModel.ts",
@@ -9475,6 +9485,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "R16R11R126-DEV16-AW",
-  "candidateStatus": "NOT_RELEASED_CI_PENDING"
+  "candidate": "PLAN2_ANDROID_PREPARATION",
+  "candidateStatus": "READER_PORT_ONLY_WAITING_FOR_VERIFIED_EDITOR_CORE"
 }

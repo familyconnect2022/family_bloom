@@ -49,12 +49,24 @@ const RootInk=React.memo(function RootInk({node,scale}:{node:Extract<MathNode,{k
  </View>;
 });
 type Props={node:MathNode;scale?:number;compact?:boolean};
+const isVector=(n:MathNode)=>n.kind==='accent'&&n.symbol==='→';
+const vectorRail=(scale:number)=>Math.max(10,Math.round(Math.max(12,17*scale)*.72));
+// Fixed arrow rail, independent of a letter's ink height. Only the arrow
+// occupies the rail; the nucleus uses the same text line metrics as its peers.
+const VectorInk=React.memo(function VectorInk({node,scale,compact}:{node:Extract<MathNode,{kind:'accent'}>;scale:number;compact:boolean}){
+ useBloomThemeRevision();
+ const rail=vectorRail(scale),size=Math.max(12,17*scale);
+ return <View style={{alignItems:'center',paddingTop:rail}}>
+  <Text accessible={false} style={{position:'absolute',top:0,color:COLORS.primaryText,fontSize:size*.85,lineHeight:rail,includeFontPadding:false,textAlign:'center'}}>→</Text>
+  <Ink node={node.body} scale={scale} compact={compact}/>
+ </View>;
+});
 const Ink=React.memo(function Ink({node,scale=1,compact=false}:Props):React.ReactElement{
   useBloomThemeRevision();
  const base=Math.max(12,17*scale);
  switch(node.kind){
  case 'text':return <Text style={[s.mathText,{fontSize:base,lineHeight:base*1.45}]}>{node.value}</Text>;
- case 'row':return <View style={s.row}>{node.children.map((part,i)=><View key={i} style={!compact&&mathOperatorSpacing(part,i)?{marginHorizontal:mathOperatorSpacing(part,i)}:undefined}><Ink node={part} scale={scale} compact={compact}/></View>)}</View>;
+ case 'row':{const vectorRow=node.children.some(isVector);return <View style={s.row}>{node.children.map((part,i)=><View key={i} style={{marginHorizontal:!compact?mathOperatorSpacing(part,i):0,paddingTop:vectorRow&&part.kind==='text'?vectorRail(scale):0}}><Ink node={part} scale={scale} compact={compact}/></View>)}</View>;}
  case 'fraction':return <View style={[s.fraction,{marginHorizontal:3}]}>
   <View style={s.fractionCenter}><Ink node={node.top} scale={scale*.86}/></View>
   <View style={s.fractionLine}/>
@@ -78,11 +90,11 @@ const Ink=React.memo(function Ink({node,scale=1,compact=false}:Props):React.Reac
   {node.condition&&<View style={s.limitCondition}><Ink node={node.condition} scale={scale*.67} compact/></View>}
  </View>;
  case 'matrix':return <View style={s.matrixWrap}>
-  {node.style!=='matrix'&&<Text style={[s.matrixBracket,{fontSize:Math.max(base*2.1,base*(node.rows.length*.95))}]}>{node.style==='pmatrix'?'(':'['}</Text>}
-  <View style={s.matrixGrid}>{node.rows.map((line,i)=><View style={s.matrixRow} key={i}>{line.map((cell,j)=><View key={j} style={s.matrixCell}><Ink node={cell} scale={scale*.92}/></View>)}</View>)}</View>
-  {node.style!=='matrix'&&<Text style={[s.matrixBracket,{fontSize:Math.max(base*2.1,base*(node.rows.length*.95))}]}>{node.style==='pmatrix'?')':']'}</Text>}
+  {['bmatrix','pmatrix','cases'].includes(node.style)&&<Text style={[s.matrixBracket,{fontSize:Math.max(base*2.1,base*(node.rows.length*.95))}]}>{node.style==='pmatrix'?'(':node.style==='cases'?'{':'['}</Text>}
+  <View style={s.matrixGrid}>{node.rows.map((line,i)=><View style={s.matrixRow} key={i}>{line.map((cell,j)=><View key={j} style={[s.matrixCell,node.style==='aligned'?{alignItems:j===0?'flex-end':'flex-start'}:node.style==='cases'?{alignItems:'flex-start'}:undefined]}><Ink node={cell} scale={scale*.92}/></View>)}</View>)}</View>
+  {['bmatrix','pmatrix'].includes(node.style)&&<Text style={[s.matrixBracket,{fontSize:Math.max(base*2.1,base*(node.rows.length*.95))}]}>{node.style==='pmatrix'?')':']'}</Text>}
  </View>;
- case 'accent':return <View style={s.accent}><Text style={s.accentSymbol}>{node.symbol}</Text><Ink node={node.body} scale={scale}/></View>;
+ case 'accent':return node.symbol==='→'?<VectorInk node={node} scale={scale} compact={compact}/>:<View style={s.accent}><Text style={s.accentSymbol}>{node.symbol}</Text><Ink node={node.body} scale={scale}/></View>;
  }
 });
 /** Component stays View-based: scrolling overflow instead of clipping formula or truncating TeX. */
