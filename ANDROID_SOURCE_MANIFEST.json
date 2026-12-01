@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1896,
+  "fileCount": 1897,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 17758,
-      "sha256": "17d54c3eff466bc1fde5f2977d7af6bc1be5368ca5dde8f6ca8ab7357db76c39"
+      "bytes": 17916,
+      "sha256": "aaeb628ba59b3181b9cd30b821b3bff78e369c7555fee13e602b7fbd5d7c5312"
     },
     {
       "path": ".gitignore",
@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 440,
-      "sha256": "87d2703672c10c5d8db0e5f0645b328a010b12a00c91b9724f47e5dffba27265"
+      "bytes": 447,
+      "sha256": "10c7c6e0b7c0d2a0a7dbc728a90ce30f05278d65b688bf976d4bf5dd9292fe7c"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 1227199,
-      "sha256": "e90f7465a45a659a8d6f0c941e20a80f649d814b7d4423c6c9f77c3e18d373a2"
+      "bytes": 2440793,
+      "sha256": "d31510fb9b2aa76a0909d31be75b69a652e4423012756e3e187b758ea6ffb91b"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "7ffe074a48e8d218b50f64f72b0b66d49baaf1f1a08df3a88b9f9e28824030c7"
+      "sha256": "794b208cb3ddbd1a6fd6443eab4d8dc108d364407e7ebc03b5ffa19043b4a9a9"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -178,6 +178,11 @@
       "path": "assets/editor/learning-tree.svg",
       "bytes": 8753,
       "sha256": "8b75645ca18f25c2154bceefc7a6785337558ad9e3fb9592fecd353f751d43e4"
+    },
+    {
+      "path": "assets/editor/mathlive.LICENSE.txt",
+      "bytes": 1099,
+      "sha256": "3caebd18611959ca725ab976a004d408017eb1d7093d6c9b9b09c5a4790eaff8"
     },
     {
       "path": "assets/expo.icon/Assets/expo-symbol 2.svg",
@@ -3381,8 +3386,8 @@
     },
     {
       "path": "document/releases/PLAN2_ANDROID_INTEGRATION.md",
-      "bytes": 826,
-      "sha256": "92e66f5c67f8e63c5ef90644b205ffd22e5aeb9555e2910e7f2f793c4ebd0b1b"
+      "bytes": 854,
+      "sha256": "9080909238ec0ec79597136f0f7c5697e62bfd96d9872e1b3c49f57d3adac32a"
     },
     {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
@@ -6366,8 +6371,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 8114,
-      "sha256": "847367283a2298952aa6bd057671cd266b91a1bab9c5893c00fa1d7b64b99b90"
+      "bytes": 8579,
+      "sha256": "850878ea4e2f0c4f7ccbfd821a54accf669a2328e851e517f0606d81946cb64c"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -9485,6 +9490,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "PLAN2_ANDROID_PREPARATION",
-  "candidateStatus": "READER_PORT_ONLY_WAITING_FOR_VERIFIED_EDITOR_CORE"
+  "candidate": "PLAN2_ANDROID_SHARED_EDITOR",
+  "candidateStatus": "INTEGRATED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
 }

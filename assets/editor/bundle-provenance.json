@@ -1,12 +1,12 @@
 {
-  "webCommit": "8005f23d0b036685c890e6561aea2f34718bf8b7",
-  "webTree": "057640352dd48c10c062266b1b98620587d633b3",
-  "githubActionsRun": 46457665182,
-  "artifactId": 15397417091,
-  "sha256": "e90f7465a45a659a8d6f0c941e20a80f649d814b7d4423c6c9f77c3e18d373a2",
-  "bytes": 1227199,
+  "webCommit": "d406547a6e64ca2a7b7e542e1c3e2d045fcb85c8",
+  "webTree": "c3e0f934862d71df359a902153d57ef24d262b6e",
+  "githubActionsRun": 46630884565,
+  "artifactId": 15477554358,
+  "sha256": "d31510fb9b2aa76a0909d31be75b69a652e4423012756e3e187b758ea6ffb91b",
+  "bytes": 2440793,
   "learningSelectionProtocol": 1,
   "articlePublishProtocol": 2,
   "logoutProtocol": 1,
-  "status": "PLAN1_FRACTION_CI_BUNDLE_UNMODIFIED_NOT_DEVICE_TESTED"
+  "status": "PLAN2_SHARED_MATHLIVE_CI_BUNDLE_UNMODIFIED_NOT_DEVICE_TESTED"
 }
