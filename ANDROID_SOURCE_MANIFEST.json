@@ -180,11 +180,6 @@
       "sha256": "8b75645ca18f25c2154bceefc7a6785337558ad9e3fb9592fecd353f751d43e4"
     },
     {
-      "path": "assets/editor/mathlive.LICENSE.txt",
-      "bytes": 1099,
-      "sha256": "3caebd18611959ca725ab976a004d408017eb1d7093d6c9b9b09c5a4790eaff8"
-    },
-    {
       "path": "assets/expo.icon/Assets/expo-symbol 2.svg",
       "bytes": 611,
       "sha256": "0aab4b9a72b495d415a7088de655829e2db36a2021b17679af6bc47a1fe363d6"
@@ -1108,6 +1103,11 @@
       "path": "document/history/legacy/PATCH_INFO_8_7C.txt",
       "bytes": 768,
       "sha256": "5b791444845d3eeaf6a587c10527af97ad25fc92be30af32d2df4effaa698aac"
+    },
+    {
+      "path": "document/licenses/MathLive_LICENSE.txt",
+      "bytes": 1099,
+      "sha256": "3caebd18611959ca725ab976a004d408017eb1d7093d6c9b9b09c5a4790eaff8"
     },
     {
       "path": "document/licenses/TypeScript_5.8.3_LICENSE.txt",
@@ -3386,8 +3386,8 @@
     },
     {
       "path": "document/releases/PLAN2_ANDROID_INTEGRATION.md",
-      "bytes": 854,
-      "sha256": "9080909238ec0ec79597136f0f7c5697e62bfd96d9872e1b3c49f57d3adac32a"
+      "bytes": 1177,
+      "sha256": "9da80a8737c88a2bc5152e2b08a752a87680821f966c8fd785c53a5c8bfa840e"
     },
     {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
@@ -6371,8 +6371,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 8579,
-      "sha256": "850878ea4e2f0c4f7ccbfd821a54accf669a2328e851e517f0606d81946cb64c"
+      "bytes": 8583,
+      "sha256": "83720d436d3f54e9a23531f67f12fb979d706c0e92533ff8600c8c9483cc949a"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
