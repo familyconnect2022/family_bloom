@@ -148,7 +148,8 @@ export default function PerformanceDataTestScreen() {
     return { data, durationMs: Date.now() - startedAt, startedAt };
   }, [allowed, count, kind]);
   const dataset = datasetBuild.data;
-  const articleRows=useMemo(()=>{if(kind!=="articles")return [];const q=normalize(articleQuery);return (dataset as (PerformanceRow&{id:string})[]).filter(r=>(articleStatus==="all"||(articleStatus==="published"?r.published:!r.published))&&(!q||normalize(r.title).includes(q)));},[dataset,kind,articleStatus,articleQuery]);
+  const articleIndex=useMemo(()=>kind==="articles"?(dataset as (PerformanceRow&{id:string})[]).map(row=>({row,title:normalize(row.title)})):[],[dataset,kind]);
+  const articleRows=useMemo(()=>{const q=normalize(articleQuery);return articleIndex.filter(({row:r,title})=>(articleStatus==="all"||(articleStatus==="published"?r.published:!r.published))&&(!q||title.includes(q))).map(v=>v.row);},[articleIndex,articleStatus,articleQuery]);
 
   const members = useMemo(() => generateSyntheticMembers(24), []);
   const memberByUid = useMemo(() => new Map(members.map((item) => [item.uid, item])), [members]);

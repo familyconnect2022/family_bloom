@@ -3391,8 +3391,8 @@
     },
     {
       "path": "document/releases/PLAN3_GARDEN_PERFORMANCE.md",
-      "bytes": 1067,
-      "sha256": "55939e19c911d2d3a058ad7708b0abf66f7a834ef2f3ed12cb364b9f78e7c96e"
+      "bytes": 1512,
+      "sha256": "4548b9495e0a6ac1836c133381bf0e3a927949771d2444915f9ec8d8f429f915"
     },
     {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
@@ -7446,8 +7446,8 @@
     },
     {
       "path": "src/app/(internal)/performance-data-test.tsx",
-      "bytes": 23713,
-      "sha256": "08f00d2e2251aae6187fd766d40769d1b37b6134348c73c27546b81256566d33"
+      "bytes": 23826,
+      "sha256": "43c3cff168c19e82e656cfd82cc5b3972634166d7b99cfad260f57a4fc20c6d4"
     },
     {
       "path": "src/app/(internal)/performance-graph-test.tsx",
@@ -8246,8 +8246,8 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 15329,
-      "sha256": "576f41604c530a7fed876ede54313e12ab6d16465f3d16ecf9a871f5f479cb01"
+      "bytes": 15628,
+      "sha256": "15e9383fe62d1d1a439435cbe38e8550b6e7ee91846c185da9607d234d78c470"
     },
     {
       "path": "src/features/learning/ArticleConfirmationDialog.tsx",
