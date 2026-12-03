@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, SectionList, StyleSheet, View, type ViewToken } from 'react-native';
+import { FlatList, Pressable, SectionList, StyleSheet, View, TextInput, type ViewToken } from 'react-native';
 import { BloomText as Text } from '../../components/ui/BloomText';
 import { ScreenContainer } from "../../components/layout/ScreenContainer";
 import { EventCard } from "../../components/events/EventCard";
@@ -27,11 +27,16 @@ import { useA3Theme } from '../../appearance3/useAppearance3';
 import { useA3LegacyStyles } from '../../appearance3/compatReactiveStyles';
 
 
-type StressKind = "moments" | "timeline" | "events" | "memorybook";
-const safeKind = (value?: string): StressKind => value === "timeline" || value === "events" || value === "memorybook" ? value : "moments";
+import {createPerformanceRows,type PerformanceRow} from "../../features/learning/performanceGarden.cjs";
+import {categoryGroups} from "../../features/learning/articleCategories.cjs";
+import {normalize} from "../../features/learning/articleCatalogSession.cjs";
+
+type StressKind = "articles" | "moments" | "timeline" | "events" | "memorybook";
+const safeKind = (value?: string): StressKind => value === "articles" || value === "timeline" || value === "events" || value === "memorybook" ? value : "moments";
 const safeCount = (value?: string) => Math.max(10, Math.min(500, Number(value) || 100));
 
 const kindTitle: Record<StressKind, string> = {
+  articles: "Vườn tri thức",
   moments: "Khoảnh khắc",
   timeline: "Dòng thời gian",
   events: "Lịch & sự kiện",
@@ -104,7 +109,10 @@ export default function PerformanceDataTestScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ kind?: string; count?: string }>();
   const kind = safeKind(Array.isArray(params.kind) ? params.kind[0] : params.kind);
-  const count = safeCount(Array.isArray(params.count) ? params.count[0] : params.count);
+  const rawCount = safeCount(Array.isArray(params.count) ? params.count[0] : params.count);
+  const count = kind==="articles" ? ([100,150,200].includes(rawCount)?rawCount:150) : rawCount;
+  const [articleStatus,setArticleStatus]=useState<"all"|"draft"|"published">("all");
+  const [articleQuery,setArticleQuery]=useState("");
   const { user } = useAuth();
   const allowed = isPerformanceTestAccount(user?.email) && isVerifiedDeveloperAccount(user);
   const listRef = useRef<FlatList<any> | SectionList<any>>(null);
@@ -133,13 +141,14 @@ export default function PerformanceDataTestScreen() {
   const datasetBuild = useMemo(() => {
     const startedAt = Date.now();
     if (!allowed) return { data: [] as any[], durationMs: 0, startedAt };
-    const data = kind === "moments" ? generateSyntheticMoments(count)
+    const data = kind === "articles" ? createPerformanceRows(count as 100|150|200,categoryGroups).map(r=>({...r,id:r.draftId})) : kind === "moments" ? generateSyntheticMoments(count)
       : kind === "events" ? generateSyntheticEvents(count)
       : kind === "timeline" ? generateSyntheticTimeline(count)
       : generateSyntheticMemoryBook(count);
     return { data, durationMs: Date.now() - startedAt, startedAt };
   }, [allowed, count, kind]);
   const dataset = datasetBuild.data;
+  const articleRows=useMemo(()=>{if(kind!=="articles")return [];const q=normalize(articleQuery);return (dataset as (PerformanceRow&{id:string})[]).filter(r=>(articleStatus==="all"||(articleStatus==="published"?r.published:!r.published))&&(!q||normalize(r.title).includes(q)));},[dataset,kind,articleStatus,articleQuery]);
 
   const members = useMemo(() => generateSyntheticMembers(24), []);
   const memberByUid = useMemo(() => new Map(members.map((item) => [item.uid, item])), [members]);
@@ -353,6 +362,7 @@ export default function PerformanceDataTestScreen() {
   const header = (
     <View style={__a3_styles.headerBlock}>
       <Text style={__a3_styles.testIntro}>Dữ liệu giả chỉ dùng để đo render và cuộn; không tạo bài, sự kiện hay tệp trên tài khoản thật.</Text>
+      {kind==="articles"&&<View style={{gap:8,marginBottom:12}}><View style={{flexDirection:"row",gap:8,flexWrap:"wrap"}}>{(["all","draft","published"] as const).map(v=><Pressable key={v} accessibilityRole="button" accessibilityState={{selected:articleStatus===v}} onPress={()=>{const t=Date.now();setArticleStatus(v);requestAnimationFrame(()=>requestAnimationFrame(()=>performanceTestService.recordMetric("Garden filter to frame",Date.now()-t,"ms",v)));}} style={{padding:10,borderRadius:10,borderWidth:1,borderColor:__a3Colors.primary,backgroundColor:__a3Colors.surface}}><Text style={{color:__a3Colors.primaryText,fontWeight:articleStatus===v?"800":"400"}}>{v==="all"?"Tất cả":v==="draft"?"Bản nháp":"Đã đăng"}</Text></Pressable>)}</View><TextInput accessibilityLabel="Tìm bài giả lập" value={articleQuery} onChangeText={setArticleQuery} placeholder="Tìm bài giả lập" placeholderTextColor={__a3Colors.secondaryText} style={{padding:10,borderWidth:1,borderColor:__a3Colors.primary,color:__a3Colors.primaryText,borderRadius:10}}/><Text style={{color:__a3Colors.secondaryText}}>{articleRows.length} / {count} bài · RAM only</Text></View>}
       <View style={__a3_styles.pills}>
         <BloomPill icon="hardware-chip-outline" label={`${count} mục`} />
         <BloomPill icon="cloud-offline-outline" label="Không ghi Firebase" />
@@ -390,10 +400,10 @@ export default function PerformanceDataTestScreen() {
     <BloomStickyHeader title={`${kindTitle[kind]} · ${count}`} subtitle="Phase 10 · RAM only" onBack={handleBack} />
     <FlatList
       ref={listRef as any}
-      data={dataset as any[]}
+      data={kind==="articles"?articleRows:dataset as any[]}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={header}
-      renderItem={({ item }) => kind === "moments" ? (
+      renderItem={({ item }) => kind === "articles" ? (<View style={__a3_styles.bookPage}>{item.coverMediaId&&<Image source={stressMediaSourceAt(item.n)} style={__a3_styles.bookImage} contentFit="cover"/>}<Text style={__a3_styles.bookTitle}>{item.title}</Text><Text style={__a3_styles.bookMeta}>{item.categoryTitle} · {item.published?"Đã đăng":"Bản nháp"}</Text></View>) : kind === "moments" ? (
         <View style={__a3_styles.itemGap}>
           <MomentCard
             post={item}

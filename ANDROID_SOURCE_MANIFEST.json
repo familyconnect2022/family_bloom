@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1900,
+  "fileCount": 1902,
   "files": [
     {
       "path": ".easignore",
@@ -3391,8 +3391,8 @@
     },
     {
       "path": "document/releases/PLAN3_GARDEN_PERFORMANCE.md",
-      "bytes": 682,
-      "sha256": "b4ae528224f002cfe50661c19d20cadd9bfa960a4aba2a9dfcdb493ade66e816"
+      "bytes": 1067,
+      "sha256": "55939e19c911d2d3a058ad7708b0abf66f7a834ef2f3ed12cb364b9f78e7c96e"
     },
     {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
@@ -6286,8 +6286,8 @@
     },
     {
       "path": "scripts/tests/performance/garden-performance.test.cjs",
-      "bytes": 5274,
-      "sha256": "7712664489bcbc3b12080c5f9c91e7c899c68cae23e91bc7f11440da5b648571"
+      "bytes": 5526,
+      "sha256": "475d16ce19e4a58b453a6954b6c4684428392bb47ff8a97716521599bd3ecbe8"
     },
     {
       "path": "scripts/tests/release/audit-toast-context.cjs",
@@ -7421,8 +7421,8 @@
     },
     {
       "path": "src/app/(internal)/developer-tools.tsx",
-      "bytes": 21906,
-      "sha256": "8de2e59b3a607f79611ad51fdecf1363761e5223aa0fe99420804da8f2db658a"
+      "bytes": 22194,
+      "sha256": "86fe6534c808ded9818e8449e618730d2ccf4759d9e123c1f9ce88480e32466a"
     },
     {
       "path": "src/app/(internal)/family-graph-integrity-test.tsx",
@@ -7446,8 +7446,8 @@
     },
     {
       "path": "src/app/(internal)/performance-data-test.tsx",
-      "bytes": 21155,
-      "sha256": "09e7434bcff05a10b26003533db2c6528ccb2ba195da5736eed2f58a1f2eeb81"
+      "bytes": 23713,
+      "sha256": "08f00d2e2251aae6187fd766d40769d1b37b6134348c73c27546b81256566d33"
     },
     {
       "path": "src/app/(internal)/performance-graph-test.tsx",
@@ -8523,6 +8523,16 @@
       "path": "src/features/learning/penName.d.cts",
       "bytes": 110,
       "sha256": "373b5295294e41d6ec9ea7825c9f6506b889063d1d2d6409cc4b8edd67b5a8e6"
+    },
+    {
+      "path": "src/features/learning/performanceGarden.cjs",
+      "bytes": 1568,
+      "sha256": "7542c1aeaac144bb2a7d83bf4e2b8b17d729b9a11c0d9292e6319ab4eecac72e"
+    },
+    {
+      "path": "src/features/learning/performanceGarden.d.cts",
+      "bytes": 353,
+      "sha256": "3ef5e3c6c28a5adca1b491657925ec68adffe23e12a79a39fcaf914308d0d012"
     },
     {
       "path": "src/features/learning/publishedLessons.ts",

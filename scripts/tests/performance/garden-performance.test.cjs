@@ -1,6 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks'),fs=require('node:fs');
-const {createPerformanceRows}=require('./garden-fixture.cjs');
+const {createPerformanceRows}=require('../../../src/features/learning/performanceGarden.cjs');
+assert.equal(fs.readFileSync(require.resolve('./garden-fixture.cjs'),'utf8'),fs.readFileSync(require.resolve('../../../src/features/learning/performanceGarden.cjs'),'utf8'),'native fixture must match shared test copy');
 const {categoryGroups,categoryMatches}=require('../../../src/features/learning/articleCategories.cjs');
 const {matchesArticleSearch}=require('../../../src/features/learning/articleSearch.cjs');
 const {PAGE_SIZE,normalize,setArticleCatalogScope,getCatalogFeed,loadCatalogPage,loadCatalogCover,cachedPage,invalidateArticleCatalog}=require('../../../src/features/learning/articleCatalogSession.cjs');
