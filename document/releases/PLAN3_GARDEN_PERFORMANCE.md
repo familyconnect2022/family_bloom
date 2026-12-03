@@ -10,3 +10,6 @@ Native developer tools now include a RAM-only 100/150/200-row FlatList with loca
 
 ## Optimisation candidate
 Native production catalogue uses stable FlatList row renderer, keys, empty data and content style to reduce avoidable row work. The RAM harness pre-indexes normalized titles; fixture sizes and CI assertions remain unchanged. The optimized Web DraftCenter is not yet embedded in this APK candidate; port the verified offline bundle only after Web CI succeeds. Real-device performance is not inferred from Node timings.
+
+## Shared offline editor integration
+Web 103bc89a3f33585774f38137175df244b5e9de94 passed Web Gate and artifact handoff (run 47093117425, artifact 15712426820). Exact verified HTML SHA-256 62193cf2bb1c5704fed710b1310d40060a6951815ffd6710fdd5317df2723410; 2448996 bytes; MathLive license unchanged. Android baseline bbbe58b passed native CI. The shared editor is imported without rebuilding or changing its bytes; rerun Android CI and validate on a physical device. The failed experimental WebKit containment CSS is not included. No Firebase or Cloudinary changes.

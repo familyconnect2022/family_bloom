@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 465,
-      "sha256": "552aa84342802e9d9aca3940d8a79cc16fe999a9951a76e682f99426f9ccc67d"
+      "bytes": 455,
+      "sha256": "8f7a108b83fb81f57162635411f21c318778f940a571b99657704630aeec44ef"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2447454,
-      "sha256": "4abcfd77901814fa4b1605525219f4200f4e6d75402daca409412cb44c03b871"
+      "bytes": 2448996,
+      "sha256": "62193cf2bb1c5704fed710b1310d40060a6951815ffd6710fdd5317df2723410"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "baf8ac0fd474fe5a95f556386030d98e484940f655e750885e6d4e38f64c7916"
+      "sha256": "e9331d739a4f1bace03b53c492d0f6b25511964d20ce195cfe1d814dd5157ef4"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -3391,8 +3391,8 @@
     },
     {
       "path": "document/releases/PLAN3_GARDEN_PERFORMANCE.md",
-      "bytes": 1512,
-      "sha256": "4548b9495e0a6ac1836c133381bf0e3a927949771d2444915f9ec8d8f429f915"
+      "bytes": 2076,
+      "sha256": "db962e1f415b8bbbbc98efb1d4817c5917cc56f4bda7bacf1112860d493b4b09"
     },
     {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",

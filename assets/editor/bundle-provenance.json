@@ -1,12 +1,12 @@
 {
-  "webCommit": "069c9f3c19ddc033eaf5e54aa2e88a0641f43e93",
-  "webTree": "2e8f4cb8d3004bf3bb0a02dda427b08d5ea1183e",
-  "githubActionsRun": 47010837912,
-  "artifactId": 15674392877,
-  "sha256": "4abcfd77901814fa4b1605525219f4200f4e6d75402daca409412cb44c03b871",
-  "bytes": 2447454,
+  "webCommit": "103bc89a3f33585774f38137175df244b5e9de94",
+  "webTree": "ca76fd1bcb2ff2196988997b3489b8cf7c3e3168",
+  "githubActionsRun": 47093117425,
+  "artifactId": 15712426820,
+  "sha256": "62193cf2bb1c5704fed710b1310d40060a6951815ffd6710fdd5317df2723410",
+  "bytes": 2448996,
   "learningSelectionProtocol": 1,
   "articlePublishProtocol": 2,
   "logoutProtocol": 1,
-  "status": "DRAFT_MANAGER_2_SHARED_CI_BUNDLE_UNMODIFIED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
+  "status": "PLAN3_SHARED_CI_BUNDLE_UNMODIFIED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
 }
