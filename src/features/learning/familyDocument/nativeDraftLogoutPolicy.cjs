@@ -12,7 +12,8 @@ async function prepareDraftLogout({families,run,ask,active}){
  for(const familyId of families){if(!active())return false;let r;try{r=await run(familyId,'check');}catch{r=fail();}if(!r.ok||r.failed)failed=true;else pending+=r.pending;}
  if(!active())return false;
  if(!failed&&!pending)return true;
- let choice=await ask(failed?'check-error':'confirm',pending);
+ // A verified session automatically flushes pending work; ask only if synchronization fails.
+ let choice='sync';
  while(active()&&choice==='sync'){
   let bad=false;
   for(const familyId of families){if(!active())return false;let r;try{r=await run(familyId,'sync');}catch{r=fail();}if(!r.ok||r.failed||r.pending)bad=true;}

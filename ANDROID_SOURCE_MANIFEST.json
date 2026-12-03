@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 447,
-      "sha256": "10c7c6e0b7c0d2a0a7dbc728a90ce30f05278d65b688bf976d4bf5dd9292fe7c"
+      "bytes": 465,
+      "sha256": "552aa84342802e9d9aca3940d8a79cc16fe999a9951a76e682f99426f9ccc67d"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2440793,
-      "sha256": "d31510fb9b2aa76a0909d31be75b69a652e4423012756e3e187b758ea6ffb91b"
+      "bytes": 2447454,
+      "sha256": "4abcfd77901814fa4b1605525219f4200f4e6d75402daca409412cb44c03b871"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "794b208cb3ddbd1a6fd6443eab4d8dc108d364407e7ebc03b5ffa19043b4a9a9"
+      "sha256": "baf8ac0fd474fe5a95f556386030d98e484940f655e750885e6d4e38f64c7916"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -3386,8 +3386,8 @@
     },
     {
       "path": "document/releases/PLAN2_ANDROID_INTEGRATION.md",
-      "bytes": 1177,
-      "sha256": "9da80a8737c88a2bc5152e2b08a752a87680821f966c8fd785c53a5c8bfa840e"
+      "bytes": 1870,
+      "sha256": "1aaead8dfa574390577bfd880b8ebab6001e331dfbe23fffa25a4f5627c1a0a2"
     },
     {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
@@ -6371,8 +6371,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 8583,
-      "sha256": "83720d436d3f54e9a23531f67f12fb979d706c0e92533ff8600c8c9483cc949a"
+      "bytes": 9080,
+      "sha256": "b8a1d648a2aa87b5ddbad0040e38c8fddc192c8f2390933ed4b3527d9d7cd663"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -8446,8 +8446,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/nativeDraftLogoutPolicy.cjs",
-      "bytes": 1562,
-      "sha256": "db62b7c4bffded96630a85c4c80453155471875d3cbd015903e7867a18c50fc7"
+      "bytes": 1613,
+      "sha256": "7e28502042dd5a8037419afd880c8c1b09078c49f534dfdc90aced124d61bd70"
     },
     {
       "path": "src/features/learning/familyDocument/nativeDraftLogoutPolicy.d.cts",
@@ -9490,6 +9490,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "PLAN2_ANDROID_SHARED_EDITOR",
+  "candidate": "PLAN2_ANDROID_DRAFT_MANAGER_2_SHARED_EDITOR",
   "candidateStatus": "INTEGRATED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
 }

@@ -1,12 +1,12 @@
 {
-  "webCommit": "d406547a6e64ca2a7b7e542e1c3e2d045fcb85c8",
-  "webTree": "c3e0f934862d71df359a902153d57ef24d262b6e",
-  "githubActionsRun": 46630884565,
-  "artifactId": 15477554358,
-  "sha256": "d31510fb9b2aa76a0909d31be75b69a652e4423012756e3e187b758ea6ffb91b",
-  "bytes": 2440793,
+  "webCommit": "069c9f3c19ddc033eaf5e54aa2e88a0641f43e93",
+  "webTree": "2e8f4cb8d3004bf3bb0a02dda427b08d5ea1183e",
+  "githubActionsRun": 47010837912,
+  "artifactId": 15674392877,
+  "sha256": "4abcfd77901814fa4b1605525219f4200f4e6d75402daca409412cb44c03b871",
+  "bytes": 2447454,
   "learningSelectionProtocol": 1,
   "articlePublishProtocol": 2,
   "logoutProtocol": 1,
-  "status": "PLAN2_SHARED_MATHLIVE_CI_BUNDLE_UNMODIFIED_NOT_DEVICE_TESTED"
+  "status": "DRAFT_MANAGER_2_SHARED_CI_BUNDLE_UNMODIFIED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
 }
