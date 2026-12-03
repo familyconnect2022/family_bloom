@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1897,
+  "fileCount": 1900,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 17916,
-      "sha256": "aaeb628ba59b3181b9cd30b821b3bff78e369c7555fee13e602b7fbd5d7c5312"
+      "bytes": 18374,
+      "sha256": "6ec8153405b41b416d52e13950a2caf767a0cfbd495e21db4bcadfc9d432cb6b"
     },
     {
       "path": ".gitignore",
@@ -3390,6 +3390,11 @@
       "sha256": "1aaead8dfa574390577bfd880b8ebab6001e331dfbe23fffa25a4f5627c1a0a2"
     },
     {
+      "path": "document/releases/PLAN3_GARDEN_PERFORMANCE.md",
+      "bytes": 682,
+      "sha256": "b4ae528224f002cfe50661c19d20cadd9bfa960a4aba2a9dfcdb493ade66e816"
+    },
+    {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
       "bytes": 3166,
       "sha256": "6437089097f2d1e67a173b28c93d0062a99616c48f875cd2940414661f928127"
@@ -6273,6 +6278,16 @@
       "path": "scripts/tests/kotlin/ChessPieceMotionPlannerTest.kt",
       "bytes": 2788,
       "sha256": "917e327e336e53390b20dde3a4b4016c28a5ed12b0ec19d1400143e84dcc09c2"
+    },
+    {
+      "path": "scripts/tests/performance/garden-fixture.cjs",
+      "bytes": 1568,
+      "sha256": "7542c1aeaac144bb2a7d83bf4e2b8b17d729b9a11c0d9292e6319ab4eecac72e"
+    },
+    {
+      "path": "scripts/tests/performance/garden-performance.test.cjs",
+      "bytes": 5274,
+      "sha256": "7712664489bcbc3b12080c5f9c91e7c899c68cae23e91bc7f11440da5b648571"
     },
     {
       "path": "scripts/tests/release/audit-toast-context.cjs",

@@ -1,0 +1,7 @@
+# Plan 3 AW performance candidate
+
+Baseline Android 46bbc2c29e7ab96b5b40e22bf64cd4693382d410, Web 069c9f3. Version candidate V2.001-P01-AW-DEV.
+
+Deterministic fixture metadata shared byte-for-byte with Web tests; 100/150/200 items, 36 categories. Node tests exercise real native article catalog session and draft catalogue functions through synthetic requests. No network, Firebase, Cloudinary, user accounts, seed writes or deletion. CI exports JSONL metrics. Node timing is not device FPS, RAM or actual screen latency. Full Android UI, real-network sync and physical device testing are separate next steps.
+
+Run: node --test scripts/tests/performance/garden-performance.test.cjs
