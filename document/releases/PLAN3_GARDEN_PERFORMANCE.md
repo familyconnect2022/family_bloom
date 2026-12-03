@@ -13,3 +13,7 @@ Native production catalogue uses stable FlatList row renderer, keys, empty data 
 
 ## Shared offline editor integration
 Web 103bc89a3f33585774f38137175df244b5e9de94 passed Web Gate and artifact handoff (run 47093117425, artifact 15712426820). Exact verified HTML SHA-256 62193cf2bb1c5704fed710b1310d40060a6951815ffd6710fdd5317df2723410; 2448996 bytes; MathLive license unchanged. Android baseline bbbe58b passed native CI. The shared editor is imported without rebuilding or changing its bytes; rerun Android CI and validate on a physical device. The failed experimental WebKit containment CSS is not included. No Firebase or Cloudinary changes.
+
+### Android integration CI correction
+
+Run 47103097912: 90/92 editor and media contract tests passed; two stale Plan 2 release pins rejected the new verified Plan 3 commit and SHA-256. Updated the exact Web commit, run ID, artifact ID, SHA-256 and byte count assertions to the verified handoff values without changing the bundle, removing assertions or weakening any gate. Android source manifest refreshed for the changed test and this release note. Full Android CI and device testing remain required.

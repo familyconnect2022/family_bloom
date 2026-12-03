@@ -3391,8 +3391,8 @@
     },
     {
       "path": "document/releases/PLAN3_GARDEN_PERFORMANCE.md",
-      "bytes": 2076,
-      "sha256": "db962e1f415b8bbbbc98efb1d4817c5917cc56f4bda7bacf1112860d493b4b09"
+      "bytes": 2580,
+      "sha256": "6a36e8fdec265fc58cc908fc6e035adfdf006f6ca21465300823779d555d59ec"
     },
     {
       "path": "document/releases/R11R1_FOLDER_PICKER_FIX_GUIDE_VI.md",
@@ -6387,7 +6387,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 9080,
-      "sha256": "b8a1d648a2aa87b5ddbad0040e38c8fddc192c8f2390933ed4b3527d9d7cd663"
+      "sha256": "8e56d7d31deb5679ed8224a28a60b3e74a663a8e61ded966502c04e0bedba3f0"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -9515,6 +9515,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "PLAN2_ANDROID_DRAFT_MANAGER_2_SHARED_EDITOR",
+  "candidate": "PLAN3_ANDROID_GARDEN_PERFORMANCE_SHARED_EDITOR",
   "candidateStatus": "INTEGRATED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
 }
