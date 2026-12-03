@@ -1,0 +1,30 @@
+name: Export pinned source archive
+on:
+  push:
+    branches: ['archive/fullcode-20261203-android']
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '46bbc2c29e7ab96b5b40e22bf64cd4693382d410'
+          persist-credentials: false
+      - name: Archive exact tracked source only
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = '46bbc2c29e7ab96b5b40e22bf64cd4693382d410'
+          test "$(git rev-parse HEAD^{tree})" = '918a8c9c1c3b45a4bfe6640259e0eaf711665d90'
+          git archive --format=zip --output=source.zip HEAD
+          sha256sum source.zip > source.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-source-46bbc2c
+          path: |
+            source.zip
+            source.sha256
+          if-no-files-found: error
+          retention-days: 7
