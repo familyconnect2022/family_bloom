@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 455,
-      "sha256": "8f7a108b83fb81f57162635411f21c318778f940a571b99657704630aeec44ef"
+      "bytes": 484,
+      "sha256": "4497e1c4a7b1e971af88d93055a1f39aeaccd852bafa987d3f104945de9a89bc"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2448996,
-      "sha256": "62193cf2bb1c5704fed710b1310d40060a6951815ffd6710fdd5317df2723410"
+      "bytes": 2541416,
+      "sha256": "fdece11697b4dd2995f5f3fbe45cff0a0d99811ece1f343c7059fffe7754fc6b"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "e9331d739a4f1bace03b53c492d0f6b25511964d20ce195cfe1d814dd5157ef4"
+      "sha256": "5710fe2578c8d81c812404783a5a6a3e9789592a1ad813c4a9ac8bfed7b1a319"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6391,8 +6391,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 9080,
-      "sha256": "8e56d7d31deb5679ed8224a28a60b3e74a663a8e61ded966502c04e0bedba3f0"
+      "bytes": 9610,
+      "sha256": "673f9ebba397f63d81375d4e83045a692c3dee717f8455fa9347f3bd3cc9df3d"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -9540,6 +9540,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "SHARING_V2_NATIVE_BRIDGE_PENDING_VERIFIED_WEB_BUNDLE",
-  "candidateStatus": "PENDING_ANDROID_CI_AND_SHARED_BUNDLE"
+  "candidate": "SHARING_V2_ANDROID_SHARED_DISCUSSION_GRAPH",
+  "candidateStatus": "VERIFIED_WEB_BUNDLE_INTEGRATED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
 }
