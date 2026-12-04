@@ -6377,7 +6377,7 @@
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
       "bytes": 20836,
-      "sha256": "c8a46c55c431b715b2c9a327f70f2c0c5636b99b17d211cc6445e170c656aea1"
+      "sha256": "0ff2b6aea0d3b7db7809254d6bcd62112cacffb7794e08b5598f9fb8fbddd4fd"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
