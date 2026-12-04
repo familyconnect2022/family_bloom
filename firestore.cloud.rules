@@ -2035,20 +2035,61 @@ service cloud.firestore {
       function validStudyImages(images) {
         return images is list && images.size() <= 3;
       }
+      // Sharing V2 uses the existing family-only Q&A collection.
+      // No per-session reads and no new public scope; old clients remain supported.
+      function validStudyV2Block(b) {
+        return b is map && b.keys().hasOnly(['kind','value'])
+          && b.keys().hasAll(['kind','value']) && b.kind == 'text'
+          && nonEmptyString(b.value,6000);
+      }
+      function validStudyV2Body(data) {
+        let b = data.blocks;
+        return data.schemaVersion == 2
+          && data.richBody is string && data.richBody.size() > 0
+          && data.richBody.size() <= 65536
+          && data.imageUrls is list && data.imageUrls.size() == 0
+          && b is list && b.size() >= 1 && b.size() <= 6
+          && validStudyV2Block(b[0])
+          && (b.size() < 2 || validStudyV2Block(b[1]))
+          && (b.size() < 3 || validStudyV2Block(b[2]))
+          && (b.size() < 4 || validStudyV2Block(b[3]))
+          && (b.size() < 5 || validStudyV2Block(b[4]))
+          && (b.size() < 6 || validStudyV2Block(b[5]));
+      }
+      function validStudyQuestionFields(data) {
+        return (
+          data.keys().hasOnly(['familyId','authorUid','authorName','title','subject','grade','blocks','imageUrls','createdAt','acceptedAnswerId'])
+          && data.keys().hasAll(['familyId','authorUid','authorName','title','subject','grade','blocks','imageUrls','createdAt','acceptedAnswerId'])
+          && data.subject in ['math','physics','chemistry','vietnamese','literature','english','other']
+          && data.grade is int && data.grade >= 1 && data.grade <= 12
+          && validStudyBlocks(data.blocks) && validStudyImages(data.imageUrls)
+        ) || (
+          data.keys().hasOnly(['familyId','authorUid','authorName','title','categoryId','schemaVersion','richBody','blocks','imageUrls','createdAt','acceptedAnswerId'])
+          && data.keys().hasAll(['familyId','authorUid','authorName','title','categoryId','schemaVersion','richBody','blocks','imageUrls','createdAt','acceptedAnswerId'])
+          && data.categoryId in ['food','family','life','homework','knowledge','technology','other']
+          && validStudyV2Body(data)
+        );
+      }
+      function validStudyAnswerFields(data) {
+        return (
+          data.keys().hasOnly(['authorUid','authorName','blocks','imageUrls','createdAt'])
+          && data.keys().hasAll(['authorUid','authorName','blocks','imageUrls','createdAt'])
+          && validStudyBlocks(data.blocks) && validStudyImages(data.imageUrls)
+        ) || (
+          data.keys().hasOnly(['authorUid','authorName','schemaVersion','richBody','blocks','imageUrls','createdAt'])
+          && data.keys().hasAll(['authorUid','authorName','schemaVersion','richBody','blocks','imageUrls','createdAt'])
+          && validStudyV2Body(data)
+        );
+      }
       match /studyQuestions/{questionId} {
         allow get: if familyAccess(familyId);
         allow list: if familyAccess(familyId) && request.query.limit <= 30;
         allow create: if familyAccess(familyId)
-          && request.resource.data.keys().hasOnly(['familyId','authorUid','authorName','title','subject','grade','blocks','imageUrls','createdAt','acceptedAnswerId'])
-          && request.resource.data.keys().hasAll(['familyId','authorUid','authorName','title','subject','grade','blocks','imageUrls','createdAt','acceptedAnswerId'])
+          && validStudyQuestionFields(request.resource.data)
           && request.resource.data.familyId == familyId
           && request.resource.data.authorUid == request.auth.uid
           && nonEmptyString(request.resource.data.authorName,80)
           && nonEmptyString(request.resource.data.title,160)
-          && request.resource.data.subject in ['math','physics','chemistry','vietnamese','literature','english','other']
-          && request.resource.data.grade is int && request.resource.data.grade >= 1 && request.resource.data.grade <= 12
-          && validStudyBlocks(request.resource.data.blocks)
-          && validStudyImages(request.resource.data.imageUrls)
           && request.resource.data.acceptedAnswerId == ''
           && request.resource.data.createdAt == request.time;
         // Accept exactly one existing answer; no edits to another member's question.
@@ -2064,12 +2105,9 @@ service cloud.firestore {
           allow list: if familyAccess(familyId) && request.query.limit <= 30;
           allow create: if familyAccess(familyId)
             && exists(/databases/$(database)/documents/families/$(familyId)/studyQuestions/$(questionId))
-            && request.resource.data.keys().hasOnly(['authorUid','authorName','blocks','imageUrls','createdAt'])
-            && request.resource.data.keys().hasAll(['authorUid','authorName','blocks','imageUrls','createdAt'])
+            && validStudyAnswerFields(request.resource.data)
             && request.resource.data.authorUid == request.auth.uid
             && nonEmptyString(request.resource.data.authorName,80)
-            && validStudyBlocks(request.resource.data.blocks)
-            && validStudyImages(request.resource.data.imageUrls)
             && request.resource.data.createdAt == request.time;
           allow update, delete: if false;
           match /comments/{commentId} {

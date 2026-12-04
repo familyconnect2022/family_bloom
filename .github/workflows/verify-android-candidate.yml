@@ -28,7 +28,7 @@ jobs:
           path: garden-performance-metrics.jsonl
           if-no-files-found: warn
       - name: Verify editor, publish and media contracts
-        run: node --test scripts/tests/release/test-family-document-foundation.cjs scripts/tests/release/test-family-editor-offline.cjs scripts/tests/release/test-r101-native-editor-transport.cjs scripts/tests/release/test-family-publish-manager.cjs scripts/tests/release/test-family-field-document.cjs scripts/tests/release/test-family-media-review.cjs scripts/tests/release/test-moment-form-draft-client.cjs scripts/tests/release/test-moment-draft-resume.cjs scripts/tests/release/test-moment-draft-images.cjs scripts/tests/release/test-moment-local-recovery.cjs scripts/tests/release/test-r43-native-publish-journal.cjs scripts/tests/release/test-r44-draft-catalogue.cjs
+        run: node --test scripts/tests/release/test-sharing-v2-native.cjs scripts/tests/release/test-family-document-foundation.cjs scripts/tests/release/test-family-editor-offline.cjs scripts/tests/release/test-r101-native-editor-transport.cjs scripts/tests/release/test-family-publish-manager.cjs scripts/tests/release/test-family-field-document.cjs scripts/tests/release/test-family-media-review.cjs scripts/tests/release/test-moment-form-draft-client.cjs scripts/tests/release/test-moment-draft-resume.cjs scripts/tests/release/test-moment-draft-images.cjs scripts/tests/release/test-moment-local-recovery.cjs scripts/tests/release/test-r43-native-publish-journal.cjs scripts/tests/release/test-r44-draft-catalogue.cjs
       - name: Plan 2 native formula reader regression
         run: node --test scripts/tests/release/test-plan2-native-formula-reader.cjs
       - name: Plan 1 crash diagnostics and formula safety

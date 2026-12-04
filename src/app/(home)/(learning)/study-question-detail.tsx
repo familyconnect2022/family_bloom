@@ -1,3 +1,4 @@
+import {NativeSharingScreen,supportsSharing} from '../../../features/learning/familyDocument/FamilyEditorScreen';
 import { BloomScaledInput } from '../../../components/ui/BloomScaledInput';
 import { useBloomThemeRevision , useBloomColorsRevision, useBloomTypographyRevision} from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
@@ -77,7 +78,7 @@ function AnswerCard({answer,q,uid,name,onAccepted}:{answer:StudyAnswer;q:StudyQu
  {comments&&<Comments fid={q.familyId} qid={q.id} aid={answer.id} uid={uid} name={name}/>}
  </View>
 }
-export default function StudyQuestionDetail(){
+function LegacyStudyQuestionDetail(){
   const __a3Colors = useA3Theme().colors;
   const __a3_s = useA3LegacyStyles(s);
 
@@ -121,3 +122,5 @@ export default function StudyQuestionDetail(){
  </ScreenContainer>
 }
 const s=createBloomStyles(() => StyleSheet.create({body:{padding:16,paddingBottom:65,gap:14},question:{backgroundColor:COLORS.surface,borderRadius:22,padding:18,gap:12,borderWidth:1,borderColor:COLORS.border},overline:{color:COLORS.primary,fontSize:11,fontWeight:'900'},questionTitle:{color:COLORS.primaryText,fontSize:21,fontWeight:'900',lineHeight:29},date:{color:COLORS.secondaryText,fontSize:11},photos:{flexDirection:'row',flexWrap:'wrap',gap:8},photo:{width:98,height:98,borderRadius:12,backgroundColor:COLORS.surface},sectionHead:{fontSize:18,fontWeight:'900',color:COLORS.primary,marginTop:7},answer:{backgroundColor:COLORS.surface,borderRadius:20,padding:16,borderColor:COLORS.border,borderWidth:1,gap:12},accepted:{borderColor:COLORS.border,borderWidth:2},answerHead:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},answerAuthor:{fontSize:14,color:COLORS.primaryText,fontWeight:'900'},acceptedLabel:{fontSize:11,color:COLORS.positive,fontWeight:'900'},answerActions:{flexDirection:'row',flexWrap:'wrap',gap:15},smallAction:{flexDirection:'row',gap:5,alignItems:'center',paddingVertical:6},smallActionText:{color:COLORS.primary,fontSize:11,fontWeight:'800'},reactionGlyph:{fontSize:20},reactionPicker:{flexDirection:'row',flexWrap:'wrap',gap:10,backgroundColor:COLORS.surface,borderWidth:1,borderColor:COLORS.border,borderRadius:15,padding:10},reactionChoice:{width:43,height:43,alignItems:'center',justifyContent:'center',borderRadius:13,backgroundColor:COLORS.surface,borderWidth:1,borderColor:COLORS.border},reactionChoiceActive:{backgroundColor:COLORS.softSurface,borderColor:COLORS.border},reactionEmoji:{fontSize:24},commentHeader:{fontSize:12,fontWeight:'900',color:COLORS.secondaryText},comment:{padding:10,backgroundColor:COLORS.surface,borderRadius:10},commentAuthor:{color:COLORS.primary,fontSize:11,fontWeight:'900'},commentBody:{color:COLORS.primaryText,fontSize:12,lineHeight:18},commentRow:{flexDirection:'row',gap:7,alignItems:'center'},commentInput:{flex:1,borderRadius:12,backgroundColor:COLORS.surface,paddingHorizontal:12,color:COLORS.primaryText,minHeight:41},commentSend:{width:43,height:42,backgroundColor:COLORS.primary,borderRadius:12,alignItems:'center',justifyContent:'center'},link:{color:COLORS.primary,fontWeight:'900',textAlign:'center'},more:{padding:12,backgroundColor:COLORS.surface,borderRadius:13},composeCard:{padding:13,borderRadius:19,backgroundColor:COLORS.surface,borderWidth:1,borderColor:COLORS.border},addAnswer:{backgroundColor:COLORS.primary,minHeight:53,borderRadius:16,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9},muted:{color:COLORS.secondaryText,fontSize:13},disclaimer:{fontSize:11,color:COLORS.secondaryText,lineHeight:18},error:{color:COLORS.primary,padding:16}}));
+
+export default function StudyQuestionDetail(){const {questionId}=useLocalSearchParams<{questionId?:string}>();return supportsSharing?<NativeSharingScreen questionId={typeof questionId==='string'?questionId:undefined}/>:<LegacyStudyQuestionDetail/>;}

@@ -1,3 +1,4 @@
+import {NativeSharingScreen,supportsSharing} from '../../../features/learning/familyDocument/FamilyEditorScreen';
 import { BloomScaledInput } from '../../../components/ui/BloomScaledInput';
 import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
@@ -30,7 +31,7 @@ const QuestionRow=React.memo(function QuestionRow({item,onOpen}:{item:StudyQuest
   <View style={__a3_s.meta}><Text style={__a3_s.author}>{item.authorName||'Thành viên'} · {date?new Date(date).toLocaleDateString('vi-VN'):''}</Text><Ionicons name="chevron-forward" color={__a3Colors.primary} size={17}/></View>
  </Pressable>;
 });
-export default function StudyQuestions(){
+function LegacyStudyQuestions(){
   const __a3Colors = useA3Theme().colors;
   const __a3_s = useA3LegacyStyles(s);
 
@@ -70,3 +71,5 @@ export default function StudyQuestions(){
  </ScreenContainer>
 }
 const s=createBloomStyles(() => StyleSheet.create({list:{paddingBottom:60,gap:11},header:{gap:12,marginBottom:4},searchBox:{marginHorizontal:16,flexDirection:'row',gap:9,alignItems:'center',backgroundColor:COLORS.surface,paddingHorizontal:14,borderRadius:17,borderWidth:1,borderColor:COLORS.border,minHeight:49},actions:{marginHorizontal:16},ask:{backgroundColor:COLORS.selectedBackground,minHeight:62,borderRadius:20,flexDirection:'row',justifyContent:'center',alignItems:'center',gap:11},askText:{color:COLORS.white,fontWeight:'900',fontSize:16},subject:{borderRadius:20,borderWidth:1,borderColor:COLORS.border,backgroundColor:COLORS.surface,paddingVertical:9,paddingHorizontal:12},active:{backgroundColor:COLORS.selectedBackground,borderColor:COLORS.border},subjectText:{fontSize:12,fontWeight:'800',color:COLORS.secondaryText},note:{marginHorizontal:16,color:COLORS.secondaryText,fontSize:11},card:{marginHorizontal:16,backgroundColor:COLORS.surface,borderColor:COLORS.border,borderWidth:1,borderRadius:20,padding:17,gap:9},top:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},chip:{backgroundColor:COLORS.surface,borderRadius:13,paddingHorizontal:9,paddingVertical:5},chipText:{fontWeight:'800',color:COLORS.primary,fontSize:11},title:{fontSize:17,fontWeight:'900',color:COLORS.primaryText},preview:{fontSize:13,lineHeight:19,color:COLORS.secondaryText},meta:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},author:{color:COLORS.secondaryText,fontSize:11},footer:{minHeight:50,alignItems:'center',justifyContent:'center',marginTop:8},more:{backgroundColor:COLORS.selectedBackground,borderRadius:14,paddingVertical:13,paddingHorizontal:40},moreText:{color:COLORS.white,fontWeight:'900'},empty:{marginHorizontal:16,textAlign:'center',padding:25,color:COLORS.secondaryText}}));
+
+export default function StudyQuestions(){return supportsSharing?<NativeSharingScreen/>:<LegacyStudyQuestions/>;}

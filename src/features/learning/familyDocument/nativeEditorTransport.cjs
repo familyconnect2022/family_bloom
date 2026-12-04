@@ -11,7 +11,7 @@ function createNativeEditorTransport({request,authorize,active,reply,setTimer=se
   if(flights.size>=2||flights.size&&(action!==upload||[...flights.values()].some(f=>f.action!==upload))){reply(id,false,'SESSION_BUSY');return false;}
   const controller=new AbortController(),f={controller,action,timer:null};flights.set(id,f);
   const finish=(ok,value)=>{if(flights.get(id)!==f)return;flights.delete(id);clearTimer(f.timer);if(active())reply(id,ok,value);};
-  f.timer=setTimer(()=>{controller.abort();finish(false,'REQUEST_TIMEOUT');},action===upload?95000:60000);
+  f.timer=setTimer(()=>{controller.abort();finish(false,'REQUEST_TIMEOUT');},(action===upload||action==='stageSharingImage')?95000:60000);
   void Promise.resolve().then(async()=>{
    if(!active()||controller.signal.aborted)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
    if(action==='nativeAuthorizePublication'){await authorize();return {ok:true};}

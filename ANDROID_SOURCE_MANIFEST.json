@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1902,
+  "fileCount": 1907,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18374,
-      "sha256": "6ec8153405b41b416d52e13950a2caf767a0cfbd495e21db4bcadfc9d432cb6b"
+      "bytes": 18423,
+      "sha256": "31cb2158621a2ca25d32beac8516eafac15a637c4a43554d882353cc6c6e777f"
     },
     {
       "path": ".gitignore",
@@ -868,6 +868,11 @@
       "path": "document/README.md",
       "bytes": 2757,
       "sha256": "32f88f784e52fde67cc27a0ac98dce95cc7a35f501d154c19f2963ac16577da2"
+    },
+    {
+      "path": "document/SHARING_V2_ANDROID_HANDOFF.md",
+      "bytes": 740,
+      "sha256": "666dcdf5d8b0594144b78d42cc0bc15508a7376cb765949aabebd6735f68609e"
     },
     {
       "path": "document/android/ANDROID_SCRIPT_LAYOUT.md",
@@ -4646,8 +4651,8 @@
     },
     {
       "path": "firestore.cloud.rules",
-      "bytes": 131473,
-      "sha256": "2bfe22905406df1ca5dd4146cff186f746842b470ef4ce44fb48ad1867e1a849"
+      "bytes": 133333,
+      "sha256": "3ce1648b349b058a6613339d952471e80d4de384daa97e9330ad3b9f88f36c9a"
     },
     {
       "path": "firestore.indexes.json",
@@ -4656,8 +4661,8 @@
     },
     {
       "path": "firestore.rules",
-      "bytes": 151916,
-      "sha256": "1355f30d3abb174b661e95166912ebe79be07efaf99cc14e4211a241b236539e"
+      "bytes": 153776,
+      "sha256": "de94245afe73fd07742480aae4884a9ce36728f179934e0fc73219005e5d24a3"
     },
     {
       "path": "functions/cloudFeatureFlags.js",
@@ -5226,8 +5231,8 @@
     },
     {
       "path": "scripts/firestore.rules",
-      "bytes": 151233,
-      "sha256": "357b8032c77960925aa9275d72dd1d2d5e95768249f9de9281f4a2fd1f1d8cc5"
+      "bytes": 153093,
+      "sha256": "e868ab638673c6e0dac5af7e52212bf5ec1ad3f713ae6fb6128e2fc041657b82"
     },
     {
       "path": "scripts/maintenance/Family_Bloom_Cleanup_Expo_Route_JS.bat",
@@ -7140,6 +7145,11 @@
       "sha256": "092c48c43a1271f19d5b53abec9cbe88cb1ddcd3b9d3fa8103c5ea2dd2780ccb"
     },
     {
+      "path": "scripts/tests/release/test-sharing-v2-native.cjs",
+      "bytes": 1459,
+      "sha256": "e1baeb1717fbf5019e702dfef629c4f4eb96deee333a7c71356480dcc35870a6"
+    },
+    {
       "path": "scripts/tests/release/test-super-bloom-chemistry-safe-r3r8.cjs",
       "bytes": 6653,
       "sha256": "2942d5dd5bbf45f0ea9b8d7b103b1f64804112c7baeeb17f25a7ae1044b8112a"
@@ -7346,18 +7356,18 @@
     },
     {
       "path": "src/app/(home)/(learning)/study-question-compose.tsx",
-      "bytes": 5293,
-      "sha256": "8fd4c61cd7d9c0d101b9c837b46e039aab3f4f2d07654123f4ae2a42aeed7557"
+      "bytes": 5537,
+      "sha256": "022b100e0ade600529512ee262dd92c3d5ac34f23852dab94fe8cc9f0f284082"
     },
     {
       "path": "src/app/(home)/(learning)/study-question-detail.tsx",
-      "bytes": 14357,
-      "sha256": "a139d1e3f61112193ae13054a348b91bcfe7ce42789723d54eef10289f73eaab"
+      "bytes": 14713,
+      "sha256": "33932ff9b463c67232dd7b931bdbd885258c1437edfbb4865c542a5040290ac0"
     },
     {
       "path": "src/app/(home)/(learning)/study-questions.tsx",
-      "bytes": 8771,
-      "sha256": "d32d3db5ea3a8fa3be0e11c2bd6c10c5a7d6fd69e9e1bea02532602a6aa1d6b2"
+      "bytes": 8990,
+      "sha256": "1e6bf884b5535e53b08bd366bc9f5cfb9d46052acc944ac53bd2c354d9b99f73"
     },
     {
       "path": "src/app/(home)/(music)/home-music.tsx",
@@ -8271,8 +8281,8 @@
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
-      "bytes": 8497,
-      "sha256": "fb1e10bfe075e437c9b6ea907908b60c9a8c91c1511d2d5bdac47500285ac282"
+      "bytes": 8509,
+      "sha256": "f781c022520bde472c1e7bc52903be4d6a9770844b9867daf64643a54e3c13ed"
     },
     {
       "path": "src/features/learning/LessonRichView.tsx",
@@ -8366,8 +8376,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 17602,
-      "sha256": "b947cb64383208de8926c0f8ae471fee9cfb8143988ec916963b1661c9434a33"
+      "bytes": 19468,
+      "sha256": "79db193dfff6c2790386ae26842b668cefe2f038c4a42be8e5af0cc5b35a8f4a"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
@@ -8406,18 +8416,28 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 2957,
-      "sha256": "324be1327c205e602880f056537ea40fff91c7841d3c35a3c15b537b0d79c443"
+      "bytes": 3040,
+      "sha256": "60895748053e1fb220e8bee6e4aae34e4da7883443eabf51de1b1e85906989ea"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
-      "bytes": 8323,
-      "sha256": "98cffffbd1b6b9c019133b68fc9cfa794058de2e3921174c675de9a5b31a7c16"
+      "bytes": 8648,
+      "sha256": "a65f11c4e30ad91b4f779bf669ac4c4064486f245a125aa9e4e5409da416cd83"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.d.cts",
       "bytes": 438,
       "sha256": "7e397fe327df3fbc6e4df19c34e7115c106cd6e535982ef140abf69915a2b9a4"
+    },
+    {
+      "path": "src/features/learning/familyDocument/graphCore.cjs",
+      "bytes": 15138,
+      "sha256": "21c2f076a27bb9418f596bc291b46b1a93463422d2dbb662f14e9972e3e5dbd2"
+    },
+    {
+      "path": "src/features/learning/familyDocument/graphCore.d.cts",
+      "bytes": 1097,
+      "sha256": "428a85093fe928e8d1b363a61d14302da09f2760edaf18ac04674274b320e17c"
     },
     {
       "path": "src/features/learning/familyDocument/localMomentJournal.cjs",
@@ -8471,8 +8491,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/nativeEditorTransport.cjs",
-      "bytes": 1854,
-      "sha256": "61adc766de3bd4af126901d5dc4b6fa8dd9b4fc2f87f119f710600cfc1221833"
+      "bytes": 1886,
+      "sha256": "46f78b57ee012568b08ecf928e2f16a55a3cfbb77ee11aa2c2920ba40043d461"
     },
     {
       "path": "src/features/learning/familyDocument/nativeEditorTransport.d.cts",
@@ -8593,6 +8613,11 @@
       "path": "src/features/study/StudySolutionModel.ts",
       "bytes": 346,
       "sha256": "584f0b7ec2ca9928e44202ca098dc28ea029f171b146d86fb3596378231d37e6"
+    },
+    {
+      "path": "src/features/study/nativeSharingRepository.ts",
+      "bytes": 7872,
+      "sha256": "bdc6f85cdbeaaa3e9257e38753f51d73a95b99db87943644916a9b0eab0f1c9f"
     },
     {
       "path": "src/features/study/studyFeedback.ts",
@@ -9515,6 +9540,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "PLAN3_ANDROID_GARDEN_PERFORMANCE_SHARED_EDITOR",
-  "candidateStatus": "INTEGRATED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
+  "candidate": "SHARING_V2_NATIVE_BRIDGE_PENDING_VERIFIED_WEB_BUNDLE",
+  "candidateStatus": "PENDING_ANDROID_CI_AND_SHARED_BUNDLE"
 }

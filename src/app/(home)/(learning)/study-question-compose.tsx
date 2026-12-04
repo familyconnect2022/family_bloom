@@ -1,3 +1,4 @@
+import {NativeSharingScreen,supportsSharing} from '../../../features/learning/familyDocument/FamilyEditorScreen';
 import { BloomScaledInput } from '../../../components/ui/BloomScaledInput';
 import { useBloomThemeRevision , useBloomColorsRevision, useBloomTypographyRevision} from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
@@ -16,7 +17,7 @@ import {studyRepository,STUDY_SUBJECTS,type StudySubject} from '../../../feature
 import { useA3Theme } from '../../../appearance3/useAppearance3';
 import { useA3LegacyStyles } from '../../../appearance3/compatReactiveStyles';
 
-export default function StudyQuestionCompose(){
+function LegacyStudyQuestionCompose(){
   const __a3Colors = useA3Theme().colors;
   const __a3_s = useA3LegacyStyles(s);
 
@@ -52,3 +53,5 @@ function StudyTitleField({inputRef,title,setTitle}:{inputRef:React.RefObject<Rea
  return <View style={__a3_s.card}><Text style={__a3_s.label}>Tiêu đề câu hỏi</Text><BloomScaledInput ref={inputRef} placeholder="Ví dụ: Cách giải phương trình bậc hai" value={title} onChangeText={setTitle} maxLength={160} style={__a3_s.titleInput} placeholderTextColor={__a3Colors.muted} onFocus={()=>revealInput(inputRef.current,32)}/></View>;
 }
 const s=createBloomStyles(() => StyleSheet.create({content:{padding:16,paddingBottom:60,gap:14},card:{backgroundColor:COLORS.surface,borderRadius:22,padding:17,gap:13,borderWidth:1,borderColor:COLORS.border},label:{fontSize:14,fontWeight:'900',color:COLORS.primaryText},titleInput:{backgroundColor:COLORS.surface,borderRadius:14,padding:12,fontSize:15,color:COLORS.primaryText,borderWidth:1,borderColor:COLORS.border},chips:{flexDirection:'row',flexWrap:'wrap',gap:8},chip:{backgroundColor:COLORS.surface,borderRadius:19,paddingHorizontal:12,paddingVertical:9,borderWidth:1,borderColor:COLORS.border},selected:{backgroundColor:COLORS.selectedBackground,borderColor:COLORS.border},chipText:{color:COLORS.secondaryText,fontWeight:'800',fontSize:12},white:{color:COLORS.white}}));
+
+export default function StudyQuestionCompose(){return supportsSharing?<NativeSharingScreen startCompose/>:<LegacyStudyQuestionCompose/>;}
