@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1911,
+  "fileCount": 1913,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18657,
-      "sha256": "24e8dcdc5bbe0344065359cfba220ea5fc4b741b86e4d07c4cd62ad77318d0ea"
+      "bytes": 18812,
+      "sha256": "ff23a4ca60f2ce36498c3f06c9f3189c9afd8f6c977d09921deae8a0a2baf315"
     },
     {
       "path": ".gitignore",
@@ -6386,8 +6386,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 20971,
-      "sha256": "4ade76ea45e646f649ad4efa0d1b95196c6121d65bdd746977e67a877e75b769"
+      "bytes": 21652,
+      "sha256": "c75338ad24fd6d646714228b1d0d57ef8c3143d08edec28388bbf3441b7addf3"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -6646,8 +6646,8 @@
     },
     {
       "path": "scripts/tests/release/test-m3r4-avatar-picker-and-progress.cjs",
-      "bytes": 4569,
-      "sha256": "1fee0835a8036d3f64c6eeef7fefe0c16a8ada4707804a4e217666f9eb7d0fb1"
+      "bytes": 4772,
+      "sha256": "3f65295e1e09c4c7e5d81d14d5155c3b1195c7938e1f552c7016bb164a862aa2"
     },
     {
       "path": "scripts/tests/release/test-m3r4r3-background-avatar-queue.cjs",
@@ -7880,14 +7880,19 @@
       "sha256": "b87bea6d1ac14d3ad1db0832887dec081461256061d7106c38321aafe62d1bdd"
     },
     {
+      "path": "src/components/ui/BloomBottomSheet.tsx",
+      "bytes": 2287,
+      "sha256": "3cad897cf8027fee3e3bd0d567b425a8bcfdf943a6c6328c224694cd02a2b96b"
+    },
+    {
       "path": "src/components/ui/BloomButtonComponents/BloomAvatarButton.tsx",
       "bytes": 3885,
       "sha256": "3f52401f005519757439b481f7db66467af38f311a72a6003f4b2b62a94a96ed"
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomButton.tsx",
-      "bytes": 8720,
-      "sha256": "629d7cd8187076f4168659ca41706b3a98d0dfeff437d6408d2f3f18e255dfa7"
+      "bytes": 8742,
+      "sha256": "966021cda42cbfd8ae85f4d8d966b026c3f7245aa30ba57addf80e9fe249b493"
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomChipButton.tsx",
@@ -7951,8 +7956,8 @@
     },
     {
       "path": "src/components/ui/BloomConfirmDialog.tsx",
-      "bytes": 6450,
-      "sha256": "5ca232c0458237c26c1486215dec221691279c29d881e5a2074f0cc78fd0af52"
+      "bytes": 6671,
+      "sha256": "ca79fc9fabb90eafd50c7c4eb4f3d232b5cef7c3ed7a3eaced16d848a18a7fba"
     },
     {
       "path": "src/components/ui/BloomConfirmModal.tsx",
@@ -7981,8 +7986,8 @@
     },
     {
       "path": "src/components/ui/BloomInputComponents/AvatarSourceSheet.tsx",
-      "bytes": 5366,
-      "sha256": "617ab6399aef89be76d6136f76f587814242d884c54966383c8e88bdcbfba8b5"
+      "bytes": 3440,
+      "sha256": "766f3b38a2bda86c5f065e86f5eaf786d40881d1ce962a442b44da6950f5bf45"
     },
     {
       "path": "src/components/ui/BloomInputComponents/AvatarUploadFrame.tsx",
@@ -8271,8 +8276,8 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 17850,
-      "sha256": "55c60d8552cb0c937efa6ebc17d5d83537d088a6e9ac24a869c3eb08a872536d"
+      "bytes": 17120,
+      "sha256": "fd7094f14d856c3db45ff789d070f9dbe5beb707471bba5f9d1a4756fddf0bc5"
     },
     {
       "path": "src/features/learning/ArticleConfirmationDialog.tsx",
@@ -8291,8 +8296,13 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 39234,
-      "sha256": "af45b5f7e558de5fd44d6616250b83e037f278d750bde302b16d1130a7131108"
+      "bytes": 39357,
+      "sha256": "246ea6c73f45afe26de74d519c1864db6a719cbaddc2ff5349762fd5985802ea"
+    },
+    {
+      "path": "src/features/learning/GardenCategorySelect.tsx",
+      "bytes": 1638,
+      "sha256": "488fbc249a162a272351d27210672b40f0df5288173625c756d6df625f980f76"
     },
     {
       "path": "src/features/learning/LearningHub.tsx",

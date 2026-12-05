@@ -29,8 +29,12 @@ const checks = [
   ['Foreground reattempt and dismiss/remove are implemented', read('src/context/AuthContext.tsx').includes('avatarAsyncSync.resume') && sync.includes('async discard(uid: string)')],
   ['Cloudinary identity confirmation retained', read('src/services/media/mediaService.ts').includes('momentMediaApi.confirmUpload(asset.id)')],
   ['Graph avatars keep signed MIME mapping', graphAdmin.includes('avatarFileFromUri(') && graphEditor.includes('avatarFileFromUri(')],
-  ['Toast success is green and information is blue', toast.includes('bg: "#EAF8F0"') && toast.includes('bg: "#EAF3FF"')],
-  ['Toast warning is amber and error is red', toast.includes('bg: "#FFF4DF"') && toast.includes('bg: "#FFF0F0"')],
+  ['Toast success and information use distinct themed indicators',
+    /success: \{ bg: COLORS\.surface[^}]*bar: COLORS\.positive/.test(toast)
+    && /info: \{ bg: COLORS\.surface[^}]*bar: COLORS\.primary/.test(toast)],
+  ['Toast warning and error use distinct themed indicators',
+    /warning: \{ bg: COLORS\.surface[^}]*bar: COLORS\.attention/.test(toast)
+    && /error: \{ bg: COLORS\.surface[^}]*bar: COLORS\.destructive/.test(toast)],
 ];
 for (const [label, ok] of checks) { assert.ok(ok, label); console.log('PASS', label); }
 const typescriptLocations = [

@@ -103,7 +103,7 @@ export const BloomButton: React.FC<BloomButtonProps> = ({
         accessibilityState={{ disabled: isDisabled, busy: isLoading }}
         style={({ pressed }) => [
           __a3_styles.baseButton,
-          { minHeight: Math.max(50, Math.ceil(sizes.body * 3.1)) },
+          { minHeight: Math.max(BLOOM_UI.button.standard, Math.ceil(sizes.body * 3.1)) },
           vStyles.view,
           variant === "primary" && !isDisabled && [__a3_styles.primaryShadow, { shadowColor: colors.primary }],
           isDisabled && !isLoading && [__a3_styles.disabledButton, { backgroundColor: colors.accentBg, borderColor: colors.border }],

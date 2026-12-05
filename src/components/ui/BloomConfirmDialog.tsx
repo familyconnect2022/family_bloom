@@ -1,3 +1,5 @@
+import {BLOOM_UI} from '../../theme/bloomUiTokens';
+import {useBloomMotionSetting} from '../../motion/BloomMotion';
 import { useA3Theme } from '../../appearance3/useAppearance3';
 import { createBloomStyles } from '../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
@@ -41,11 +43,12 @@ export function BloomConfirmDialog({
   const __a3_styles = useA3LegacyStyles(styles);
 
   const { colors } = useA3Theme();
+  const {enabled} = useBloomMotionSetting();
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={enabled ? "fade" : "none"}
       statusBarTranslucent
       onRequestClose={() => !loading && onCancel()}
     >
@@ -83,7 +86,7 @@ export function BloomConfirmDialog({
                 ]}
               >
                 {loading ? (
-                  <ActivityIndicator size="small" color={colors.onPrimary} />
+                  enabled ? <ActivityIndicator size="small" color={colors.onPrimary} /> : null
                 ) : (
                   <Ionicons
                     name={destructive ? "trash-outline" : "checkmark-circle-outline"}
@@ -111,8 +114,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
   },
   dialog: {
     width: "100%",
-    maxWidth: 430,
-    borderRadius: BLOOM_SUPPER.radius.modal,
+    maxWidth: BLOOM_UI.dialog.maxWidth,
+    borderRadius: BLOOM_UI.card.momentRadius,
     paddingHorizontal: 22,
     paddingTop: 24,
     paddingBottom: 20,

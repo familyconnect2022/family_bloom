@@ -1,7 +1,8 @@
+import {GardenCategorySelect} from './GardenCategorySelect';
 import {BloomLoading} from '../../components/ui/BloomLoading';
 import {BLOOM_UI,WEB_SPACE,WEB_TYPE,WEB_LINE} from '../../theme/bloomUiTokens';
 import {BloomStickyHeader} from '../../components/ui/BloomPageComponents';
-import {BloomButton,BloomIconButton,BloomRefetchButton} from '../../components/ui/BloomButtonComponents';
+import {BloomIconButton,BloomRefetchButton} from '../../components/ui/BloomButtonComponents';
 import {LearningTree} from './LearningHub';
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ActivityIndicator,FlatList,Image,Pressable,ScrollView,View} from 'react-native';
@@ -58,12 +59,7 @@ function FeedPanel({uid,familyId,scope,colors,request,active,onRead,validate,gar
  const renderArticle=useCallback(({item:a}:{item:Readable})=>feed?<CatalogCard a={a} f={feed} colors={colors} request={request} onRead={onRead} compact={familyOnly}/>:null,[feed,colors,request,onRead,familyOnly]);
  const rows=hasFeedContent&&!feedEmpty&&allowed&&shownKey.current===criteriaKey&&criteria.category===category?page?.rows??EMPTY_ROWS:EMPTY_ROWS;
  const header=<View style={{gap:12}}>{gardenHeader}{!familyOnly&&hasFeedContent&&!feedEmpty&&<Statistics stats={stats} colors={colors} value={category} onChange={setCategory}/>}{!familyOnly&&statsError&&<Pressable onPress={()=>{if(feed)retryStats(feed,request,watch);}}><Text style={{color:colors.secondaryText}}>Thống kê chưa kết nối trực tiếp. Chạm để kết nối lại.</Text></Pressable>}{(familyOnly||hasFeedContent&&!feedEmpty)&&<><View style={{flexDirection:'row',gap:8,alignItems:'center'}}><TextInput value={query} onChangeText={setQuery} accessibilityLabel="Tìm bài hoặc tác giả" placeholder="Tìm bài hoặc tác giả…" placeholderTextColor={colors.secondaryText} maxLength={64} style={{flex:1,minHeight:BLOOM_UI.input.height,padding:WEB_SPACE.sm,borderRadius:BLOOM_UI.input.radius,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,color:colors.primaryText,fontSize:WEB_TYPE.input}}/><BloomRefetchButton label="Tải lại kết quả" busy={loading} onPress={()=>{if(feed)void load(null,true);else setRefresh(v=>v+1);}}/></View>
- {familyOnly&&<View style={{gap:WEB_SPACE.xs}}>
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:WEB_SPACE.xs}}>
-    {[{id:'all',title:'Tất cả danh mục'},...categoryGroups,{id:'uncategorized',title:'Chưa phân loại'}].map(option=><Pressable key={option.id} accessibilityRole="button" accessibilityState={{selected:category===option.id}} onPress={()=>setCategory(option.id)} style={{borderRadius:BLOOM_UI.button.radius,minHeight:BLOOM_UI.button.compact,justifyContent:'center',paddingHorizontal:WEB_SPACE.sm,borderWidth:1,borderColor:colors.border,backgroundColor:category===option.id?colors.primary:colors.surface}}><Text style={{color:category===option.id?colors.onPrimary:colors.primaryText}}>{option.title}</Text></Pressable>)}
-  </ScrollView>
-  {onEditor&&<BloomButton title="Viết bài" onPress={onEditor}/>}
- </View>}
+ {familyOnly&&<GardenCategorySelect value={category} onChange={setCategory} onWrite={onEditor}/>}
  {!allowed&&<Text style={{color:colors.secondaryText}}>Nhập ít nhất 2 ký tự để tìm kiếm.</Text>}<Text style={{color:colors.primaryText,fontSize:WEB_TYPE.sectionTitle,fontWeight:'800'}}>Bài viết đã đăng</Text></>}</View>;
  const footer=<View style={{gap:10,alignItems:'center'}}>{feedEmpty&&<View style={{alignItems:'center',padding:24,gap:10,borderWidth:1,borderColor:colors.border,borderRadius:20,backgroundColor:colors.surface}}><Ionicons name="book-outline" color={colors.primary} size={42}/><Text style={{fontSize:18,fontWeight:'800',color:colors.primaryText}}>Chưa có bài viết</Text><Text style={{color:colors.secondaryText,textAlign:'center'}}>{scope==='community'?'Những điều hay từ Cộng đồng Bloom sẽ xuất hiện ở đây.':'Những điều hay của cả nhà sẽ xuất hiện ở đây.'}</Text><Pressable onPress={()=>{if(familyOnly)void load(null,true);else if(feed)retryStats(feed,request,watch);}}><Text style={{color:colors.primary}}>Tải lại danh sách</Text></Pressable></View>}{!feedEmpty&&(loading||!familyOnly&&!stats&&!statsError)&&<BloomLoading label="Đang tải bài viết…" skeleton={!page}/>}
  {error&&<Pressable onPress={()=>void load(null,true)}><Text style={{color:colors.primary}}>Chưa tải được bài viết. Chạm để thử lại.</Text></Pressable>}

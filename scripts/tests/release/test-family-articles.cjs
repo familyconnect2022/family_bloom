@@ -41,6 +41,19 @@ test('learning hub matches the family Web destinations and retains the native li
  assert.match(hub,/recent.filter\(article => !article.community\)/);
 });
 
+test('family garden stays on a compact theme-aware category chooser in both native feeds',()=>{
+ const indexed=read('src/features/learning/ArticleCatalogGarden.tsx');
+ const fallback=read('src/features/learning/FamilyArticles.tsx');
+ for(const feed of [indexed,fallback]){
+  assert.match(feed,/<GardenCategorySelect value=\{category\} onChange=\{setCategory\} onWrite=\{onEditor\}/);
+ }
+ const chooser=read('src/features/learning/GardenCategorySelect.tsx');
+ assert.match(chooser,/BloomBottomSheet visible=\{open\}/);
+ assert.match(chooser,/onChange\(option.id\);setOpen\(false\)/);
+ assert.match(chooser,/Tất cả danh mục/);
+ assert.match(chooser,/Chưa phân loại/);
+});
+
 test('both native garden routes use Web parity category cards, compact article covers and one list spinner',()=>{const a=read('src/features/learning/FamilyArticles.tsx'),c=read('src/features/learning/ArticleCatalogGarden.tsx');assert(a.includes('GardenCategoryCards value={value}'));assert(a.includes('partial={!!cursor}'));assert(a.includes('compact?84:130'));assert(a.includes('Bài viết đã đăng'));assert(a.includes("active&&listState!=='idle'&&listState!=='loading'&&feedback"));assert(c.includes('Danh mục bài viết'));assert(c.includes('value={category} onChange={setCategory}'));assert(c.includes('Bài viết đã đăng'));assert(!c.includes('Chọn danh mục tìm kiếm'));});
 test('native picker notifies editor before image processing, only for confirmed nonempty selection',()=>{const p=read('src/features/learning/familyDocument/nativeImagePicker.ts'),h=read('src/features/learning/familyDocument/FamilyEditorScreen.tsx');assert(p.indexOf('onSelected?.(assets.length)')>p.indexOf('if(result.canceled)'));assert(p.indexOf('onSelected?.(assets.length)')<p.indexOf('for(let i=0;i<assets.length;i++)'));assert(h.includes('window.familyBloomImagePending && window.familyBloomImagePending'));assert(h.includes('chooseEditorImages(send,active,selected)'));});
 
