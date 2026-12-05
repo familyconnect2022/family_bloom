@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1912,
+  "fileCount": 1911,
   "files": [
     {
       "path": ".easignore",
@@ -38,16 +38,6 @@
       "path": ".prettierrc",
       "bytes": 639,
       "sha256": "4027da29b5e3e7bd9b960468f876cd6a7608779412954f4f63621de0f84cb84b"
-    },
-    {
-      "path": "AGENTS.md",
-      "bytes": 1050,
-      "sha256": "35efbc513a3ee7ad419e8828cebba77c65cfb91d715e9404a148189f38d45404"
-    },
-    {
-      "path": "BLOOM_DESIGN_SYSTEM.md",
-      "bytes": 1528,
-      "sha256": "895982ab316a84efa45a4cbcdda0e5fb18c895452cc81932797ae2388d4d8116"
     },
     {
       "path": "Family_Bloom_BUILD_APK_TO_SHARE.bat",
@@ -930,6 +920,11 @@
       "sha256": "cdf8a7102e0b2e156fb20aeb7d25e44cb01ee8c1aba379ad70536a324a16075f"
     },
     {
+      "path": "document/guides/BLOOM_DESIGN_SYSTEM.md",
+      "bytes": 1528,
+      "sha256": "895982ab316a84efa45a4cbcdda0e5fb18c895452cc81932797ae2388d4d8116"
+    },
+    {
       "path": "document/guides/BUILD_ANDROID_TEST_APP_README.txt",
       "bytes": 2777,
       "sha256": "d3663be80a706b8ed385f3985bd83e923d2057420f5b38a9bb8a473aea3871e2"
@@ -1001,8 +996,8 @@
     },
     {
       "path": "document/guides/agents/AGENTS.md",
-      "bytes": 121,
-      "sha256": "86c66ddb4342729c93d938b0f1191c25943048fc5224a1c168d56b6a1b430e1d"
+      "bytes": 1150,
+      "sha256": "54fb149dc6afa3285fbaf5fac53b80f1e49a3e2f87b542edcb4f8cd4ef790e76"
     },
     {
       "path": "document/guides/agents/CLAUDE.md",
