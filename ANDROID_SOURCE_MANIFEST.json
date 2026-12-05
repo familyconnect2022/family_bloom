@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 478,
-      "sha256": "0571122a51232ff9e432e3e48895c69f4e40fccfb5907b1c93508b2491b6059c"
+      "bytes": 484,
+      "sha256": "5603062bbd2d70098f712dd11a1dbc8b3b2a1efbdf0badf1aa4e77ded121bcdd"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2542371,
-      "sha256": "fad9fd6c8b52aa8d3f64deb0fda2f0221a5a701675d0ab22311c9c179ab8e84e"
+      "bytes": 2544078,
+      "sha256": "3d658caaa3daa9c2a3273c278d83e242ebc66aa7b7a5fb04c9071a3309061a24"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "36b6b8895ac6d65a1bd2916be34549280d3c50de194643da2c07fb4f778361e7"
+      "sha256": "5cf785bc088ee2001f9100257931054d53204f7399726116e189c6cb40af0e8d"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6402,7 +6402,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 9610,
-      "sha256": "23785e0577ddb182f1d97aa1f09538683c07a00850a0eef76f8042e76e10d747"
+      "sha256": "e151ec5341fffc8278d5faa53d97a9f58268c33303a69d563f1a404468012897"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
