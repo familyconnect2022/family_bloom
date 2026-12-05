@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -49,6 +51,10 @@ jobs:
         run: node --test scripts/tests/release/test-event-transaction-runtime.cjs
       - name: Family article publication contract
         run: node --test scripts/tests/release/test-family-articles.cjs scripts/tests/release/test-r101-learning-parity.cjs
+      - name: Bloom UI Gate and shared card regression
+        run: |
+          node scripts/setup/check-bloom-ui.cjs
+          node scripts/tests/release/test-r10-home-event-card-typography.cjs
       - name: TypeScript check
         run: npm run typecheck
       - run: node scripts/tests/release/test-r16r11r15-local-preflight.cjs

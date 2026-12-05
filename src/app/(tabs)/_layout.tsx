@@ -1,3 +1,4 @@
+import { BLOOM_UI, WEB_SPACE, WEB_WEIGHT } from '../../theme/bloomUiTokens';
 import { useBloomThemeRevision, useBloomColorsRevision, useBloomMotionRevision , useBloomTypographyRevision} from '../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
@@ -534,17 +535,17 @@ const styles = createBloomStyles(() => StyleSheet.create({
   visualTrack: {
     position: "absolute", top: 14, left: 0, right: 0,
     height: TAB_VISUAL_HEIGHT, flexDirection: "row", alignItems: "center",
-    borderRadius: 34, borderWidth: 1, borderColor: COLORS.border,
+    borderRadius: BLOOM_UI.dock.trackRadius, borderWidth: 1, borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
     shadowColor: COLORS.shadow, shadowOpacity: 0.16, shadowRadius: 17,
     shadowOffset: { width: 0, height: 7 }, elevation: 9,
   },
   tabItem: {
     height: TAB_VISUAL_HEIGHT, alignItems: "center", justifyContent: "flex-end",
-    paddingBottom: 7, gap: 4,
+    paddingBottom: WEB_SPACE.xs, gap: WEB_SPACE.xxs,
   },
   tabIconGlyph: { width: 26, height: 26, lineHeight: 26, textAlign: "center", textAlignVertical: "center", includeFontPadding: false },
-  tabLabel: { fontSize: 9.3, lineHeight: 12, fontWeight: "700", textAlign: "center", includeFontPadding: false },
+  tabLabel: { fontSize: BLOOM_UI.dock.labelSize, lineHeight: BLOOM_UI.dock.labelLine, fontWeight: WEB_WEIGHT.bold, textAlign: "center", includeFontPadding: false },
   activeBubble: {
     position: "absolute", top: 0, left: 0,
     width: TAB_BUBBLE_SIZE, height: TAB_BUBBLE_SIZE, borderRadius: TAB_BUBBLE_SIZE / 2,

@@ -1,3 +1,4 @@
+import { BLOOM_UI } from '../../../theme/bloomUiTokens';
 import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import React from "react";
@@ -62,9 +63,9 @@ export const BloomIconButton: React.FC<BloomIconButtonProps> = ({
 
 const styles = createBloomStyles(() => StyleSheet.create({
   iconButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: BLOOM_UI.icon.touch,
+    height: BLOOM_UI.icon.touch,
+    borderRadius: BLOOM_UI.button.radius,
     backgroundColor: COLORS.softSurface,
     justifyContent: "center",
     alignItems: "center",
@@ -92,3 +93,24 @@ const styles = createBloomStyles(() => StyleSheet.create({
     borderWidth: 0,
   },
 }));
+
+export function BloomRefetchButton({
+  onPress,
+  busy = false,
+  label = 'Tải lại',
+}: {
+  onPress: () => void;
+  busy?: boolean;
+  label?: string;
+}) {
+  return (
+    <BloomIconButton
+      icon="refresh-outline"
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy, disabled: busy }}
+      disabled={busy}
+      onPress={onPress}
+    />
+  );
+}

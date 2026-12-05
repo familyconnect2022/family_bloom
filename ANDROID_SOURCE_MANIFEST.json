@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1907,
+  "fileCount": 1912,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18423,
-      "sha256": "31cb2158621a2ca25d32beac8516eafac15a637c4a43554d882353cc6c6e777f"
+      "bytes": 18657,
+      "sha256": "24e8dcdc5bbe0344065359cfba220ea5fc4b741b86e4d07c4cd62ad77318d0ea"
     },
     {
       "path": ".gitignore",
@@ -38,6 +38,16 @@
       "path": ".prettierrc",
       "bytes": 639,
       "sha256": "4027da29b5e3e7bd9b960468f876cd6a7608779412954f4f63621de0f84cb84b"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1050,
+      "sha256": "35efbc513a3ee7ad419e8828cebba77c65cfb91d715e9404a148189f38d45404"
+    },
+    {
+      "path": "BLOOM_DESIGN_SYSTEM.md",
+      "bytes": 1528,
+      "sha256": "895982ab316a84efa45a4cbcdda0e5fb18c895452cc81932797ae2388d4d8116"
     },
     {
       "path": "Family_Bloom_BUILD_APK_TO_SHARE.bat",
@@ -156,18 +166,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 484,
-      "sha256": "4497e1c4a7b1e971af88d93055a1f39aeaccd852bafa987d3f104945de9a89bc"
+      "bytes": 478,
+      "sha256": "0571122a51232ff9e432e3e48895c69f4e40fccfb5907b1c93508b2491b6059c"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2541416,
-      "sha256": "fdece11697b4dd2995f5f3fbe45cff0a0d99811ece1f343c7059fffe7754fc6b"
+      "bytes": 2542371,
+      "sha256": "fad9fd6c8b52aa8d3f64deb0fda2f0221a5a701675d0ab22311c9c179ab8e84e"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "5710fe2578c8d81c812404783a5a6a3e9789592a1ad813c4a9ac8bfed7b1a319"
+      "sha256": "36b6b8895ac6d65a1bd2916be34549280d3c50de194643da2c07fb4f778361e7"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -5420,6 +5430,11 @@
       "sha256": "17e501058a43018b68f5c09d27256d6df288d5ac188a091a19ca065112f78b01"
     },
     {
+      "path": "scripts/setup/check-bloom-ui.cjs",
+      "bytes": 4357,
+      "sha256": "e9775e2c7a0c80cf01d7e38dbc761e43cfd96296888cb0dc265ff2df95a8a6c2"
+    },
+    {
       "path": "scripts/setup/check-board-audio-apk.js",
       "bytes": 4522,
       "sha256": "3fcbe973d3e8fc48d6ea8273a88c6f12f29fc21eaae54c8f9d46c1fc2df6f055"
@@ -6286,13 +6301,13 @@
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
-      "bytes": 1568,
-      "sha256": "7542c1aeaac144bb2a7d83bf4e2b8b17d729b9a11c0d9292e6319ab4eecac72e"
+      "bytes": 1788,
+      "sha256": "3827d9f86350ddb687cf46ba3b900527cfa956dfa541646904ba9528a7bfe800"
     },
     {
       "path": "scripts/tests/performance/garden-performance.test.cjs",
-      "bytes": 5526,
-      "sha256": "475d16ce19e4a58b453a6954b6c4684428392bb47ff8a97716521599bd3ecbe8"
+      "bytes": 6744,
+      "sha256": "5314380508baa7438dcc8de42e2f81c1743c6270f8604b3f01e9c5186f92109b"
     },
     {
       "path": "scripts/tests/release/audit-toast-context.cjs",
@@ -6376,8 +6391,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 20836,
-      "sha256": "0ff2b6aea0d3b7db7809254d6bcd62112cacffb7794e08b5598f9fb8fbddd4fd"
+      "bytes": 20971,
+      "sha256": "4ade76ea45e646f649ad4efa0d1b95196c6121d65bdd746977e67a877e75b769"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -6392,7 +6407,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 9610,
-      "sha256": "673f9ebba397f63d81375d4e83045a692c3dee717f8455fa9347f3bd3cc9df3d"
+      "sha256": "23785e0577ddb182f1d97aa1f09538683c07a00850a0eef76f8042e76e10d747"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -6726,8 +6741,8 @@
     },
     {
       "path": "scripts/tests/release/test-r10-home-event-card-typography.cjs",
-      "bytes": 2269,
-      "sha256": "bce153f1adaf9cb3eb99f60a9e527f238abc7725ac6c2a81e5c1026c7e11edd7"
+      "bytes": 2483,
+      "sha256": "ff23791485ef702a5a9b27b83b2d580d15e3dcf135f28c6976a53f78c6930b4c"
     },
     {
       "path": "scripts/tests/release/test-r101-learning-parity.cjs",
@@ -7331,8 +7346,8 @@
     },
     {
       "path": "src/app/(home)/(learning)/learning-articles.tsx",
-      "bytes": 3562,
-      "sha256": "e2bbb246ae33f4d7614a1c111970170567aa1b048927a254465179c43a51898d"
+      "bytes": 3705,
+      "sha256": "69d04b54c516898b13c88e40e370fbb141cbc1b1c330875fb1aba9b2d3952cdd"
     },
     {
       "path": "src/app/(home)/(learning)/learning-editor.tsx",
@@ -7496,8 +7511,8 @@
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
-      "bytes": 21687,
-      "sha256": "c58ac4d5246e1a64868eebd3e41156851c05670f44054b05ef6114c5f1897f90"
+      "bytes": 21861,
+      "sha256": "8ffd66e4d1d0493514291613758cd81bf0e08034b6a6c608134071365dc8efde"
     },
     {
       "path": "src/app/(tabs)/family.tsx",
@@ -7806,8 +7821,8 @@
     },
     {
       "path": "src/components/layout/ScreenContainer.tsx",
-      "bytes": 2161,
-      "sha256": "2d3d1ab65a9d5d2382fc7276b2acc9ea72646b8c7143748dd76f7b55953b2c6f"
+      "bytes": 2263,
+      "sha256": "34fe88c9518f19f720b80035b2d8dbcf21d0b27c674e27f92572e7b16a16480a"
     },
     {
       "path": "src/components/media/MediaViewerProvider.tsx",
@@ -7816,8 +7831,8 @@
     },
     {
       "path": "src/components/moments/MomentCard.tsx",
-      "bytes": 57530,
-      "sha256": "973e7b1ef568c359059f4b0ed0a65a03c51f587657c532372ee5ba2bc67aa77a"
+      "bytes": 57789,
+      "sha256": "2e9cd6be604365a6ff1324383eb1546cde1e3557db2d0a95149bbba437c58723"
     },
     {
       "path": "src/components/moments/MomentFamilyMultiPicker.tsx",
@@ -7866,8 +7881,8 @@
     },
     {
       "path": "src/components/ui/BloomActionCard.tsx",
-      "bytes": 3359,
-      "sha256": "f8965a11d478ed9172bd0212b1d5027d1bcd40adc8e61ae50c667ad6c07cfdd0"
+      "bytes": 3497,
+      "sha256": "b87bea6d1ac14d3ad1db0832887dec081461256061d7106c38321aafe62d1bdd"
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomAvatarButton.tsx",
@@ -7876,8 +7891,8 @@
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomButton.tsx",
-      "bytes": 8530,
-      "sha256": "e231e27ff08b2b41b45a3dd20c634fc3e4aa3ea281ff81c72dba753ebfc9e5d1"
+      "bytes": 8720,
+      "sha256": "629d7cd8187076f4168659ca41706b3a98d0dfeff437d6408d2f3f18e255dfa7"
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomChipButton.tsx",
@@ -7896,8 +7911,8 @@
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomIconButton.tsx",
-      "bytes": 2796,
-      "sha256": "d8300816e3024b2a7ac2a74d7990568166b85a08b620bc4b628b43691536c90a"
+      "bytes": 3305,
+      "sha256": "040736649ab3b48afe36f0b687f2e700e2dc4805cfd7d17378ca8957c8a8fd7d"
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomIconToggle.tsx",
@@ -7936,8 +7951,8 @@
     },
     {
       "path": "src/components/ui/BloomCardTypography.ts",
-      "bytes": 316,
-      "sha256": "816f7a3be85249ad0acfd48c8039badf066e49b7b37692e8a5cc80625a5cf56c"
+      "bytes": 412,
+      "sha256": "653b269414024fb36b5416c94cee97c79f773c20392765b7169b3c1e5ec68722"
     },
     {
       "path": "src/components/ui/BloomConfirmDialog.tsx",
@@ -7946,8 +7961,8 @@
     },
     {
       "path": "src/components/ui/BloomConfirmModal.tsx",
-      "bytes": 5401,
-      "sha256": "c84bd666687597d211eb725ecd9026255761efd4f4ba2cd33fd7d8953983e860"
+      "bytes": 5697,
+      "sha256": "b5cb06be7a9e4daa7bfbd4f64fa0c2580a7dbfc6680328405227d3f9e4403a14"
     },
     {
       "path": "src/components/ui/BloomDialogProvider.tsx",
@@ -7971,8 +7986,8 @@
     },
     {
       "path": "src/components/ui/BloomInputComponents/AvatarSourceSheet.tsx",
-      "bytes": 4561,
-      "sha256": "cbbe8bb49bc989145a6a3018cb3d2053eeaf1c7b6970b9821ec190d350569727"
+      "bytes": 5366,
+      "sha256": "617ab6399aef89be76d6136f76f587814242d884c54966383c8e88bdcbfba8b5"
     },
     {
       "path": "src/components/ui/BloomInputComponents/AvatarUploadFrame.tsx",
@@ -8006,8 +8021,8 @@
     },
     {
       "path": "src/components/ui/BloomInputComponents/BloomTextInput.tsx",
-      "bytes": 9098,
-      "sha256": "c7d3f0542a8081d5d0987554f68fe22f256ca6d5d282e6c8c3b80de812023db5"
+      "bytes": 9240,
+      "sha256": "c8bf115bf12b4b49951c31225ef4673b86ed049b8ddc2a8a715083d9ecc0417b"
     },
     {
       "path": "src/components/ui/BloomInputComponents/avatarCropMath.ts",
@@ -8030,9 +8045,14 @@
       "sha256": "0368971bc0122b23e114ba2502e79e45b87ceeb1343dd91947fc1b2d10877a79"
     },
     {
+      "path": "src/components/ui/BloomLoading.tsx",
+      "bytes": 1210,
+      "sha256": "24ab816621dbc3580ea4a8190cbe1bd4fccbe1354807e01108311801d332595e"
+    },
+    {
       "path": "src/components/ui/BloomLoadingOverlay.tsx",
-      "bytes": 3796,
-      "sha256": "498c76bee791d511f1c52eba4679e208542f67a37fabb31b5e76ecdf6e2d3026"
+      "bytes": 4028,
+      "sha256": "1e29a14763c8184bf0566adbe5a42769e4464aefd67369a0af9cbafa047e0b8f"
     },
     {
       "path": "src/components/ui/BloomNoteCallout.tsx",
@@ -8041,8 +8061,8 @@
     },
     {
       "path": "src/components/ui/BloomPageComponents.tsx",
-      "bytes": 17147,
-      "sha256": "57524a6ee3784131e1f473f13fee37127dc8edddaa09fc42417dc03e491e3396"
+      "bytes": 17685,
+      "sha256": "7725cfb61e0389c238e93471bf243d5ef8613b89e09e16d8691f94e74701cd64"
     },
     {
       "path": "src/components/ui/BloomScaledInput.tsx",
@@ -8066,8 +8086,8 @@
     },
     {
       "path": "src/components/ui/BloomToast.tsx",
-      "bytes": 15685,
-      "sha256": "83751fe437cfef537fde8693f1fe7a1ffa902097727f82d480b1e6de280f306c"
+      "bytes": 16180,
+      "sha256": "c409d74c9f982f836f449717746e48fae331fb8f1be1b61e66d38e58c6367334"
     },
     {
       "path": "src/components/ui/bloomAbsoluteFill.ts",
@@ -8256,8 +8276,8 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 15628,
-      "sha256": "15e9383fe62d1d1a439435cbe38e8550b6e7ee91846c185da9607d234d78c470"
+      "bytes": 17850,
+      "sha256": "55c60d8552cb0c937efa6ebc17d5d83537d088a6e9ac24a869c3eb08a872536d"
     },
     {
       "path": "src/features/learning/ArticleConfirmationDialog.tsx",
@@ -8276,13 +8296,13 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 38460,
-      "sha256": "d8b3017b92f3b1cacf96c85939fce118570dd06ff6c414dffcb8ca9c6ba4a257"
+      "bytes": 39234,
+      "sha256": "af45b5f7e558de5fd44d6616250b83e037f278d750bde302b16d1130a7131108"
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
-      "bytes": 8509,
-      "sha256": "f781c022520bde472c1e7bc52903be4d6a9770844b9867daf64643a54e3c13ed"
+      "bytes": 9370,
+      "sha256": "b87dfa38f021c99447d5a5a4356891aac239c62f2b50b55a3ca69877f1aded02"
     },
     {
       "path": "src/features/learning/LessonRichView.tsx",
@@ -8296,13 +8316,13 @@
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
-      "bytes": 6846,
-      "sha256": "238e49c2da8d6a87f2037d76590b4e16c71afabcdc873f0c4304b54935f0f71a"
+      "bytes": 6991,
+      "sha256": "71c503e29d48cc6acd266a34c1c65cc771d4dd32f3812b949835ab8e75231af0"
     },
     {
       "path": "src/features/learning/articleCatalogSession.d.cts",
-      "bytes": 1607,
-      "sha256": "2994dadca5276be6301e3ae4948bc056b4cd36eb6bc81e168f90bcb6b735fc5a"
+      "bytes": 1661,
+      "sha256": "fa2529ad8982429ba8b5346a7d00e8b318c4a019506775bb3e0b886ac6831d9f"
     },
     {
       "path": "src/features/learning/articleCategories.cjs",
@@ -8546,13 +8566,13 @@
     },
     {
       "path": "src/features/learning/performanceGarden.cjs",
-      "bytes": 1568,
-      "sha256": "7542c1aeaac144bb2a7d83bf4e2b8b17d729b9a11c0d9292e6319ab4eecac72e"
+      "bytes": 1788,
+      "sha256": "3827d9f86350ddb687cf46ba3b900527cfa956dfa541646904ba9528a7bfe800"
     },
     {
       "path": "src/features/learning/performanceGarden.d.cts",
-      "bytes": 353,
-      "sha256": "3ef5e3c6c28a5adca1b491657925ec68adffe23e12a79a39fcaf914308d0d012"
+      "bytes": 426,
+      "sha256": "ef76ea51842b6007aa05839412cf4c3e9216b7ad3a54a0c8cdca5075bf24da02"
     },
     {
       "path": "src/features/learning/publishedLessons.ts",
@@ -9233,6 +9253,11 @@
       "path": "src/theme/bloomTypographyRegistry.ts",
       "bytes": 1845,
       "sha256": "7c72a3b3f2e1e9527a47d91d340c845e9daabe987680df81f5b574879f7917db"
+    },
+    {
+      "path": "src/theme/bloomUiTokens.ts",
+      "bytes": 2041,
+      "sha256": "a8fee2b0d33ce02b972349b1826ef7eadd2745015c08eb3838749d4d015939c1"
     },
     {
       "path": "src/theme/createBloomStyles.ts",

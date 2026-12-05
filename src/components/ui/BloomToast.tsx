@@ -1,3 +1,4 @@
+import { BLOOM_UI } from '../../theme/bloomUiTokens';
 import { useBloomThemeRevision } from '../../theme/BloomThemeProvider';
 import { COLORS } from '../../constants/theme';
 import { createBloomStyles } from '../../theme/createBloomStyles';
@@ -104,6 +105,7 @@ export const BloomToastProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const __a3_styles = useA3LegacyStyles(styles);
 
   
+  const {enabled: motionEnabled} = useBloomMotionSetting();
   const insets = useSafeAreaInsets();
   const { height: viewportHeight } = useWindowDimensions();
   const [queue, setQueue] = useState<ToastConfig[]>([]);
@@ -130,6 +132,16 @@ export const BloomToastProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       timerRef.current = null;
     }
 
+    const finalize = () => {
+      currentToastRef.current = null;
+      setCurrentToast(null);
+      panY.setValue(0);
+      isAnimatingRef.current = false;
+    };
+    if (!motionEnabled) {
+      finalize();
+      return;
+    }
     Animated.parallel([
       Animated.timing(opacity, {
         toValue: 0,
@@ -141,13 +153,8 @@ export const BloomToastProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         duration: BLOOM_MOTION.durations.fast,
         useNativeDriver: true,
       }),
-    ]).start(() => {
-      currentToastRef.current = null;
-      setCurrentToast(null);
-      panY.setValue(0);
-      isAnimatingRef.current = false;
-    });
-  }, [opacity, scale, panY]);
+    ]).start(finalize);
+  }, [motionEnabled,opacity,scale,panY]);
 
   hideToastRef.current = hideToast;
 
@@ -219,7 +226,11 @@ export const BloomToastProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
     const animations = [];
 
-    if (animationType === "fade") {
+    if (!motionEnabled) {
+      translateY.setValue(0);
+      scale.setValue(1);
+      opacity.setValue(1);
+    } else if (animationType === "fade") {
       translateY.setValue(0);
       scale.setValue(1);
       animations.push(
@@ -277,10 +288,11 @@ export const BloomToastProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       );
     }
 
-    Animated.parallel(animations).start();
+    const entrance = Animated.parallel(animations);
+    if (motionEnabled) entrance.start();
 
     if (autoHide) {
-      Animated.timing(progressAnim, {
+      if (motionEnabled) Animated.timing(progressAnim, {
         toValue: 0,
         duration: duration,
         useNativeDriver: false,
@@ -292,9 +304,11 @@ export const BloomToastProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     return () => {
+      if (motionEnabled) entrance.stop();
+      progressAnim.stopAnimation();
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [currentToast, hideToast, opacity, panY, progressAnim, scale, translateY]);
+  }, [currentToast, hideToast, motionEnabled, opacity, panY, progressAnim, scale, translateY]);
 
   const getPositionStyle = (pos: ToastPosition = "top") => {
     switch (pos) {
@@ -393,7 +407,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
     left: 16,
     right: 16,
     zIndex: 9999,
-    borderRadius: BLOOM_SUPPER.radius.card,
+    borderRadius: BLOOM_UI.toast.radius,
     borderWidth: 1.25,
     shadowColor: BLOOM_SUPPER.shadow.color,
     shadowOffset: { width: 0, height: BLOOM_SUPPER.shadow.y },

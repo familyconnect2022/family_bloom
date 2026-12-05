@@ -1,3 +1,4 @@
+import { BLOOM_UI } from '../../../theme/bloomUiTokens';
 import { BloomScaledInput } from '../BloomScaledInput';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import { useA3Tokens } from '../../../appearance3/useAppearance3';
@@ -120,7 +121,7 @@ export const BloomTextInput = forwardRef<TextInput, BloomTextInputProps>(({
       <Animated.View
         style={[
           __a3_styles.inputContainer,
-          { shadowColor: colors.shadow, height: multiline ? undefined : Math.max(52, Math.ceil(sizes.body * 3.25)) },
+          { shadowColor: colors.shadow, height: multiline ? undefined : Math.max(BLOOM_UI.input.height, Math.ceil(sizes.body * 3.25)) },
           multiline && __a3_styles.multilineContainer,
           isEmbedded && __a3_styles.embeddedContainer,
           !isEmbedded && { borderColor, backgroundColor },
@@ -195,8 +196,8 @@ BloomTextInput.displayName = "BloomTextInput";
 
 const styles = createBloomStyles(() => StyleSheet.create({
   inputContainer: {
-    height: 52,
-    borderRadius: 18,
+    height: BLOOM_UI.input.height,
+    borderRadius: BLOOM_UI.input.radius,
     borderWidth: 1.7,
     paddingHorizontal: 16,
     shadowColor: COLORS.shadow,
@@ -228,7 +229,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
   },
   multilineContainer: {
     height: "auto",
-    minHeight: 96,
+    minHeight: BLOOM_UI.input.multilineHeight,
     alignItems: "flex-start",
     paddingTop: 12,
     paddingBottom: 12,

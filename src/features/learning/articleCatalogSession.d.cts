@@ -12,8 +12,8 @@ export function getCatalogFeed(uid:string,fid:string,scope:Feed['scope']):Feed|n
 export function subscribeStats(f:Feed,fn:()=>void):()=>void;
 export function startStats(f:Feed,request:Request,watch:Watch):void;
 export function retryStats(f:Feed,request:Request,watch:Watch):void;
-export function cachedPage(f:Feed,category:string,q:string):Page|null;
-export function loadCatalogPage(f:Feed,category:string,q:string,request:Request,validate:(a:any)=>boolean,cursor?:string|null,force?:boolean):Promise<Page|null>;
+export function cachedPage(f:Feed,category:string,q:string,skipStatsShortcut?:boolean):Page|null;
+export function loadCatalogPage(f:Feed,category:string,q:string,request:Request,validate:(a:any)=>boolean,cursor?:string|null,force?:boolean,skipStatsShortcut?:boolean):Promise<Page|null>;
 export function peekCatalogCover(f:Feed,a:Readable):string|undefined;
 export function forgetCatalogCover(f:Feed,a:Readable):void;
 export function loadCatalogCover(f:Feed,a:Readable,request:Request):Promise<string|null>;

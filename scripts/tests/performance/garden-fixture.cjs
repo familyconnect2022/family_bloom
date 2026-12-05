@@ -12,7 +12,9 @@ function createPerformanceRows(count,categoryGroups){
   const category=i<balanced?categories[i%categories.length]:categories.find(c=>c.id==='science.math');
   const n=i+1,title='[TEST] '+String(n).padStart(3,'0')+' · '+category.title+' — '+angles[Math.floor(i/categories.length)%angles.length]+(n%11===0?' trong đời sống hằng ngày và những điều chúng ta có thể cùng nhau tìm hiểu tại nhà':'');
   const draftId=hex(n,32),published=i<publishedCount;
-  return {n,title,categoryId:category.id,categoryTitle:category.title,draftId,published,articleId:hex(100000+n,64),coverMediaId:n%3===0?hex(200000+n,64):null};
+  const formula = category.id==='science.chemistry' ? 'chemistry' : category.id==='science.physics' ? 'physics'
+   : category.id==='science.math'||n%8===0 ? 'math' : null;
+  return {n,title,formula,albumSize:n%5===0?2+n%3:0,graph:n%9===0,categoryId:category.id,categoryTitle:category.title,draftId,published,articleId:hex(100000+n,64),coverMediaId:n%3===0?hex(200000+n,64):null};
  });
 }
 module.exports={angles,createPerformanceRows};

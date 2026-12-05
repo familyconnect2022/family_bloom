@@ -1,3 +1,5 @@
+import { useBloomMotionSetting } from '../../motion/BloomMotion';
+import { BLOOM_UI } from '../../theme/bloomUiTokens';
 import { useBloomThemeRevision } from '../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
@@ -29,10 +31,11 @@ export function BloomLoadingOverlay({
 }: BloomLoadingOverlayProps) {
   const __a3Colors = useA3Theme().colors;
   const __a3_styles = useA3LegacyStyles(styles);
+  const motion = useBloomMotionSetting();
 
   
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={() => undefined}>
+    <Modal visible={visible} transparent animationType={motion.enabled ? "fade" : "none"} statusBarTranslucent onRequestClose={() => undefined}>
       <View style={__a3_styles.overlay}>
         <View style={__a3_styles.card}>
           <View pointerEvents="none" style={__a3_styles.glowOne} />
@@ -43,7 +46,7 @@ export function BloomLoadingOverlay({
           <Text style={__a3_styles.eyebrow}>FAMILY BLOOM</Text>
           <Text style={__a3_styles.title}>{title}</Text>
           <View style={__a3_styles.progressRow}>
-            <ActivityIndicator size="small" color={__a3Colors.primary} />
+            {motion.enabled && <ActivityIndicator size="small" color={__a3Colors.primary} />}
             <Text style={__a3_styles.message}>{message}</Text>
           </View>
         </View>
@@ -62,8 +65,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
   },
   card: {
     width: "100%",
-    maxWidth: 370,
-    borderRadius: BLOOM_SUPPER.radius.modal,
+    maxWidth: BLOOM_UI.dialog.maxWidth,
+    borderRadius: BLOOM_UI.card.momentRadius,
     paddingHorizontal: 24,
     paddingTop: 25,
     paddingBottom: 23,

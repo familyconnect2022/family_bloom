@@ -4,7 +4,8 @@ const {createPerformanceRows}=require('../../../src/features/learning/performanc
 assert.equal(fs.readFileSync(require.resolve('./garden-fixture.cjs'),'utf8'),fs.readFileSync(require.resolve('../../../src/features/learning/performanceGarden.cjs'),'utf8'),'native fixture must match shared test copy');
 const {categoryGroups,categoryMatches}=require('../../../src/features/learning/articleCategories.cjs');
 const {matchesArticleSearch}=require('../../../src/features/learning/articleSearch.cjs');
-const {PAGE_SIZE,normalize,setArticleCatalogScope,getCatalogFeed,loadCatalogPage,loadCatalogCover,cachedPage,invalidateArticleCatalog}=require('../../../src/features/learning/articleCatalogSession.cjs');
+const {PAGE_SIZE,normalize,setArticleCatalogScope,getCatalogFeed,startStats,loadCatalogPage,loadCatalogCover,cachedPage,invalidateArticleCatalog}=require('../../../src/features/learning/articleCatalogSession.cjs');
+const {defaultGraph,validGraph}=require('../../../src/features/learning/familyDocument/graphCore.cjs');
 const {readPage,mergeRows}=require('../../../src/features/learning/familyDocument/draftCatalogue.cjs');
 const uid='perf-fixture-user',fid='perf-fixture-house';
 const valid=a=>!!a&&/^[a-f0-9]{64}$/.test(a.articleId)&&a.articleRevision===1;
@@ -14,6 +15,9 @@ for(const count of [100,150,200])test('native catalog and draft cache '+count,as
  const t=performance.now(),rows=createPerformanceRows(count,categoryGroups);
  assert.equal(rows.length,count);assert.equal(new Set(rows.map(r=>r.categoryId)).size,36);assert.equal(new Set(rows.map(r=>r.draftId)).size,count);
  assert.deepEqual(rows,createPerformanceRows(count,categoryGroups));assert.throws(()=>createPerformanceRows(99,categoryGroups),/UNSUPPORTED/);
+ assert.ok(rows.some(r=>r.albumSize>1&&r.coverMediaId));
+ assert.deepEqual(new Set(rows.map(r=>r.formula).filter(Boolean)),new Set(['math','physics','chemistry']));
+ assert.ok(rows.some(r=>r.graph)&&validGraph(defaultGraph()));
  const articles=rows.filter(r=>r.published).map(r=>({...r,articleRevision:1,draftRevision:1,publishedAt:1700000000000+r.n*60000,visible:true,communityShared:r.n%2===0,ownerUid:uid,authorName:'Đặng Ánh'}));
  const drafts=rows.filter(r=>!r.published).map(r=>({kind:'learning',draftId:r.draftId,revision:1,revisionPointer:r.draftId,updatedAt:1700000000000+r.n*60000,title:r.title}));
  let calls=0,coverCalls=0,draftCalls=0;
@@ -49,4 +53,29 @@ for(const count of [100,150,200])test('native catalog and draft cache '+count,as
   await assert.rejects(loadCatalogPage(house,'all','',request,valid),/CATALOG_SCOPE_CHANGED/);
   report({platform:'android-node',count,published:articles.length,drafts:drafts.length,community:c.rows.length,initialListCalls:before,extraWarmTabListCalls:0,coverCalls,draftCalls,warm24TabReadsMs:tabMs,searchMs,elapsedMs:performance.now()-t});
  }finally{setArticleCatalogScope(null,null);}
+});
+
+test('family-only feed loads fresh data even after the legacy empty-stats shortcut',async()=>{
+ setArticleCatalogScope(uid,fid,'unified-family');
+ let requests=0;
+ const request=async () => {
+  requests++;
+  return {articles:[{articleId:'a'.repeat(64),articleRevision:1}],cursor:null};
+ };
+ try {
+  const feed=getCatalogFeed(uid,fid,'family');
+  startStats(feed,request,next=>{
+   next({version:1,revision:1,counts:{all:0}});
+   return ()=>{};
+  });
+  assert.equal((await loadCatalogPage(feed,'all','',request,valid)).rows.length,0);
+  assert.equal(requests,0);
+  assert.equal(cachedPage(feed,'all','',true),null);
+  const page=await loadCatalogPage(feed,'all','',request,valid,null,false,true);
+  assert.equal(page.rows.length,1);
+  assert.strictEqual(cachedPage(feed,'all','',true),page);
+  assert.equal(requests,1);
+ }finally{
+  setArticleCatalogScope(null,null);
+ }
 });

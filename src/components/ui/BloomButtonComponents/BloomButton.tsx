@@ -1,3 +1,4 @@
+import { BLOOM_UI, WEB_SPACE, WEB_TYPE, WEB_WEIGHT } from '../../../theme/bloomUiTokens';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import { useA3Tokens } from '../../../appearance3/useAppearance3';
 import React from "react";
@@ -144,10 +145,10 @@ export const BloomButton: React.FC<BloomButtonProps> = ({
 const styles = createBloomStyles(() => StyleSheet.create({
   percentageWidthWrapper: { width: "100%" },
   baseButton: {
-    minHeight: 50,
-    borderRadius: 25,
-    paddingHorizontal: 22,
-    paddingVertical: 12,
+    minHeight: BLOOM_UI.button.standard,
+    borderRadius: BLOOM_UI.button.radius,
+    paddingHorizontal: BLOOM_UI.layout.screenPadding,
+    paddingVertical: WEB_SPACE.sm,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -157,7 +158,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
     justifyContent: "center",
     width: "100%",
   },
-  baseText: { fontSize: 15, fontWeight: "700", letterSpacing: 0.3 },
+  baseText: { fontSize: WEB_TYPE.body, fontWeight: WEB_WEIGHT.bold, letterSpacing: 0.3 },
   loadingSpinner: { marginRight: 10 },
   noIconText: { width: "100%", textAlign: "center", alignSelf: "stretch", includeFontPadding: false },
   solidText: { color: COLORS.onPrimary },

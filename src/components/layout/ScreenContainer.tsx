@@ -1,3 +1,4 @@
+import { BLOOM_UI, WEB_SPACE } from '../../theme/bloomUiTokens';
 import { useBloomColorsRevision , useBloomTypographyRevision} from '../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../theme/createBloomStyles';
 import type { ReactNode } from 'react';
@@ -62,7 +63,7 @@ export const ScreenContainer = ({
 const styles = createBloomStyles(() => StyleSheet.create({
   safeArea: { flex: 1 },
   keyboardRoot: { flex: 1 },
-  container: { flex: 1, paddingHorizontal: 16, paddingTop: 16 },
+  container: { flex: 1, paddingHorizontal: BLOOM_UI.layout.screenPadding, paddingTop: WEB_SPACE.md },
   containerEdgeTop: { paddingTop: 0 },
   containerEdgeHorizontal: { paddingHorizontal: 0 },
 }));

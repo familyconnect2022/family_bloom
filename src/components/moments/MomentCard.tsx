@@ -1,3 +1,4 @@
+import { BLOOM_UI, WEB_SPACE, WEB_TYPE, WEB_LINE } from '../../theme/bloomUiTokens';
 import {MomentFieldControl,MomentFieldReaderControl} from "../../features/learning/familyDocument/FamilyEditorScreen";
 import { BLOOM_ABSOLUTE_FILL } from "../ui/bloomAbsoluteFill";
 import { BloomScaledInput } from '../ui/BloomScaledInput';
@@ -946,7 +947,7 @@ export const MomentCard = React.memo(
 const styles = createBloomStyles(() => StyleSheet.create({
   card: {
     backgroundColor: BLOOM_SUPPER.surface.card,
-    borderRadius: BLOOM_SUPPER.radius.card,
+    borderRadius: BLOOM_UI.card.momentRadius,
     borderWidth: 1,
     borderColor: BLOOM_SUPPER.border.card,
     overflow: "hidden",
@@ -956,7 +957,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
     shadowRadius: BLOOM_SUPPER.shadow.radius,
     elevation: BLOOM_SUPPER.shadow.elevation,
   },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, gap: 10 },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: BLOOM_UI.layout.cardPadding, paddingTop: WEB_SPACE.md, paddingBottom: WEB_SPACE.sm, gap: BLOOM_UI.layout.rowGap },
   authorPress: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 10 },
   authorPressPressed: { opacity: 0.72 },
   avatar: { width: 45, height: 45, borderRadius: 18, backgroundColor: COLORS.accentBg, alignItems: "center", justifyContent: "center", overflow: "hidden" },
@@ -970,7 +971,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
   visibility: { fontSize: 11, color: COLORS.secondaryText },
   moreButtonPlaceholder: { width: 38, height: 38 },
   moreButton: { width: 35, height: 35, borderRadius: 13, backgroundColor: COLORS.softSurface, alignItems: "center", justifyContent: "center" },
-  caption: { paddingHorizontal: 16, paddingBottom: 14, fontSize: 14.5, lineHeight: 21, color: COLORS.primaryText },
+  caption: { paddingHorizontal: BLOOM_UI.layout.cardPadding, paddingBottom: WEB_SPACE.md, fontSize: WEB_TYPE.body, lineHeight: WEB_LINE.body, color: COLORS.primaryText },
   mediaSingle: { paddingHorizontal: 10 },
   mediaSingleTile: { width: "100%", height: 320, borderRadius: 18 },
   mediaGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingHorizontal: 10 },
@@ -1026,7 +1027,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
   reactionActive: { backgroundColor: COLORS.accentBg, borderColor: COLORS.border },
   reactionPressed: { opacity: 0.62, transform: [{ scale: 0.97 }] },
   reactionEmoji: { fontSize: 18 },
-  commentToggle: { minHeight: 38, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, backgroundColor: COLORS.softSurface },
+  commentToggle: { minHeight: BLOOM_UI.button.compact, borderRadius: BLOOM_UI.button.radius, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: WEB_SPACE.xs, backgroundColor: COLORS.softSurface },
   commentToggleText: { color: COLORS.primaryText, fontSize: 12.5, fontWeight: "800" },
   comments: { padding: 13, borderTopWidth: 1, borderTopColor: COLORS.border, backgroundColor: COLORS.surface },
   commentViewport: { maxHeight: 272 },

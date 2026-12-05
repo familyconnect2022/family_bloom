@@ -1,3 +1,6 @@
+import { BLOOM_UI, WEB_SPACE, WEB_TYPE, WEB_WEIGHT } from '../../../theme/bloomUiTokens';
+import { useBloomMotionSetting } from '../../../motion/BloomMotion';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import React from "react";
@@ -17,12 +20,14 @@ export function AvatarSourceSheet({ visible, disabled, canRemove, onClose, onPic
 }) {
   const __a3Colors = useA3Theme().colors;
   const __a3_styles = useA3LegacyStyles(styles);
+  const motion = useBloomMotionSetting();
+  const insets = useSafeAreaInsets();
 
   
-  return <Modal transparent visible={visible} animationType="slide" statusBarTranslucent onRequestClose={onClose}>
-    <View style={__a3_styles.overlay}>
+  return <Modal transparent visible={visible} animationType={motion.enabled ? "slide" : "none"} statusBarTranslucent onRequestClose={onClose}>
+    <View style={[__a3_styles.overlay, {backgroundColor:__a3Colors.overlay}]}>
       <Pressable accessibilityLabel="Đóng chọn ảnh" onPress={onClose} style={StyleSheet.absoluteFill}/>
-      <View style={__a3_styles.sheet}>
+      <View accessibilityViewIsModal style={[__a3_styles.sheet, {paddingBottom:Math.max(WEB_SPACE.md,insets.bottom)}]}>
         <View style={__a3_styles.handle}/>
         <View style={__a3_styles.header}>
           <Text style={__a3_styles.title}>Chọn ảnh đại diện</Text>
@@ -50,16 +55,16 @@ export function AvatarSourceSheet({ visible, disabled, canRemove, onClose, onPic
   </Modal>;
 }
 const styles = createBloomStyles(() => StyleSheet.create({
-  overlay: {flex:1,justifyContent:"flex-end",backgroundColor:"rgba(28,20,31,0.45)"},
-  sheet: {backgroundColor:COLORS.surface,borderTopLeftRadius:28,borderTopRightRadius:28,paddingTop:10,paddingHorizontal:20,paddingBottom:34,maxHeight:"90%"},
-  handle:{alignSelf:"center",width:42,height:5,borderRadius:20,backgroundColor:COLORS.softSurface,marginBottom:14},
-  header:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:13},
-  title:{fontSize:19,fontWeight:"900",color:COLORS.primaryText},
-  close:{width:36,height:36,borderRadius:13,backgroundColor:COLORS.surface,alignItems:"center",justifyContent:"center"},
-  option:{minHeight:76,flexDirection:"row",alignItems:"center",gap:12,borderRadius:18,backgroundColor:COLORS.surface,marginBottom:9,paddingHorizontal:12,borderWidth:1,borderColor:COLORS.border},
-  icon:{width:47,height:47,borderRadius:17,alignItems:"center",justifyContent:"center"},
+  overlay: {flex:1,justifyContent:"flex-end"},
+  sheet: {backgroundColor:COLORS.surface,borderTopLeftRadius:BLOOM_UI.card.momentRadius,borderTopRightRadius:BLOOM_UI.card.momentRadius,paddingTop:WEB_SPACE.sm,paddingHorizontal:BLOOM_UI.layout.screenPadding,maxHeight:BLOOM_UI.dialog.sheetMaxHeight},
+  handle:{alignSelf:"center",width:42,height:5,borderRadius:BLOOM_UI.card.radius,backgroundColor:COLORS.softSurface,marginBottom:WEB_SPACE.sm},
+  header:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:WEB_SPACE.sm},
+  title:{fontSize:WEB_TYPE.pageTitle,fontWeight:WEB_WEIGHT.heavy,color:COLORS.primaryText},
+  close:{width:BLOOM_UI.icon.touch,height:BLOOM_UI.icon.touch,borderRadius:BLOOM_UI.button.radius,backgroundColor:COLORS.surface,alignItems:"center",justifyContent:"center"},
+  option:{minHeight:BLOOM_UI.button.large,flexDirection:"row",alignItems:"center",gap:BLOOM_UI.layout.rowGap,borderRadius:BLOOM_UI.card.radius,backgroundColor:COLORS.surface,marginBottom:WEB_SPACE.xs,paddingHorizontal:WEB_SPACE.sm,borderWidth:1,borderColor:COLORS.border},
+  icon:{width:BLOOM_UI.icon.touch,height:BLOOM_UI.icon.touch,borderRadius:BLOOM_UI.button.radius,alignItems:"center",justifyContent:"center"},
   copy:{flex:1},optionTitle:{fontSize:14,fontWeight:"800",color:COLORS.primaryText},
-  caption:{fontSize:11.5,color:COLORS.secondaryText,marginTop:4},
-  removeAction:{flexDirection:"row",gap:8,alignItems:"center",justifyContent:"center",minHeight:42,marginTop:10},
+  caption:{fontSize:WEB_TYPE.caption,color:COLORS.secondaryText,marginTop:4},
+  removeAction:{flexDirection:"row",gap:8,alignItems:"center",justifyContent:"center",minHeight:BLOOM_UI.button.compact,marginTop:WEB_SPACE.xs},
   removeLabel:{fontSize:12,fontWeight:"800",color:COLORS.primary},
 }));

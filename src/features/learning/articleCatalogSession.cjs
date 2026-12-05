@@ -25,12 +25,12 @@ function startStats(f,request,watch){if(!live(f)||f.watching)return;f.watching=t
 }
 function retryStats(f,request,watch){f.stop?.();f.stop=null;f.watching=false;f.statsError=false;startStats(f,request,watch);emit(f);}
 const queryKey=(category,query)=>JSON.stringify([category,query]);
-function cachedPage(f,category,q){if(!live(f))return null;const key=queryKey(category,q),entry=f.pages.get(key);if(!entry||q&&Date.now()-entry.at>QUERY_TTL)return null;f.pages.delete(key);f.pages.set(key,entry);return entry;}
-async function loadCatalogPage(f,category,q,request,validate,cursor=null,force=false){
+function cachedPage(f,category,q,skipStatsShortcut=false){if(!live(f))return null;const key=queryKey(category,q),entry=f.pages.get(key);if(!entry||skipStatsShortcut&&entry.statsShortcut||q&&Date.now()-entry.at>QUERY_TTL)return null;f.pages.delete(key);f.pages.set(key,entry);return entry;}
+async function loadCatalogPage(f,category,q,request,validate,cursor=null,force=false,skipStatsShortcut=false){
  if(!live(f))throw Error('CATALOG_SCOPE_CHANGED');
- const key=queryKey(category,q),existing=cursor?f.pages.get(key):cachedPage(f,category,q);
+ const key=queryKey(category,q),existing=cursor?f.pages.get(key):cachedPage(f,category,q,skipStatsShortcut);
  if(!cursor&&!force&&existing)return existing;
- if(!cursor&&!force&&!f.statsError&&f.stats?.counts[category]===0){const entry={rows:[],cursor:null,at:Date.now()};f.pages.set(key,entry);while(f.pages.size>MAX_QUERY_CACHE)f.pages.delete(f.pages.keys().next().value);return entry;}
+ if(!skipStatsShortcut&&!cursor&&!force&&!f.statsError&&f.stats?.counts[category]===0){const entry={rows:[],cursor:null,at:Date.now(),statsShortcut:true};f.pages.set(key,entry);while(f.pages.size>MAX_QUERY_CACHE)f.pages.delete(f.pages.keys().next().value);return entry;}
  if(cursor&&(!existing||existing.cursor!==cursor))return existing;
  const token=JSON.stringify([key,cursor]),inflight=f.flights.get(token);if(inflight)return inflight;
  const generation=f.generation;

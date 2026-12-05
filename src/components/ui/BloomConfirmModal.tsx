@@ -1,3 +1,5 @@
+import { useBloomMotionSetting } from '../../motion/BloomMotion';
+import { BLOOM_UI } from '../../theme/bloomUiTokens';
 import { useA3Theme } from '../../appearance3/useAppearance3';
 import { createBloomStyles } from '../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
@@ -34,10 +36,11 @@ export function BloomConfirmModal({
   onCancel,
 }: BloomConfirmModalProps) {
   const __a3_styles = useA3LegacyStyles(styles);
+  const motion = useBloomMotionSetting();
 
   const { colors } = useA3Theme();
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
+    <Modal visible={visible} transparent animationType={motion.enabled ? "fade" : "none"} statusBarTranslucent onRequestClose={onCancel}>
       <View style={[__a3_styles.overlay, { backgroundColor: colors.overlay }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} />
         <View style={[__a3_styles.card, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
@@ -83,8 +86,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
   },
   card: {
     width: "100%",
-    maxWidth: 380,
-    borderRadius: BLOOM_SUPPER.radius.modal,
+    maxWidth: BLOOM_UI.dialog.maxWidth,
+    borderRadius: BLOOM_UI.card.momentRadius,
     paddingHorizontal: 22,
     paddingTop: 24,
     paddingBottom: 18,
@@ -117,8 +120,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
   actions: { marginTop: 22, flexDirection: "row", gap: 12 },
   cancelButton: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 19,
+    minHeight: BLOOM_UI.button.standard,
+    borderRadius: BLOOM_UI.button.radius,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -127,8 +130,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
   },
   confirmButton: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 18,
+    minHeight: BLOOM_UI.button.standard,
+    borderRadius: BLOOM_UI.button.radius,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: COLORS.primary,

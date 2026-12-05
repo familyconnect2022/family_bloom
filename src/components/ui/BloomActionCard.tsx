@@ -1,3 +1,4 @@
+import { BLOOM_UI, WEB_SPACE } from '../../theme/bloomUiTokens';
 import { useA3Theme } from '../../appearance3/useAppearance3';
 import { createBloomStyles } from '../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
@@ -43,7 +44,7 @@ export const BloomActionCard = memo(function BloomActionCard({
 });
 
 const styles = createBloomStyles(() => StyleSheet.create({
-  card: { minHeight: 86, marginBottom: 14, overflow: "hidden", flexDirection: "row", alignItems: "center", gap: 11, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 24, borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: COLORS.surface, shadowColor: COLORS.shadow, shadowOpacity: 0.17, shadowRadius: 13, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
+  card: { minHeight: 86, marginBottom: 14, overflow: "hidden", flexDirection: "row", alignItems: "center", gap: BLOOM_UI.layout.rowGap, paddingHorizontal: BLOOM_UI.layout.cardPadding, paddingVertical: WEB_SPACE.sm, borderRadius: BLOOM_UI.card.radius, borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: COLORS.surface, shadowColor: COLORS.shadow, shadowOpacity: 0.17, shadowRadius: 13, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
   glow: { position: "absolute", width: 130, height: 130, right: -28, top: -65, borderRadius: 65, backgroundColor: COLORS.iconBackground },
   icon: { height: 48, width: 48, borderRadius: 17, alignItems: "center", justifyContent: "center", backgroundColor: COLORS.selectedBackground },
   copy: { flex: 1, minWidth: 0 },

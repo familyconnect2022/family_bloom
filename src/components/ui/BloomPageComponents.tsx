@@ -1,3 +1,4 @@
+import { BLOOM_UI, WEB_SPACE, WEB_TYPE, WEB_LINE, WEB_WEIGHT } from '../../theme/bloomUiTokens';
 import { BLOOM_ABSOLUTE_FILL } from "./bloomAbsoluteFill";
 import { useBloomThemeRevision } from '../../theme/BloomThemeProvider';
 import { useA3Theme } from '../../appearance3/useAppearance3';
@@ -6,7 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View, Image, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import { BloomText as Text } from './BloomText';
-import { COLORS, UI } from "../../constants/theme";
+import { COLORS } from "../../constants/theme";
 import { BLOOM_SUPPER } from "../../constants/bloomSupper";
 import { BLOOM_CARD_TITLE_SIZE, BLOOM_CARD_TITLE_LINE_HEIGHT } from "./BloomCardTypography";
 import { useA3LegacyStyles } from '../../appearance3/compatReactiveStyles';
@@ -259,7 +260,7 @@ export function BloomListRow({
 
   if (onPress) {
     return (
-      <Pressable onPress={() => { onPress(); }} style={({ pressed }) => [__a3_styles.listRow, pressed && __a3_styles.listRowPressed]}>
+      <Pressable accessibilityRole="button" onPress={() => { onPress(); }} style={({ pressed }) => [__a3_styles.listRow, pressed && __a3_styles.listRowPressed]}>
         {content}
       </Pressable>
     );
@@ -317,9 +318,9 @@ export function BloomPill({
 
 const styles = createBloomStyles(() => StyleSheet.create({
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 16,
+    width: BLOOM_UI.icon.touch,
+    height: BLOOM_UI.icon.touch,
+    borderRadius: BLOOM_UI.button.radius,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -330,11 +331,11 @@ const styles = createBloomStyles(() => StyleSheet.create({
     minHeight: 58,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    marginBottom: 12,
-    paddingVertical: 6,
-    paddingHorizontal: 7,
-    borderRadius: 20,
+    gap: BLOOM_UI.layout.rowGap,
+    marginBottom: WEB_SPACE.sm,
+    paddingVertical: WEB_SPACE.xxs,
+    paddingHorizontal: WEB_SPACE.xs,
+    borderRadius: BLOOM_UI.card.radius,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -346,7 +347,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
     zIndex: 20,
   },
   stickyHeaderCopy: { flex: 1, minWidth: 0 },
-  stickyHeaderTitle: { color: COLORS.primaryText, fontSize: 15.5, fontWeight: "900" },
+  stickyHeaderTitle: { color: COLORS.primaryText, fontSize: WEB_TYPE.cardTitle, fontWeight: WEB_WEIGHT.heavy },
   stickyHeaderSubtitle: { marginTop: 2, color: COLORS.secondaryText, fontSize: 10.5, fontWeight: "600" },
   stickyHeaderRight: { width: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   stickyHeaderPlaceholder: { width: 44, height: 44 },
@@ -354,9 +355,9 @@ const styles = createBloomStyles(() => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 14,
-    paddingTop: 4,
-    paddingBottom: 20,
+    gap: BLOOM_UI.layout.rowGap,
+    paddingTop: WEB_SPACE.xxs,
+    paddingBottom: BLOOM_UI.layout.sectionGap,
   },
   pageHeaderLeft: { flexShrink: 0, alignSelf: "flex-start", marginTop: 18 },
   pageHeaderCopy: { flex: 1 },
@@ -370,9 +371,9 @@ const styles = createBloomStyles(() => StyleSheet.create({
     marginBottom: 5,
   },
   pageTitle: {
-    fontSize: 27,
-    lineHeight: 32,
-    fontWeight: "900",
+    fontSize: WEB_TYPE.pageTitle,
+    lineHeight: WEB_LINE.sectionTitle,
+    fontWeight: WEB_WEIGHT.heavy,
     color: COLORS.primaryText,
     letterSpacing: -0.45,
   },
@@ -391,8 +392,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
   },
   sectionCopy: { flex: 1 },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "800",
+    fontSize: WEB_TYPE.sectionTitle,
+    fontWeight: WEB_WEIGHT.heavy,
     color: COLORS.primaryText,
     letterSpacing: -0.2,
   },
@@ -402,7 +403,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
     lineHeight: 18,
     color: COLORS.secondaryText,
   },
-  sectionIconButton: { width: 43, height: 43, borderRadius: 16, backgroundColor: COLORS.softSurface, borderWidth: 1, borderColor: COLORS.border, alignItems: "center", justifyContent: "center" },
+  sectionIconButton: { width: BLOOM_UI.icon.touch, height: BLOOM_UI.icon.touch, borderRadius: BLOOM_UI.button.radius, backgroundColor: COLORS.softSurface, borderWidth: 1, borderColor: COLORS.border, alignItems: "center", justifyContent: "center" },
   sectionAction: {
     color: COLORS.primary,
     fontSize: 13,
@@ -412,10 +413,10 @@ const styles = createBloomStyles(() => StyleSheet.create({
   pressedOpacity: { opacity: 0.55 },
   card: {
     backgroundColor: BLOOM_SUPPER.surface.card,
-    borderRadius: Math.max(UI.borderRadiusCard, BLOOM_SUPPER.radius.card),
+    borderRadius: BLOOM_UI.card.radius,
     borderWidth: 1,
     borderColor: BLOOM_SUPPER.border.card,
-    padding: 17,
+    padding: BLOOM_UI.layout.cardPadding,
     shadowColor: BLOOM_SUPPER.shadow.color,
     shadowOffset: { width: 0, height: BLOOM_SUPPER.shadow.y },
     shadowOpacity: BLOOM_SUPPER.shadow.opacity,
@@ -429,10 +430,10 @@ const styles = createBloomStyles(() => StyleSheet.create({
     width: "48.2%",
     minHeight: 132,
     backgroundColor: BLOOM_SUPPER.surface.card,
-    borderRadius: BLOOM_SUPPER.radius.card,
+    borderRadius: BLOOM_UI.card.radius,
     borderWidth: 1,
     borderColor: BLOOM_SUPPER.border.card,
-    padding: 15,
+    padding: BLOOM_UI.layout.cardPadding,
     justifyContent: "flex-start",
     shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 6 },
@@ -484,8 +485,8 @@ const styles = createBloomStyles(() => StyleSheet.create({
     minHeight: 68,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 11,
+    gap: BLOOM_UI.layout.rowGap,
+    paddingVertical: WEB_SPACE.sm,
     paddingHorizontal: 2,
   },
   listRowPressed: { opacity: 0.62 },
@@ -506,12 +507,12 @@ const styles = createBloomStyles(() => StyleSheet.create({
   emptyState: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 13,
+    gap: BLOOM_UI.layout.rowGap,
     backgroundColor: BLOOM_SUPPER.surface.soft,
-    borderRadius: BLOOM_SUPPER.radius.card,
+    borderRadius: BLOOM_UI.card.radius,
     borderWidth: 1,
     borderColor: BLOOM_SUPPER.border.soft,
-    padding: 16,
+    padding: BLOOM_UI.layout.cardPadding,
     shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.055,
