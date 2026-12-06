@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18812,
-      "sha256": "ff23a4ca60f2ce36498c3f06c9f3189c9afd8f6c977d09921deae8a0a2baf315"
+      "bytes": 18845,
+      "sha256": "fa477f023f1b66f8bf63b16d2d6399abbae6c3b2490d5683a3b2a3b211ca70ef"
     },
     {
       "path": ".gitignore",
@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 484,
-      "sha256": "5603062bbd2d70098f712dd11a1dbc8b3b2a1efbdf0badf1aa4e77ded121bcdd"
+      "bytes": 491,
+      "sha256": "c521b6732534f74e54a70dda8ac71c9b2a0803fbb0e4b40e81cd08e74bd9c46a"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2544078,
-      "sha256": "3d658caaa3daa9c2a3273c278d83e242ebc66aa7b7a5fb04c9071a3309061a24"
+      "bytes": 2598406,
+      "sha256": "97ff5b6e5a89875f99ff5b2475c9d9cb59f17d4804ae07f413a8cc1ae55dc3ba"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "5cf785bc088ee2001f9100257931054d53204f7399726116e189c6cb40af0e8d"
+      "sha256": "0b8a2eceabec0f488a0b46d08e344186fdd9bb414080a2e642554b3810c06eea"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6402,7 +6402,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 9610,
-      "sha256": "e151ec5341fffc8278d5faa53d97a9f58268c33303a69d563f1a404468012897"
+      "sha256": "543e36ee42b1f6351f952aa79bc00cb4113e954c4f0435847fbc7a61bf4260f6"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
