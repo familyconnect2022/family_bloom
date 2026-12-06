@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1913,
+  "fileCount": 1917,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18845,
-      "sha256": "fa477f023f1b66f8bf63b16d2d6399abbae6c3b2490d5683a3b2a3b211ca70ef"
+      "bytes": 18867,
+      "sha256": "02b3519290eb7cf1657f07741bbd8704e1da53b7801fb2047c328e1a73569dfa"
     },
     {
       "path": ".gitignore",
@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 491,
-      "sha256": "c521b6732534f74e54a70dda8ac71c9b2a0803fbb0e4b40e81cd08e74bd9c46a"
+      "bytes": 474,
+      "sha256": "8d51b8c798148c5d0cf8a0bd63671c7648c4f98a25dfcfa3f8100134f842f901"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2598406,
-      "sha256": "97ff5b6e5a89875f99ff5b2475c9d9cb59f17d4804ae07f413a8cc1ae55dc3ba"
+      "bytes": 2615143,
+      "sha256": "7ea54e9c2f82d7ad21c18cae1c93497a7ca69f32ec825ad9bf046d8be2f21bdd"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "0b8a2eceabec0f488a0b46d08e344186fdd9bb414080a2e642554b3810c06eea"
+      "sha256": "37ba0e9ae714bb7b6eb3611edbd23198a6fdbfc8fafeb52f095b6deeae04d572"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6402,7 +6402,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 9610,
-      "sha256": "543e36ee42b1f6351f952aa79bc00cb4113e954c4f0435847fbc7a61bf4260f6"
+      "sha256": "ce944684429eb8eee906fe93940218b2022b460b3dbcedb876db88fa993e2522"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -8296,8 +8296,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 39357,
-      "sha256": "246ea6c73f45afe26de74d519c1864db6a719cbaddc2ff5349762fd5985802ea"
+      "bytes": 39510,
+      "sha256": "a124397daf8ce48004ecaa8aa4a73ca68c42932d2d1dae21200ec162d80b692d"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -8401,8 +8401,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 19468,
-      "sha256": "79db193dfff6c2790386ae26842b668cefe2f038c4a42be8e5af0cc5b35a8f4a"
+      "bytes": 20149,
+      "sha256": "36b6560e236a9388b1f754dcc88fc57a7602783d5de5a868352b662983fffe1c"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
@@ -8456,13 +8456,13 @@
     },
     {
       "path": "src/features/learning/familyDocument/graphCore.cjs",
-      "bytes": 15138,
-      "sha256": "21c2f076a27bb9418f596bc291b46b1a93463422d2dbb662f14e9972e3e5dbd2"
+      "bytes": 15276,
+      "sha256": "19e552a2b1791177aaf7afbc1c7e99ddde01e322e363672aa7c8bc74a13ae970"
     },
     {
       "path": "src/features/learning/familyDocument/graphCore.d.cts",
-      "bytes": 1097,
-      "sha256": "428a85093fe928e8d1b363a61d14302da09f2760edaf18ac04674274b320e17c"
+      "bytes": 1135,
+      "sha256": "e859a702f558983a7507d2f82ba705ecd73f505d928933f09326ea9a1d1447f7"
     },
     {
       "path": "src/features/learning/familyDocument/localMomentJournal.cjs",
@@ -9568,6 +9568,26 @@
       "path": "updates/android-web-split/tools/apply.cjs",
       "bytes": 7802,
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
+    },
+    {
+      "path": "src/features/learning/PublishedArticleGraph.tsx",
+      "bytes": 2539,
+      "sha256": "06566ac2440f52f33c95e7cec6c62977136099be65ab9e85fd8254709df657a0"
+    },
+    {
+      "path": "src/features/learning/familyDocument/graphExpression.cjs",
+      "bytes": 12601,
+      "sha256": "da65ce43f3014422f652c44d1e8bff655872ee7c3ec8890e15ed1f3e0a7ac774"
+    },
+    {
+      "path": "src/features/learning/familyDocument/graphExpression.d.cts",
+      "bytes": 680,
+      "sha256": "c182b254c8d7b8d53d61b03b8931cc465af9a19d7f2014161a89d548d98b0c50"
+    },
+    {
+      "path": "src/features/learning/professional/graphViewport.ts",
+      "bytes": 6523,
+      "sha256": "a9a1f0032cea79a065756b20b80f75180bb6a23d771cdb0111d7b1c467e4c7ec"
     }
   ],
   "candidate": "SHARING_V2_ANDROID_SHARED_DISCUSSION_GRAPH",

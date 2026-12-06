@@ -1,4 +1,4 @@
-export type GraphValue={schemaVersion:1;expressions:{expression:string;color:string}[];xRange:[number,number];yRange:[number,number];width:number;ratio:number;align:'left'|'center'|'right';radius:number;border:number;caption:string;flags:string[];params:Record<string,number>;tangentX:number};
+export type GraphValue={schemaVersion:1;expressions:{expression:string;color:string;strokeWidth?:number}[];xRange:[number,number];yRange:[number,number];width:number;ratio:number;align:'left'|'center'|'right';radius:number;border:number;caption:string;flags:string[];params:Record<string,number>;tangentX:number;labelSize?:number};
 export function validGraph(v:unknown):v is GraphValue;
 export function defaultGraph():GraphValue;
 export function compile(s:string):{mode:'explicit'|'implicit';eval:(x:number,y?:number,p?:Record<string,number>)=>number};
