@@ -1,0 +1,26 @@
+# Onboarding connection check only. Not an Android release gate.
+version: 2.1
+jobs:
+  connection-smoke:
+    docker:
+      - image: cimg/base:stable
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Verify Android source checkout
+          command: |
+            set -eu
+            git rev-parse HEAD
+            test -f package.json
+            test -f package-lock.json
+            test -f ANDROID_SOURCE_MANIFEST.json
+            test -f .github/workflows/verify-android-candidate.yml
+            echo "Android repository checkout OK. Full native CI not yet configured."
+workflows:
+  bootstrap:
+    jobs:
+      - connection-smoke:
+          filters:
+            branches:
+              only: circleci-project-setup
