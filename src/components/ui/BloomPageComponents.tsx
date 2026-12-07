@@ -40,11 +40,13 @@ export function BloomStickyHeader({
   subtitle,
   onBack,
   right,
+  centered = false,
 }: {
   title: string;
   subtitle?: string;
   onBack: () => void;
   right?: ReactNode;
+  centered?: boolean;
 }) {
   const __a3_styles = useA3LegacyStyles(styles);
 
@@ -53,7 +55,7 @@ export function BloomStickyHeader({
     <View style={[__a3_styles.stickyHeader, { backgroundColor: colors.surface, borderColor: colors.border, shadowColor: colors.shadow }]}>
       <BloomBackButton onPress={onBack} />
       <View style={__a3_styles.stickyHeaderCopy}>
-        <Text appearanceTone="primaryText" style={__a3_styles.stickyHeaderTitle} numberOfLines={1}>{title}</Text>
+        <Text appearanceTone="primaryText" style={[__a3_styles.stickyHeaderTitle,centered&&__a3_styles.stickyHeaderCentered]} numberOfLines={centered?undefined:1}>{title}</Text>
         {!!subtitle && <Text appearanceTone="secondaryText" style={__a3_styles.stickyHeaderSubtitle} numberOfLines={1}>{subtitle}</Text>}
       </View>
       <View style={__a3_styles.stickyHeaderRight}>{right ?? <View style={__a3_styles.stickyHeaderPlaceholder} />}</View>
@@ -351,6 +353,7 @@ const styles = createBloomStyles(() => StyleSheet.create({
     zIndex: 20,
   },
   stickyHeaderCopy: { flex: 1, minWidth: 0 },
+  stickyHeaderCentered: { textAlign: "center" },
   stickyHeaderTitle: { color: COLORS.primaryText, fontSize: WEB_TYPE.cardTitle, fontWeight: WEB_WEIGHT.heavy },
   stickyHeaderSubtitle: { marginTop: 2, color: COLORS.secondaryText, fontSize: 10.5, fontWeight: "600" },
   stickyHeaderRight: { width: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },

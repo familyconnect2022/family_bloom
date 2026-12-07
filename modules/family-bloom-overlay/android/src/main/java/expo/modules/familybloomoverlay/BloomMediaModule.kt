@@ -8,6 +8,7 @@ import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.util.Base64
 import androidx.exifinterface.media.ExifInterface
 import expo.modules.kotlin.exception.CodedException
@@ -63,7 +64,10 @@ class BloomMediaModule : Module() {
     }
     val file = temporary(".source")
     try {
+      val openStarted = SystemClock.elapsedRealtime()
       val descriptor = context.contentResolver.openAssetFileDescriptor(parsed, "r") ?: fail("IMAGE_READ_FAILED")
+      val providerMs = SystemClock.elapsedRealtime() - openStarted
+      val readStarted = SystemClock.elapsedRealtime()
       val digest = MessageDigest.getInstance("SHA-256")
       var received = 0
       descriptor.use { asset ->
@@ -85,7 +89,11 @@ class BloomMediaModule : Module() {
         if (expected > 0 && received.toLong() != expected) fail("IMAGE_READ_INCOMPLETE")
       }
       if (received == 0) fail("IMAGE_EMPTY")
-      return mapOf("uri" to uri(file), "bytes" to received, "sha256" to digest.digest().joinToString("") { "%02x".format(it) })
+      val readMs = SystemClock.elapsedRealtime() - readStarted
+      return mapOf(
+        "uri" to uri(file), "bytes" to received, "providerMs" to providerMs, "readMs" to readMs,
+        "sha256" to digest.digest().joinToString("") { "%02x".format(it) }
+      )
     } catch (error: Exception) {
       file.delete()
       if (error is CodedException) throw error

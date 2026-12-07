@@ -17,7 +17,7 @@ type VideoShape = Shape & {
   channels: number; audioTracks: number; videoTracks: number;
 };
 type NativeMedia = {
-  stage(uri: string, limit: number): Promise<LocalFile & { sha256: string }>;
+  stage(uri: string, limit: number): Promise<LocalFile & { sha256: string; providerMs?: number; readMs?: number }>;
   inspectImage(uri: string): Promise<Shape>;
   sampleImage(uri: string, width: number, height: number, area: boolean): Promise<string>;
   encodeImage(uri: string, width: number, height: number, edge: number, mime: string, quality: number): Promise<Candidate>;
@@ -96,10 +96,20 @@ const remembered = new Set<string>();
 
 // The Web encodes with Canvas. Android uses bounded Bitmap decodes and
 // compression, then applies the exact Web quality metrics to both samples.
+export type NativeImageTimingPhase = 'provider' | 'read' | 'stage' | 'metadata' | 'decode' | 'encode' | 'quality';
 export function prepareNativeImage(uri: string, requestedProfile?: ImageProfile, options: {
-  signal?: AbortSignal; maxBytes?: number;
+  signal?: AbortSignal; maxBytes?: number; onTiming?: (stage: NativeImageTimingPhase, elapsedMs: number) => void;
 } = {}): Promise<{ uri: string; fingerprint: MediaFingerprint }> {
-  const { signal, maxBytes = limits.learningUploadBytes } = options;
+  const { signal, maxBytes = limits.learningUploadBytes, onTiming } = options;
+  const record = (stage: NativeImageTimingPhase, start: number) => onTiming?.(stage, performance.now() - start);
+  const timed = async <T>(stage: NativeImageTimingPhase, work: Promise<T>) => {
+    const start = performance.now();
+    try { return await work; } finally { record(stage, start); }
+  };
+  const assess = (reference: ReturnType<typeof readPixels>, candidate: ReturnType<typeof readPixels>, protectText: boolean) => {
+    const start = performance.now();
+    try { return imageQuality(reference, candidate, protectText); } finally { record('quality', start); }
+  };
   const ensureActive = () => {
     if (signal?.aborted) throw signal.reason ?? new Error('ABORTED');
   };
@@ -110,11 +120,13 @@ export function prepareNativeImage(uri: string, requestedProfile?: ImageProfile,
     let retained: string | undefined;
     try {
       ensureActive();
-      const staged = await readWithDeadline(module.stage(uri, limits.inputBytes), signal,
-        late => { void discardPreparedMedia(late.uri); });
+      const staged = await timed('stage', readWithDeadline(module.stage(uri, limits.inputBytes), signal,
+        late => { void discardPreparedMedia(late.uri); }));
+      if (staged.providerMs !== undefined) onTiming?.('provider', staged.providerMs);
+      if (staged.readMs !== undefined) onTiming?.('read', staged.readMs);
       temporary.add(staged.uri);
       ensureActive();
-      const shape = await module.inspectImage(staged.uri);
+      const shape = await timed('metadata', module.inspectImage(staged.uri));
       const { width, height, format } = shape;
       const profile = requestedProfile ?? (format === 'image/png' ? 'document' : 'content');
       const policy = profiles[profile];
@@ -150,7 +162,7 @@ export function prepareNativeImage(uri: string, requestedProfile?: ImageProfile,
         const sampleWidth = Math.max(1, Math.round(width * sampleScale));
         const sampleHeight = Math.max(1, Math.round(height * sampleScale));
         const read = async (candidate: Candidate, area = false) =>
-          readPixels(await module.sampleImage(candidate.uri, sampleWidth, sampleHeight, area), sampleWidth, sampleHeight);
+          readPixels(await timed('decode', module.sampleImage(candidate.uri, sampleWidth, sampleHeight, area)), sampleWidth, sampleHeight);
         const reference = await read(source);
         const classification = analyzeImage(reference, profile);
         const protectedEdge = withinLimit ? long : Math.min(long, Math.max(2600, Math.round(long * .84)));
@@ -166,11 +178,11 @@ export function prepareNativeImage(uri: string, requestedProfile?: ImageProfile,
             for (const [mime, quality, length] of plans) {
               ensureActive();
               const capped = Math.max(1, Math.min(length, maxEncodeEdge));
-              const candidate = await module!.encodeImage(source.uri, width, height, capped, mime, Math.round(quality * 100));
+              const candidate = await timed('encode', module!.encodeImage(source.uri, width, height, capped, mime, Math.round(quality * 100)));
               temporary.add(candidate.uri);
               ensureActive();
               if (candidate.bytes <= maxBytes && (!best || candidate.bytes < best.bytes)) {
-                const metrics = imageQuality(reference, await read(candidate), classification.protectText);
+                const metrics = assess(reference, await read(candidate), classification.protectText);
                 if (metrics.accepted) {
                   if (best && best.uri !== source.uri) {
                     await discardPreparedMedia(best.uri);
@@ -206,7 +218,7 @@ export function prepareNativeImage(uri: string, requestedProfile?: ImageProfile,
             const normalized = await read(source, true);
             for (const candidate of [...resizeRejected.values()].sort((a, b) => a.bytes - b.bytes)) {
               ensureActive();
-              if (imageQuality(normalized, await read(candidate, true), false).accepted) {
+              if (assess(normalized, await read(candidate, true), false).accepted) {
                 best = candidate;
                 break;
               }

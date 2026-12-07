@@ -1,7 +1,7 @@
 name: Verify Android candidate
 on:
   push:
-    branches: [test/adaptive-media-v1-aw, test/bloom-graph-2-3, test/keyboard-graph-unification, test/plan3-garden-performance, test/plan2-android, test/r16r11r32-android-candidate, test/r16r11r33-android-reproducible, test/r16r11r34-moment-field, test/r16r11r36-form-draft, test/r16r11r37-draft-resume, test/r16r11r38-draft-images, test/r16r11r39-draft-autosave, test/r16r11r42-integrated, test/r16r11r43-integrated, test/r16r11r44-candidate, test/r16r11r45-candidate, test/r16r11r46-candidate, test/r16r11r47-candidate, test/r16r11r48-candidate, test/r16r11r49-candidate, test/r16r11r50-candidate, test/r16r11r51-candidate, test/r16r11r52-candidate, test/r16r11r53-candidate, test/r16r11r54-candidate, test/r16r11r55-candidate, test/r16r11r55-android-diagnostics, test/r16r11r57-candidate, test/r16r11r58-candidate, test/r16r11r59-candidate, test/r16r11r60-candidate, test/r16r11r67-candidate, test/r16r11r68-candidate, main, test/plan1-fraction-aw, test/plan1-android-integrated, test/plan1-crash-diagnostics, test/r16r11r69-candidate, test/r16r11r101-candidate]
+    branches: ['test/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,6 +46,8 @@ jobs:
           path: package-lock.json
           if-no-files-found: error
       - run: node scripts/setup/check-package-lock.js
+      - name: Verify Android published image layout with a recycled event
+        run: node --test scripts/tests/release/test-published-image-layout.cjs
       - run: npm run route:check
       - run: npm run source:imports-check
       - run: npm run source:syntax-check
@@ -207,7 +209,6 @@ jobs:
           test -n "$APK"
           node scripts/setup/check-p2_37r2c-apk-native-proof.js "$APK"
           node scripts/setup/check-board-audio-apk.js "$APK"
-          rm -f "$APK"
       - name: Compile unsigned Release APK, never publish or distribute
         env:
           EXPO_PUBLIC_SINGLE_SESSION_ENABLED: '1'
@@ -252,6 +253,15 @@ jobs:
           test -n "$APK"
           node scripts/setup/check-p2_37r2c-apk-native-proof.js "$APK"
           node scripts/setup/check-board-audio-apk.js "$APK"
+
+      - name: Upload APKs from the verified test commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-candidate-apks-${{ github.sha }}
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
 
   private-rules-emulator:
     runs-on: ubuntu-24.04

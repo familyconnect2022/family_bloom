@@ -30,12 +30,16 @@ export async function chooseEditorImages(
   }
   const failures: PickerFailure[] = [];
   const ready: Array<{ uri: string; mime: string; index: number }> = [];
+  const started=performance.now();
   onSelected(assets.length);
   try {
     for (const [index, asset] of assets.entries()) {
       if (!active() || signal.aborted) return;
       try {
-        const image = await prepareNativeImage(asset.uri, comment ? 'comment' : undefined, { signal });
+        const timings: Record<string,number>={};
+        const onTiming=__DEV__?(phase:string,ms:number)=>{timings[phase]=(timings[phase]??0)+ms;}:undefined;
+        const image = await prepareNativeImage(asset.uri, comment ? 'comment' : undefined, { signal,onTiming });
+        if(__DEV__)console.info('[BloomMediaTiming]',{index:index+1,...timings});
         ready.push({ uri: image.uri, mime: image.fingerprint.format, index: index + 1 });
       } catch (error) {
         if (!active() || signal.aborted) return;
@@ -47,7 +51,9 @@ export async function chooseEditorImages(
     if (!ready.length) send(0, 0, '', '', '');
     for (const [index, image] of ready.entries()) {
       if (!active() || signal.aborted) return;
+      const readStarted=performance.now();
       const data = await new File(image.uri).base64();
+      if(__DEV__)console.info('[BloomMediaTiming]',{index:image.index,previewTransferReadMs:performance.now()-readStarted});
       if (!active() || signal.aborted) return;
       if (!data || data.length > 2796204) {
         report([{ ...imageIssue(undefined, 'IMAGE_PREVIEW_FAILED'), index: image.index }]);
@@ -55,6 +61,7 @@ export async function chooseEditorImages(
         return;
       }
       send(index, ready.length, image.mime, data, '');
+      if(__DEV__)console.info('[BloomMediaTiming]',{index:image.index,bridgeScheduledMs:performance.now()-started});
     }
   } finally {
     for (const file of ready) await discardPreparedMedia(file.uri);

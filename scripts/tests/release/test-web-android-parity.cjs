@@ -16,14 +16,14 @@ const { mediaQueueSignal } = require(media + 'mediaQueueSignal.cjs');
 const { privateImage } = require(media + 'imageMetadata.cjs');
 const { transferNativeArticleImage } = require('../../../src/features/learning/familyDocument/nativeArticleImageTransfer.cjs');
 
-const webCommit = 'f3ac9064a84a914631d2da48d1b4c14703186c16';
+const webCommit = '86374aca24f52cc98637d556184bf39d5021cad8';
 
 test('Android ships exact verified Web policy, quality metrics, work queue and Editor artifact', () => {
   const origin = JSON.parse(read('assets/editor/bundle-provenance.json'));
   const html = read('assets/editor/family-editor.html');
   assert.equal(origin.webCommit, webCommit);
-  assert.equal(origin.githubActionsRun, 47729443009);
-  assert.equal(origin.artifactId, 16021112811);
+  assert.equal(origin.githubActionsRun, 47792484196);
+  assert.equal(origin.artifactId, 16048065605);
   assert.equal(origin.sha256, hash(html));
   assert.equal(origin.bytes, html.byteLength);
   assert.equal(adaptivePolicyVersion, 'adaptive-v1');

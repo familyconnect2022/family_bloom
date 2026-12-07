@@ -1,11 +1,13 @@
 import React,{useCallback,useMemo,useState} from 'react';
 import {ActivityIndicator,Image,Pressable,ScrollView,View} from 'react-native';
+import {StatusBar} from 'expo-status-bar';
 import {Ionicons} from '@expo/vector-icons';
 import {useRouter,useFocusEffect} from 'expo-router';
 import {BloomText as Text} from '../../components/ui/BloomText';
-import {ScreenContainer} from '../../components/layout/ScreenContainer';
-import {BloomHeroHeader} from '../../components/ui/BloomHeroHeader';
-import {BloomCard,BloomListRow,BloomSectionHeader} from '../../components/ui/BloomPageComponents';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {Image as Artwork} from 'expo-image';
+import {getBloomHeroArt} from '../../theme/storybookHeroRegistry';
+import {BloomCard,BloomListRow,BloomSectionHeader,BloomStickyHeader} from '../../components/ui/BloomPageComponents';
 import {BloomIconButton} from '../../components/ui/BloomButtonComponents';
 import {BLOOM_UI,WEB_LINE,WEB_SPACE,WEB_TYPE,WEB_WEIGHT} from '../../theme/bloomUiTokens';
 import {useA3Theme,useA3Typography} from '../../appearance3/useAppearance3';
@@ -18,7 +20,7 @@ export function LearningHub(){const {user,activeFamilyId,activeMembership}=useAu
 const RecentCover=React.memo(function RecentCover({item,request,uid,familyId}:{item:RecentArticle;request:ReturnType<typeof nativeArticleRequest>;uid:string;familyId:string}){const {colors:c}=useA3Theme();const [src,setSrc]=useState<string|null>(()=>peekRecentCover(uid,familyId,item)?.src??null),[loading,setLoading]=useState(false);useFocusEffect(useCallback(()=>{let live=true;const cached=peekRecentCover(uid,familyId,item);if(item.coverMediaId===null){setSrc(null);setLoading(false);return;}if(cached){setSrc(cached.src);setLoading(false);}else{setLoading(true);}void loadRecentCover(uid,familyId,item,request).then(r=>{if(live){setSrc(r.src);void updateNativeRecentCover(uid,familyId,item,r.coverMediaId);}}).catch(()=>{if(live)setSrc(null);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[item.articleId,item.articleRevision,item.community,item.coverMediaId,request,uid,familyId]));return <View style={{height:BLOOM_UI.dashboard.recentCoverHeight,borderRadius:BLOOM_UI.input.radius,overflow:'hidden',backgroundColor:c.softSurface,alignItems:'center',justifyContent:'center'}}>{src?<Image accessibilityLabel="Ảnh bìa bài viết" source={{uri:src}} resizeMode="cover" onError={()=>{dropRecentCover(uid,familyId,item);setSrc(null);}} style={{width:'100%',height:'100%'}}/>:loading?<ActivityIndicator color={c.primary}/>:<Ionicons name="book-outline" size={44} color={c.primary}/>}</View>;});
 function ScopedHub() {
   const router = useRouter();
-  const {colors} = useA3Theme();
+  const {colors,resolvedMode,selection} = useA3Theme();
   const typography = useA3Typography();
   const {user,activeFamilyId,activeMembership} = useAuth();
   const uid = user?.uid;
@@ -39,18 +41,19 @@ function ScopedHub() {
   const homeRecent = recent.filter(article => !article.community);
   const openGarden = () => router.push({pathname:'/learning-articles',params:{garden:'1'}});
   return (
-    <ScreenContainer edgeToEdgeTop edgeToEdgeHorizontal backgroundColor={colors.background}>
-      <BloomHeroHeader
-        variant="learning"
-        compact
-        roundedBottom
-        title="Góc chia sẻ"
-        subtitle="Chia sẻ kinh nghiệm, kiến thức hữu ích cùng cả nhà"
-        onBack={() => router.back()}
+    <SafeAreaView style={{flex:1,backgroundColor:colors.softSurface}}>
+      <StatusBar style={resolvedMode==='dark'?'light':'dark'}/>
+      <BloomStickyHeader centered title="Góc chia sẻ" onBack={()=>router.back()}
         right={<BloomIconButton icon="settings-outline" accessibilityRole="button"
-          accessibilityLabel="Cài đặt Góc chia sẻ" onPress={() => router.push('/learning-settings')} />}
-      />
-      <ScrollView contentContainerStyle={{
+          accessibilityLabel="Cài đặt Góc chia sẻ" onPress={()=>router.push('/learning-settings')}/>}/>
+      <View style={{backgroundColor:colors.softSurface,paddingTop:WEB_SPACE.xs}}>
+        <Text appearanceTone="primaryText" style={{textAlign:'center',paddingHorizontal:BLOOM_UI.layout.screenPadding,fontSize:WEB_TYPE.secondary}}>
+          Chia sẻ kinh nghiệm, kiến thức hữu ích cùng cả nhà
+        </Text>
+        <Artwork accessible={false} source={getBloomHeroArt('learning',selection.palette)} contentFit="cover"
+          style={{width:'100%',aspectRatio:360/138}}/>
+      </View>
+      <ScrollView style={{backgroundColor:colors.background}} contentContainerStyle={{
         padding:BLOOM_UI.layout.screenPadding,
         gap:BLOOM_UI.layout.sectionGap,
         paddingBottom:WEB_SPACE.xxl,
@@ -102,6 +105,6 @@ function ScopedHub() {
             onPress={() => router.push({pathname:'/learning-editor',params:{publish:'1'}})} />
         </View>
       </ScrollView>
-    </ScreenContainer>
+    </SafeAreaView>
   );
 }
