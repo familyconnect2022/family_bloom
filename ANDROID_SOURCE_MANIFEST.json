@@ -2,8 +2,13 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1944,
+  "fileCount": 1947,
   "files": [
+    {
+      "path": ".circleci/config.yml",
+      "bytes": 4304,
+      "sha256": "2df02d2ded9a8628c14653ac2923ebbe9fa57009b9f453822f7e6ea7cdd3785d"
+    },
     {
       "path": ".easignore",
       "bytes": 5269,
@@ -26,8 +31,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18566,
-      "sha256": "e11317ce2f61f1b6a3fd09ee2524a7d49db42c8ffe38d806f4c9d3652b748f16"
+      "bytes": 18532,
+      "sha256": "86837d4ca6f76ef3d199c3ca2c29b5810a03d137947cde65b76f902d85c7537c"
     },
     {
       "path": ".gitignore",
@@ -1001,8 +1006,8 @@
     },
     {
       "path": "document/guides/agents/AGENTS.md",
-      "bytes": 2503,
-      "sha256": "a40a3d1f71192b25f0d7582b15cf0c7b0611ca52d1e764f21bb84f2e67fa6e37"
+      "bytes": 3351,
+      "sha256": "fc0430eae3d5452327680ab9a16e369c0a4a64d1563aed4723c636138d101193"
     },
     {
       "path": "document/guides/agents/CLAUDE.md",
@@ -5230,6 +5235,16 @@
       "sha256": "4868e69c96549d92ec06541831804e8fd8303252a4c921e54497774758d57f25"
     },
     {
+      "path": "scripts/ci/android-gate.sh",
+      "bytes": 16234,
+      "sha256": "01f4c82a75b57c4ce649cdfced3ab31d9cfff0a1958fadc1e3f98c55eb408cbb"
+    },
+    {
+      "path": "scripts/ci/android-private-rules.sh",
+      "bytes": 920,
+      "sha256": "e9aaaa4518c85b374176aa393dd9892c450ad8fe54737b8d3bcc40cb9c3726aa"
+    },
+    {
       "path": "scripts/firebase/Family_Bloom_BLAZE_SETUP_ONCE.bat",
       "bytes": 3632,
       "sha256": "68e0d49ed0a1fb3e5e81c0c703cf8230b1aba75df51147d6d6ba2f9bde465659"
@@ -5621,8 +5636,8 @@
     },
     {
       "path": "scripts/setup/write-ci-google-services.cjs",
-      "bytes": 1209,
-      "sha256": "c2684bb3afefbc8e6dfdb624190eb2d036eb7106b6ccdd920aded17b652869ce"
+      "bytes": 1240,
+      "sha256": "d5477087fdd90f16411a25bcbf34acdcec811adf627dce105c381155d325f255"
     },
     {
       "path": "scripts/tests/features/test-familyGraphAndroidSyncAcceptanceR11R4R2R3.cjs",

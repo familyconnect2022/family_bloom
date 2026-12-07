@@ -1,0 +1,107 @@
+version: 2.1
+jobs:
+  bloom-android-gate:
+    machine:
+      image: android:2026.10.1
+    resource_class: large
+    environment:
+      BLOOM_CONFIG_SHA: << pipeline.config.sha >>
+      BLOOM_CHECKOUT_SHA: << pipeline.git.revision >>
+      BLOOM_PIPELINE_ID: << pipeline.id >>
+      RUNNER_TEMP: /tmp/bloom-ci
+    steps:
+      - checkout
+      - run:
+          name: Verify exact SHA and prepare Node 22 and Java 17
+          command: |
+            set -euo pipefail
+            test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
+            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            case "$CIRCLE_BRANCH" in test/*) ;; *) exit 1 ;; esac
+            mkdir -p "$RUNNER_TEMP"
+            mkdir -p /tmp/bloom-node
+            cd /tmp/bloom-node
+            curl -fsSLO https://nodejs.org/dist/v22.16.0/node-v22.16.0-linux-x64.tar.xz
+            curl -fsSLO https://nodejs.org/dist/v22.16.0/SHASUMS256.txt
+            grep '  node-v22.16.0-linux-x64.tar.xz$' SHASUMS256.txt | sha256sum -c -
+            tar -xf node-v22.16.0-linux-x64.tar.xz
+            sudo apt-get update
+            sudo apt-get install -y openjdk-17-jdk-headless
+            java_home="$(dirname "$(dirname "$(readlink -f /usr/lib/jvm/java-17-openjdk-amd64/bin/java)")")"
+            echo "export JAVA_HOME=$java_home" >> "$BASH_ENV"
+            echo "export PATH=/tmp/bloom-node/node-v22.16.0-linux-x64/bin:$java_home/bin:\$PATH" >> "$BASH_ENV"
+            source "$BASH_ENV"
+            node --version
+            java -version
+            test -d "$ANDROID_HOME"
+            df -h .
+      - restore_cache:
+          keys:
+            - bloom-android-npm-v1-{{ checksum "package-lock.json" }}
+            - bloom-android-npm-v1-
+      - run:
+          name: Complete original Android Gate (Metro, Gradle, Debug and unsigned Release)
+          command: bash scripts/ci/android-gate.sh
+          no_output_timeout: 25m
+      - save_cache:
+          key: bloom-android-npm-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Record exact APK checksums and provenance
+          command: |
+            set -euo pipefail
+            mkdir -p /tmp/bloom-apks
+            cp android/app/build/outputs/apk/debug/*.apk /tmp/bloom-apks/
+            cp android/app/build/outputs/apk/release/*.apk /tmp/bloom-apks/
+            cd /tmp/bloom-apks
+            sha256sum *.apk > SHA256SUMS
+            node -e 'require("fs").writeFileSync("ci-provenance.json", JSON.stringify({provider:"circleci",androidCommit:process.env.BLOOM_CHECKOUT_SHA,configCommit:process.env.BLOOM_CONFIG_SHA,pipelineId:process.env.BLOOM_PIPELINE_ID,workflowId:process.env.CIRCLE_WORKFLOW_ID,jobNumber:process.env.CIRCLE_BUILD_NUM,syntheticFirebase:true,releaseUnsigned:true},null,2)+"\n")'
+      - store_artifacts:
+          path: /tmp/bloom-apks
+          destination: android-candidate-apks
+      - store_artifacts:
+          path: /tmp/bloom-ci
+          destination: diagnostics
+      - store_artifacts:
+          path: garden-performance-metrics.jsonl
+          destination: garden-performance-metrics.jsonl
+      - store_artifacts:
+          path: package-lock.json
+          destination: android-candidate-resolved-lock.json
+  bloom-private-rules:
+    docker:
+      - image: cimg/node:22.16.0
+    resource_class: medium
+    environment:
+      BLOOM_CONFIG_SHA: << pipeline.config.sha >>
+      BLOOM_CHECKOUT_SHA: << pipeline.git.revision >>
+    steps:
+      - checkout
+      - run:
+          name: Verify exact SHA and install Java 21
+          command: |
+            set -eu
+            test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
+            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            sudo apt-get update
+            sudo apt-get install -y openjdk-21-jre-headless
+      - run:
+          name: Complete original private Rules Emulator gate
+          command: bash scripts/ci/android-private-rules.sh
+          no_output_timeout: 20m
+workflows:
+  bloom-android-ci:
+    jobs:
+      - bloom-android-gate:
+          filters:
+            branches:
+              only: /^test\/.+/
+            tags:
+              ignore: /.*/
+      - bloom-private-rules:
+          filters:
+            branches:
+              only: /^test\/.+/
+            tags:
+              ignore: /.*/
