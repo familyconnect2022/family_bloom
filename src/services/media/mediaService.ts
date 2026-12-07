@@ -59,6 +59,24 @@ async function readMomentAsset(id: string, context: MediaUploadContext, file: Me
   return asset;
 }
 
+async function reconcileMomentUpload(assetId: string, type: MediaFile['type'], signal?: AbortSignal): Promise<UploadResult | null> {
+  const confirmed = await momentMediaApi.confirmUpload(assetId, signal).catch(error => {
+    // The production gateway uses HTTP 404 for an absent upload ticket or binary.
+    // For any other result the next retry must continue to reconcile this ID.
+    if (error?.message === 'MOMENT_MEDIA_API_HTTP_404') return null;
+    throw error;
+  });
+  if (!confirmed) return null;
+  if (confirmed.resourceType !== type) throw new Error('MOMENT_MEDIA_IDENTITY_MISMATCH');
+  return {
+    ...confirmed,
+    thumbnailUrl: type === 'video' ? confirmed.secureUrl.replace(/\.[^/.]+$/, '.jpg') : confirmed.secureUrl,
+  };
+}
+
+const uncertainMomentUpload = (error: unknown): boolean =>
+  error instanceof Error && /^(?:CLOUDINARY_UPLOAD_NETWORK|MOMENT_MEDIA_API_NETWORK|MOMENT_MEDIA_API_HTTP_(?:408|429|5\d{2})|CLOUDINARY_UPLOAD_HTTP_(?:408|429|5\d{2}))$/.test(error.message);
+
 const toContext = (
   file: MediaFile,
   category: AppCategory,
@@ -265,19 +283,25 @@ export const mediaService = {
     let result: UploadResult | null = null;
     try {
       options?.onStage?.("uploading");
-      result = await cloudinaryService.upload(file, context, onProgress, { signal: options?.signal, assetId: asset.id })
-        .catch(async error => {
-          if (context.purpose !== 'moment' || options?.signal?.aborted) throw error;
-          // A signed upload can succeed when its response never reaches the device.
-          const confirmed = await momentMediaApi.confirmUpload(asset.id).catch(() => null);
-          if (!confirmed || confirmed.resourceType !== file.type) throw error;
-          const thumbnailUrl = file.type === 'video' ? confirmed.secureUrl.replace(/\.[^/.]+$/, '.jpg') : confirmed.secureUrl;
-          return { ...confirmed, thumbnailUrl };
-        });
-      if (context.purpose === "moment" || (context.purpose === "avatar" && (context.entityType === "user" || context.entityType === "person"))) {
+      let alreadyVerified = false;
+      if (existing?.status === 'uploading') {
+        result = await reconcileMomentUpload(asset.id, file.type, options?.signal);
+        alreadyVerified = result !== null;
+      }
+      if (!result) {
+        result = await cloudinaryService.upload(file, context, onProgress, { signal: options?.signal, assetId: asset.id })
+          .catch(async error => {
+            if (context.purpose !== 'moment' || options?.signal?.aborted) throw error;
+            const confirmed = await reconcileMomentUpload(asset.id, file.type, options?.signal);
+            if (!confirmed) throw error;
+            alreadyVerified = true;
+            return confirmed;
+          });
+      }
+      if (!alreadyVerified && (context.purpose === "moment" || (context.purpose === "avatar" && (context.entityType === "user" || context.entityType === "person")))) {
         try {
           options?.onStage?.("confirming");
-          const checked = await momentMediaApi.confirmUpload(asset.id);
+          const checked = await momentMediaApi.confirmUpload(asset.id, options?.signal);
           if (checked.publicId !== result.publicId || checked.resourceType !== file.type ||
               checked.secureUrl !== result.secureUrl) throw new Error("MOMENT_MEDIA_IDENTITY_MISMATCH");
         } catch (confirmationError) {
@@ -306,7 +330,7 @@ export const mediaService = {
       if (checkpoint) throw error;
       try {
         if (options?.signal?.aborted) await this.markCleanupPending(asset.id);
-        else await this.markFailed(asset.id);
+        else if (context.purpose !== 'moment' || !uncertainMomentUpload(error)) await this.markFailed(asset.id);
       } catch {
         // Preserve the original provider/network error; lifecycle record can be inspected later.
       }

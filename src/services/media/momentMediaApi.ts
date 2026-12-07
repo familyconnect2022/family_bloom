@@ -48,10 +48,10 @@ export const momentMediaApi = {
   },
 
   /** Server reads Cloudinary and verifies exact signed asset identity before Moment publication. */
-  async confirmUpload(assetId: string): Promise<{
+  async confirmUpload(assetId: string, signal?: AbortSignal): Promise<{
     secureUrl: string; publicId: string; resourceType: "image" | "video";
   }> {
-    const result = await this.request("/api/media/confirm", { assetId });
+    const result = await this.request("/api/media/confirm", { assetId }, signal);
     if (!result || result.verified !== true ||
         typeof result.publicId !== "string" || !result.publicId ||
         typeof result.secureUrl !== "string" || !result.secureUrl.startsWith("https://res.cloudinary.com/") ||

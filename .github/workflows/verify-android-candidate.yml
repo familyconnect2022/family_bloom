@@ -49,6 +49,8 @@ jobs:
       - run: npm run route:check
       - run: npm run source:imports-check
       - run: npm run source:syntax-check
+      - name: Verify idempotent Moment media retry
+        run: node --test scripts/tests/release/test-moment-adaptive-retry.cjs
       - name: Event transaction runtime regression
         run: node --test scripts/tests/release/test-event-transaction-runtime.cjs
       - name: Family article publication contract
