@@ -204,7 +204,7 @@ export default function MomentsScreen() {
   const [caption, setCaption] = useState("");
   const [richBody,setRichBody]=useState<string|null>(null);
   const [memoryPrompt, setMemoryPrompt] = useState<string | null>(null);
-  const {files:selected,setFiles:setSelected,status:mediaStatus,getReadyFiles}=usePreparedMomentFiles();
+  const {files:selected,setFiles:setSelected,status:mediaStatus,fileStates:mediaFileStates,cancelPreparation:cancelMediaPreparation,getReadyFiles}=usePreparedMomentFiles();
   const pickerBusy=useRef(false);const [picking,setPicking]=useState(false);
   const createLock=useRef(false);
   const selectedRef=useRef(selected);selectedRef.current=selected;
@@ -219,7 +219,7 @@ export default function MomentsScreen() {
   const [editNotifyFamily, setEditNotifyFamily] = useState(false);
   const [editPersonIds, setEditPersonIds] = useState<string[]>([]);
   const [editExistingMedia, setEditExistingMedia] = useState<MomentMedia[]>([]);
-  const {files:editNewFiles,setFiles:setEditNewFiles,status:editMediaStatus,getReadyFiles:getReadyEditFiles}=usePreparedMomentFiles();
+  const {files:editNewFiles,setFiles:setEditNewFiles,status:editMediaStatus,fileStates:editMediaFileStates,cancelPreparation:cancelEditMediaPreparation,getReadyFiles:getReadyEditFiles}=usePreparedMomentFiles();
   const editPickerBusy=useRef(false);const [editPicking,setEditPicking]=useState(false);
   const {task:editTask,startEdit,retryEdit,discardEdit}=useMomentEdit();
   const [editUploadedFiles, setEditUploadedFiles] = useState<Array<{ fileId: string; assetId: string; media: MomentMedia; metadataSynced: boolean }>>([]);
@@ -471,7 +471,7 @@ export default function MomentsScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images", "videos"],
       allowsMultipleSelection: true,
-      quality: 0.8,
+      quality: 1,
       selectionLimit: 10,
     });
 
@@ -628,7 +628,7 @@ export default function MomentsScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images", "videos"],
       allowsMultipleSelection: true,
-      quality: 0.8,
+      quality: 1,
       selectionLimit: remaining,
     });
     if (result.canceled || scopeAtPick!==previousFormScope.current) return;
@@ -1012,7 +1012,7 @@ export default function MomentsScreen() {
                         ) : (
                           <Image source={{ uri }} style={__a3_styles.thumb} contentFit="cover" transition={0} cachePolicy="memory-disk" />
                         )}
-                        {entry.kind==="new"&&editMediaStatus!=="ready"&&<View pointerEvents="none" style={[BLOOM_ABSOLUTE_FILL,{backgroundColor:__a3Colors.surface,alignItems:"center",justifyContent:"center",gap:5}]}>{editMediaStatus==="preparing"&&<ActivityIndicator color={__a3Colors.primary}/>}<Text style={{fontSize:11,color:__a3Colors.primaryText,textAlign:"center"}}>{editMediaStatus==="error"?"Chưa đọc được tệp":"Đang chuẩn bị…"}</Text></View>}
+                        {entry.kind==="new"&&editMediaFileStates[entry.id]&&<View pointerEvents="none" style={[BLOOM_ABSOLUTE_FILL,{backgroundColor:__a3Colors.surface,alignItems:"center",justifyContent:"center",gap:5}]}>{editMediaFileStates[entry.id]?.state==="preparing"&&<ActivityIndicator color={__a3Colors.primary}/>}<Text style={{fontSize:11,color:__a3Colors.primaryText,textAlign:"center"}}>{editMediaFileStates[entry.id]?.message??"Đang chuẩn bị…"}</Text></View>}
                         <Pressable
                           disabled={editBusy}
                           onPress={() => {
@@ -1039,6 +1039,7 @@ export default function MomentsScreen() {
                 </View>
               )}
 
+          {editMediaStatus==="preparing"&&<BloomButton title="Hủy chuẩn bị ảnh/video" variant="outline" onPress={cancelEditMediaPreparation}/>}
           {editMediaStatus==="error"&&<BloomButton title="Thử chuẩn bị lại ảnh/video" variant="outline" onPress={()=>setEditNewFiles([...editNewFiles])}/>}
           <BloomButton
             title={editPicking||editMediaStatus==="preparing"?"Đang chuẩn bị ảnh/video…":editMediaStatus==="error"?"Kiểm tra lại ảnh/video":"Lưu thay đổi"}
@@ -1107,7 +1108,7 @@ export default function MomentsScreen() {
         onBack={requestCloseComposer}
       >
         <BloomKeyboardScreen rootStyle={__a3_styles.sheetKeyboard} contentContainerStyle={__a3_styles.sheetContent}>
-          {draftCenter&&(<MomentDraftPanel initialList={draftCenter} uid={user?.uid||""} familyId={activeFamilyId||""} fields={{caption,richBody,audience:timelineAudience,notify:notifyFamily,personIds}} hasAttachments={selected.length>0} attachments={selected} disabled={composerScope.current!==formScope} onRestore={(v,images)=>{discardRestoredImages(selectedRef.current);setSelected(images);setCaption(v.caption);setRichBody(v.richBody);setTimelineAudience(v.audience);setNotifyFamily(v.notify);setPersonIds(v.personIds);setMemoryPrompt(null);setComposerDirty(true);}}/>)}
+          {draftCenter&&(<MomentDraftPanel initialList={draftCenter} uid={user?.uid||""} familyId={activeFamilyId||""} fields={{caption,richBody,audience:timelineAudience,notify:notifyFamily,personIds}} hasAttachments={selected.length>0} attachments={getReadyFiles()??[]} disabled={composerScope.current!==formScope||mediaStatus!=="ready"} onRestore={(v,images)=>{discardRestoredImages(selectedRef.current);setSelected(images);setCaption(v.caption);setRichBody(v.richBody);setTimelineAudience(v.audience);setNotifyFamily(v.notify);setPersonIds(v.personIds);setMemoryPrompt(null);setComposerDirty(true);}}/>)}
               {!richBody?<BloomTextInput
                 multiline
                 value={caption}
@@ -1225,7 +1226,7 @@ export default function MomentsScreen() {
                             recyclingKey={`composer-${file.id}`}
                           />
                         )}
-                        {mediaStatus!=="ready"&&<View pointerEvents="none" style={[BLOOM_ABSOLUTE_FILL,{backgroundColor:__a3Colors.surface,alignItems:"center",justifyContent:"center",gap:5}]}>{mediaStatus==="preparing"&&<ActivityIndicator color={__a3Colors.primary}/>}<Text style={{fontSize:11,color:__a3Colors.primaryText,textAlign:"center"}}>{mediaStatus==="error"?"Chưa đọc được tệp":"Đang chuẩn bị…"}</Text></View>}
+                        {mediaFileStates[file.id]&&<View pointerEvents="none" style={[BLOOM_ABSOLUTE_FILL,{backgroundColor:__a3Colors.surface,alignItems:"center",justifyContent:"center",gap:5}]}>{mediaFileStates[file.id]?.state==="preparing"&&<ActivityIndicator color={__a3Colors.primary}/>}<Text style={{fontSize:11,color:__a3Colors.primaryText,textAlign:"center"}}>{mediaFileStates[file.id]?.message??"Đang chuẩn bị…"}</Text></View>}
                         <Pressable onPress={() => removeSelected(file.id)} style={__a3_styles.removeThumb} hitSlop={6}>
                           <Ionicons name="close" size={13} color={__a3Colors.onPrimary} />
                         </Pressable>
@@ -1240,7 +1241,8 @@ export default function MomentsScreen() {
                 </View>
               )}
 
-          {!draftCenter&&(<MomentDraftPanel initialList={draftCenter} uid={user?.uid||""} familyId={activeFamilyId||""} fields={{caption,richBody,audience:timelineAudience,notify:notifyFamily,personIds}} hasAttachments={selected.length>0} attachments={selected} disabled={composerScope.current!==formScope} onRestore={(v,images)=>{discardRestoredImages(selectedRef.current);setSelected(images);setCaption(v.caption);setRichBody(v.richBody);setTimelineAudience(v.audience);setNotifyFamily(v.notify);setPersonIds(v.personIds);setMemoryPrompt(null);setComposerDirty(true);}}/>)}
+          {!draftCenter&&(<MomentDraftPanel initialList={draftCenter} uid={user?.uid||""} familyId={activeFamilyId||""} fields={{caption,richBody,audience:timelineAudience,notify:notifyFamily,personIds}} hasAttachments={selected.length>0} attachments={getReadyFiles()??[]} disabled={composerScope.current!==formScope||mediaStatus!=="ready"} onRestore={(v,images)=>{discardRestoredImages(selectedRef.current);setSelected(images);setCaption(v.caption);setRichBody(v.richBody);setTimelineAudience(v.audience);setNotifyFamily(v.notify);setPersonIds(v.personIds);setMemoryPrompt(null);setComposerDirty(true);}}/>)}
+          {mediaStatus==="preparing"&&<BloomButton title="Hủy chuẩn bị ảnh/video" variant="outline" onPress={cancelMediaPreparation}/>}
           {mediaStatus==="error"&&<BloomButton title="Thử chuẩn bị lại ảnh/video" variant="outline" onPress={()=>setSelected([...selected])}/>}
           <BloomButton
             title={picking||mediaStatus==="preparing"?"Đang chuẩn bị ảnh/video…":mediaStatus==="error"?"Kiểm tra lại ảnh/video":"Đăng kỷ niệm"}

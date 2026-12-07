@@ -29,7 +29,7 @@ import {matchesArticleSearch} from './articleSearch.cjs';
 import {rememberNativeRecent,forgetNativeRecent} from './nativeRecentArticles';
 
 type Request=(body:Record<string,unknown>)=>Promise<any>;
-type Colors={background:string;surface:string;border:string;primary:string;onPrimary:string;primaryText:string;secondaryText:string;softSurface?:string;destructive?:string};
+type Colors={background:string;surface:string;card?:string;border:string;primary:string;onPrimary:string;primaryText:string;secondaryText:string;softSurface?:string;destructive?:string};
 type Draft={draftId:string;title:string;revision:number};
 type Node={type:string;text?:string;attrs?:Record<string,any>;marks?:{type:string;attrs?:Record<string,any>}[];content?:Node[]};
 type FormulaRenderer=(tex:string,display?:'inline'|'block',align?:'left'|'center'|'right')=>React.ReactNode;
@@ -98,7 +98,7 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
  });
  const confirm=()=>void run(async()=>{if(!confirmation||confirmation.ownerUid!==uid||!confirmation.visible)return;const a=await withdrawCheckedArticle(request,confirmation);if(alive.current){markArticlesChanged();patchFeed('family',f=>({...f,articles:[a,...f.articles.filter(v=>v.articleId!==a.articleId)]}));setConfirmation(null);setMessage('');showToast({type:'success',title:'Đã thu hồi bài',message:'Mở Bản nháp để tiếp tục soạn.'});void forgetNativeRecent(uid,familyId,a.articleId);}});
  const action=(label:string,fn:()=>void,primary=false,stretch=false)=><Pressable accessibilityRole="button" disabled={busy} onPress={fn} style={{...(stretch?{flexGrow:1}:{}),padding:13,minHeight:44,borderRadius:16,borderWidth:1,borderColor:colors.border,backgroundColor:primary?colors.primary:colors.surface,opacity:busy ? .55 : 1,justifyContent:'center'}}><Text style={{fontSize:15,fontWeight:'700',textAlign:'center',color:primary?colors.onPrimary:colors.primary}}>{label}</Text></Pressable>;
- const card={backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:20,padding:12,gap:8};const body={color:colors.primaryText,fontSize:16,lineHeight:23};const muted={color:colors.secondaryText,fontSize:13,lineHeight:19};const scrollContent={padding:16,gap:12,paddingBottom:40};
+ const card={backgroundColor:colors.card??colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:20,padding:12,gap:8};const body={color:colors.primaryText,fontSize:16,lineHeight:23};const muted={color:colors.secondaryText,fontSize:13,lineHeight:19};const scrollContent={padding:16,gap:12,paddingBottom:40};
  const feedback=<>{busy&&<ActivityIndicator color={colors.primary}/>}
 {!confirmation&&!!message&&<Text accessibilityRole="alert" style={body}>{message}</Text>}</>;
  

@@ -1,0 +1,9 @@
+{
+  "webCommit": "f3ac9064a84a914631d2da48d1b4c14703186c16",
+  "policy": "adaptive-v1",
+  "modules": {
+    "bloomMediaPolicy.cjs": "4733c31691eab7dfa97e8afa2c2e17c0ac7f0ed7b75e834fb743474225f20e74",
+    "imageQuality.cjs": "81fdbc62d0e9906c001c8c421d276edd08deebf459633370765a6a627ba04d0e",
+    "mediaWorkQueue.cjs": "a5716f051702f3a938acee7a5bfbb7a8ef8d6fa4d374d9f7e32395d64864dc26"
+  }
+}

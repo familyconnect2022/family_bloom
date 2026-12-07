@@ -1,5 +1,5 @@
 import { BLOOM_UI } from '../../../theme/bloomUiTokens';
-import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
+import { useA3Theme } from '../../../appearance3/useAppearance3';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import React from "react";
 import { Animated, Pressable, PressableProps, StyleProp, StyleSheet, TextStyle, View, ViewStyle,  } from 'react-native';
@@ -25,7 +25,7 @@ export const BloomIconButton: React.FC<BloomIconButtonProps> = ({
   icon,
   size = 22,
   badgeCount,
-  color = COLORS.primaryText,
+  color,
   onPress,
   customStyle,
   iconStyle,
@@ -35,6 +35,7 @@ export const BloomIconButton: React.FC<BloomIconButtonProps> = ({
   ...rest
 }) => {
   const __a3_styles = useA3LegacyStyles(styles);
+  const { colors } = useA3Theme();
 
   
   const { scaleAnim, handlePressIn, handlePressOut } = useBloomTouchAnimation(disabled);
@@ -48,7 +49,7 @@ export const BloomIconButton: React.FC<BloomIconButtonProps> = ({
         style={[__a3_styles.iconButton, !!disabled && __a3_styles.disabledButton, customStyle]}
         {...rest}
       >
-        {renderIcon(icon, size, color, iconStyle)}
+        {renderIcon(icon, size, color ?? colors.primaryText, iconStyle)}
         {badgeCount !== undefined && badgeCount > 0 && (
           <View style={[__a3_styles.badgeContainer, badgeContainerStyle]}>
             <Text style={[__a3_styles.badgeText, badgeTextStyle]}>

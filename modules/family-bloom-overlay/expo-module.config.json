@@ -5,7 +5,8 @@
   "android": {
     "modules": [
       "expo.modules.familybloomoverlay.FamilyBloomOverlayModule",
-      "expo.modules.familybloomoverlay.BloomCrashJournalModule"
+      "expo.modules.familybloomoverlay.BloomCrashJournalModule",
+      "expo.modules.familybloomoverlay.BloomMediaModule"
     ]
   }
 }

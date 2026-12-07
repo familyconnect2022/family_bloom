@@ -1,3 +1,5 @@
+import type { MediaFingerprint } from '../services/media/adaptive/nativeMedia';
+
 export type MediaType = "image" | "video";
 export type MediaPurpose = "avatar" | "event" | "calendar" | "moment" | "album" | "document" | "chat";
 export type MediaStatus = "uploading" | "uploaded" | "attached" | "failed" | "cleanup_pending" | "cleanup_needs_review" | "deleted";
@@ -15,6 +17,7 @@ export interface MediaFile {
   width?: number | null;
   height?: number | null;
   duration?: number | null;
+  mediaOptimization?: MediaFingerprint;
   /** Business purpose; Cloudinary preset is still selected by image/video type. */
   purpose?: MediaPurpose;
 }
@@ -54,6 +57,7 @@ export interface MediaAsset {
   thumbnailUrl: string | null;
   mimeType: string;
   fileName: string;
+  mediaOptimization?: MediaFingerprint;
   status: MediaStatus;
   createdAt: string;
   updatedAt: string;

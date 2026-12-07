@@ -45,7 +45,9 @@ export const cloudinaryService = {
     // is configured. The server records the exact publicId BEFORE the binary transfer,
     // so cron can clean late Cloudinary completions even if the phone is killed.
     // The legacy unsigned path remains only for other features. Avatar must be signed.
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
+    // Moment's publisher verifies ambiguous transfers against the registry before retrying.
+    const attempts = isMoment ? 1 : 3;
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
       if (options?.signal?.aborted) throw Object.assign(new Error("Moment đã hủy"), { name: "AbortError" });
       let selectedCloudName = APP_CONFIG.CLOUDINARY.cloudName;
       let usedSignedUpload = false;
@@ -101,7 +103,7 @@ export const cloudinaryService = {
             (error as Error)?.message === "MEDIA_CONFIG_MISSING") throw error;
         const status = (error as AxiosError).response?.status;
         const retryable = !status || status === 408 || status === 429 || status >= 500;
-        if (!retryable || attempt === 3) {
+        if (!retryable || attempt === attempts) {
           if (error instanceof AppError) throw error;
           if (status) {
             const safeFailure = extractCloudinaryFailure(error, {

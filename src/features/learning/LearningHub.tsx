@@ -57,11 +57,11 @@ function ScopedHub() {
       }}>
         <View style={{gap:BLOOM_UI.layout.rowGap}}>
           <BloomSectionHeader title="Khám phá" subtitle="Học hỏi và chia sẻ cùng cả nhà" />
-          <BloomListRow icon="chatbubble-ellipses-outline" title="Hỏi cả nhà"
+          <BloomListRow card icon="chatbubble-ellipses-outline" title="Hỏi cả nhà"
             subtitle="Đặt câu hỏi, nhờ mọi người giải đáp" onPress={() => router.push('/study-questions')} />
-          <BloomListRow icon="book-outline" title="Vườn tri thức"
+          <BloomListRow card icon="book-outline" title="Vườn tri thức"
             subtitle="Chia sẻ bài viết, kinh nghiệm hay" onPress={openGarden} />
-          <BloomListRow icon="library-outline" title="Tủ sách Bloom"
+          <BloomListRow card icon="library-outline" title="Tủ sách Bloom"
             subtitle="Khám phá kho bài học và sách hay"
             onPress={() => router.push({pathname:'/learning-library',params:{catalog:'1'}})} />
         </View>
@@ -97,7 +97,7 @@ function ScopedHub() {
         )}
         <View style={{gap:BLOOM_UI.layout.rowGap}}>
           <BloomSectionHeader title="Góc sáng tạo" />
-          <BloomListRow icon="person-outline" title="Bài viết của tôi"
+          <BloomListRow card icon="person-outline" title="Bài viết của tôi"
             subtitle="Quản lý bài viết, bản nháp và đã đăng"
             onPress={() => router.push({pathname:'/learning-editor',params:{publish:'1'}})} />
         </View>

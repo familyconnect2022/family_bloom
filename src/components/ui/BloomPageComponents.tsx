@@ -226,6 +226,7 @@ export function BloomListRow({
   badge,
   onPress,
   trailing,
+  card = false,
 }: {
   icon: IoniconName;
   title: string;
@@ -233,11 +234,14 @@ export function BloomListRow({
   badge?: string;
   onPress?: () => void;
   trailing?: ReactNode;
+  card?: boolean;
 }) {
   const __a3Colors = useA3Theme().colors;
   const __a3_styles = useA3LegacyStyles(styles);
 
-  
+  const rowStyle = [__a3_styles.listRow, card && __a3_styles.listCard, card && {
+    backgroundColor: __a3Colors.card, borderColor: __a3Colors.border, shadowColor: __a3Colors.shadow,
+  }];
   const content = (
     <>
       <View style={__a3_styles.listIcon}>
@@ -260,13 +264,13 @@ export function BloomListRow({
 
   if (onPress) {
     return (
-      <Pressable accessibilityRole="button" onPress={() => { onPress(); }} style={({ pressed }) => [__a3_styles.listRow, pressed && __a3_styles.listRowPressed]}>
+      <Pressable accessibilityRole="button" onPress={() => { onPress(); }} style={({ pressed }) => [rowStyle, pressed && __a3_styles.listRowPressed]}>
         {content}
       </Pressable>
     );
   }
 
-  return <View style={__a3_styles.listRow}>{content}</View>;
+  return <View style={rowStyle}>{content}</View>;
 }
 
 export function BloomEmptyState({
@@ -488,6 +492,15 @@ const styles = createBloomStyles(() => StyleSheet.create({
     gap: BLOOM_UI.layout.rowGap,
     paddingVertical: WEB_SPACE.sm,
     paddingHorizontal: 2,
+  },
+  listCard: {
+    paddingHorizontal: BLOOM_UI.layout.cardPadding,
+    borderRadius: BLOOM_UI.card.radius,
+    borderWidth: 1,
+    shadowOpacity: BLOOM_SUPPER.shadow.opacity,
+    shadowRadius: BLOOM_SUPPER.shadow.radius,
+    shadowOffset: { width: 0, height: BLOOM_SUPPER.shadow.y },
+    elevation: BLOOM_SUPPER.shadow.elevation,
   },
   listRowPressed: { opacity: 0.62 },
   listIcon: {

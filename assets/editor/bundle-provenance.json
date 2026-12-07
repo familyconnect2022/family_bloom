@@ -1,13 +1,14 @@
 {
-  "webCommit": "5e23456dd69acf477cbd6e2d909cee5f9c66876a",
-  "webTree": "99a65d3ff475756b32fbaf93d83e76992303d59f",
-  "githubActionsRun": 47628960066,
-  "artifactId": 15977924982,
-  "sha256": "7ea54e9c2f82d7ad21c18cae1c93497a7ca69f32ec825ad9bf046d8be2f21bdd",
-  "bytes": 2615143,
+  "webCommit": "f3ac9064a84a914631d2da48d1b4c14703186c16",
+  "webTree": "20271de3a74507edafdcf876e0c0498413b4816a",
+  "githubActionsRun": 47729443009,
+  "artifactId": 16021112811,
+  "sha256": "dd1cd7017d8b3bfb3a7b318cd53cfc5b865cb5410eb03b596a4594a1c110e276",
+  "bytes": 2628793,
   "learningSelectionProtocol": 1,
   "articlePublishProtocol": 2,
   "logoutProtocol": 1,
-  "status": "BLOOM_GRAPH_2_3_VERIFIED_WEB_BUNDLE_PENDING_ANDROID_DEVICE_TEST",
-  "sharingProtocol": 1
+  "status": "VERIFIED_WEB_BUNDLE_PENDING_ANDROID_DEVICE_TEST",
+  "sharingProtocol": 1,
+  "artifactArchiveSha256": "2649cab48fb2728b9a649896ba630c4cf1f13c879827f2278058812bfecf8a5a"
 }

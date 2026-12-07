@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1917,
+  "fileCount": 1935,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18867,
-      "sha256": "02b3519290eb7cf1657f07741bbd8704e1da53b7801fb2047c328e1a73569dfa"
+      "bytes": 19015,
+      "sha256": "8cf04697746ae4d0be5c9dca3e7cd5b49c92e522eeb97cb1a49819920cd10cff"
     },
     {
       "path": ".gitignore",
@@ -156,18 +156,18 @@
     },
     {
       "path": "assets/editor/bundle-provenance.json",
-      "bytes": 474,
-      "sha256": "8d51b8c798148c5d0cf8a0bd63671c7648c4f98a25dfcfa3f8100134f842f901"
+      "bytes": 553,
+      "sha256": "2f981814778c940dea58355fb757da37988376a2137fabe2d7cf03e0893e02f8"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2615143,
-      "sha256": "7ea54e9c2f82d7ad21c18cae1c93497a7ca69f32ec825ad9bf046d8be2f21bdd"
+      "bytes": 2628793,
+      "sha256": "dd1cd7017d8b3bfb3a7b318cd53cfc5b865cb5410eb03b596a4594a1c110e276"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "37ba0e9ae714bb7b6eb3611edbd23198a6fdbfc8fafeb52f095b6deeae04d572"
+      "sha256": "3635c117316dfee4e9a743438a7fad223c3f8605494cd9e4b541e71f11c84816"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -4645,6 +4645,11 @@
       "sha256": "285a3e8340e825027f5e3dff576a936d4f2e54cca4928ee65bf58ed552a4472a"
     },
     {
+      "path": "document/verification/WEB_ANDROID_PARITY.md",
+      "bytes": 12843,
+      "sha256": "ce4b8b061f41f3a03cced8cde3eeabc651be15e23887ef3cfe1f8c9f2571092a"
+    },
+    {
       "path": "eas.json",
       "bytes": 458,
       "sha256": "d8b44342c7b894e703a353682b38080871f9e15d6f4581cf928cc99b4fa3e164"
@@ -4711,8 +4716,8 @@
     },
     {
       "path": "modules/family-bloom-overlay/android/build.gradle",
-      "bytes": 256,
-      "sha256": "cc26e083080ab7b33ed4e8e35c8f3b54d8d4753526a91aa6ea0fc7449ebfb827"
+      "bytes": 451,
+      "sha256": "66e687222a7440dd9748ac1fc911d82be2232eebc862d2d25b7be202a552ca39"
     },
     {
       "path": "modules/family-bloom-overlay/android/src/main/AndroidManifest.xml",
@@ -4723,6 +4728,16 @@
       "path": "modules/family-bloom-overlay/android/src/main/java/expo/modules/familybloomoverlay/BloomCrashJournalModule.kt",
       "bytes": 4547,
       "sha256": "67f7c6df5ad4c6718e00a9f686fb3f51e5025f7295b7686086fee3a2737dd864"
+    },
+    {
+      "path": "modules/family-bloom-overlay/android/src/main/java/expo/modules/familybloomoverlay/BloomMediaModule.kt",
+      "bytes": 11840,
+      "sha256": "3134ae36443934d62b950930f7c008095f78a0fc01b049828f84ec7569450746"
+    },
+    {
+      "path": "modules/family-bloom-overlay/android/src/main/java/expo/modules/familybloomoverlay/BloomVideoTranscoder.kt",
+      "bytes": 7092,
+      "sha256": "4374145eeb8d219b35db3fa046a0e061b0524b4bfe2d0b482779edb23cabe8f9"
     },
     {
       "path": "modules/family-bloom-overlay/android/src/main/java/expo/modules/familybloomoverlay/ChessBoardOrientationPolicy.kt",
@@ -4956,8 +4971,8 @@
     },
     {
       "path": "modules/family-bloom-overlay/expo-module.config.json",
-      "bytes": 212,
-      "sha256": "6da21b689a23254f0dfc2bd6837837cc6bc13a6a6719bcd3d7edbc1d258b9fd4"
+      "bytes": 270,
+      "sha256": "f770381387093493deaf9c777b0cde1fa573e13da7cadc4becf8a65d20d1ae47"
     },
     {
       "path": "modules/family-bloom-overlay/index.ts",
@@ -6386,8 +6401,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 21652,
-      "sha256": "c75338ad24fd6d646714228b1d0d57ef8c3143d08edec28388bbf3441b7addf3"
+      "bytes": 21760,
+      "sha256": "7007d9b3e61837f57f9aec73da43c90e9860f246bf98a05d3e991e3f20dc8ff5"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -6402,7 +6417,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 9610,
-      "sha256": "ce944684429eb8eee906fe93940218b2022b460b3dbcedb876db88fa993e2522"
+      "sha256": "2f54e4ba1b2ce4b7772a9504e7f838461dd4411820eee771d9be61ecb92a1127"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -7195,6 +7210,16 @@
       "sha256": "e081e5410ec51047420a9c097169c1d81e97e250585a31f12d7470410e09ebc1"
     },
     {
+      "path": "scripts/tests/release/test-web-android-parity.cjs",
+      "bytes": 6302,
+      "sha256": "1e8267a80030cc90db4869495fddf4829357d5a13f9e73f1f7b5ba037ede5d8e"
+    },
+    {
+      "path": "scripts/tests/release/web-android-media-contract.json",
+      "bytes": 390,
+      "sha256": "3a6c73df85067c93c75a078d01cbb8ff47764cd3d08e0711c27c8e057e6e8949"
+    },
+    {
       "path": "scripts/vendor/typescript/lib/typescript.js",
       "bytes": 9066411,
       "sha256": "dd17428736a07e1db1a138d8a14295ddb2699ba780ee15038acdd2c6da5373a0"
@@ -7521,8 +7546,8 @@
     },
     {
       "path": "src/app/(tabs)/moments.tsx",
-      "bytes": 79527,
-      "sha256": "1892f399b1bddbbef4643d6a85f338a0287a82af64f20a9cf756409528338b37"
+      "bytes": 80046,
+      "sha256": "39f9fb5c87593049cd57adeee407a7ce30a6c6ea5ecf8164e4584da5ec80bb09"
     },
     {
       "path": "src/app/(tabs)/planner.tsx",
@@ -7911,8 +7936,8 @@
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomIconButton.tsx",
-      "bytes": 3305,
-      "sha256": "040736649ab3b48afe36f0b687f2e700e2dc4805cfd7d17378ca8957c8a8fd7d"
+      "bytes": 3332,
+      "sha256": "56efe9799c1a499d9c72fffce69a61ac7374c7e829a2654d2e2843891c91dfcb"
     },
     {
       "path": "src/components/ui/BloomButtonComponents/BloomIconToggle.tsx",
@@ -8061,8 +8086,8 @@
     },
     {
       "path": "src/components/ui/BloomPageComponents.tsx",
-      "bytes": 17685,
-      "sha256": "7725cfb61e0389c238e93471bf243d5ef8613b89e09e16d8691f94e74701cd64"
+      "bytes": 18217,
+      "sha256": "40f1e381959d01cd13b54f644d5bf154184c38bf137c940e18b45250b6ab8688"
     },
     {
       "path": "src/components/ui/BloomScaledInput.tsx",
@@ -8181,8 +8206,8 @@
     },
     {
       "path": "src/context/MomentEditContext.tsx",
-      "bytes": 7955,
-      "sha256": "f5be9157d727db46c3df314ee9eb94df747f93f3e4da3a2c9bef5bac5007f29f"
+      "bytes": 8536,
+      "sha256": "f2597907e535163aaa35dcc7d7c783040a0ce16cb0c641815e62edbecdcec999"
     },
     {
       "path": "src/context/MomentPublishContext.tsx",
@@ -8276,8 +8301,8 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 17120,
-      "sha256": "fd7094f14d856c3db45ff789d070f9dbe5beb707471bba5f9d1a4756fddf0bc5"
+      "bytes": 17146,
+      "sha256": "33403d419ea61a22d145e5c9d3ae89a1d7d229e3db54d8f167cbb94a725c46a4"
     },
     {
       "path": "src/features/learning/ArticleConfirmationDialog.tsx",
@@ -8296,8 +8321,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 39510,
-      "sha256": "a124397daf8ce48004ecaa8aa4a73ca68c42932d2d1dae21200ec162d80b692d"
+      "bytes": 39536,
+      "sha256": "5359e9d80496ce4ebf29700cd4c1d253e18395238f0d364fb2733d24c2132c92"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -8306,13 +8331,18 @@
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
-      "bytes": 9370,
-      "sha256": "b87dfa38f021c99447d5a5a4356891aac239c62f2b50b55a3ca69877f1aded02"
+      "bytes": 9390,
+      "sha256": "3e1010867130b1eb949e2a5ae578781c16a04e680a2fa7eac4ab03092c344d1d"
     },
     {
       "path": "src/features/learning/LessonRichView.tsx",
       "bytes": 6266,
       "sha256": "7e004388a5bfaec4c1e9b4bf472946387e90955e2af862494004b4e7a6da1d03"
+    },
+    {
+      "path": "src/features/learning/PublishedArticleGraph.tsx",
+      "bytes": 2539,
+      "sha256": "06566ac2440f52f33c95e7cec6c62977136099be65ab9e85fd8254709df657a0"
     },
     {
       "path": "src/features/learning/PublishedArticleImage.tsx",
@@ -8401,8 +8431,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 20149,
-      "sha256": "36b6560e236a9388b1f754dcc88fc57a7602783d5de5a868352b662983fffe1c"
+      "bytes": 22422,
+      "sha256": "d714310b94c57c885759f6bff70a9397833591aacf876be4e9e8b3bda55ad932"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
@@ -8441,8 +8471,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 3040,
-      "sha256": "60895748053e1fb220e8bee6e4aae34e4da7883443eabf51de1b1e85906989ea"
+      "bytes": 3106,
+      "sha256": "7e8ef59199dc7aadddbc90627201bd9485ae94cd16cdad6aa3522fa204c30e9c"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -8463,6 +8493,16 @@
       "path": "src/features/learning/familyDocument/graphCore.d.cts",
       "bytes": 1135,
       "sha256": "e859a702f558983a7507d2f82ba705ecd73f505d928933f09326ea9a1d1447f7"
+    },
+    {
+      "path": "src/features/learning/familyDocument/graphExpression.cjs",
+      "bytes": 12601,
+      "sha256": "da65ce43f3014422f652c44d1e8bff655872ee7c3ec8890e15ed1f3e0a7ac774"
+    },
+    {
+      "path": "src/features/learning/familyDocument/graphExpression.d.cts",
+      "bytes": 680,
+      "sha256": "c182b254c8d7b8d53d61b03b8931cc465af9a19d7f2014161a89d548d98b0c50"
     },
     {
       "path": "src/features/learning/familyDocument/localMomentJournal.cjs",
@@ -8505,6 +8545,21 @@
       "sha256": "d79e67d92c4ac1cbabe3e2f478c687cc212f09108169d22361d666c1190ae506"
     },
     {
+      "path": "src/features/learning/familyDocument/nativeArticleImage.ts",
+      "bytes": 2625,
+      "sha256": "175b8d3a6d45e303f07b48ce2828a547c5d401dbf7f9dc193c8d4fa6498652f1"
+    },
+    {
+      "path": "src/features/learning/familyDocument/nativeArticleImageTransfer.cjs",
+      "bytes": 2976,
+      "sha256": "16c0ec1badad6dc116c33e74b2e5e1ac5b2625c13708458e7faee4b73051545f"
+    },
+    {
+      "path": "src/features/learning/familyDocument/nativeArticleImageTransfer.d.cts",
+      "bytes": 673,
+      "sha256": "03173d6c1ed4e2f775a0f985162485e5a0956f04a315ecd00eb7e7cd39846f40"
+    },
+    {
       "path": "src/features/learning/familyDocument/nativeDraftLogoutPolicy.cjs",
       "bytes": 1613,
       "sha256": "7e28502042dd5a8037419afd880c8c1b09078c49f534dfdc90aced124d61bd70"
@@ -8526,8 +8581,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/nativeImagePicker.ts",
-      "bytes": 2131,
-      "sha256": "43b65ea1ecc29dbdae8f7e64b20711ab013a1a38a30a09825e7a432a464f8b20"
+      "bytes": 2351,
+      "sha256": "a3b38a854db56f54f7e684b80ba39f668e3f2e54a61839d229684fc147a65442"
     },
     {
       "path": "src/features/learning/familyDocument/nativePublishJournal.cjs",
@@ -8578,6 +8633,11 @@
       "path": "src/features/learning/performanceGarden.d.cts",
       "bytes": 426,
       "sha256": "ef76ea51842b6007aa05839412cf4c3e9216b7ad3a54a0c8cdca5075bf24da02"
+    },
+    {
+      "path": "src/features/learning/professional/graphViewport.ts",
+      "bytes": 6523,
+      "sha256": "a9a1f0032cea79a065756b20b80f75180bb6a23d771cdb0111d7b1c467e4c7ec"
     },
     {
       "path": "src/features/learning/publishedLessons.ts",
@@ -8726,8 +8786,8 @@
     },
     {
       "path": "src/hooks/moments/usePreparedMomentFiles.ts",
-      "bytes": 1443,
-      "sha256": "fae9ef73730540661c0a0af6277a52cbe49206285f87243d2cc57c61f71734dd"
+      "bytes": 4418,
+      "sha256": "d61fb5e6d288adc578d4630e9e93b174be6fb19aa5aea5db2a53351a7476b8a5"
     },
     {
       "path": "src/hooks/profile/useUserProfile.ts",
@@ -9020,6 +9080,56 @@
       "sha256": "183d53eec4f4e96ab99655debaf7d8b54986e5fea3d9d0704d4d0a4097f60a66"
     },
     {
+      "path": "src/services/media/adaptive/bloomMediaPolicy.cjs",
+      "bytes": 1558,
+      "sha256": "4733c31691eab7dfa97e8afa2c2e17c0ac7f0ed7b75e834fb743474225f20e74"
+    },
+    {
+      "path": "src/services/media/adaptive/bloomMediaPolicy.d.cts",
+      "bytes": 755,
+      "sha256": "cdd76589404fcaff412c476e9f12c7a75002c0f83042ff873e0977a1f4cb3e92"
+    },
+    {
+      "path": "src/services/media/adaptive/imageErrors.ts",
+      "bytes": 1471,
+      "sha256": "fea69c789e329330aada72ee5abd769257c4550b9fbb4cfa06648f7655c54ea4"
+    },
+    {
+      "path": "src/services/media/adaptive/imageMetadata.cjs",
+      "bytes": 6059,
+      "sha256": "fdacd1ba706a91cee3c419b941685f19cfbbb9f73ccb887cde0061a57354ad65"
+    },
+    {
+      "path": "src/services/media/adaptive/imageMetadata.d.cts",
+      "bytes": 222,
+      "sha256": "9b47ba634eb50e4a11631d12458128676d533f2b58ba199c1f6ffd68c3de2360"
+    },
+    {
+      "path": "src/services/media/adaptive/imageQuality.cjs",
+      "bytes": 2830,
+      "sha256": "81fdbc62d0e9906c001c8c421d276edd08deebf459633370765a6a627ba04d0e"
+    },
+    {
+      "path": "src/services/media/adaptive/imageQuality.d.cts",
+      "bytes": 327,
+      "sha256": "48a3d913d20613daad09d3c9f14313621386f1edea7d45ed167ccc9a1649ab80"
+    },
+    {
+      "path": "src/services/media/adaptive/mediaWorkQueue.cjs",
+      "bytes": 841,
+      "sha256": "a5716f051702f3a938acee7a5bfbb7a8ef8d6fa4d374d9f7e32395d64864dc26"
+    },
+    {
+      "path": "src/services/media/adaptive/mediaWorkQueue.d.cts",
+      "bytes": 93,
+      "sha256": "a32de89cf745e1d015e0039db2ef1c1ca8be3f236700a16ed7b08435aa893273"
+    },
+    {
+      "path": "src/services/media/adaptive/nativeMedia.ts",
+      "bytes": 17268,
+      "sha256": "95d3732965c3fe637b8f65ef1e0ca56fcd98e86d2a8c81945701f254c4beeaef"
+    },
+    {
       "path": "src/services/media/avatarAsyncSync.ts",
       "bytes": 8696,
       "sha256": "0ae24ac085b2b6dc43baf3f345bf41195a01b58838b48359873dbc9b13d000ff"
@@ -9041,13 +9151,13 @@
     },
     {
       "path": "src/services/media/cloudinaryService.ts",
-      "bytes": 7035,
-      "sha256": "b628ef4bb939adf95f24b90b9b98ddefe3ebb87c4111a0044b3b0a6527b3771f"
+      "bytes": 7181,
+      "sha256": "bf873784955fa6f9f99e11af766e599deb5ace6ad5eb82da09c10f388388100f"
     },
     {
       "path": "src/services/media/mediaService.ts",
-      "bytes": 9616,
-      "sha256": "9ea9f934463f3fb738fc1f37086770a4e757db1f604bdaeccdc830b2c22efa6b"
+      "bytes": 13743,
+      "sha256": "8d57a7cf18b595f1dd1fc4d81d4ba69beba40bb45fa7eaf46ca5ac1b13e8ca78"
     },
     {
       "path": "src/services/media/momentMediaApi.ts",
@@ -9366,8 +9476,8 @@
     },
     {
       "path": "src/types/media.ts",
-      "bytes": 1931,
-      "sha256": "97d4aeb8bc946be8d67ee4f6687d85407040742006c28a3a8aa5637edf618b62"
+      "bytes": 2092,
+      "sha256": "bbac089944529739cd546f63aad725cd8e4e04109d1d404a4fbb08fff49b1e12"
     },
     {
       "path": "src/types/memoryBook.ts",
@@ -9568,26 +9678,6 @@
       "path": "updates/android-web-split/tools/apply.cjs",
       "bytes": 7802,
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
-    },
-    {
-      "path": "src/features/learning/PublishedArticleGraph.tsx",
-      "bytes": 2539,
-      "sha256": "06566ac2440f52f33c95e7cec6c62977136099be65ab9e85fd8254709df657a0"
-    },
-    {
-      "path": "src/features/learning/familyDocument/graphExpression.cjs",
-      "bytes": 12601,
-      "sha256": "da65ce43f3014422f652c44d1e8bff655872ee7c3ec8890e15ed1f3e0a7ac774"
-    },
-    {
-      "path": "src/features/learning/familyDocument/graphExpression.d.cts",
-      "bytes": 680,
-      "sha256": "c182b254c8d7b8d53d61b03b8931cc465af9a19d7f2014161a89d548d98b0c50"
-    },
-    {
-      "path": "src/features/learning/professional/graphViewport.ts",
-      "bytes": 6523,
-      "sha256": "a9a1f0032cea79a065756b20b80f75180bb6a23d771cdb0111d7b1c467e4c7ec"
     }
   ],
   "candidate": "SHARING_V2_ANDROID_SHARED_DISCUSSION_GRAPH",

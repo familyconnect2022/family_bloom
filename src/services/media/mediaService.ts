@@ -1,6 +1,7 @@
 import {
   doc,
   getFirestore,
+  getDocFromServer,
   setDoc,
   updateDoc,
   writeBatch,
@@ -18,10 +19,45 @@ import { AppError } from "../../types/errors";
 import { removeUndefinedDeep } from "../../utils/firestore";
 import { cloudinaryService } from "./cloudinaryService";
 import { momentMediaApi } from "./momentMediaApi";
+import { sha256 } from '../../features/learning/familyDocument/nativePublishJournal.cjs';
+import { discardPreparedMedia, prepareNativeImage, supportedImageFormats } from './adaptive/nativeMedia';
 
 const now = () => new Date().toISOString();
 const makeId = (ownerUid: string) =>
   `${ownerUid}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+export function momentContentId(file: MediaFile, context: Pick<MediaUploadContext, 'ownerUid' | 'familyId' | 'entityId'>) {
+  const optimization = file.mediaOptimization;
+  return optimization ? sha256(JSON.stringify([
+    optimization.policyVersion, 'moment', context.ownerUid, context.familyId, context.entityId, optimization.optimizedSha256,
+  ])) : null;
+}
+
+function uploadedResult(asset: MediaAsset): UploadResult | null {
+  if ((asset.status !== 'uploaded' && asset.status !== 'attached') || !asset.secureUrl || !asset.publicId) return null;
+  return {
+    secureUrl: asset.secureUrl,
+    publicId: asset.publicId,
+    thumbnailUrl: asset.thumbnailUrl ?? (asset.type === 'video' ? asset.secureUrl.replace(/\.[^/.]+$/, '.jpg') : asset.secureUrl),
+    resourceType: asset.type,
+  };
+}
+
+async function readMomentAsset(id: string, context: MediaUploadContext, file: MediaFile): Promise<MediaAsset | null> {
+  const reference = doc(getFirestore(), FIRESTORE_PATHS.mediaAsset(id));
+  const snapshot = await getDocFromServer(reference).catch(error => {
+    if (!String(error?.code).endsWith('permission-denied')) throw error;
+    // Rules can deny a read of a missing record. Creation still verifies the owner's scope.
+    return null;
+  });
+  if (!snapshot?.exists()) return null;
+  const asset = snapshot.data() as MediaAsset;
+  if (asset.ownerUid !== context.ownerUid || asset.familyId !== context.familyId ||
+      asset.entityId !== context.entityId || asset.purpose !== 'moment' || asset.entityType !== 'moment' ||
+      asset.id !== id || asset.type !== file.type || asset.mediaOptimization?.optimizedSha256 !== file.mediaOptimization?.optimizedSha256)
+    throw new Error('MOMENT_MEDIA_IDENTITY_MISMATCH');
+  return asset;
+}
 
 const toContext = (
   file: MediaFile,
@@ -110,10 +146,11 @@ export const mediaService = {
     entityType: MediaAsset["entityType"],
     entityId: string,
     file: MediaFile,
+    id = makeId(ownerUid),
   ): Promise<MediaAsset> {
     const createdAt = now();
     const asset: MediaAsset = {
-      id: makeId(ownerUid),
+      id,
       ownerUid,
       familyId,
       purpose,
@@ -126,6 +163,7 @@ export const mediaService = {
       thumbnailUrl: null,
       mimeType: file.mimeType,
       fileName: file.fileName,
+      mediaOptimization: file.mediaOptimization,
       status: "uploading",
       createdAt,
       updatedAt: createdAt,
@@ -187,20 +225,55 @@ export const mediaService = {
     }
 
     options?.onStage?.("preparing");
-    const asset = await this.createUploadingAsset(
-      context.ownerUid,
-      context.familyId,
-      context.purpose,
-      context.entityType,
-      context.entityId,
-      file,
+    const avatar = context.purpose === 'avatar' && file.type === 'image' && !file.mediaOptimization
+      ? await prepareNativeImage(file.uri, 'avatar', { signal: options?.signal }) : null;
+    try {
+      if (avatar) {
+        const m = avatar.fingerprint;
+        file = { ...file, uri: avatar.uri, mimeType: m.format, fileSize: m.bytes,
+          fileName: 'avatar.' + supportedImageFormats[m.format], width: m.width, height: m.height, mediaOptimization: m };
+      }
+      return await this.uploadPreparedManaged(file, context, onProgress, options);
+    } finally {
+      if (avatar) await discardPreparedMedia(avatar.uri);
+    }
+  },
+
+  async uploadPreparedManaged(
+    file: MediaFile,
+    context: MediaUploadContext,
+    onProgress?: (value: number) => void,
+    options?: { signal?: AbortSignal; onAssetCreated?: (asset: MediaAsset) => void; onStage?: (stage: "preparing" | "uploading" | "confirming" | "saving") => void },
+  ): Promise<{ asset: MediaAsset; result: UploadResult }> {
+    const baseId = context.purpose === 'moment' ? momentContentId(file, context) : null;
+    const existing = baseId ? await readMomentAsset(baseId, context, file) : null;
+    if (options?.signal?.aborted) throw new Error('ABORTED');
+    if (existing) {
+      const result = uploadedResult(existing);
+      if (result) {
+        onProgress?.(100);
+        return { asset: existing, result };
+      }
+    }
+    const asset = existing?.status === 'uploading' ? existing : await this.createUploadingAsset(
+      context.ownerUid, context.familyId, context.purpose, context.entityType, context.entityId, file,
+      existing && baseId ? baseId + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)
+        : baseId ?? undefined,
     );
 
     options?.onAssetCreated?.(asset);
     let result: UploadResult | null = null;
     try {
       options?.onStage?.("uploading");
-      result = await cloudinaryService.upload(file, context, onProgress, { signal: options?.signal, assetId: asset.id });
+      result = await cloudinaryService.upload(file, context, onProgress, { signal: options?.signal, assetId: asset.id })
+        .catch(async error => {
+          if (context.purpose !== 'moment' || options?.signal?.aborted) throw error;
+          // A signed upload can succeed when its response never reaches the device.
+          const confirmed = await momentMediaApi.confirmUpload(asset.id).catch(() => null);
+          if (!confirmed || confirmed.resourceType !== file.type) throw error;
+          const thumbnailUrl = file.type === 'video' ? confirmed.secureUrl.replace(/\.[^/.]+$/, '.jpg') : confirmed.secureUrl;
+          return { ...confirmed, thumbnailUrl };
+        });
       if (context.purpose === "moment" || (context.purpose === "avatar" && (context.entityType === "user" || context.entityType === "person"))) {
         try {
           options?.onStage?.("confirming");
