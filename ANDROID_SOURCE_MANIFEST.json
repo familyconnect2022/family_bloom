@@ -162,17 +162,17 @@
     {
       "path": "assets/editor/bundle-provenance.json",
       "bytes": 553,
-      "sha256": "506a9f25211509e769dbeed121d21229689676c0918e2a64e0b4b7d0c5a61336"
+      "sha256": "20a406d655872aef0da8cc8f1ff32e83e923ea59fd0dfb9d632bcfef9378423f"
     },
     {
       "path": "assets/editor/family-editor.html",
-      "bytes": 2630688,
-      "sha256": "07465e30aeacd9a904e5abc29162a6ea01dfd52c1c08211b55cb818a44cfe0e2"
+      "bytes": 2630890,
+      "sha256": "5ee22cdc7860958de778c22471de7940e5e7495d8b6c9ac2e68d464f0b577bf6"
     },
     {
       "path": "assets/editor/family-editor.sha256",
       "bytes": 65,
-      "sha256": "a8194e752af0b482424d4a2e23161e45e948393b83cfbdfa3c4358027484467e"
+      "sha256": "b93ccef8a89a371a2135b62f3abc268ce5e0852a201e66c159d7e3435e3a15e1"
     },
     {
       "path": "assets/editor/learning-tree.png",
@@ -6422,7 +6422,7 @@
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
       "bytes": 9610,
-      "sha256": "59e129fe5c2252f0dd37256537d9807ca367046b29fd5cd3e4d3b3674068becd"
+      "sha256": "0eb7157f6243d4a0bdd672952070961a0b0dc8682b4af58d2b88912097047161"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -7227,12 +7227,12 @@
     {
       "path": "scripts/tests/release/test-web-android-parity.cjs",
       "bytes": 6753,
-      "sha256": "a9ea1b09d0f61b5839e5e575f2baad17deb3042976b0bda051712e83c475fa86"
+      "sha256": "2c653821e61abf4d4c0ca25f6a439d8190b54d42e45fa4f7c6b0fbc2425f60ae"
     },
     {
       "path": "scripts/tests/release/web-android-media-contract.json",
       "bytes": 390,
-      "sha256": "aeb59862c31000c7831b212f6749539264c0cc2cdbebc1a954abed6a65aa84c9"
+      "sha256": "4743b784c24f2d6853447c182c2f531169378a76aa3b7357cbc27fb482e1f979"
     },
     {
       "path": "scripts/vendor/typescript/lib/typescript.js",
@@ -8456,8 +8456,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 22670,
-      "sha256": "3f87901f6525d573c8f919a265b9d8c16fa0d45a45220819e6b7d030492bbbed"
+      "bytes": 22729,
+      "sha256": "c0536193b780b2cefec41f38f6ba4893c839dd69dd6ec6e7536dabc460bcb816"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
