@@ -27,7 +27,7 @@ const checks = [
   ['Background job persists and is UID scoped', sync.includes('AsyncStorage.setItem') && sync.includes('getAuth().currentUser?.uid === uid')],
   ['Superseded asset cannot attach', sync.includes('canCommit: async') && service.includes('options?.canCommit') && service.includes('markCleanupPending(uploaded.asset.id)')],
   ['Foreground reattempt and dismiss/remove are implemented', read('src/context/AuthContext.tsx').includes('avatarAsyncSync.resume') && sync.includes('async discard(uid: string)')],
-  ['Cloudinary identity confirmation retained', read('src/services/media/mediaService.ts').includes('momentMediaApi.confirmUpload(asset.id)')],
+  ['Cloudinary identity confirmation retained', /momentMediaApi\.confirmUpload\(asset\.id(?:,\s*options\?\.signal)?\)/.test(read('src/services/media/mediaService.ts'))],
   ['Graph avatars keep signed MIME mapping', graphAdmin.includes('avatarFileFromUri(') && graphEditor.includes('avatarFileFromUri(')],
   ['Toast success and information use distinct themed indicators',
     /success: \{ bg: COLORS\.surface[^}]*bar: COLORS\.positive/.test(toast)

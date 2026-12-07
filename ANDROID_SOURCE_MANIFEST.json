@@ -6661,8 +6661,8 @@
     },
     {
       "path": "scripts/tests/release/test-m3r4-avatar-picker-and-progress.cjs",
-      "bytes": 4772,
-      "sha256": "3f65295e1e09c4c7e5d81d14d5155c3b1195c7938e1f552c7016bb164a862aa2"
+      "bytes": 4798,
+      "sha256": "e3fb364278361a40aef397f7645a779fb2b6c16451e3bb097aec35ed3e55698b"
     },
     {
       "path": "scripts/tests/release/test-m3r4r3-background-avatar-queue.cjs",
