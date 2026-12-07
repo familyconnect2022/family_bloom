@@ -1,9 +1,11 @@
 import { File } from 'expo-file-system';
+import { toByteArray } from 'base64-js';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import { adaptivePolicyVersion, limits, profiles, videoPolicy, type ImageProfile } from './bloomMediaPolicy.cjs';
 import { privateImage } from './imageMetadata.cjs';
 import { analyzeImage, imageQuality } from './imageQuality.cjs';
 import { queueMediaWork } from './mediaWorkQueue.cjs';
+import { mediaQueueSignal } from './mediaQueueSignal.cjs';
 import { imageError } from './imageErrors';
 
 type LocalFile = { uri: string; bytes: number };
@@ -84,10 +86,9 @@ function readWithDeadline<T>(operation: Promise<T>, signal: AbortSignal | undefi
 }
 
 function readPixels(sample: string, width: number, height: number) {
-  const binary = atob(sample);
-  if (binary.length !== width * height * 4) throw imageError('IMAGE_DECODE_FAILED');
-  const data = new Uint8ClampedArray(binary.length);
-  for (let index = 0; index < data.length; index++) data[index] = binary.charCodeAt(index);
+  const bytes = toByteArray(sample);
+  if (bytes.byteLength !== width * height * 4) throw imageError('IMAGE_DECODE_FAILED');
+  const data = new Uint8ClampedArray(bytes);
   return { width, height, data, colorSpace: 'srgb' as const };
 }
 
@@ -188,7 +189,7 @@ export function prepareNativeImage(uri: string, requestedProfile?: ImageProfile,
             }
           }
 
-          const stillFormat = classification.alpha ? 'image/png' : 'image/jpeg';
+          const stillFormat = format === 'image/png' || format === 'image/webp' || classification.alpha ? 'image/png' : 'image/jpeg';
           await evaluate(classification.protectText
             ? [['image/webp', q, edge], [stillFormat, q, edge]]
             : [['image/webp', q, edge], ['image/webp', Math.max(policy.min, q - .09), edge],
@@ -231,7 +232,7 @@ export function prepareNativeImage(uri: string, requestedProfile?: ImageProfile,
     } finally {
       for (const path of temporary) if (path !== retained) await discardPreparedMedia(path);
     }
-  }, signal);
+  }, mediaQueueSignal(signal));
 }
 
 export function prepareNativeVideo(uri: string, options: { signal?: AbortSignal; maxBytes?: number } = {}):
@@ -338,5 +339,5 @@ export function prepareNativeVideo(uri: string, options: { signal?: AbortSignal;
       if (keep !== source.uri) await discardPreparedMedia(source.uri);
       if (target && keep !== target) await discardPreparedMedia(target);
     }
-  }, signal);
+  }, mediaQueueSignal(signal));
 }

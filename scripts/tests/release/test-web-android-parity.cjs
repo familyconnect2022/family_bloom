@@ -12,6 +12,7 @@ const media = '../../../src/services/media/adaptive/';
 const { adaptivePolicyVersion, limits, profiles, videoPolicy } = require(media + 'bloomMediaPolicy.cjs');
 const { analyzeImage, imageQuality } = require(media + 'imageQuality.cjs');
 const { queueMediaWork } = require(media + 'mediaWorkQueue.cjs');
+const { mediaQueueSignal } = require(media + 'mediaQueueSignal.cjs');
 const { privateImage } = require(media + 'imageMetadata.cjs');
 const { transferNativeArticleImage } = require('../../../src/features/learning/familyDocument/nativeArticleImageTransfer.cjs');
 
@@ -72,10 +73,16 @@ test('media queue drops cancelled work and serializes the next image or video', 
   let release;
   const running = queueMediaWork(() => new Promise(resolve => { release = resolve; }));
   const ctrl = new AbortController();
-  const cancelled = queueMediaWork(() => assert.fail('cancelled work ran'), ctrl.signal);
+  const legacySignal = {
+    get aborted() { return ctrl.signal.aborted; },
+    addEventListener: ctrl.signal.addEventListener.bind(ctrl.signal),
+    removeEventListener: ctrl.signal.removeEventListener.bind(ctrl.signal),
+  };
+  const cancelled = queueMediaWork(() => assert.fail('cancelled work ran'), mediaQueueSignal(legacySignal));
   const queued = queueMediaWork(async () => 'ready');
   ctrl.abort();
   await assert.rejects(cancelled, { name: 'AbortError' });
+  await assert.rejects(queueMediaWork(() => assert.fail('aborted work ran'), mediaQueueSignal(legacySignal)), { name: 'AbortError' });
   release();
   await running;
   assert.equal(await queued, 'ready');

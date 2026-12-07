@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1935,
+  "fileCount": 1937,
   "files": [
     {
       "path": ".easignore",
@@ -4986,13 +4986,13 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 367292,
-      "sha256": "0d4505468e1ce8d74d2fcdc5841a7a2834632afcab4180fda318bdbabec9fbe0"
+      "bytes": 367322,
+      "sha256": "e3d1e79295e626ee70dd4328638f85d81df0fb372c79a69e4b33e83ab229d4bf"
     },
     {
       "path": "package.json",
-      "bytes": 19011,
-      "sha256": "847ab1d2a972b7eee91622a7261ce217a5ae031c516bad18fa16095bfd625659"
+      "bytes": 19037,
+      "sha256": "64b960d5fb4505ccef6203fc2acefb2b3782018e7f37d30898437f42a5962ce3"
     },
     {
       "path": "patch-manifest.json",
@@ -7211,8 +7211,8 @@
     },
     {
       "path": "scripts/tests/release/test-web-android-parity.cjs",
-      "bytes": 6302,
-      "sha256": "1e8267a80030cc90db4869495fddf4829357d5a13f9e73f1f7b5ba037ede5d8e"
+      "bytes": 6753,
+      "sha256": "1f4c0f49cfe69e9c7494bce8ced0faa8c619bff07810afed3582f83356a0a57a"
     },
     {
       "path": "scripts/tests/release/web-android-media-contract.json",
@@ -9115,19 +9115,29 @@
       "sha256": "48a3d913d20613daad09d3c9f14313621386f1edea7d45ed167ccc9a1649ab80"
     },
     {
+      "path": "src/services/media/adaptive/mediaQueueSignal.cjs",
+      "bytes": 623,
+      "sha256": "f9419c2adcd2b841415fadd3b1ca4098530e41fc7e985616565d97b4836b980c"
+    },
+    {
+      "path": "src/services/media/adaptive/mediaQueueSignal.d.cts",
+      "bytes": 138,
+      "sha256": "984646ba246473c4f7e8ba713ace6127db6ed6182424c0b31f7278f9905c43ed"
+    },
+    {
       "path": "src/services/media/adaptive/mediaWorkQueue.cjs",
       "bytes": 841,
       "sha256": "a5716f051702f3a938acee7a5bfbb7a8ef8d6fa4d374d9f7e32395d64864dc26"
     },
     {
       "path": "src/services/media/adaptive/mediaWorkQueue.d.cts",
-      "bytes": 93,
-      "sha256": "a32de89cf745e1d015e0039db2ef1c1ca8be3f236700a16ed7b08435aa893273"
+      "bytes": 212,
+      "sha256": "2cc5eb1a3867cee54195b4ecb0e80f71c35280bf7d2d46d5c9c36649d2db2933"
     },
     {
       "path": "src/services/media/adaptive/nativeMedia.ts",
-      "bytes": 17268,
-      "sha256": "95d3732965c3fe637b8f65ef1e0ca56fcd98e86d2a8c81945701f254c4beeaef"
+      "bytes": 17366,
+      "sha256": "31deccc2fefec2955a430afa42e08e57d874ad7c46ce83a27f21dfe4d00e0cf4"
     },
     {
       "path": "src/services/media/avatarAsyncSync.ts",
