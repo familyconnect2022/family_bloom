@@ -14,9 +14,11 @@ function check(label, ok, detail = '') {
   }
 }
 
+const rootAgentFile = 'AGENTS.md';
+const canonicalAgentGuide = 'document/guides/agents/AGENTS.md';
 const rootEntries = fs.readdirSync(root, { withFileTypes: true });
 const rootDocs = rootEntries
-  .filter((entry) => entry.isFile() && /\.(md|txt)$/i.test(entry.name))
+  .filter((entry) => entry.isFile() && entry.name !== rootAgentFile && /\.(md|txt)$/i.test(entry.name))
   .map((entry) => entry.name);
 const rootCmd = rootEntries
   .filter((entry) => entry.isFile() && /\.cmd$/i.test(entry.name))
@@ -30,7 +32,12 @@ const rootBat = rootEntries
 const batManifest = JSON.parse(fs.readFileSync(path.join(root, 'scripts/setup/bat-entrypoints-manifest.json'), 'utf8'));
 const allowedRootBat = batManifest.batFiles.filter((entry) => !entry.includes('/') && !entry.includes('\\')).sort();
 
-check('Root has zero Markdown/TXT documentation files', rootDocs.length === 0, rootDocs.join(', '));
+check('Root has no Markdown/TXT documentation outside the AGENTS.md entry point', rootDocs.length === 0, rootDocs.join(', '));
+const rootAgentPath = path.join(root, rootAgentFile);
+check('Root AGENTS.md points to the canonical Android agent guide',
+  fs.existsSync(rootAgentPath) &&
+  fs.readFileSync(rootAgentPath, 'utf8').includes(canonicalAgentGuide) &&
+  fs.existsSync(path.join(root, canonicalAgentGuide)));
 const docsOutsideCanonical = [];
 function scanDocumentation(current) {
   for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
@@ -41,6 +48,7 @@ function scanDocumentation(current) {
     // Build-And-Sign.ps1 writes this exact local machine-generated report.
     // Preserve it and continue checking every other Markdown/TXT file in release/.
     if (entry.isFile() && rel === 'release/BUILD_RESULT.txt') continue;
+    if (entry.isFile() && rel === rootAgentFile) continue;
     // Historical update payload is an inert package snapshot, not live project documentation.
     // Keep enforcing document/ for all live source and non-payload update files.
     if (/^updates\/[^/]+\/payload(?:\/|$)/.test(rel)) continue;
@@ -53,7 +61,7 @@ function scanDocumentation(current) {
   }
 }
 scanDocumentation(root);
-check('All Markdown/TXT documentation lives under document/', docsOutsideCanonical.length === 0, docsOutsideCanonical.join(', '));
+check('All other Markdown/TXT documentation lives under document/', docsOutsideCanonical.length === 0, docsOutsideCanonical.join(', '));
 check('Canonical document/ directory exists', fs.existsSync(path.join(root, 'document')));
 check('Accidental plural documents/ directory is absent', !fs.existsSync(path.join(root, 'documents')));
 check('Legacy top-level reports/ directory is absent', !fs.existsSync(path.join(root, 'reports')));

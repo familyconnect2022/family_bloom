@@ -5286,8 +5286,8 @@
     },
     {
       "path": "scripts/maintenance/check-project-structure.js",
-      "bytes": 5954,
-      "sha256": "3ba3448a85ff74d861c0e19b850a3dcc84760d05d917172b6ca037c12ea2da6a"
+      "bytes": 6462,
+      "sha256": "cc558af997ec11fb6a7ed91397e828657683b6ba70a0297a4264a4a474c54ca6"
     },
     {
       "path": "scripts/maintenance/check-r1r4-source-lineage.cjs",
