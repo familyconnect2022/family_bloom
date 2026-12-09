@@ -20,6 +20,7 @@ import { useBloomToast } from "../../components/ui/BloomToast";
 import { COLORS } from "../../constants/theme";
 import { isPerformanceTestAccount, isVerifiedDeveloperAccount } from "../../constants/performanceTest";
 import { useAuth } from "../../context/AuthContext";
+import { DataInspectorPanel } from "../../services/performance/DataInspectorPanel";
 import { performanceTestService } from "../../services/performance/performanceTestService";
 import { localNotificationService } from "../../services/push/localNotificationService";
 import { getSharedRealtimeRegistrySnapshot } from "../../services/realtime/sharedRealtimeRegistry";
@@ -82,6 +83,7 @@ export default function DeveloperToolsScreen(){
  const refreshListeners=()=>setListenerRows(getSharedRealtimeRegistrySnapshot());
  const copyListeners=async()=>{const rows=getSharedRealtimeRegistrySnapshot();setListenerRows(rows);await Clipboard.setStringAsync(JSON.stringify(rows,null,2));showToast({type:"success",message:`Đã sao chép ${rows.length} Firebase listener đang hoạt động.`,duration:2400});};
  return <ScreenContainer edgeToEdgeTop edgeToEdgeHorizontal backgroundColor={__a3Colors.background}><StatusBar style={(__a3Theme.resolvedMode === 'dark' ? 'light' : 'dark')}/><BloomHeroHeader eyebrow="PRIVATE · DEVELOPER" title="Kiểm thử & chẩn đoán" subtitle="Kiểm thử thủ công và nhật ký sự cố cục bộ. Không có HUD hoặc timer kiểm thử nền." variant="profile" onBack={()=>router.back()} compact roundedBottom/><ScrollView contentContainerStyle={__a3_styles.content} showsVerticalScrollIndicator={false}>
+  <DataInspectorPanel/>
   <View style={__a3_styles.section}><BloomSectionHeader title="Nhật ký lỗi ứng dụng" subtitle="Lưu cục bộ · không gửi Firebase · tối đa 30 sự cố gần nhất"/><BloomCard style={__a3_styles.card}>
    <ToolButton icon="refresh-outline" label="Làm mới nhật ký" onPress={refreshCrashes}/>
    <View style={__a3_styles.divider}/><ToolButton icon="copy-outline" label="Sao chép báo cáo JSON" onPress={()=>void copyCrashes()}/>

@@ -1,3 +1,4 @@
+import {mark} from "../performance/dataInspector.cjs";
 import { metroTestLogsEnabled } from "../../diagnostics/metroLogging";
 type Subscriber<T> = {
   onData: (value: T) => void;
@@ -70,6 +71,7 @@ export function subscribeSharedRealtime<T>({
 
   const subscriberId = subscriberSequence++;
   entry.subscribers.set(subscriberId, { onData, onError });
+  mark("listenerAcquire");
 
   if (entry.hasValue) onData(entry.lastValue as T);
   if (entry.hasError && onError) onError(entry.lastError);
@@ -95,6 +97,7 @@ export function subscribeSharedRealtime<T>({
     try {
       physicalStartSequence += 1;
       entry.physicalStarts += 1;
+      mark("listenerStart");
       const rawStop = start(broadcastData, broadcastError) ?? undefined;
       entry.stop = rawStop ?? undefined;
     } catch (error) {
@@ -111,7 +114,7 @@ export function subscribeSharedRealtime<T>({
     closed = true;
     const current = entries.get(key) as SharedEntry<T> | undefined;
     if (!current) return;
-    current.subscribers.delete(subscriberId);
+    if(current.subscribers.delete(subscriberId))mark("listenerRelease");
     if (current.subscribers.size > 0) return;
 
     const dispose = () => {
@@ -119,6 +122,7 @@ export function subscribeSharedRealtime<T>({
       if (!latest || latest !== current || latest.subscribers.size > 0) return;
       entries.delete(key);
       latest.disposeTimer = undefined;
+      if(latest.stop)mark("listenerStop");
       latest.stop?.();
     };
 
@@ -155,6 +159,7 @@ export const getSharedRealtimeRegistrySnapshot = (): SharedRealtimeRegistryRow[]
 export const resetSharedRealtimeRegistry = () => {
   [...entries.values()].forEach((entry) => {
     if (entry.disposeTimer) clearTimeout(entry.disposeTimer);
+    if(entry.stop)mark("listenerStop");
     entry.stop?.();
   });
   entries.clear();

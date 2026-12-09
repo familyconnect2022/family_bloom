@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1944,
+  "fileCount": 1949,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18566,
-      "sha256": "e11317ce2f61f1b6a3fd09ee2524a7d49db42c8ffe38d806f4c9d3652b748f16"
+      "bytes": 18691,
+      "sha256": "7127a8867128af2e2687f7bd6ec41fa00dc0c43a12bf8187cfcd0607a7c5dea6"
     },
     {
       "path": ".gitignore",
@@ -933,6 +933,11 @@
       "path": "document/guides/BUILD_ANDROID_TEST_APP_README.txt",
       "bytes": 2777,
       "sha256": "d3663be80a706b8ed385f3985bd83e923d2057420f5b38a9bb8a473aea3871e2"
+    },
+    {
+      "path": "document/guides/G1_DATA_INSPECTOR_INITIAL.md",
+      "bytes": 748,
+      "sha256": "3516abf466d7fb2615bf9ecaeb2aa5b94a286c88a5c3ca5c82b62b2bdb42a1d3"
     },
     {
       "path": "document/guides/HUONG_DAN_1_BUOC_R11R2_TO_R11R4R1.txt",
@@ -6315,6 +6320,11 @@
       "sha256": "917e327e336e53390b20dde3a4b4016c28a5ed12b0ec19d1400143e84dcc09c2"
     },
     {
+      "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
+      "bytes": 1544,
+      "sha256": "dee947e8930c79fbbdeab39a01462af41b898d008e299af9359c3a7e4e709a36"
+    },
+    {
       "path": "scripts/tests/performance/garden-fixture.cjs",
       "bytes": 1788,
       "sha256": "3827d9f86350ddb687cf46ba3b900527cfa956dfa541646904ba9528a7bfe800"
@@ -7481,8 +7491,8 @@
     },
     {
       "path": "src/app/(internal)/developer-tools.tsx",
-      "bytes": 22194,
-      "sha256": "86fe6534c808ded9818e8449e618730d2ccf4759d9e123c1f9ce88480e32466a"
+      "bytes": 22302,
+      "sha256": "4b4777f7a4aada9a3da9d98bcb2e444bfbc2be039aafb4e393836d4534eb49f3"
     },
     {
       "path": "src/app/(internal)/family-graph-integrity-test.tsx",
@@ -8206,8 +8216,8 @@
     },
     {
       "path": "src/context/AuthContext.tsx",
-      "bytes": 54026,
-      "sha256": "af44ec0e6bc1eafd5fe56967dec3ee5b8fa7aac47f555af021c5a8e7556c44a3"
+      "bytes": 54330,
+      "sha256": "2fa2ab7fd00eedd515532139502abc7cc3d6e310d37fd870b5f995e6e6557c2b"
     },
     {
       "path": "src/context/FamilyRealtimeContext.tsx",
@@ -8416,8 +8426,8 @@
     },
     {
       "path": "src/features/learning/articleImageSession.ts",
-      "bytes": 1948,
-      "sha256": "3097861627bcbdcdcae8b0f6018a30d9459da5e4ef49eeb0e326bcea2f26aef0"
+      "bytes": 2088,
+      "sha256": "26850e7a53ac34b34dc4a7fdd0b7d0579fada5a476a7082853924a1969db029b"
     },
     {
       "path": "src/features/learning/articleMediaQueue.ts",
@@ -8496,8 +8506,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 3106,
-      "sha256": "7e8ef59199dc7aadddbc90627201bd9485ae94cd16cdad6aa3522fa204c30e9c"
+      "bytes": 3419,
+      "sha256": "4442e14d26ccdcf5a264e6c9bf3ae9428213a00dc040c39c1cd5b6b2e5996f21"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -9320,9 +9330,24 @@
       "sha256": "d1196b3cde7706e198d02b13c9def02f9d0599ec3b4e756288be7a3d12d4eb46"
     },
     {
+      "path": "src/services/performance/DataInspectorPanel.tsx",
+      "bytes": 4172,
+      "sha256": "9db66362ecaea803e9b6da83c547054599970ddba574b3a0211a560716a69c69"
+    },
+    {
       "path": "src/services/performance/bloomTaskScheduler.ts",
       "bytes": 6385,
       "sha256": "deb921afa7745873e5a86306884091d3f80014d552aa4dc8a43bd273dea756af"
+    },
+    {
+      "path": "src/services/performance/dataInspector.cjs",
+      "bytes": 3056,
+      "sha256": "9aea3ffd44c3fd6986007003adda2c53ee2d6f073f641706c18e22048c8600bc"
+    },
+    {
+      "path": "src/services/performance/dataInspector.d.cts",
+      "bytes": 904,
+      "sha256": "efb52b0952cc73ca6c133c203b4230b715c6a0761bdaf2c3a77355aa9d1ca828"
     },
     {
       "path": "src/services/performance/e2eTestHarnessService.ts",
@@ -9371,8 +9396,8 @@
     },
     {
       "path": "src/services/realtime/sharedRealtimeRegistry.ts",
-      "bytes": 5179,
-      "sha256": "70dafde277b8f1ade96b6e13f1de59ca672af994c5fba1ccbf931b980ce38010"
+      "bytes": 5400,
+      "sha256": "ffa6ebdcae20e6f9a93aecf08603cf1e22917079733302877d8a1969d996655e"
     },
     {
       "path": "src/services/realtime/uiSignalStore.ts",
@@ -9725,6 +9750,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "SHARING_V2_ANDROID_SHARED_DISCUSSION_GRAPH",
-  "candidateStatus": "VERIFIED_WEB_BUNDLE_INTEGRATED_PENDING_ANDROID_CI_AND_DEVICE_TEST"
+  "candidate": "G1-ANDROID-INITIAL",
+  "candidateStatus": "UNVERIFIED"
 }

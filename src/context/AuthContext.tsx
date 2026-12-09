@@ -31,6 +31,7 @@ import { resetSharedRealtimeRegistry } from "../services/realtime/sharedRealtime
 import { ConfirmationResult, User, getAuth } from "@react-native-firebase/auth";
 import { NativeDraftLogoutHost, type NativeDraftLogoutJob } from "../features/learning/familyDocument/NativeDraftLogoutHost";
 import { prepareDraftLogout, type LogoutAction, type LogoutChoice, type LogoutPhase, type LogoutResult } from "../features/learning/familyDocument/nativeDraftLogoutPolicy.cjs";
+import {discard as discardInspector} from "../services/performance/dataInspector.cjs";
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState, Alert } from "react-native";
 import { AuthStatus, ProfileStatus, UserFamilyMembership, UserProfile } from "../types";
@@ -934,6 +935,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setArticleCatalogScope(ready?user?.uid:null,ready?activeMembership?.familyId:null,learningSessionEpoch??'');
     return()=>{setRecentCoverScope(null,null);setArticleCatalogScope(null,null);};
   },[user?.uid,activeMembership?.familyId,learningSessionEpoch,profileStatus,membershipStatus]);
+  useLayoutEffect(()=>{discardInspector();return()=>discardInspector();},[user?.uid,user?.emailVerified,activeMembership?.familyId,learningSessionEpoch,authStatus,profileStatus,membershipStatus,singleSessionStatus]);
   const learningScopeRef = useRef({uid:user?.uid,familyId:activeMembership?.familyId});
   learningScopeRef.current={uid:user?.uid,familyId:activeMembership?.familyId};
   const authorizeLearningPublication = useCallback(async (uid:string,familyId:string) => {

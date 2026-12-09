@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - name: Verify exact source bytes before installing dependencies
         run: node scripts/setup/verify-release-source.cjs
+      - name: G1 Data Inspector shared fixture
+        run: node --test scripts/tests/performance/g1-data-inspector.test.cjs
       - name: Plan 3 native garden scale and cache regression
         env:
           GARDEN_PERF_REPORT: garden-performance-metrics.jsonl
