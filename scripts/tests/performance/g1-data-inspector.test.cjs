@@ -47,3 +47,11 @@ test('G1.5 missing fixture and failed images never appear as measured success',a
 test('G1.5 scope changes stop reads and prevent report export',async()=>{
  const f=autoFixture({cancel:true});await assert.rejects(runReadOnlyDiagnostics(f.options),/SCOPE_CHANGED/);assert.deepEqual(f.actions,['listArticles','readArticle']);
 });
+
+test('G1.5.1 probe failure preserves media reads and continues all five reopens',async()=>{
+ const f=autoFixture();f.options.decode=async()=>{throw Error('PRIVATE_NATIVE_ERROR');};
+ const r=await runReadOnlyDiagnostics(f.options),first=r.cases.find(c=>c.id==='G1-T05A'),repeat=r.cases.find(c=>c.id==='G1-T05B');
+ assert.equal(first.status,'FAIL');assert.equal(first.reason,'IMAGE_PROBE_FAILED');assert.equal(first.metrics.readCount,3);assert.equal(first.metrics.probeCount,0);
+ assert(first.metrics.mediaReadMs>=0);assert.equal(repeat.status,'FAIL');assert.equal(repeat.metrics.cycles.length,5);
+ assert.equal(f.actions.filter(a=>a==='readArticleMedia').length,18);assert(!JSON.stringify(r).includes('PRIVATE_NATIVE_ERROR'));
+});
