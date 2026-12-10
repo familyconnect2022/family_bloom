@@ -5631,8 +5631,8 @@
     },
     {
       "path": "scripts/setup/write-ci-google-services.cjs",
-      "bytes": 1209,
-      "sha256": "c2684bb3afefbc8e6dfdb624190eb2d036eb7106b6ccdd920aded17b652869ce"
+      "bytes": 1254,
+      "sha256": "46b2d7ff3943407e874681be197ed250ef90a4ee05e59711bb76540fffc0f19b"
     },
     {
       "path": "scripts/tests/features/test-familyGraphAndroidSyncAcceptanceR11R4R2R3.cjs",
