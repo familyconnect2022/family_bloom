@@ -6331,8 +6331,8 @@
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
-      "bytes": 6111,
-      "sha256": "63e26611f6d5d8af8327e2be0c423a52b8a8c5c829b2a98bb5ef9facf02cabb8"
+      "bytes": 6842,
+      "sha256": "e59763a7b09c485f6e0b15e5fd26fb8db1e59ee3291bb9e94a53b74615570925"
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
@@ -9386,8 +9386,8 @@
     },
     {
       "path": "src/services/performance/readOnlyDiagnostics.cjs",
-      "bytes": 3855,
-      "sha256": "2e81f5cb67f38556d3f7608e3d609496b78daccc48c11c72ad37d15f04581518"
+      "bytes": 4885,
+      "sha256": "9c393c45ba696c2bb0c72dfb146ee174907fac55b52bd2eef53f0bf53a01dbf6"
     },
     {
       "path": "src/services/performance/readOnlyDiagnostics.d.cts",
