@@ -1,8 +1,8 @@
 version: 2.1
-# Pilot only: GitHub Actions remains the fallback until CircleCI is proven.
+# Split pilot gates to stay below the observed 60-minute per-job deadline.
 # Do not run on main or test/** during pilot (legacy test/** workflow is automatic).
 jobs:
-  bloom-android-gate:
+  bloom-android-source:
     machine:
       image: android:default
     resource_class: large
@@ -76,10 +76,18 @@ jobs:
           name: "Plan 1 crash diagnostics and formula safety"
           command: |
             node --test scripts/tests/release/test-plan1-crash-diagnostics.cjs
+      - restore_cache:
+          keys:
+            - bloom-android-npm-v1-{{ checksum "package-lock.json" }}
+            - bloom-android-npm-v1-
       - run:
           name: "Install dependencies in isolated CI checkout"
           command: |
             npm ci --include=dev --no-audit --no-fund
+      - save_cache:
+          key: bloom-android-npm-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
       - run:
           name: "node scripts/setup/check-package-lock.js"
           command: |
@@ -238,6 +246,86 @@ jobs:
             echo "Pre-native Debug and signed Release failures: $failures"
             test "$failures" -eq 0
           no_output_timeout: 30m
+      - store_artifacts:
+          path: garden-performance-metrics.jsonl
+          destination: garden-performance-metrics
+      - store_artifacts:
+          path: package-lock.json
+          destination: resolved-lock
+      - run:
+          name: Collect safe CI diagnostic logs
+          when: always
+          command: |
+            mkdir -p /tmp/bloom-ci-logs
+            find /tmp/bloom-ci -maxdepth 1 -type f -name '*.log' -exec cp {} /tmp/bloom-ci-logs/ \;
+      - store_artifacts:
+          path: /tmp/bloom-ci-logs
+          destination: diagnostics
+  bloom-android-debug:
+    machine:
+      image: android:default
+    resource_class: large
+    environment:
+      BLOOM_CONFIG_SHA: << pipeline.config.sha >>
+      BLOOM_CHECKOUT_SHA: << pipeline.git.revision >>
+      BLOOM_PIPELINE_ID: << pipeline.id >>
+    steps:
+      - checkout
+      - run:
+          name: "Verify exact candidate checkout"
+          command: |
+            set -euo pipefail
+            test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
+            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            test "$CIRCLE_BRANCH" = "dev/g1-auto-test-android"
+            mkdir -p /tmp/bloom-ci
+            echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
+            echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
+            echo 'export CI=true' >> "$BASH_ENV"
+      - run:
+          name: "Install pinned Node 22 and JDK 17"
+          command: |
+            set -euo pipefail
+            node_version=22.16.0
+            dir="/tmp/bloom-node-$node_version"
+            mkdir -p "$dir"
+            cd "$dir"
+            archive="node-v$node_version-linux-x64.tar.xz"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/$archive"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/SHASUMS256.txt"
+            grep "  $archive$" SHASUMS256.txt | sha256sum -c -
+            tar -xJf "$archive"
+            echo "export PATH=\"$dir/node-v$node_version-linux-x64/bin:\$PATH\"" >> "$BASH_ENV"
+            sudo apt-get update
+            sudo apt-get install -y openjdk-17-jdk-headless
+            echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> "$BASH_ENV"
+            echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            node --version
+            java -version
+            test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+            test -r /dev/kvm && test -w /dev/kvm
+          no_output_timeout: 15m
+      - run:
+          name: "Verify exact source bytes before installing dependencies"
+          command: |
+            node scripts/setup/verify-release-source.cjs
+      - restore_cache:
+          keys:
+            - bloom-android-npm-v1-{{ checksum "package-lock.json" }}
+            - bloom-android-npm-v1-
+      - run:
+          name: "Install dependencies in isolated CI checkout"
+          command: |
+            npm ci --include=dev --no-audit --no-fund
+      - run:
+          name: "node scripts/setup/check-package-lock.js"
+          command: |
+            node scripts/setup/check-package-lock.js
+      - run:
+          name: "Generate synthetic Firebase config for CI native build only"
+          command: |
+            node scripts/setup/write-ci-google-services.cjs
       - run:
           name: "Generate Android project (synthetic Firebase, no production credentials)"
           command: |
@@ -250,6 +338,10 @@ jobs:
           name: "node scripts/setup/check-generated-android-package.js com.familybloom.android"
           command: |
             node scripts/setup/check-generated-android-package.js com.familybloom.android
+      - restore_cache:
+          keys:
+            - bloom-android-gradle-v1-{{ checksum "package-lock.json" }}
+            - bloom-android-gradle-v1-
       - run:
           name: "Verify generated native identity and actual Gradle module graph"
           command: |
@@ -286,6 +378,119 @@ jobs:
             node scripts/setup/check-p2_37r2c-apk-native-proof.js "$APK"
             node scripts/setup/check-board-audio-apk.js "$APK"
           no_output_timeout: 30m
+      - save_cache:
+          key: bloom-android-gradle-v1-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.gradle/caches/modules-2
+            - ~/.gradle/wrapper/dists
+      - run:
+          name: Record exact Debug APK provenance
+          command: |
+            set -euo pipefail
+            mkdir -p /tmp/bloom-ci/debug-proof
+            git rev-parse HEAD > /tmp/bloom-ci/debug-proof/android-commit.txt
+            find android/app/build/outputs/apk/debug -name '*.apk' -type f -exec sha256sum {} + > /tmp/bloom-ci/debug-proof/debug-apks.sha256
+            test -s /tmp/bloom-ci/debug-proof/debug-apks.sha256
+      - store_artifacts:
+          path: android/app/build/outputs/apk/debug
+          destination: debug-apks
+      - store_artifacts:
+          path: /tmp/bloom-ci/debug-proof
+          destination: debug-provenance
+      - run:
+          name: Collect safe CI diagnostic logs
+          when: always
+          command: |
+            mkdir -p /tmp/bloom-ci-logs
+            find /tmp/bloom-ci -maxdepth 1 -type f -name '*.log' -exec cp {} /tmp/bloom-ci-logs/ \;
+      - store_artifacts:
+          path: /tmp/bloom-ci-logs
+          destination: diagnostics
+  bloom-android-release:
+    machine:
+      image: android:default
+    resource_class: large
+    environment:
+      BLOOM_CONFIG_SHA: << pipeline.config.sha >>
+      BLOOM_CHECKOUT_SHA: << pipeline.git.revision >>
+      BLOOM_PIPELINE_ID: << pipeline.id >>
+    steps:
+      - checkout
+      - run:
+          name: "Verify exact candidate checkout"
+          command: |
+            set -euo pipefail
+            test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
+            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            test "$CIRCLE_BRANCH" = "dev/g1-auto-test-android"
+            mkdir -p /tmp/bloom-ci
+            echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
+            echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
+            echo 'export CI=true' >> "$BASH_ENV"
+      - run:
+          name: "Install pinned Node 22 and JDK 17"
+          command: |
+            set -euo pipefail
+            node_version=22.16.0
+            dir="/tmp/bloom-node-$node_version"
+            mkdir -p "$dir"
+            cd "$dir"
+            archive="node-v$node_version-linux-x64.tar.xz"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/$archive"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/SHASUMS256.txt"
+            grep "  $archive$" SHASUMS256.txt | sha256sum -c -
+            tar -xJf "$archive"
+            echo "export PATH=\"$dir/node-v$node_version-linux-x64/bin:\$PATH\"" >> "$BASH_ENV"
+            sudo apt-get update
+            sudo apt-get install -y openjdk-17-jdk-headless
+            echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> "$BASH_ENV"
+            echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            node --version
+            java -version
+            test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+            test -r /dev/kvm && test -w /dev/kvm
+          no_output_timeout: 15m
+      - run:
+          name: "Verify exact source bytes before installing dependencies"
+          command: |
+            node scripts/setup/verify-release-source.cjs
+      - restore_cache:
+          keys:
+            - bloom-android-npm-v1-{{ checksum "package-lock.json" }}
+            - bloom-android-npm-v1-
+      - run:
+          name: "Install dependencies in isolated CI checkout"
+          command: |
+            npm ci --include=dev --no-audit --no-fund
+      - run:
+          name: "node scripts/setup/check-package-lock.js"
+          command: |
+            node scripts/setup/check-package-lock.js
+      - run:
+          name: "Generate synthetic Firebase config for CI native build only"
+          command: |
+            node scripts/setup/write-ci-google-services.cjs
+      - run:
+          name: "Generate Android project (synthetic Firebase, no production credentials)"
+          command: |
+            export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+            export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+            export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+            npx --no-install expo prebuild --platform android --clean --no-install
+          no_output_timeout: 30m
+      - run:
+          name: "node scripts/setup/check-generated-android-package.js com.familybloom.android"
+          command: |
+            node scripts/setup/check-generated-android-package.js com.familybloom.android
+      - restore_cache:
+          keys:
+            - bloom-android-gradle-v1-{{ checksum "package-lock.json" }}
+            - bloom-android-gradle-v1-
+      - run:
+          name: Set bounded Gradle workers and heap
+          command: |
+            printf '\norg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\norg.gradle.workers.max=2\n' >> android/gradle.properties
       - run:
           name: "Compile unsigned Release APK, never publish or distribute"
           command: |
@@ -336,6 +541,105 @@ jobs:
             "$TOOLS/apksigner" verify "$RUNNER_TEMP/bloom-ci-smoke.apk"
             echo "export BLOOM_SMOKE_APK=$RUNNER_TEMP/bloom-ci-smoke.apk" >> "$BASH_ENV"
       - run:
+          name: "Record candidate APK and existing Editor Bundle provenance"
+          command: |
+            set -euo pipefail
+            mkdir -p /tmp/bloom-ci/provenance
+            sha256sum assets/editor/family-editor.html > /tmp/bloom-ci/provenance/editor-bundle.sha256
+            echo "$(cat assets/editor/family-editor.sha256)  assets/editor/family-editor.html" | sha256sum -c -
+            git rev-parse HEAD > /tmp/bloom-ci/provenance/android-commit.txt
+            find android/app/build/outputs/apk/release -name '*.apk' -type f -exec sha256sum {} + > /tmp/bloom-ci/provenance/apks.sha256
+            test -s /tmp/bloom-ci/provenance/apks.sha256
+      - run:
+          name: Prepare only synthetic signed APK and SHA for smoke job
+          command: |
+            set -euo pipefail
+            mkdir -p /tmp/bloom-ci-smoke
+            cp "$BLOOM_SMOKE_APK" /tmp/bloom-ci-smoke/smoke.apk
+            git rev-parse HEAD > /tmp/bloom-ci-smoke/source-sha.txt
+            cd /tmp/bloom-ci-smoke
+            sha256sum smoke.apk > smoke.sha256
+            sha256sum -c smoke.sha256
+      - persist_to_workspace:
+          root: /tmp/bloom-ci-smoke
+          paths:
+            - smoke.apk
+            - source-sha.txt
+            - smoke.sha256
+      - store_artifacts:
+          path: android/app/build/outputs/apk/release
+          destination: release-apks
+      - store_artifacts:
+          path: /tmp/bloom-ci/provenance
+          destination: provenance
+      - run:
+          name: Collect safe CI diagnostic logs
+          when: always
+          command: |
+            mkdir -p /tmp/bloom-ci-logs
+            find /tmp/bloom-ci -maxdepth 1 -type f -name '*.log' -exec cp {} /tmp/bloom-ci-logs/ \;
+      - store_artifacts:
+          path: /tmp/bloom-ci-logs
+          destination: diagnostics
+  bloom-android-gate:
+    machine:
+      image: android:default
+    resource_class: large
+    environment:
+      BLOOM_CONFIG_SHA: << pipeline.config.sha >>
+      BLOOM_CHECKOUT_SHA: << pipeline.git.revision >>
+      BLOOM_PIPELINE_ID: << pipeline.id >>
+    steps:
+      - checkout
+      - run:
+          name: "Verify exact candidate checkout"
+          command: |
+            set -euo pipefail
+            test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
+            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            test "$CIRCLE_BRANCH" = "dev/g1-auto-test-android"
+            mkdir -p /tmp/bloom-ci
+            echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
+            echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
+            echo 'export CI=true' >> "$BASH_ENV"
+      - run:
+          name: "Install pinned Node 22 and JDK 17"
+          command: |
+            set -euo pipefail
+            node_version=22.16.0
+            dir="/tmp/bloom-node-$node_version"
+            mkdir -p "$dir"
+            cd "$dir"
+            archive="node-v$node_version-linux-x64.tar.xz"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/$archive"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/SHASUMS256.txt"
+            grep "  $archive$" SHASUMS256.txt | sha256sum -c -
+            tar -xJf "$archive"
+            echo "export PATH=\"$dir/node-v$node_version-linux-x64/bin:\$PATH\"" >> "$BASH_ENV"
+            sudo apt-get update
+            sudo apt-get install -y openjdk-17-jdk-headless
+            echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> "$BASH_ENV"
+            echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            node --version
+            java -version
+            test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+            test -r /dev/kvm && test -w /dev/kvm
+          no_output_timeout: 15m
+      - run:
+          name: "Verify exact source bytes before installing dependencies"
+          command: |
+            node scripts/setup/verify-release-source.cjs
+      - attach_workspace:
+          at: /tmp/bloom-ci-smoke
+      - run:
+          name: Verify release artifact source and checksum
+          command: |
+            set -euo pipefail
+            test "$(cat /tmp/bloom-ci-smoke/source-sha.txt)" = "$BLOOM_CHECKOUT_SHA"
+            (cd /tmp/bloom-ci-smoke && sha256sum -c smoke.sha256)
+            echo 'export BLOOM_SMOKE_APK=/tmp/bloom-ci-smoke/smoke.apk' >> "$BASH_ENV"
+      - run:
           name: "Offline Android emulator smoke (synthetic APK)"
           command: |
             set -euo pipefail
@@ -350,31 +654,9 @@ jobs:
             python3 scripts/tests/performance/android-emulator-smoke.py
             node -e 'require("./scripts/tests/performance/unified-report.cjs").validateReport(require("./bloom-emulator-results/report.json"))'
           no_output_timeout: 15m
-      - run:
-          name: "Record candidate APK and existing Editor Bundle provenance"
-          command: |
-            set -euo pipefail
-            mkdir -p /tmp/bloom-ci/provenance
-            sha256sum assets/editor/family-editor.html > /tmp/bloom-ci/provenance/editor-bundle.sha256
-            echo "$(cat assets/editor/family-editor.sha256)  assets/editor/family-editor.html" | sha256sum -c -
-            git rev-parse HEAD > /tmp/bloom-ci/provenance/android-commit.txt
-            find android/app/build/outputs/apk -name '*.apk' -type f -exec sha256sum {} + > /tmp/bloom-ci/provenance/apks.sha256
-            test -s /tmp/bloom-ci/provenance/apks.sha256
-      - store_artifacts:
-          path: garden-performance-metrics.jsonl
-          destination: garden-performance-metrics
-      - store_artifacts:
-          path: package-lock.json
-          destination: resolved-lock
       - store_artifacts:
           path: bloom-emulator-results
           destination: emulator-smoke
-      - store_artifacts:
-          path: android/app/build/outputs/apk
-          destination: candidate-apks
-      - store_artifacts:
-          path: /tmp/bloom-ci/provenance
-          destination: provenance
       - run:
           name: Collect safe CI diagnostic logs
           when: always
@@ -425,13 +707,38 @@ jobs:
 workflows:
   bloom-android-pilot:
     jobs:
-      - bloom-android-gate:
+      - bloom-android-source:
+          filters:
+            branches:
+              only: dev/g1-auto-test-android
+            tags:
+              ignore: /.*/
+      - bloom-android-debug:
+          requires:
+            - bloom-android-source
+          filters:
+            branches:
+              only: dev/g1-auto-test-android
+            tags:
+              ignore: /.*/
+      - bloom-android-release:
+          requires:
+            - bloom-android-debug
           filters:
             branches:
               only: dev/g1-auto-test-android
             tags:
               ignore: /.*/
       - bloom-android-private-rules:
+          filters:
+            branches:
+              only: dev/g1-auto-test-android
+            tags:
+              ignore: /.*/
+      - bloom-android-gate:
+          requires:
+            - bloom-android-release
+            - bloom-android-private-rules
           filters:
             branches:
               only: dev/g1-auto-test-android
