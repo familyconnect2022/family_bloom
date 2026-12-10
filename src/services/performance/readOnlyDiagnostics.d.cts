@@ -1,0 +1,3 @@
+export type DiagnosticResult={kind:string;schemaVersion:number;mode:string;limits:Record<string,number>;cases:{id:string;status:string;durationMs:number|null;metrics:Record<string,unknown>;reason?:string}[];unmeasured:string[]};
+type Request=(body:Record<string,unknown>)=>Promise<any>;
+export function runReadOnlyDiagnostics(options:{request:Request;validArticle:(a:any)=>boolean;photos:(root:any)=>{mediaId:string}[];makeReader:(request:Request,id:string,revision:number)=>(mediaId:string)=>Promise<string>;decode:(uri:string)=>Promise<void>;guard:()=>boolean;progress?:(step:string)=>void;clock?:()=>number}):Promise<DiagnosticResult>;
