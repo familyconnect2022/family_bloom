@@ -13,3 +13,37 @@ test('schema 2 correlates concurrent attempts and exports only allowlisted detai
  assert.equal(i.guidedCases[0].id,'G1-T05A');assert.equal(i.guidedCases[1].id,'G1-T05B');i.discard();
 });
 test('late traced completion cannot enter a new run',()=>{i.start('android','G1-T07');const a=i.beginApiAttempt('list','gateway');i.stop();i.start('android','G1-T06');a.response(200);a.finish(true);i.stop();assert.equal(i.report().counts.apiResponse,0);assert.equal(i.report().counts.apiCompleted,0);i.discard();});
+
+const {runReadOnlyDiagnostics}=require('../../../src/services/performance/readOnlyDiagnostics.cjs');
+function autoFixture({empty=false,broken=false,cancel=false}={}){
+ const article={articleId:'a'.repeat(64),articleRevision:1,visible:true,coverMediaId:'b'.repeat(64),title:'PRIVATE_TITLE'};
+ const actions=[];let live=true,decoded=0,readers=0,clock=0;
+ const options={
+  request:async b=>{actions.push(b.action);if(b.action==='listArticles')return {articles:empty?[]:[article]};if(b.action==='list')return {drafts:[{title:'PRIVATE_DRAFT'}],cursor:null};
+   if(b.action==='readArticle'){if(cancel)live=false;return {article,envelope:{contentJson:{type:'doc'}}};}
+   if(b.action==='readArticleMedia'){if(broken)throw Error('PRIVATE_ERROR');return {dataUrl:'PRIVATE_IMAGE'};}throw Error('unexpected');},
+  validArticle:a=>a===article,photos:()=>[{mediaId:'b'.repeat(64)},{mediaId:'c'.repeat(64)},{mediaId:'d'.repeat(64)},{mediaId:'e'.repeat(64)}],
+  makeReader:(request,id,revision)=>{readers++;return async assetId=>(await request({action:'readArticleMedia',articleId:id,expectedArticleRevision:revision,assetId})).dataUrl;},
+  decode:async()=>{decoded++;},guard:()=>live,clock:()=>++clock
+ };
+ return {options,actions,counts:()=>({decoded,readers})};
+}
+test('G1.5 one click runs six independent read sessions and exports numeric evidence only',async()=>{
+ const f=autoFixture(),r=await runReadOnlyDiagnostics(f.options);
+ assert.equal(f.actions.filter(a=>a==='readArticle').length,6);assert.equal(f.actions.filter(a=>a==='readArticleMedia').length,18);
+ assert.deepEqual(f.counts(),{decoded:18,readers:6});assert.equal(r.cases.find(c=>c.id==='G1-T05B').metrics.cycles.length,5);
+ assert.equal(r.cases.find(c=>c.id==='G1-T05A').metrics.totalImages,4);
+ assert.equal(r.cases.find(c=>c.id==='AW-T06').status,'BLOCKED');
+ assert(!/PRIVATE_|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/.test(JSON.stringify(r)));
+ assert(f.actions.every(a=>['listArticles','readArticle','readArticleMedia','list'].includes(a)));
+});
+test('G1.5 missing fixture and failed images never appear as measured success',async()=>{
+ const e=autoFixture({empty:true}),a=await runReadOnlyDiagnostics(e.options);
+ assert.equal(a.cases.find(c=>c.id==='G1-T05A').status,'BLOCKED');assert.equal(e.actions.includes('readArticle'),false);
+ const b=await runReadOnlyDiagnostics(autoFixture({broken:true}).options);
+ assert.equal(b.cases.find(c=>c.id==='G1-T05A').status,'FAIL');assert.equal(b.cases.find(c=>c.id==='G1-T05B').status,'BLOCKED');
+ assert(!JSON.stringify(b).includes('PRIVATE_ERROR'));
+});
+test('G1.5 scope changes stop reads and prevent report export',async()=>{
+ const f=autoFixture({cancel:true});await assert.rejects(runReadOnlyDiagnostics(f.options),/SCOPE_CHANGED/);assert.deepEqual(f.actions,['listArticles','readArticle']);
+});
