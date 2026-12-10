@@ -26,17 +26,26 @@ async function runReadOnlyDiagnostics({request,validArticle,photos,makeReader,de
   const selected=ids.slice(0,3);
   if(expected===null)expected=selected;else if(expected.join(',')!==selected.join(','))throw Error('REVISION_CHANGED');
   const load=makeReader(read,article.articleId,article.articleRevision),imageStart=clock();
-  // Wait for every started image before recording the case or moving on.
-  const outcomes=await Promise.allSettled(selected.map(async id=>{check();const uri=await load(id);check();await decode(uri);check();}));
-  if(outcomes.some(x=>x.status==='rejected'))throw Error('IMAGE_FAILED');
-  return {articleMs,mediaMs:selected.length?elapsed(imageStart):null,openMs:elapsed(t),imageCount:selected.length,totalImages:ids.length};
+  // Separate successful reads from native/browser image probe outcomes. No raw errors or IDs.
+  const outcomes=await Promise.all(selected.map(async id=>{
+   const started=clock();let uri;
+   try{check();uri=await load(id);check();}catch{check();return {readMs:elapsed(started),readReadyAt:null,probeMs:null,readOk:false,probeOk:false};}
+   const readMs=elapsed(started),readReadyAt=elapsed(imageStart),probeStart=clock();
+   try{await decode(uri);check();return {readMs,readReadyAt,probeMs:elapsed(probeStart),readOk:true,probeOk:true};}
+   catch{check();return {readMs,readReadyAt,probeMs:elapsed(probeStart),readOk:true,probeOk:false};}
+  }));
+  check();
+  const readCount=outcomes.filter(x=>x.readOk).length,probeCount=outcomes.filter(x=>x.probeOk).length;
+  return {articleMs,mediaMs:selected.length?elapsed(imageStart):null,mediaReadMs:selected.length&&readCount===selected.length?Math.max(...outcomes.map(x=>x.readReadyAt)):null,openMs:elapsed(t),imageCount:selected.length,totalImages:ids.length,readCount,probeCount,images:outcomes};
  };
+ const imageFailure=m=>m.readCount!==m.imageCount?'IMAGE_READ_FAILED':m.probeCount!==m.imageCount?'IMAGE_PROBE_FAILED':null;
  let first=null;
- await record('G1-T05A',async()=>{if(!article)return {status:'BLOCKED',reason:'NO_VISIBLE_ARTICLE'};first=await open();return {metrics:first};});
+ await record('G1-T05A',async()=>{if(!article)return {status:'BLOCKED',reason:'NO_VISIBLE_ARTICLE'};first=await open();const reason=imageFailure(first);return {metrics:first,...(reason?{status:'FAIL',reason}:{})};});
  await record('G1-T05B',async()=>{
-  if(!first)return {status:'BLOCKED',reason:'FIRST_OPEN_UNAVAILABLE'};
+  if(!first||first.readCount!==first.imageCount)return {status:'BLOCKED',reason:'FIRST_OPEN_UNAVAILABLE'};
   const cycles=[];for(let i=0;i<5;i++){check();progress('G1-T05B '+(i+1)+'/5');cycles.push(await open());}
-  return {metrics:{cycles}};
+  const reason=cycles.some(m=>imageFailure(m)==='IMAGE_READ_FAILED')?'IMAGE_READ_FAILED':cycles.some(imageFailure)?'IMAGE_PROBE_FAILED':null;
+  return {metrics:{cycles},...(reason?{status:'FAIL',reason}:{})};
  });
  await record('G1-DRAFT-LIST',async()=>{
   const v=await read({action:'list'});if(!Array.isArray(v?.drafts)||v.drafts.length>30)throw Error('INVALID_RESPONSE');
