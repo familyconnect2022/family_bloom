@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "policy": "synthetic-only",
+  "cases": [
+    {
+      "id": "AW-T01",
+      "name": "Startup",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "appReady",
+        "noCrash"
+      ],
+      "requiredRuntime": [
+        "web-app",
+        "android-emulator"
+      ]
+    },
+    {
+      "id": "AW-T02",
+      "name": "Tab navigation",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "fiveCycles",
+        "noDuplicateListeners"
+      ]
+    },
+    {
+      "id": "AW-T03",
+      "name": "Family tree",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "scopeCorrect",
+        "contentReady"
+      ]
+    },
+    {
+      "id": "AW-T04",
+      "name": "Moments",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "contentReady",
+        "noDuplicateWrites"
+      ]
+    },
+    {
+      "id": "AW-T05A",
+      "name": "Article cold open",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "allImagesReady"
+      ]
+    },
+    {
+      "id": "AW-T05B",
+      "name": "Article repeated open",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "fiveCycles",
+        "allImagesReady"
+      ]
+    },
+    {
+      "id": "AW-T06",
+      "name": "Article publication",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "published",
+        "oneIdentity",
+        "threeImages"
+      ]
+    },
+    {
+      "id": "AW-T07-LOCAL",
+      "name": "Local draft visible during stalled verification",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "localVisible",
+        "localEditable",
+        "contentPreserved",
+        "noMutation",
+        "noPublishControl"
+      ],
+      "fixtureId": "draft-local-v1",
+      "fixture": {
+        "uid": "owner1",
+        "familyId": "house1",
+        "draftId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Bloom G1.3 local fixture",
+        "body": "Nội dung cục bộ không bị mất"
+      },
+      "requiredRuntime": [
+        "web-app",
+        "android-emulator"
+      ]
+    },
+    {
+      "id": "AW-T07",
+      "name": "Authenticated draft lifecycle",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "saved",
+        "reopened",
+        "revisionAdvanced",
+        "oneIdentity",
+        "threeImages"
+      ]
+    },
+    {
+      "id": "AW-T08",
+      "name": "Sharing and comments",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "contentReady",
+        "oneIdentity"
+      ]
+    },
+    {
+      "id": "AW-T09",
+      "name": "Offline and reconnect",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "noLoss",
+        "idempotentRetry"
+      ]
+    },
+    {
+      "id": "AW-T10",
+      "name": "Single-session enforcement",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "oldSessionRevoked",
+        "noCrossScopeLeak"
+      ]
+    },
+    {
+      "id": "AW-T11",
+      "name": "Formula and graph",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "formulaPreserved",
+        "graphPreserved"
+      ]
+    },
+    {
+      "id": "AW-01",
+      "name": "Cross-platform draft roundtrip",
+      "platforms": [
+        "cross"
+      ],
+      "acceptance": [
+        "webToAndroid",
+        "androidToWeb",
+        "sameDraftId",
+        "sameContentHash",
+        "revisionAdvanced",
+        "oneIdentity",
+        "singleSession"
+      ],
+      "requiredRuntime": [
+        "cross-authenticated"
+      ]
+    }
+  ],
+  "report": {
+    "schemaVersion": 1,
+    "required": [
+      "schemaVersion",
+      "caseId",
+      "platform",
+      "runtime",
+      "fixtureId",
+      "sourceSha",
+      "status",
+      "assertions",
+      "metrics"
+    ],
+    "statuses": [
+      "PASS",
+      "FAIL",
+      "SKIP",
+      "BLOCKED"
+    ],
+    "runtimes": [
+      "web-fixture",
+      "web-app",
+      "android-portable-browser",
+      "android-emulator",
+      "android-device",
+      "cross-authenticated"
+    ],
+    "timing": "monotonic milliseconds; compare only same case, fixture, runtime and conditions",
+    "unmeasured": "null or omitted, never zero",
+    "privacy": "no user data, credentials, raw requests or account identifiers"
+  }
+}

@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 PACKAGE = "com.familybloom.android"
 OUT = pathlib.Path("bloom-emulator-results")
 OUT.mkdir(exist_ok=True)
-result = {"schemaVersion": 1, "case": "APK_STARTUP_OFFLINE", "environment": "ci-emulator-synthetic", "commit": os.environ.get("GITHUB_SHA"), "status": "FAIL", "unmeasured": ["authenticatedDraftLifecycle", "productionApi", "realDevicePerformance"]}
+result = {"schemaVersion": 1, "caseId": "AW-T01", "platform": "android", "runtime": "android-emulator", "fixtureId": "apk-startup-offline-v1", "sourceSha": os.environ.get("GITHUB_SHA"), "status": "FAIL", "assertions": {}, "metrics": {"loginScreenMs": None, "ThisTimeMs": None, "TotalTimeMs": None, "WaitTimeMs": None}}
 def adb(*args, timeout=30, check=True):
     return subprocess.run(["adb", *args], timeout=timeout, check=check, capture_output=True).stdout.decode("utf-8", "replace")
 def write(name, content):
@@ -38,7 +38,7 @@ try:
     for field in ("ThisTime", "TotalTime", "WaitTime"):
         match = re.search(rf"^{field}:\s*(\d+)", launch, re.M)
         if match:
-            result[field + "Ms"] = int(match.group(1))
+            result["metrics"][field + "Ms"] = int(match.group(1))
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         try:
@@ -47,7 +47,8 @@ try:
             nodes = [n for n in root.iter("node") if n.get("package") == PACKAGE]
             text = " ".join((n.get("text") or "") + " " + (n.get("content-desc") or "") for n in nodes)
             if ("Số điện thoại" in text or "CHỌN TÀI KHOẢN GOOGLE" in text) and nodes:
-                result["loginScreenMs"] = round((time.monotonic() - start) * 1000)
+                result["metrics"]["loginScreenMs"] = round((time.monotonic() - start) * 1000)
+                result["assertions"]["appReady"] = True
                 write("login-ui.xml", xml)
                 break
         except (subprocess.SubprocessError, ET.ParseError):
@@ -61,9 +62,10 @@ try:
     crashes = adb("logcat", "-b", "crash", "-d")
     assert PACKAGE not in crashes, "APP_CRASH"
     assert adb("shell", "pidof", PACKAGE).strip(), "APP_PROCESS_MISSING"
+    result["assertions"]["noCrash"] = True
     result["status"] = "PASS"
 except Exception as exc:
-    result["failureType"] = type(exc).__name__
+    # Keep shared report schema; the traceback is available separately in CI.
     # Fixed messages only; do not export arbitrary exception strings.
     raise
 finally:

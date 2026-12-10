@@ -20,7 +20,7 @@ jobs:
       - name: Verify exact source bytes before installing dependencies
         run: node scripts/setup/verify-release-source.cjs
       - name: G1 Data Inspector shared fixture
-        run: node --test scripts/tests/performance/g1-data-inspector.test.cjs
+        run: node --test scripts/tests/performance/g1-data-inspector.test.cjs scripts/tests/performance/unified-report.test.cjs
       - name: Plan 3 native garden scale and cache regression
         env:
           GARDEN_PERF_REPORT: garden-performance-metrics.jsonl
@@ -283,7 +283,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: false
-          script: python3 scripts/tests/performance/android-emulator-smoke.py
+          script: |
+            python3 scripts/tests/performance/android-emulator-smoke.py
+            node -e 'require("./scripts/tests/performance/unified-report.cjs").validateReport(require("./bloom-emulator-results/report.json"))'
       - name: Upload synthetic emulator evidence
         if: always()
         uses: actions/upload-artifact@v4

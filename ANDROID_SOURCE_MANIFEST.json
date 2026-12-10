@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1950,
+  "fileCount": 1953,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 20749,
-      "sha256": "129a0d720dbda2c72490fea01b8f0d92828c52802c97ca8acab870d7df72495f"
+      "bytes": 20957,
+      "sha256": "bb956f5980f4b1b86108794dac026ad0c58980914f206c779e9cd59fbfd61c0c"
     },
     {
       "path": ".gitignore",
@@ -936,8 +936,8 @@
     },
     {
       "path": "document/guides/G1_DATA_INSPECTOR_INITIAL.md",
-      "bytes": 3897,
-      "sha256": "d78878f150588f2509c87405c504df1fdcaaafa94478ac66093c4e77155a0fc4"
+      "bytes": 4417,
+      "sha256": "f4c57e8845bf85eaad9b96f280e1d9e03eccafa31f7eefb2cf31f7b4ad31c3fd"
     },
     {
       "path": "document/guides/HUONG_DAN_1_BUOC_R11R2_TO_R11R4R1.txt",
@@ -1006,8 +1006,8 @@
     },
     {
       "path": "document/guides/agents/AGENTS.md",
-      "bytes": 2503,
-      "sha256": "a40a3d1f71192b25f0d7582b15cf0c7b0611ca52d1e764f21bb84f2e67fa6e37"
+      "bytes": 3228,
+      "sha256": "23fd0c2c8b4d812e89af773696d35832baeca699933e3c6a7f254201041d30b0"
     },
     {
       "path": "document/guides/agents/CLAUDE.md",
@@ -6321,8 +6321,8 @@
     },
     {
       "path": "scripts/tests/performance/android-emulator-smoke.py",
-      "bytes": 3899,
-      "sha256": "78567b36b49b8186baee39c7d77cd0d8ef50769ffe698b886d366c2676f7e71e"
+      "bytes": 4122,
+      "sha256": "c2f2457f32f06c9802ee31dedf4024a55567b8ca180c7142273d942de71a9b45"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
@@ -6338,6 +6338,21 @@
       "path": "scripts/tests/performance/garden-performance.test.cjs",
       "bytes": 6744,
       "sha256": "5314380508baa7438dcc8de42e2f81c1743c6270f8604b3f01e9c5186f92109b"
+    },
+    {
+      "path": "scripts/tests/performance/unified-cases.json",
+      "bytes": 4552,
+      "sha256": "97830ecaef5ce3d0b08b7e31a5677e624cc98282989411efdc4e520842f4d17a"
+    },
+    {
+      "path": "scripts/tests/performance/unified-report.cjs",
+      "bytes": 1918,
+      "sha256": "845993ce049fbe105da093642b57d881094d9c8ddb2e7636fbb1f50877d63aec"
+    },
+    {
+      "path": "scripts/tests/performance/unified-report.test.cjs",
+      "bytes": 1335,
+      "sha256": "0913278d914be51dd3d3c7d62e13bbc7a7751c89d9be9e1522afbd93ebf8bce8"
     },
     {
       "path": "scripts/tests/release/audit-toast-context.cjs",
