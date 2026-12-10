@@ -1,8 +1,8 @@
 'use strict';
 // Synthetic native-build fixture: no real project, user, token or service credential.
-// Refuse to run outside GitHub Actions or overwrite a local Google config.
+// Refuse to run outside GitHub Actions or CircleCI or overwrite a local Google config.
 const fs=require('node:fs'),path=require('node:path');
-if(process.env.GITHUB_ACTIONS!=='true'||process.env.CI!=='true')throw Error('CI_ONLY');
+if(process.env.CI!=='true'||(process.env.GITHUB_ACTIONS!=='true'&&process.env.CIRCLECI!=='true'))throw Error('CI_ONLY');
 const root=path.resolve(__dirname,'../..'),target=path.join(root,'google-services.json');
 const app=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8')).expo;
 if(app.android.package!=='com.familybloom.android')throw Error('INVALID_PACKAGE');
