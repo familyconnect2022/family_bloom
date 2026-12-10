@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1954,
+  "fileCount": 1956,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6326,13 +6326,13 @@
     },
     {
       "path": "scripts/tests/performance/android-emulator-smoke.py",
-      "bytes": 4296,
-      "sha256": "7a3818732215d8c38bc9ab92974ebb62fdce6f32bc5ec2804d68b41b2effa0e7"
+      "bytes": 6269,
+      "sha256": "0f931e4e6173bf3ff2b5dd09fa2a09050e620e4a9ef99327e8969fc0c17f2508"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
-      "bytes": 3282,
-      "sha256": "ff7c0e75554b6d277db5680a73e1e0e0da369ad6de255de3d031bd4e10ea1292"
+      "bytes": 6111,
+      "sha256": "63e26611f6d5d8af8327e2be0c423a52b8a8c5c829b2a98bb5ef9facf02cabb8"
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
@@ -9356,8 +9356,8 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 4261,
-      "sha256": "a3fcafff8102fef2d88a76887be127777cf78ac44faec160455aa2458cea4658"
+      "bytes": 8906,
+      "sha256": "61064d8bfcda9dcc0ca51e6ed963488b50c8d5f22e4c11ad55aa657905af36ed"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9383,6 +9383,16 @@
       "path": "src/services/performance/performanceTestService.ts",
       "bytes": 16467,
       "sha256": "a37434ad380ab4d159b6fac8b3f0ab8b61db6e1e868e044015591aa0a82d9bf2"
+    },
+    {
+      "path": "src/services/performance/readOnlyDiagnostics.cjs",
+      "bytes": 3855,
+      "sha256": "2e81f5cb67f38556d3f7608e3d609496b78daccc48c11c72ad37d15f04581518"
+    },
+    {
+      "path": "src/services/performance/readOnlyDiagnostics.d.cts",
+      "bytes": 639,
+      "sha256": "bb01db0f82bf9f91a96c82ae69bb4264b9b29861ecbcab4ca3e41f523b6c45be"
     },
     {
       "path": "src/services/performance/syntheticAppData.ts",
