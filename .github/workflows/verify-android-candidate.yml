@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -255,6 +255,43 @@ jobs:
           test -n "$APK"
           node scripts/setup/check-p2_37r2c-apk-native-proof.js "$APK"
           node scripts/setup/check-board-audio-apk.js "$APK"
+
+      - name: Prepare disposable signed APK for emulator only
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)
+          test -n "$APK"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          TOOLS=$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -x "$TOOLS/apksigner"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/bloom-ci-smoke.jks" -storepass ci-only-ephemeral -keypass ci-only-ephemeral -alias ci-smoke -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Bloom CI Test Only' -noprompt
+          "$TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/bloom-ci-aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/bloom-ci-smoke.jks" --ks-pass pass:ci-only-ephemeral --key-pass pass:ci-only-ephemeral --out "$RUNNER_TEMP/bloom-ci-smoke.apk" "$RUNNER_TEMP/bloom-ci-aligned.apk"
+          "$TOOLS/apksigner" verify "$RUNNER_TEMP/bloom-ci-smoke.apk"
+          echo "BLOOM_SMOKE_APK=$RUNNER_TEMP/bloom-ci-smoke.apk" >> "$GITHUB_ENV"
+      - name: Enable KVM for isolated Android Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Bloom Auto Test Level 1 - install and launch release APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: false
+          script: python3 scripts/tests/performance/android-emulator-smoke.py
+      - name: Upload synthetic emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloom-emulator-smoke-${{ github.sha }}
+          path: bloom-emulator-results/
+          retention-days: 1
+          if-no-files-found: ignore
 
       - name: Upload APKs from the verified test commit
         uses: actions/upload-artifact@v4

@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1949,
+  "fileCount": 1950,
   "files": [
     {
       "path": ".easignore",
@@ -26,8 +26,8 @@
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",
-      "bytes": 18691,
-      "sha256": "7127a8867128af2e2687f7bd6ec41fa00dc0c43a12bf8187cfcd0607a7c5dea6"
+      "bytes": 20749,
+      "sha256": "129a0d720dbda2c72490fea01b8f0d92828c52802c97ca8acab870d7df72495f"
     },
     {
       "path": ".gitignore",
@@ -936,8 +936,8 @@
     },
     {
       "path": "document/guides/G1_DATA_INSPECTOR_INITIAL.md",
-      "bytes": 2923,
-      "sha256": "04e87f3e5733f3fe6ee4dd95f8a59fcacbfb142f3d67a5d8d50480d2ee730a8e"
+      "bytes": 3897,
+      "sha256": "d78878f150588f2509c87405c504df1fdcaaafa94478ac66093c4e77155a0fc4"
     },
     {
       "path": "document/guides/HUONG_DAN_1_BUOC_R11R2_TO_R11R4R1.txt",
@@ -6318,6 +6318,11 @@
       "path": "scripts/tests/kotlin/ChessPieceMotionPlannerTest.kt",
       "bytes": 2788,
       "sha256": "917e327e336e53390b20dde3a4b4016c28a5ed12b0ec19d1400143e84dcc09c2"
+    },
+    {
+      "path": "scripts/tests/performance/android-emulator-smoke.py",
+      "bytes": 3899,
+      "sha256": "78567b36b49b8186baee39c7d77cd0d8ef50769ffe698b886d366c2676f7e71e"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
