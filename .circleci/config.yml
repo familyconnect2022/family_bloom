@@ -334,13 +334,13 @@ jobs:
             "$TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/bloom-ci-aligned.apk"
             "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/bloom-ci-smoke.jks" --ks-pass pass:ci-only-ephemeral --key-pass pass:ci-only-ephemeral --out "$RUNNER_TEMP/bloom-ci-smoke.apk" "$RUNNER_TEMP/bloom-ci-aligned.apk"
             "$TOOLS/apksigner" verify "$RUNNER_TEMP/bloom-ci-smoke.apk"
-            echo "BLOOM_SMOKE_APK=$RUNNER_TEMP/bloom-ci-smoke.apk" >> "$BASH_ENV"
+            echo "export BLOOM_SMOKE_APK=$RUNNER_TEMP/bloom-ci-smoke.apk" >> "$BASH_ENV"
       - run:
           name: "Offline Android emulator smoke (synthetic APK)"
           command: |
             set -euo pipefail
-            sdkmanager --install "system-images;android-35;google_apis;x86_64"
-            echo no | avdmanager create avd --force -n bloom-ci -k "system-images;android-35;google_apis;x86_64"
+            sdkmanager --install "platforms;android-35" "system-images;android-35;google_apis;x86_64"
+            printf "no\n" | avdmanager create avd --force -n bloom-ci -k "system-images;android-35;google_apis;x86_64"
             emulator -avd bloom-ci -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > "$RUNNER_TEMP/bloom-emulator.log" 2>&1 &
             pid=$!
             trap 'kill "$pid" 2>/dev/null || true' EXIT
@@ -406,6 +406,9 @@ jobs:
             echo 'export CI=true' >> "$BASH_ENV"
             sudo apt-get update
             sudo apt-get install -y openjdk-21-jre-headless
+            echo 'export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64' >> "$BASH_ENV"
+            echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
             java -version
       - run:
           name: "Install isolated emulator test tools (no app dependency changes)"
