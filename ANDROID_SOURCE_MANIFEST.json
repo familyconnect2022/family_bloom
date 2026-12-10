@@ -936,8 +936,8 @@
     },
     {
       "path": "document/guides/G1_DATA_INSPECTOR_INITIAL.md",
-      "bytes": 748,
-      "sha256": "3516abf466d7fb2615bf9ecaeb2aa5b94a286c88a5c3ca5c82b62b2bdb42a1d3"
+      "bytes": 2923,
+      "sha256": "04e87f3e5733f3fe6ee4dd95f8a59fcacbfb142f3d67a5d8d50480d2ee730a8e"
     },
     {
       "path": "document/guides/HUONG_DAN_1_BUOC_R11R2_TO_R11R4R1.txt",
@@ -6321,8 +6321,8 @@
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
-      "bytes": 1544,
-      "sha256": "dee947e8930c79fbbdeab39a01462af41b898d008e299af9359c3a7e4e709a36"
+      "bytes": 3282,
+      "sha256": "ff7c0e75554b6d277db5680a73e1e0e0da369ad6de255de3d031bd4e10ea1292"
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
@@ -8506,8 +8506,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 3419,
-      "sha256": "4442e14d26ccdcf5a264e6c9bf3ae9428213a00dc040c39c1cd5b6b2e5996f21"
+      "bytes": 3442,
+      "sha256": "779c15af28b8414f00dcb92025538859dc566ca1fd6b46377d7ec464e975c06e"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -9331,8 +9331,8 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 4172,
-      "sha256": "9db66362ecaea803e9b6da83c547054599970ddba574b3a0211a560716a69c69"
+      "bytes": 4261,
+      "sha256": "a3fcafff8102fef2d88a76887be127777cf78ac44faec160455aa2458cea4658"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9341,13 +9341,13 @@
     },
     {
       "path": "src/services/performance/dataInspector.cjs",
-      "bytes": 3056,
-      "sha256": "9aea3ffd44c3fd6986007003adda2c53ee2d6f073f641706c18e22048c8600bc"
+      "bytes": 6831,
+      "sha256": "8a0d4d32cb5055ac298f6969185b70317b8c9b6f5b57b7da2af2c34f4b169bfb"
     },
     {
       "path": "src/services/performance/dataInspector.d.cts",
-      "bytes": 904,
-      "sha256": "efb52b0952cc73ca6c133c203b4230b715c6a0761bdaf2c3a77355aa9d1ca828"
+      "bytes": 1227,
+      "sha256": "4c87dc9269a1ba894ac6d77a0a2ff12d8ca6e0c4311d2efb652c5e16f470625a"
     },
     {
       "path": "src/services/performance/e2eTestHarnessService.ts",
