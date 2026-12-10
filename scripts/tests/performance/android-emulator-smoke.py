@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 PACKAGE = "com.familybloom.android"
 OUT = pathlib.Path("bloom-emulator-results")
 OUT.mkdir(exist_ok=True)
-result = {"schemaVersion": 1, "caseId": "AW-T01", "platform": "android", "runtime": "android-emulator", "fixtureId": "apk-startup-offline-v1", "sourceSha": os.environ.get("GITHUB_SHA"), "status": "FAIL", "assertions": {}, "metrics": {"loginScreenMs": None, "ThisTimeMs": None, "TotalTimeMs": None, "WaitTimeMs": None}}
+result = {"schemaVersion": 1, "caseId": "AW-T01", "platform": "android", "runtime": "android-emulator", "fixtureId": "apk-startup-offline-v1", "sourceSha": os.environ.get("BLOOM_CI_SOURCE_SHA") or os.environ.get("GITHUB_SHA"), "status": "FAIL", "assertions": {}, "metrics": {"loginScreenMs": None, "ThisTimeMs": None, "TotalTimeMs": None, "WaitTimeMs": None}}
 def adb(*args, timeout=30, check=True):
     return subprocess.run(["adb", *args], timeout=timeout, check=check, capture_output=True).stdout.decode("utf-8", "replace")
 def write(name, content):
@@ -19,7 +19,8 @@ def ui():
     adb("shell", "uiautomator", "dump", "/sdcard/bloom-ci-ui.xml", timeout=20)
     return adb("shell", "cat", "/sdcard/bloom-ci-ui.xml")
 try:
-    assert os.environ.get("CI") == "true" and os.environ.get("GITHUB_ACTIONS") == "true", "CI_ONLY"
+    assert os.environ.get("CI") == "true" and (os.environ.get("GITHUB_ACTIONS") == "true" or os.environ.get("CIRCLECI") == "true"), "CI_ONLY"
+    assert re.fullmatch(r"[0-9a-f]{40}", result["sourceSha"] or ""), "SOURCE_SHA_REQUIRED"
     assert adb("shell", "getprop", "ro.kernel.qemu").strip() == "1", "EMULATOR_ONLY"
     apk = os.environ["BLOOM_SMOKE_APK"]
     assert pathlib.Path(apk).is_file()
