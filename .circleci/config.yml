@@ -1,0 +1,436 @@
+version: 2.1
+# Pilot only: GitHub Actions remains the fallback until CircleCI is proven.
+# Do not run on main or test/** during pilot (legacy test/** workflow is automatic).
+jobs:
+  bloom-android-gate:
+    machine:
+      image: android:default
+    resource_class: large
+    environment:
+      BLOOM_CONFIG_SHA: << pipeline.config.sha >>
+      BLOOM_CHECKOUT_SHA: << pipeline.git.revision >>
+      BLOOM_PIPELINE_ID: << pipeline.id >>
+    steps:
+      - checkout
+      - run:
+          name: "Verify exact candidate checkout"
+          command: |
+            set -euo pipefail
+            test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
+            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            test "$CIRCLE_BRANCH" = "dev/g1-auto-test-android"
+            mkdir -p /tmp/bloom-ci
+            echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
+            echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
+            echo 'export CI=true' >> "$BASH_ENV"
+      - run:
+          name: "Install pinned Node 22 and JDK 17"
+          command: |
+            set -euo pipefail
+            node_version=22.16.0
+            dir="/tmp/bloom-node-$node_version"
+            mkdir -p "$dir"
+            cd "$dir"
+            archive="node-v$node_version-linux-x64.tar.xz"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/$archive"
+            curl -fsSLO "https://nodejs.org/dist/v$node_version/SHASUMS256.txt"
+            grep "  $archive$" SHASUMS256.txt | sha256sum -c -
+            tar -xJf "$archive"
+            echo "export PATH=\"$dir/node-v$node_version-linux-x64/bin:\$PATH\"" >> "$BASH_ENV"
+            sudo apt-get update
+            sudo apt-get install -y openjdk-17-jdk-headless
+            echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> "$BASH_ENV"
+            echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            node --version
+            java -version
+            test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+            test -r /dev/kvm && test -w /dev/kvm
+          no_output_timeout: 15m
+      - run:
+          name: "Verify exact source bytes before installing dependencies"
+          command: |
+            node scripts/setup/verify-release-source.cjs
+      - run:
+          name: "G1 Data Inspector shared fixture"
+          command: |
+            node --test scripts/tests/performance/g1-data-inspector.test.cjs scripts/tests/performance/unified-report.test.cjs
+      - run:
+          name: "Plan 3 native garden scale and cache regression"
+          command: |
+            export GARDEN_PERF_REPORT="garden-performance-metrics.jsonl"
+            node --test scripts/tests/performance/garden-performance.test.cjs
+      - run:
+          name: "Verify editor, publish and media contracts"
+          command: |
+            node --test scripts/tests/release/test-sharing-v2-native.cjs scripts/tests/release/test-family-document-foundation.cjs scripts/tests/release/test-family-editor-offline.cjs scripts/tests/release/test-r101-native-editor-transport.cjs scripts/tests/release/test-family-publish-manager.cjs scripts/tests/release/test-family-field-document.cjs scripts/tests/release/test-family-media-review.cjs scripts/tests/release/test-moment-form-draft-client.cjs scripts/tests/release/test-moment-draft-resume.cjs scripts/tests/release/test-moment-draft-images.cjs scripts/tests/release/test-moment-local-recovery.cjs scripts/tests/release/test-r43-native-publish-journal.cjs scripts/tests/release/test-r44-draft-catalogue.cjs
+      - run:
+          name: "Bloom Web–Android parity gate"
+          command: |
+            node --test scripts/tests/release/test-web-android-parity.cjs
+      - run:
+          name: "Plan 2 native formula reader regression"
+          command: |
+            node --test scripts/tests/release/test-plan2-native-formula-reader.cjs
+      - run:
+          name: "Plan 1 crash diagnostics and formula safety"
+          command: |
+            node --test scripts/tests/release/test-plan1-crash-diagnostics.cjs
+      - run:
+          name: "Install dependencies in isolated CI checkout"
+          command: |
+            npm ci --include=dev --no-audit --no-fund
+      - run:
+          name: "node scripts/setup/check-package-lock.js"
+          command: |
+            node scripts/setup/check-package-lock.js
+      - run:
+          name: "Verify Android published image layout with a recycled event"
+          command: |
+            node --test scripts/tests/release/test-published-image-layout.cjs
+      - run:
+          name: "npm run route:check"
+          command: |
+            npm run route:check
+      - run:
+          name: "npm run source:imports-check"
+          command: |
+            npm run source:imports-check
+      - run:
+          name: "npm run source:syntax-check"
+          command: |
+            npm run source:syntax-check
+      - run:
+          name: "Verify idempotent Moment media retry"
+          command: |
+            node --test scripts/tests/release/test-moment-adaptive-retry.cjs
+      - run:
+          name: "Event transaction runtime regression"
+          command: |
+            node --test scripts/tests/release/test-event-transaction-runtime.cjs
+      - run:
+          name: "Family article publication contract"
+          command: |
+            node --test scripts/tests/release/test-family-articles.cjs scripts/tests/release/test-r101-learning-parity.cjs
+      - run:
+          name: "Bloom UI Gate and shared card regression"
+          command: |
+            node scripts/setup/check-bloom-ui.cjs
+            node scripts/tests/release/test-r10-home-event-card-typography.cjs
+            node scripts/tests/release/test-m3r4-avatar-picker-and-progress.cjs
+            node scripts/tests/release/test-m3r4r3-background-avatar-queue.cjs
+      - run:
+          name: "TypeScript check"
+          command: |
+            npm run typecheck
+      - run:
+          name: "node scripts/tests/release/test-r16r11r15-local-preflight.cjs"
+          command: |
+            node scripts/tests/release/test-r16r11r15-local-preflight.cjs
+      - run:
+          name: "node scripts/tests/release/test-r33-lock-contract.cjs"
+          command: |
+            node scripts/tests/release/test-r33-lock-contract.cjs
+      - run:
+          name: "npm run build:entrypoints-check"
+          command: |
+            npm run build:entrypoints-check
+      - run:
+          name: "npm run phaseP2_37R2C:check"
+          command: |
+            npm run phaseP2_37R2C:check
+      - run:
+          name: "Android Metro production bundle (no deploy, no signing)"
+          command: |
+            export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+            export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+            export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+            npx expo export --platform android --output-dir dist-android-ci
+          no_output_timeout: 30m
+      - run:
+          name: "Generate synthetic Firebase config for CI native build only"
+          command: |
+            node scripts/setup/write-ci-google-services.cjs
+      - run:
+          name: "Run pre-native Debug BAT and signed Release regression commands on CI"
+          command: |
+            export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+            export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+            export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+            failures=0
+            # Reproduce a previously built Windows workspace without using user data.
+            mkdir -p release
+            test ! -e release/BUILD_RESULT.txt
+            printf '%s\n' 'CI synthetic signed-build report' > release/BUILD_RESULT.txt
+            trap 'rm -f release/BUILD_RESULT.txt' EXIT
+            echo '>>> node scripts/setup/check-expo-dependencies.js'
+            if ! node scripts/setup/check-expo-dependencies.js; then echo '::error::Failed: node scripts/setup/check-expo-dependencies.js'; failures=$((failures+1)); fi
+            echo '>>> node scripts/setup/check-package-lock.js'
+            if ! node scripts/setup/check-package-lock.js; then echo '::error::Failed: node scripts/setup/check-package-lock.js'; failures=$((failures+1)); fi
+            echo '>>> node scripts/setup/check-effective-expo-config.js'
+            if ! node scripts/setup/check-effective-expo-config.js; then echo '::error::Failed: node scripts/setup/check-effective-expo-config.js'; failures=$((failures+1)); fi
+            echo '>>> node scripts/setup/check-board-audio-integrity.js'
+            if ! node scripts/setup/check-board-audio-integrity.js; then echo '::error::Failed: node scripts/setup/check-board-audio-integrity.js'; failures=$((failures+1)); fi
+            echo '>>> node scripts/setup/check-build-entrypoints.js'
+            if ! node scripts/setup/check-build-entrypoints.js; then echo '::error::Failed: node scripts/setup/check-build-entrypoints.js'; failures=$((failures+1)); fi
+            echo '>>> npm run phase15a4:check'
+            if ! npm run phase15a4:check; then echo '::error::Failed: npm run phase15a4:check'; failures=$((failures+1)); fi
+            echo '>>> node scripts/tests/release/test-a3-render-backend-urls.cjs'
+            if ! node scripts/tests/release/test-a3-render-backend-urls.cjs; then echo '::error::Failed: node scripts/tests/release/test-a3-render-backend-urls.cjs'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_12_4:check'
+            if ! npm run phaseP2_12_4:check; then echo '::error::Failed: npm run phaseP2_12_4:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_12_6:check'
+            if ! npm run phaseP2_12_6:check; then echo '::error::Failed: npm run phaseP2_12_6:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_12_7:check'
+            if ! npm run phaseP2_12_7:check; then echo '::error::Failed: npm run phaseP2_12_7:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_12_8:check'
+            if ! npm run phaseP2_12_8:check; then echo '::error::Failed: npm run phaseP2_12_8:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_32:check'
+            if ! npm run phaseP2_32:check; then echo '::error::Failed: npm run phaseP2_32:check'; failures=$((failures+1)); fi
+            echo '>>> node scripts/tests/release/test-h25r2r2-release-preflight.cjs'
+            if ! node scripts/tests/release/test-h25r2r2-release-preflight.cjs; then echo '::error::Failed: node scripts/tests/release/test-h25r2r2-release-preflight.cjs'; failures=$((failures+1)); fi
+            echo '>>> node scripts/tests/release/test-h25r2r5-internet-connectivity.cjs --source-only'
+            if ! node scripts/tests/release/test-h25r2r5-internet-connectivity.cjs --source-only; then echo '::error::Failed: node scripts/tests/release/test-h25r2r5-internet-connectivity.cjs --source-only'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_34:check'
+            if ! npm run phaseP2_34:check; then echo '::error::Failed: npm run phaseP2_34:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_35:check'
+            if ! npm run phaseP2_35:check; then echo '::error::Failed: npm run phaseP2_35:check'; failures=$((failures+1)); fi
+            echo '>>> node scripts/setup/check-source-import-integrity.js'
+            if ! node scripts/setup/check-source-import-integrity.js; then echo '::error::Failed: node scripts/setup/check-source-import-integrity.js'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_37R2C:check'
+            if ! npm run phaseP2_37R2C:check; then echo '::error::Failed: npm run phaseP2_37R2C:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_37R2C_H6:check'
+            if ! npm run phaseP2_37R2C_H6:check; then echo '::error::Failed: npm run phaseP2_37R2C_H6:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_37R2C_H7:check'
+            if ! npm run phaseP2_37R2C_H7:check; then echo '::error::Failed: npm run phaseP2_37R2C_H7:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_37R2C_H8:check'
+            if ! npm run phaseP2_37R2C_H8:check; then echo '::error::Failed: npm run phaseP2_37R2C_H8:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_37R2C_H9A:check'
+            if ! npm run phaseP2_37R2C_H9A:check; then echo '::error::Failed: npm run phaseP2_37R2C_H9A:check'; failures=$((failures+1)); fi
+            echo '>>> node scripts/setup/check-expo-route-uniqueness.cjs'
+            if ! node scripts/setup/check-expo-route-uniqueness.cjs; then echo '::error::Failed: node scripts/setup/check-expo-route-uniqueness.cjs'; failures=$((failures+1)); fi
+            echo '>>> npm run structure:check'
+            if ! npm run structure:check; then echo '::error::Failed: npm run structure:check'; failures=$((failures+1)); fi
+            echo '>>> npm run phaseP2_15_5_1:check'
+            if ! npm run phaseP2_15_5_1:check; then echo '::error::Failed: npm run phaseP2_15_5_1:check'; failures=$((failures+1)); fi
+            echo '>>> npm run doctor:native-check'
+            if ! npm run doctor:native-check; then echo '::error::Failed: npm run doctor:native-check'; failures=$((failures+1)); fi
+            echo '>>> npm run release:check'
+            if ! npm run release:check; then echo '::error::Failed: npm run release:check'; failures=$((failures+1)); fi
+            echo '>>> npm run typecheck'
+            if ! npm run typecheck; then echo '::error::Failed: npm run typecheck'; failures=$((failures+1)); fi
+            echo '>>> npm run login:pill-edges-check'
+            if ! npm run login:pill-edges-check; then echo '::error::Failed: npm run login:pill-edges-check'; failures=$((failures+1)); fi
+            echo '>>> npm run single-session:config-check'
+            if ! npm run single-session:config-check; then echo '::error::Failed: npm run single-session:config-check'; failures=$((failures+1)); fi
+            echo '>>> npm run single-session:check'
+            if ! npm run single-session:check; then echo '::error::Failed: npm run single-session:check'; failures=$((failures+1)); fi
+            echo '>>> npm run graph:web-parity:check'
+            if ! npm run graph:web-parity:check; then echo '::error::Failed: npm run graph:web-parity:check'; failures=$((failures+1)); fi
+            echo '>>> npm run graph:web-dashboard:check'
+            if ! npm run graph:web-dashboard:check; then echo '::error::Failed: npm run graph:web-dashboard:check'; failures=$((failures+1)); fi
+            echo '>>> npm run graph:relation-choice:check'
+            if ! npm run graph:relation-choice:check; then echo '::error::Failed: npm run graph:relation-choice:check'; failures=$((failures+1)); fi
+            echo '>>> npm run graph:postsave:check'
+            if ! npm run graph:postsave:check; then echo '::error::Failed: npm run graph:postsave:check'; failures=$((failures+1)); fi
+            echo '>>> npm run android:separation:check'
+            if ! npm run android:separation:check; then echo '::error::Failed: npm run android:separation:check'; failures=$((failures+1)); fi
+            echo "Pre-native Debug and signed Release failures: $failures"
+            test "$failures" -eq 0
+          no_output_timeout: 30m
+      - run:
+          name: "Generate Android project (synthetic Firebase, no production credentials)"
+          command: |
+            export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+            export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+            export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+            npx --no-install expo prebuild --platform android --clean --no-install
+          no_output_timeout: 30m
+      - run:
+          name: "node scripts/setup/check-generated-android-package.js com.familybloom.android"
+          command: |
+            node scripts/setup/check-generated-android-package.js com.familybloom.android
+      - run:
+          name: "Verify generated native identity and actual Gradle module graph"
+          command: |
+            export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+            export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+            export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+            printf '\norg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\norg.gradle.workers.max=2\n' >> android/gradle.properties
+            set -o pipefail
+            for attempt in 1 2 3; do
+              export BLOOM_GRADLE_REFRESH=0
+              if [ "$attempt" != 1 ]; then export BLOOM_GRADLE_REFRESH=1; fi
+              log="$RUNNER_TEMP/bloom-native-graph-${attempt}.log"
+              if node scripts/setup/check-p2_37r2c-native-package.js --require-node-module --require-resolve --require-effective-config --require-generated-project --require-gradle-project 2>&1 | tee "$log"; then
+                exit 0
+              fi
+              if [ "$attempt" != 3 ] && grep -Fq 'Gradle projects command failed' "$log" && grep -Eiq "Plugin .* was not found in any of the following sources|Could not (GET|HEAD|resolve all (files|artifacts|dependencies))|Read timed out|Connection reset|UnknownHostException|HTTP (429|50[234])" "$log"; then
+                echo 'Gradle repository resolution failed; retrying native graph with dependency refresh.'
+                sleep 15
+                continue
+              fi
+              exit 1
+            done
+          no_output_timeout: 30m
+      - run:
+          name: "Compile Debug APK and verify native DEX and audio (no device or distribution)"
+          command: |
+            export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+            export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+            export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+            set -o pipefail
+            (cd android && ./gradlew --no-daemon --stacktrace --console=plain --max-workers=2 :app:assembleDebug) 2>&1 | tee "$RUNNER_TEMP/bloom-debug-gradle.log"
+            APK=$(find android/app/build/outputs/apk/debug -name '*.apk' -type f | head -n 1)
+            test -n "$APK"
+            node scripts/setup/check-p2_37r2c-apk-native-proof.js "$APK"
+            node scripts/setup/check-board-audio-apk.js "$APK"
+          no_output_timeout: 30m
+      - run:
+          name: "Compile unsigned Release APK, never publish or distribute"
+          command: |
+            export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+            export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+            export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+            set -o pipefail
+            printf '\nandroid { buildTypes { release { signingConfig null } } }\n' >> android/app/build.gradle
+            cd android
+            df -h . "$HOME" || true
+            free -h || true
+            log="$RUNNER_TEMP/bloom-gradle.log"
+            for attempt in 1 2 3; do
+              refresh=()
+              if [ "$attempt" != 1 ]; then refresh+=(--refresh-dependencies); fi
+              if ./gradlew "${refresh[@]}" --no-daemon --stacktrace --console=plain --max-workers=2 :app:assembleRelease 2>&1 | tee "$log"; then
+                exit 0
+              fi
+              df -h . "$HOME" || true
+              free -h || true
+              if [ "$attempt" != 3 ] && grep -Fq "Plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0'] was not found" "$log"; then
+                echo 'Gradle plugin resolution failed; retrying with dependency refresh.'
+                sleep 15
+                continue
+              fi
+              exit 1
+            done
+          no_output_timeout: 30m
+      - run:
+          name: "Inspect APK manifest, DEX and board audio (CI only)"
+          command: |
+            APK=$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)
+            test -n "$APK"
+            node scripts/setup/check-p2_37r2c-apk-native-proof.js "$APK"
+            node scripts/setup/check-board-audio-apk.js "$APK"
+      - run:
+          name: "Prepare disposable signed APK for emulator only"
+          command: |
+            set -euo pipefail
+            APK=$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)
+            test -n "$APK"
+            SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+            TOOLS=$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+            test -x "$TOOLS/apksigner"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/bloom-ci-smoke.jks" -storepass ci-only-ephemeral -keypass ci-only-ephemeral -alias ci-smoke -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Bloom CI Test Only' -noprompt
+            "$TOOLS/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/bloom-ci-aligned.apk"
+            "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/bloom-ci-smoke.jks" --ks-pass pass:ci-only-ephemeral --key-pass pass:ci-only-ephemeral --out "$RUNNER_TEMP/bloom-ci-smoke.apk" "$RUNNER_TEMP/bloom-ci-aligned.apk"
+            "$TOOLS/apksigner" verify "$RUNNER_TEMP/bloom-ci-smoke.apk"
+            echo "BLOOM_SMOKE_APK=$RUNNER_TEMP/bloom-ci-smoke.apk" >> "$BASH_ENV"
+      - run:
+          name: "Offline Android emulator smoke (synthetic APK)"
+          command: |
+            set -euo pipefail
+            sdkmanager --install "system-images;android-35;google_apis;x86_64"
+            echo no | avdmanager create avd --force -n bloom-ci -k "system-images;android-35;google_apis;x86_64"
+            emulator -avd bloom-ci -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim > "$RUNNER_TEMP/bloom-emulator.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            timeout 300 adb wait-for-device
+            timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+            adb shell input keyevent 82
+            python3 scripts/tests/performance/android-emulator-smoke.py
+            node -e 'require("./scripts/tests/performance/unified-report.cjs").validateReport(require("./bloom-emulator-results/report.json"))'
+          no_output_timeout: 15m
+      - run:
+          name: "Record candidate APK and existing Editor Bundle provenance"
+          command: |
+            set -euo pipefail
+            mkdir -p /tmp/bloom-ci/provenance
+            sha256sum assets/editor/family-editor.html > /tmp/bloom-ci/provenance/editor-bundle.sha256
+            echo "$(cat assets/editor/family-editor.sha256)  assets/editor/family-editor.html" | sha256sum -c -
+            git rev-parse HEAD > /tmp/bloom-ci/provenance/android-commit.txt
+            find android/app/build/outputs/apk -name '*.apk' -type f -exec sha256sum {} + > /tmp/bloom-ci/provenance/apks.sha256
+            test -s /tmp/bloom-ci/provenance/apks.sha256
+      - store_artifacts:
+          path: garden-performance-metrics.jsonl
+          destination: garden-performance-metrics
+      - store_artifacts:
+          path: package-lock.json
+          destination: resolved-lock
+      - store_artifacts:
+          path: bloom-emulator-results
+          destination: emulator-smoke
+      - store_artifacts:
+          path: android/app/build/outputs/apk
+          destination: candidate-apks
+      - store_artifacts:
+          path: /tmp/bloom-ci/provenance
+          destination: provenance
+      - run:
+          name: Collect safe CI diagnostic logs
+          when: always
+          command: |
+            mkdir -p /tmp/bloom-ci-logs
+            find /tmp/bloom-ci -maxdepth 1 -type f -name '*.log' -exec cp {} /tmp/bloom-ci-logs/ \;
+      - store_artifacts:
+          path: /tmp/bloom-ci-logs
+          destination: diagnostics
+  bloom-android-private-rules:
+    docker:
+      - image: cimg/node:22.16.0
+    resource_class: medium
+    environment:
+      BLOOM_CONFIG_SHA: << pipeline.config.sha >>
+      BLOOM_CHECKOUT_SHA: << pipeline.git.revision >>
+    steps:
+      - checkout
+      - run:
+          name: "Verify exact candidate checkout and install Java 21"
+          command: |
+            set -euo pipefail
+            test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
+            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            test "$CIRCLE_BRANCH" = "dev/g1-auto-test-android"
+            mkdir -p /tmp/bloom-ci
+            echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
+            echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
+            echo 'export CI=true' >> "$BASH_ENV"
+            sudo apt-get update
+            sudo apt-get install -y openjdk-21-jre-headless
+            java -version
+      - run:
+          name: "Install isolated emulator test tools (no app dependency changes)"
+          command: |
+            npm install --prefix "$RUNNER_TEMP/bloom-rules" --no-audit --no-fund firebase-tools@14 @firebase/rules-unit-testing@5 firebase@12
+            npm list --prefix "$RUNNER_TEMP/bloom-rules" --depth=0
+          no_output_timeout: 20m
+      - run:
+          name: "Test private paths with Firestore Emulator only"
+          command: |
+            export BLOOM_RULES_TEST_DEPS="$RUNNER_TEMP/bloom-rules"
+            "$BLOOM_RULES_TEST_DEPS/node_modules/.bin/firebase" emulators:exec --only firestore --project demo-family-bloom-r44 --config firebase.json "node scripts/tests/release/test-r44-private-rules-emulator.cjs"
+          no_output_timeout: 20m
+workflows:
+  bloom-android-pilot:
+    jobs:
+      - bloom-android-gate:
+          filters:
+            branches:
+              only: dev/g1-auto-test-android
+            tags:
+              ignore: /.*/
+      - bloom-android-private-rules:
+          filters:
+            branches:
+              only: dev/g1-auto-test-android
+            tags:
+              ignore: /.*/
