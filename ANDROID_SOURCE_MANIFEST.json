@@ -6,8 +6,8 @@
   "files": [
     {
       "path": ".circleci/config.yml",
-      "bytes": 26297,
-      "sha256": "648f2a4d42dcc4b26dde53942010de697c19bf5895a5a84f5beea5eb6a174be7"
+      "bytes": 38968,
+      "sha256": "0337ed003aa9daf793059c19acd33dd94da7b220961ecb09fd694904c3f5ed01"
     },
     {
       "path": ".easignore",
