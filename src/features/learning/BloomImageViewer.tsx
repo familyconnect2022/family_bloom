@@ -11,7 +11,7 @@ import {useA3Theme} from '../../appearance3/useAppearance3';
 
 import type {ArticlePhoto} from './articleImageSession';
 export type ImageViewerHandle = {open:(index:number)=>void};
-type Props = {photos:ArticlePhoto[];load:(id:string,retry?:boolean)=>Promise<string>};
+type Props = {photos:ArticlePhoto[];load:(id:string,retry?:boolean,priority?:0|1)=>Promise<string>};
 
 export const BloomImageViewer = forwardRef<ImageViewerHandle,Props>(function BloomImageViewer({photos,load},ref){
  const [index,setIndex]=useState<number|null>(null);
@@ -51,7 +51,7 @@ function ViewerPhoto({photo,load,move}:{photo:ArticlePhoto;load:Props['load'];mo
  const alive=useRef(true);
  const read=useCallback(async(retry=false)=>{
   setFailed(false);
-  try{const uri=await load(photo.mediaId,retry);if(alive.current)setSrc(uri);}
+  try{const uri=await load(photo.mediaId,retry,1);if(alive.current)setSrc(uri);}
   catch{if(alive.current)setFailed(true);}
  },[load,photo.mediaId]);
  useEffect(()=>{alive.current=true;void read();return()=>{alive.current=false;};},[read]);

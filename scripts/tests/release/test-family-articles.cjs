@@ -78,3 +78,24 @@ test('Plan 1 article reader back returns to the originating studio or cached lis
  assert(route.includes("returnToStudio={studio==='1'}"));
  assert(host.includes("message.type==='articleRead'"));assert(host.includes("studio:'1'"));
 });
+
+test('G2.3B native warm cache requires fresh matching metadata and scope',async()=>{
+ const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');
+ const ids=Array.from({length:18},(_,i)=>i.toString(16).padStart(64,'0')),a={articleId:'a'.repeat(64),articleRevision:1,coverMediaId:null},e={mediaIds:ids},dataUrl='data:image/png;base64,AAAA',proof=ids.map(assetId=>({assetId,bytes:3,format:'png'}));let calls=0;
+ c.setArticleCatalogScope('u','f','g23b');try{
+ const f=c.getCatalogFeed('u','f','family'),req=async()=>{calls++;return {dataUrl};};
+ const cold=createArticleReaderCache(req,a.articleId,1,{warm:c.createWarmReaderHandle(f,a,e)});
+ await Promise.all([...ids.map(id=>cold(id)),cold(ids[0],false,1)]);assert.equal(calls,18);cold.close();assert.equal(cold.stats().entries,0);
+ assert(c.hasWarmReaderBytes(f,a));assert.equal(c.createWarmReaderHandle(f,a,e).get(ids[0]),undefined);
+ const handle=c.createWarmReaderHandle(f,a,e,proof),warm=createArticleReaderCache(req,a.articleId,1,{warm:handle});
+ await Promise.all(ids.map(id=>warm(id)));assert.equal(calls,18);
+ assert.equal(c.createWarmReaderHandle(f,{...a,articleRevision:2},e,proof).get(ids[0]),undefined);
+ assert.equal(c.createWarmReaderHandle(c.getCatalogFeed('u','f','community'),a,e,proof).get(ids[0]),undefined);
+ c.setArticleCatalogScope('u','other','g23b');await assert.rejects(warm(ids[0]),/READER_SCOPE_CHANGED/);warm.close();
+ }finally{c.setArticleCatalogScope(null,null);}
+});
+test('native reader drops late result after close and rejects invalid base64',async()=>{
+ const {createArticleReaderCache,dataInfo}=require('../../../src/features/learning/articleReaderCache.cjs');let resolve;
+ const id='a'.repeat(64),load=createArticleReaderCache(()=>new Promise(r=>{resolve=r;}),id,1),pending=load(id),rejected=assert.rejects(pending,/READER_SCOPE_CHANGED/);
+ await Promise.resolve();load.close();resolve({dataUrl:'data:image/png;base64,AAAA'});await rejected;assert.equal(load.stats().entries,0);assert.equal(dataInfo('data:image/png;base64,A'),null);
+});

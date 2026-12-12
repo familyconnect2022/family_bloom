@@ -1,12 +1,14 @@
 'use strict';
+const {createBoundedMemoryStore}=require('../../media/scopedMemoryCache.cjs');
+const {dataInfo}=require('./articleReaderCache.cjs');
 const PAGE_SIZE=15, DEBOUNCE_MS=450, QUERY_TTL=300000, MAX_QUERY_CACHE=24, MAX_ROWS=1500;
 const normalize=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
 let current=null;
 function setArticleCatalogScope(uid,fid,epoch=''){
  const key=uid&&fid?JSON.stringify([uid,fid,epoch]):'';
  if(current?.key===key)return;
- if(current){current.alive=false;for(const s of Object.values(current.feeds)){s.stop?.();s.listeners.clear();s.pages.clear();s.flights.clear();}current.covers.clear();current.coverFlights.clear();}
- current=key?{key,uid,fid,alive:true,feeds:{},covers:new Map(),coverFlights:new Map()}:null;
+ if(current){current.alive=false;for(const s of Object.values(current.feeds)){s.stop?.();s.listeners.clear();s.pages.clear();s.flights.clear();}current.covers.clear();current.coverFlights.clear();current.readerBytes.clear();}
+ current=key?{key,uid,fid,alive:true,feeds:{},covers:new Map(),coverFlights:new Map(),readerBytes:createBoundedMemoryStore({maxEntries:48,maxBytes:24*1024*1024,ttlMs:60000})}:null;
 }
 function getCatalogFeed(uid,fid,scope){
  if(!current||!current.alive||current.uid!==uid||current.fid!==fid)return null;
@@ -16,7 +18,7 @@ function getCatalogFeed(uid,fid,scope){
 const live=f=>f.session.alive&&current===f.session;
 const emit=f=>{if(live(f))for(const fn of f.listeners)fn();};
 function validStats(s){return !!s&&s.version===1&&Number.isSafeInteger(s.revision)&&s.revision>=0&&s.counts&&typeof s.counts==='object'&&Number.isSafeInteger(s.counts.all)&&s.counts.all>=0&&Object.values(s.counts).every(n=>Number.isSafeInteger(n)&&n>=0);}
-function acceptStats(f,s){if(!live(f)||!validStats(s))return false;if(f.stats&&s.revision<f.stats.revision)return false;if(f.stats&&f.stats.revision===s.revision){if(Object.keys({...f.stats.counts,...s.counts}).some(k=>f.stats.counts[k]!==s.counts[k])){f.statsError=true;emit(f);return false;}return true;}if(f.stats){f.generation++;f.pages.clear();f.flights.clear();}f.stats=s;emit(f);return true;}
+function acceptStats(f,s){if(!live(f)||!validStats(s))return false;if(f.stats&&s.revision<f.stats.revision)return false;if(f.stats&&f.stats.revision===s.revision){if(Object.keys({...f.stats.counts,...s.counts}).some(k=>f.stats.counts[k]!==s.counts[k])){f.statsError=true;emit(f);return false;}return true;}if(f.stats){f.generation++;f.pages.clear();f.flights.clear();for(const k of f.session.readerBytes.keys())if(JSON.parse(k)[0]===f.scope)f.session.readerBytes.delete(k);}f.stats=s;emit(f);return true;}
 function subscribeStats(f,fn){f.listeners.add(fn);return()=>f.listeners.delete(fn);}
 function startStats(f,request,watch){if(!live(f)||f.watching)return;f.watching=true;
  const bootstrap=()=>{if(!live(f)||f.bootstrap)return;const job=Promise.resolve().then(()=>request({action:'getArticleStats',scope:f.scope})).then(r=>{if(!acceptStats(f,r.stats))throw Error('INVALID_STATS');if(f.statsError){f.statsError=false;emit(f);}}).catch(()=>{if(live(f)){f.statsError=true;emit(f);}}).finally(()=>{if(f.bootstrap===job)f.bootstrap=null;});f.bootstrap=job;};
@@ -49,5 +51,25 @@ function forgetCatalogCover(f,a){if(live(f))f.session.covers.delete(coverKey(f,a
 async function loadCatalogCover(f,a,request){if(!live(f))throw Error('CATALOG_SCOPE_CHANGED');if(!a.coverMediaId)return null;const k=coverKey(f,a),s=f.session,hit=s.covers.get(k);if(hit)return hit;const pending=s.coverFlights.get(k);if(pending)return pending;
  const job=Promise.resolve().then(()=>request({action:f.scope==='community'?'readCommunityArticleMedia':'readArticleMedia',articleId:a.articleId,expectedArticleRevision:a.articleRevision,assetId:a.coverMediaId})).then(r=>{if(!live(f))throw Error('CATALOG_SCOPE_CHANGED');const src=r.dataUrl;if(typeof src!=='string'||src.length>2800000||!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(src))throw Error('INVALID_IMAGE');s.covers.set(k,src);let size=[...s.covers.values()].reduce((n,v)=>n+v.length,0);while(s.covers.size>48||size>12000000){const first=s.covers.keys().next().value;size-=s.covers.get(first).length;s.covers.delete(first);}return src;}).finally(()=>{if(s.coverFlights.get(k)===job)s.coverFlights.delete(k);});s.coverFlights.set(k,job);return job;
 }
-function invalidateArticleCatalog(){if(!current)return;for(const f of Object.values(current.feeds)){f.generation++;f.pages.clear();f.flights.clear();emit(f);}}
-module.exports={PAGE_SIZE,DEBOUNCE_MS,normalize,setArticleCatalogScope,getCatalogFeed,subscribeStats,startStats,retryStats,cachedPage,loadCatalogPage,peekCatalogCover,forgetCatalogCover,loadCatalogCover,invalidateArticleCatalog};
+function invalidateArticleCatalog(){if(!current)return;current.readerBytes.clear();current.covers.clear();for(const f of Object.values(current.feeds)){f.generation++;f.pages.clear();f.flights.clear();emit(f);}}
+const readerKey=(scope,a,id)=>JSON.stringify([scope,a.articleId,a.articleRevision,id]);
+function hasWarmReaderBytes(f,a){if(!f||!live(f))return false;for(const k of f.session.readerBytes.keys()){const v=JSON.parse(k);if(v[0]===f.scope&&v[1]===a.articleId&&v[2]===a.articleRevision&&f.session.readerBytes.peek(k))return true;}return false;}
+function createWarmReaderHandle(f,a,e,metadata,isolated){
+ if(!f||!live(f))return undefined;
+ const generation=f.generation,store=isolated??f.session.readerBytes,allowed=new Set(e.mediaIds),proof=new Map();
+ if(typeof a.coverMediaId==='string'&&/^[a-f0-9]{64}$/.test(a.coverMediaId))allowed.add(a.coverMediaId);
+ const format=m=>m==='jpg'?'jpeg':String(m).replace(/^image\//,'');
+ if(Array.isArray(metadata)&&metadata.length<=21){
+  for(const m of metadata){if(!m||!allowed.has(m.assetId)||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>2097152||!['png','jpeg','webp','gif'].includes(format(m.format))||proof.has(m.assetId)){proof.clear();break;}proof.set(m.assetId,m);}
+  if(proof.size!==allowed.size)proof.clear();
+ }
+ const valid=()=>live(f),warmValid=()=>valid()&&f.generation===generation;
+ return {valid,get(id){if(!warmValid()||!allowed.has(id))return undefined;const entry=store.get(readerKey(f.scope,a,id)),m=proof.get(id),info=entry&&dataInfo(entry.value);return info&&m&&info.bytes===m.bytes&&info.format===format(m.format)?entry.value:undefined;},put(id,value){if(warmValid()&&allowed.has(id)&&dataInfo(value))store.put(readerKey(f.scope,a,id),value,value.length*2);},drop(id){if(warmValid())store.delete(readerKey(f.scope,a,id));}};
+}
+function createWarmReaderProbe(f){
+ if(!f||!live(f))return null;
+ const generation=f.generation,store=createBoundedMemoryStore({maxEntries:48,maxBytes:24*1024*1024,ttlMs:60000});let closed=false;
+ const valid=()=>!closed&&live(f)&&generation===f.generation;
+ return {valid,handle(a,e,m){if(!valid())throw Error('READER_SCOPE_CHANGED');const h=createWarmReaderHandle(f,a,e,m,store);return {valid:()=>valid()&&h.valid(),get:id=>valid()?h.get(id):undefined,put:(id,b)=>{if(valid())h.put(id,b);},drop:id=>{if(valid())h.drop(id);}};},stats:()=>store.stats(),close(){closed=true;store.clear();}};
+}
+module.exports={hasWarmReaderBytes,createWarmReaderHandle,createWarmReaderProbe,PAGE_SIZE,DEBOUNCE_MS,normalize,setArticleCatalogScope,getCatalogFeed,subscribeStats,startStats,retryStats,cachedPage,loadCatalogPage,peekCatalogCover,forgetCatalogCover,loadCatalogCover,invalidateArticleCatalog};

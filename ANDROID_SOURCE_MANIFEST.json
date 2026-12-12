@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1956,
+  "fileCount": 1959,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6441,8 +6441,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 21512,
-      "sha256": "f76bf1c63f70fad3de04e6e5e78d209614c83b6b7fcca221b00ae1c85390b014"
+      "bytes": 23575,
+      "sha256": "0b4db5572a621741a57d9cd65bfdabec06a62b50ae578f971484f43afbed8f29"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8371,13 +8371,13 @@
     },
     {
       "path": "src/features/learning/BloomImageViewer.tsx",
-      "bytes": 5585,
-      "sha256": "57b588485d17d4a9150258d8714de8f1d17fe509fbc49da24c3c876170b6c22c"
+      "bytes": 5601,
+      "sha256": "a604d3161472a954d7a0068db77d4344d8932d934cb8f94aad58ff301c6a81f4"
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 40217,
-      "sha256": "020a9b1237fcac2a0b93b1fcea3f79a0d4965362854fdbfd327b0651ddebf2eb"
+      "bytes": 40408,
+      "sha256": "28dcc768f3d315721e0d822c100385c81530646df1178b5849985c91eec1a877"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -8406,13 +8406,13 @@
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
-      "bytes": 6991,
-      "sha256": "71c503e29d48cc6acd266a34c1c65cc771d4dd32f3812b949835ab8e75231af0"
+      "bytes": 9646,
+      "sha256": "4ff5181cd9533f89236b9767007b80860c096beff184acb2f933073cc6b18f1a"
     },
     {
       "path": "src/features/learning/articleCatalogSession.d.cts",
-      "bytes": 1661,
-      "sha256": "fa2529ad8982429ba8b5346a7d00e8b318c4a019506775bb3e0b886ac6831d9f"
+      "bytes": 2340,
+      "sha256": "4bcd76ddad1736f411a6a3bde26a1a0eab9e340840acc451f93cd12b8f2466b7"
     },
     {
       "path": "src/features/learning/articleCategories.cjs",
@@ -8451,13 +8451,23 @@
     },
     {
       "path": "src/features/learning/articleImageSession.ts",
-      "bytes": 2088,
-      "sha256": "26850e7a53ac34b34dc4a7fdd0b7d0579fada5a476a7082853924a1969db029b"
+      "bytes": 1505,
+      "sha256": "ddbdd4debc43191486c4a3a3a7ad0b44994aa9206c1290d6a6a7ab6a411b05f4"
     },
     {
       "path": "src/features/learning/articleMediaQueue.ts",
       "bytes": 600,
       "sha256": "55f57577c4f3f9db5e2d26f3d4ec9d22c0e072ede6a1824e9675531c55e2ac1c"
+    },
+    {
+      "path": "src/features/learning/articleReaderCache.cjs",
+      "bytes": 3072,
+      "sha256": "24ca0453de6783e7b5f146d0313ef95ebe878dc05ef1cbf98e7b67b6e3a3a748"
+    },
+    {
+      "path": "src/features/learning/articleReaderCache.d.cts",
+      "bytes": 680,
+      "sha256": "63bd5d2df0d78951e9cf41519f90dab938e6ad3b04a20bd21b030f3f8d4eb6f1"
     },
     {
       "path": "src/features/learning/articleReadingLayout.cjs",
@@ -8868,6 +8878,11 @@
       "path": "src/hooks/ui/useBloomTaskToast.ts",
       "bytes": 1535,
       "sha256": "e28690699a2207cb65923d759c4d44fe363f05a05bf89b6143c1c38823bbe442"
+    },
+    {
+      "path": "src/media/scopedMemoryCache.cjs",
+      "bytes": 4901,
+      "sha256": "a0d3bd2825555f02c40a079a8596f294471bc1d03e4fe2bad18e2db8d88300fa"
     },
     {
       "path": "src/motion/BloomMotion.tsx",

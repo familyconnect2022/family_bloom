@@ -1,3 +1,5 @@
+import {createArticleReaderCache} from './articleReaderCache.cjs';
+import type {WarmReaderHandle} from './articleCatalogSession.cjs';
 import {mark} from '../../services/performance/dataInspector.cjs';
 type ContentNode={type:string;attrs?:Record<string,any>;content?:ContentNode[]};
 type Request=(body:Record<string,unknown>)=>Promise<{dataUrl?:unknown}>;
@@ -23,21 +25,6 @@ export function articlePhotos(root:ContentNode){
 }
 
 /** Each reader mounts a new session when its article revision or access scope changes. */
-export function articleImages(request:Request,articleId:string,articleRevision:number){
- const images=new Map<string,Promise<string>>();
- return (assetId:string,retry=false)=>{
-  if(!validId(assetId))return Promise.reject(Error('INVALID_IMAGE'));
-  if(retry){mark('imageRetry');images.delete(assetId);}
-  const cached=images.get(assetId);
-  if(cached){mark('imageCacheReuse');return cached;}
-  mark('imageCacheMiss');
-  const media=Promise.resolve().then(async()=>{
-   const {dataUrl}=await request({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId});
-   if(typeof dataUrl!=='string'||dataUrl.length>2800000||!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl))throw Error('INVALID_IMAGE');
-   return dataUrl;
-  });
-  images.set(assetId,media);
-  void media.catch(()=>{if(images.get(assetId)===media)images.delete(assetId);});
-  return media;
- };
+export function articleImages(request:Request,articleId:string,articleRevision:number,warm?:WarmReaderHandle){
+ return createArticleReaderCache(request,articleId,articleRevision,{mark,warm});
 }

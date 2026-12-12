@@ -18,3 +18,9 @@ export function peekCatalogCover(f:Feed,a:Readable):string|undefined;
 export function forgetCatalogCover(f:Feed,a:Readable):void;
 export function loadCatalogCover(f:Feed,a:Readable,request:Request):Promise<string|null>;
 export function invalidateArticleCatalog():void;
+
+export type WarmReaderHandle={valid:()=>boolean;get:(id:string)=>string|undefined;put:(id:string,value:string)=>void;drop:(id:string)=>void};
+type ReaderIdentity=Pick<Readable,'articleId'|'articleRevision'|'coverMediaId'>;
+export function hasWarmReaderBytes(f:Feed|null,a:Pick<Readable,'articleId'|'articleRevision'>):boolean;
+export function createWarmReaderHandle(f:Feed|null,a:ReaderIdentity,e:{mediaIds:string[]},metadata:unknown):WarmReaderHandle|undefined;
+export function createWarmReaderProbe(f:Feed|null):{valid:()=>boolean;handle:(a:ReaderIdentity,e:{mediaIds:string[]},metadata:unknown)=>WarmReaderHandle;stats:()=>{entries:number;bytes:number};close:()=>void}|null;
