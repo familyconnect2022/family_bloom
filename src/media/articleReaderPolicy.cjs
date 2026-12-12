@@ -14,7 +14,8 @@ function createWarmPolicy({store,scope,article,mediaIds,metadata,valid,warmValid
   const k=key(scope,article,id),found=store.inspect(k);
   if(found.state==='expired'){counts.expired++;return undefined;}
   if(!found.entry){counts.notRetained++;return undefined;}
-  const info=describe(found.entry.value);if(!info||info.bytes!==m.bytes||format(info.format)!==format(m.format)){counts.metadataMismatch++;store.delete(k);return undefined;}
+  const info=describe(found.entry.value);if(!info||info.bytes!==m.bytes||format(info.format)!==format(m.format)){// Reject this proof, without evicting bytes that another valid proof may still use.
+   counts.metadataMismatch++;return undefined;}
   store.get(k);counts.hit++;return found.entry.value;
  },put(id,value){
   if(!warmValid()||!allowed.has(id))return;

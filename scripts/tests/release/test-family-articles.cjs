@@ -115,7 +115,7 @@ test('G2.3D compact binary cache preserves earlier images during a bounded seque
  const warmHandle=c.createWarmReaderHandle(f,a,e,proof,store),warm=createArticleReaderCache(req,a.articleId,1,{warm:warmHandle});
  for(const id of ids)await warm(id);warm.close();assert.equal(calls,8);assert.equal(warmHandle.diagnostics().hit,4);assert.equal(warmHandle.diagnostics().notRetained,2);assert.equal(warmHandle.diagnostics().admissionSkipped,2);
  assert.equal(c.createWarmReaderHandle(f,a,e,undefined,store).get(ids[0]),undefined);
- const mismatch=c.createWarmReaderHandle(f,a,e,proof.map((m,i)=>i===0?{...m,bytes:4}:m),store);assert.equal(mismatch.get(ids[0]),undefined);assert.equal(mismatch.diagnostics().metadataMismatch,1);
+ const mismatch=c.createWarmReaderHandle(f,a,e,proof.map((m,i)=>i===0?{...m,bytes:4}:m),store);assert.equal(mismatch.get(ids[0]),undefined);assert.equal(mismatch.diagnostics().metadataMismatch,1);assert.equal(warmHandle.get(ids[0]),toDataUrl(value));
  now+=60000;const expired=c.createWarmReaderHandle(f,a,e,proof,store);assert.equal(expired.get(ids[1]),undefined);assert.equal(expired.diagnostics().expired,1);
  c.setArticleCatalogScope('u','other','g23d');assert.equal(warmHandle.get(ids[2]),undefined);
  }finally{c.setArticleCatalogScope(null,null);}
