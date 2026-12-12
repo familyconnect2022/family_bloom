@@ -139,3 +139,13 @@ test('G2.3D bounded binary transport rejects wrong type, oversize, truncation an
  await assert.rejects(readNativeBinaryImage(response([new Uint8Array(2097153)])),/INVALID_IMAGE/);
  await assert.rejects(readNativeBinaryImage(response([Uint8Array.of(1)],'text/html')),/INVALID_IMAGE/);assert.equal(cancelled,3);
 });
+
+test('G2.4 shared viewport geometry and fair bounded scheduler',async()=>{
+ const {nearViewport,createMediaScheduler}=require('../../../src/media/articleReaderPolicy.cjs');
+ assert(nearViewport({x:10,y:620,width:50,height:100},{x:0,y:0,width:300,height:400}));assert(!nearViewport({x:310,y:20,width:50,height:100},{x:0,y:0,width:300,height:400}));assert(!nearViewport({x:10,y:641,width:50,height:100},{x:0,y:0,width:300,height:400}));
+ let release;const gate=new Promise(r=>{release=r;}),started=[],s=createMediaScheduler({limit:1,live:()=>true});
+ const jobs=[s.schedule(0,'first',0,async()=>{started.push('first');await gate;})];
+ for(const k of ['normal','h1','h2','h3','h4'])jobs.push(s.schedule(0,k,0,()=>{started.push(k);}));
+ for(const k of ['h1','h2','h3','h4'])s.promote(0,k);
+ release();await Promise.all(jobs);assert.deepEqual(started,['first','h1','h2','h3','normal','h4']);assert.equal(s.stats().queued,0);
+});

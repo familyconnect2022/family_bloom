@@ -1,4 +1,5 @@
 'use strict';
+const {createWarmPolicy}=require('../../media/articleReaderPolicy.cjs');
 const {createBoundedMemoryStore}=require('../../media/scopedMemoryCache.cjs');
 const {validBinary,fromDataUrl,toDataUrl}=require('../../media/nativeArticleBinary.cjs');
 const PAGE_SIZE=15, DEBOUNCE_MS=450, QUERY_TTL=300000, MAX_QUERY_CACHE=24, MAX_ROWS=1500;
@@ -54,35 +55,11 @@ async function loadCatalogCover(f,a,request){if(!live(f))throw Error('CATALOG_SC
 function invalidateArticleCatalog(){if(!current)return;current.readerBytes.clear();current.covers.clear();for(const f of Object.values(current.feeds)){f.generation++;f.pages.clear();f.flights.clear();emit(f);}}
 const readerKey=(scope,a,id)=>JSON.stringify([scope,a.articleId,a.articleRevision,id]);
 function hasWarmReaderBytes(f,a){if(!f||!live(f))return false;for(const k of f.session.readerBytes.keys()){const v=JSON.parse(k);if(v[0]===f.scope&&v[1]===a.articleId&&v[2]===a.articleRevision&&f.session.readerBytes.peek(k))return true;}return false;}
-function createWarmReaderHandle(f,a,e,metadata,isolated){
+function createWarmReaderHandle(f,a,envelope,metadata,isolated){
  if(!f||!live(f))return undefined;
- const generation=f.generation,store=isolated??f.session.readerBytes,allowed=new Set(e.mediaIds),proof=new Map();
- if(typeof a.coverMediaId==='string'&&/^[a-f0-9]{64}$/.test(a.coverMediaId))allowed.add(a.coverMediaId);
- const format=m=>m==='jpg'?'jpeg':String(m).replace(/^image\//,'');
- if(Array.isArray(metadata)&&metadata.length<=21){
-  for(const m of metadata){if(!m||!allowed.has(m.assetId)||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>2097152||!['png','jpeg','webp','gif'].includes(format(m.format))||proof.has(m.assetId)){proof.clear();break;}proof.set(m.assetId,m);}
-  if(proof.size!==allowed.size)proof.clear();
- }
- const valid=()=>live(f),warmValid=()=>valid()&&f.generation===generation;
- const counters={hit:0,expired:0,notRetained:0,missingProof:0,metadataMismatch:0,scopeInvalid:0,admissionSkipped:0};
- const getBinary=id=>{
-  if(!warmValid()||!allowed.has(id)){counters.scopeInvalid++;return undefined;}
-  const m=proof.get(id);if(!m){counters.missingProof++;return undefined;}
-  const k=readerKey(f.scope,a,id),found=store.inspect(k);
-  if(found.state==='expired'){counters.expired++;return undefined;}
-  if(!found.entry){counters.notRetained++;return undefined;}
-  const v=found.entry.value;
-  if(!validBinary(v)||v.data.byteLength!==m.bytes||v.format!==format(m.format)){counters.metadataMismatch++;store.delete(k);return undefined;}
-  store.get(k);counters.hit++;return v;
- };
- return {valid,getBinary,get(id){const v=getBinary(id);return v?toDataUrl(v):undefined;},put(id,value){
-  if(!warmValid()||!allowed.has(id))return;
-  const v=validBinary(value)?value:fromDataUrl(value);if(!v)return;
-  // Preserve this article's retained bytes. Misses may evict other articles,
-  // but never displace its own earlier images during a sequential reopen.
-  const key=readerKey(f.scope,a,id),canEvict=k=>{const [scope,article,revision]=JSON.parse(k);return scope!==f.scope||article!==a.articleId||revision!==a.articleRevision;};
-  if(!store.putProtected(key,v,v.data.byteLength,canEvict))counters.admissionSkipped++;
- },drop(id){if(warmValid())store.delete(readerKey(f.scope,a,id));},diagnostics:()=>({...counters})};
+ const generation=f.generation,store=isolated??f.session.readerBytes,valid=()=>live(f),warmValid=()=>valid()&&f.generation===generation;
+ const h=createWarmPolicy({store,scope:f.scope,article:a,mediaIds:envelope.mediaIds,metadata,valid,warmValid,describe:v=>validBinary(v)?{bytes:v.data.byteLength,format:v.format}:null});
+ return {...h,getBinary:h.get,get(id){const v=h.get(id);return v?toDataUrl(v):undefined;},put(id,value){const v=validBinary(value)?value:fromDataUrl(value);if(v)h.put(id,v);}};
 }
 function createWarmReaderProbe(f){
  if(!f||!live(f))return null;

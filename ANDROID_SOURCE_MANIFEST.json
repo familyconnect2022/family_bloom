@@ -2,12 +2,12 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1964,
+  "fileCount": 1968,
   "files": [
     {
       "path": ".circleci/config.yml",
-      "bytes": 38968,
-      "sha256": "0337ed003aa9daf793059c19acd33dd94da7b220961ecb09fd694904c3f5ed01"
+      "bytes": 18511,
+      "sha256": "7e461cd5732b28178a8f72662ba1cf97235aef5da817aaf2ee339ea5d257739a"
     },
     {
       "path": ".easignore",
@@ -940,6 +940,11 @@
       "sha256": "08688e483d9e6c2b37378afdedd1a2a3e5da634f1a33cd403b3d43f9e9c1676b"
     },
     {
+      "path": "document/guides/BLOOM_G2_4_AW.md",
+      "bytes": 750,
+      "sha256": "88995e5779b231dbdd682a45fa4796cd65e53d5b68966a9d634df464aab1ce89"
+    },
+    {
       "path": "document/guides/BUILD_ANDROID_TEST_APP_README.txt",
       "bytes": 2777,
       "sha256": "d3663be80a706b8ed385f3985bd83e923d2057420f5b38a9bb8a473aea3871e2"
@@ -1016,8 +1021,8 @@
     },
     {
       "path": "document/guides/agents/AGENTS.md",
-      "bytes": 3228,
-      "sha256": "23fd0c2c8b4d812e89af773696d35832baeca699933e3c6a7f254201041d30b0"
+      "bytes": 3876,
+      "sha256": "46cf8d0c059697dd4836bccb9f5749767b97cf8d6fd073ff014de66832897ad7"
     },
     {
       "path": "document/guides/agents/CLAUDE.md",
@@ -6446,8 +6451,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 28131,
-      "sha256": "c2fc7ef05d594f06befa1efaef256b2a5cd3d5af812c4960209cca69aa4a6178"
+      "bytes": 29056,
+      "sha256": "334f1ce0eb801f5cd7cc9d694fc403043bd0f04d096fa8ffd6336b0184af91bf"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8381,8 +8386,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 40408,
-      "sha256": "28dcc768f3d315721e0d822c100385c81530646df1178b5849985c91eec1a877"
+      "bytes": 41448,
+      "sha256": "b5ae7cc8483bd4063548ac171e903acaae95b2e0d24dd9f572baee70815a6448"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -8406,13 +8411,13 @@
     },
     {
       "path": "src/features/learning/PublishedArticleImage.tsx",
-      "bytes": 3935,
-      "sha256": "063d6ce33527cb2c3f0f22b7e61b12e3a825ff57cf00d8fa04d6e07dea7ea577"
+      "bytes": 4082,
+      "sha256": "f49afd409abdf7388744b39b840ceb15c20ae0d9f6c2ce5c7e3929516f86768d"
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
-      "bytes": 10739,
-      "sha256": "38793edfbe4c1d7c7848446e0c88fc728bff167f6a00d537ef0641511914749d"
+      "bytes": 9185,
+      "sha256": "183464665b36097389201f25ed779e2c048af52e47ed99deb5f60fc006ab64ee"
     },
     {
       "path": "src/features/learning/articleCatalogSession.d.cts",
@@ -8466,8 +8471,8 @@
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 2868,
-      "sha256": "4dfaea5c1991f6b9389e9d33bd8cbc59c11461c06284241f1d5d3cf5b18422ed"
+      "bytes": 2453,
+      "sha256": "c0e8cea589931eb0db2bb747feea277a0a24215b5198ced551f45488a1b13bcd"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",
@@ -8498,6 +8503,11 @@
       "path": "src/features/learning/articleSearch.d.cts",
       "bytes": 102,
       "sha256": "ca157879ee1a811f69262f5079eed068a09a3ec12c447a6d2435c3c5eccddb38"
+    },
+    {
+      "path": "src/features/learning/articleViewport.ts",
+      "bytes": 1471,
+      "sha256": "3e7601a545228bf854ab281a1152c554ac469f4d3693bdcc95bb7a9e4a1cb71f"
     },
     {
       "path": "src/features/learning/familyDocument/DraftCatalogue.tsx",
@@ -8885,9 +8895,19 @@
       "sha256": "e28690699a2207cb65923d759c4d44fe363f05a05bf89b6143c1c38823bbe442"
     },
     {
+      "path": "src/media/articleReaderPolicy.cjs",
+      "bytes": 3831,
+      "sha256": "b982497ba15d00a89fae71fe50fb1af37424570baada0c283b61d1dd0227dd09"
+    },
+    {
+      "path": "src/media/articleReaderPolicy.d.cts",
+      "bytes": 236,
+      "sha256": "4ec2e03a0408ce7105a715c0f308e9a2c5ec7074871966f34fc2e955f15410a1"
+    },
+    {
       "path": "src/media/nativeArticleBinary.cjs",
-      "bytes": 2908,
-      "sha256": "7e8da1b9decf6d2fb1028dcdedf1f007a17068310476fe9c6fa2e7a7908fee40"
+      "bytes": 3008,
+      "sha256": "9dae698f50bc6a8e8bada6ce1a545651b5efddd245f03a21d06c7cb9d38f92c5"
     },
     {
       "path": "src/media/nativeArticleBinary.d.cts",

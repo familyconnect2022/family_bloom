@@ -1,3 +1,4 @@
+import {ArticleViewportContext,createArticleViewport,useArticleViewport} from './articleViewport';
 import {PublishedArticleGraph} from './PublishedArticleGraph';
 import {GardenCategorySelect} from './GardenCategorySelect';
 import {BLOOM_UI,WEB_SPACE,WEB_TYPE} from '../../theme/bloomUiTokens';
@@ -41,17 +42,19 @@ function checkedEnvelope(e:any):Envelope{if(!e||typeof e.title!=='string'||e.con
 type PictureProps={asset:Record<string,any>;load:(id:string,retry?:boolean)=>Promise<string>;open:()=>void;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number};
 function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
  const [src,setSrc]=useState(''),[error,setError]=useState(false);
- const alive=useRef(true);
+ const alive=useRef(true),anchor=useRef<View>(null),lock=useRef(false);
+ const viewport=useArticleViewport();
  const read=useCallback(async(retry=false)=>{
+  if(lock.current)return;lock.current=true;
   setError(false);
   try{const uri=await load(asset.mediaId,retry);if(alive.current)setSrc(uri);}
-  catch{if(alive.current)setError(true);}
+  catch{if(alive.current)setError(true);}finally{lock.current=false;}
  },[load,asset.mediaId]);
- useEffect(()=>{alive.current=true;void read();return()=>{alive.current=false;};},[read]);
- return <View style={{marginVertical:groupHeight?0:8,alignSelf:imageAlignment(asset),width:`${groupHeight&&fit==='cover'?100:clamp(asset.width,20,100,70)}%`}}><View style={{gap:5}}>
+ useEffect(()=>{alive.current=true;const stop=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),()=>void read()):undefined;if(!viewport)void read();return()=>{alive.current=false;stop?.();};},[read,viewport]);
+ return <View ref={anchor} collapsable={false} onLayout={viewport?.refresh} style={{marginVertical:groupHeight?0:8,alignSelf:imageAlignment(asset),width:`${groupHeight&&fit==='cover'?100:clamp(asset.width,20,100,70)}%`}}><View style={{gap:5}}>
   {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onError={()=>{setSrc('');setError(true);}}/></Pressable>
    :error?<Pressable accessibilityRole="button" onPress={()=>void read(true)} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,justifyContent:'center'}}><Text style={{color:colors.primary,textAlign:'center'}}>Chưa tải được ảnh · Thử lại</Text></Pressable>
-   :<View accessibilityRole="progressbar" style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,alignItems:'center',justifyContent:'center',gap:8}}><ActivityIndicator color={colors.primary}/><Text style={{color:colors.secondaryText,textAlign:'center'}}>Đang tải ảnh…</Text></View>}
+   :<Pressable accessibilityRole="button" onPress={()=>void read()} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,alignItems:'center',justifyContent:'center',gap:8}}><ActivityIndicator color={colors.primary}/><Text style={{color:colors.secondaryText,textAlign:'center'}}>Ảnh sẽ tự tải…</Text></Pressable>}
   {!!asset.caption&&<Text style={{color:colors.secondaryText,textAlign:'center'}}>{String(asset.caption)}</Text>}
  </View></View>;
 }
@@ -124,8 +127,10 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
  const feedback=<>{busy&&<ActivityIndicator color={colors.primary}/>}
 {!confirmation&&!!message&&<Text accessibilityRole="alert" style={body}>{message}</Text>}</>;
  
+ const viewportRoot=useRef<View>(null),viewport=useMemo(()=>createArticleViewport(()=>viewportRoot.current),[reader?.article.articleId,reader?.article.articleRevision,reader?.community]);
+ useEffect(()=>{viewport.activate();return()=>viewport.dispose();},[viewport]);
  const closeReader=()=>{if(!lock.current){if(returnToStudio)onBack();else setReader(null);}};
- const readerPane=reader?<><BloomStickyHeader centered title="Đọc bài viết" onBack={closeReader}/><ScrollView style={{flex:1,minHeight:0}} keyboardShouldPersistTaps="handled" contentContainerStyle={scrollContent}><Text style={{...body,fontSize:24,fontWeight:'800'}}>{reader.article.title}</Text><Text style={muted}>{reader.community?'Cộng đồng Bloom':'Tri thức nhà mình'} · {new Date(reader.article.publishedAt).toLocaleString('vi-VN')}</Text><ArticleRenderBoundary key={reader.article.articleId+':'+reader.article.articleRevision} context="article_reader" fallback={<Text style={body}>Chưa thể hiển thị nội dung bài này. Hãy quay lại danh sách và mở lại.</Text>}><ArticleBody key={reader.article.articleId+':'+reader.article.articleRevision} envelope={reader.envelope} article={reader.article} request={reader.community?communityRequest:request} warm={reader.warm} colors={colors} renderFormula={renderFormula}/></ArticleRenderBoundary>{reader.article.authorName&&<Text style={{...body,textAlign:'right',fontStyle:'italic',fontWeight:'700',marginTop:16}}>{reader.article.authorName}</Text>}{feedback}</ScrollView></>:null;
+ const readerPane=reader?<><BloomStickyHeader centered title="Đọc bài viết" onBack={closeReader}/><View ref={viewportRoot} collapsable={false} onLayout={viewport.refresh} style={{flex:1,minHeight:0}}><ArticleViewportContext.Provider value={viewport}><ScrollView style={{flex:1,minHeight:0}} onScroll={viewport.refresh} onContentSizeChange={viewport.refresh} scrollEventThrottle={100} keyboardShouldPersistTaps="handled" contentContainerStyle={scrollContent}><Text style={{...body,fontSize:24,fontWeight:'800'}}>{reader.article.title}</Text><Text style={muted}>{reader.community?'Cộng đồng Bloom':'Tri thức nhà mình'} · {new Date(reader.article.publishedAt).toLocaleString('vi-VN')}</Text><ArticleRenderBoundary key={reader.article.articleId+':'+reader.article.articleRevision} context="article_reader" fallback={<Text style={body}>Chưa thể hiển thị nội dung bài này. Hãy quay lại danh sách và mở lại.</Text>}><ArticleBody key={reader.article.articleId+':'+reader.article.articleRevision} envelope={reader.envelope} article={reader.article} request={reader.community?communityRequest:request} warm={reader.warm} colors={colors} renderFormula={renderFormula}/></ArticleRenderBoundary>{reader.article.authorName&&<Text style={{...body,textAlign:'right',fontStyle:'italic',fontWeight:'700',marginTop:16}}>{reader.article.authorName}</Text>}{feedback}</ScrollView></ArticleViewportContext.Provider></View></>:null;
  const renderFeed=(scope:boolean)=>{const key=feedKey(scope),f=feeds[key],{articles,cursor,status:listState,search,category}=f;const active=community===scope&&!reader;
  const base=articles.filter(a=>scope||validArticle(a)&&(mineOnly?a.ownerUid===uid&&(tab==='published'?a.visible:!a.visible):a.visible));const displayed=base.filter(a=>mineOnly?normalize(a.title).includes(personalQuery):matchesArticleSearch(a,search)&&categoryMatches(a.categoryId,category));
  const groups=new Map<string,ReadableArticle[]>();if(mineOnly)for(const a of displayed){const id=categoryInfo(a.categoryId)?.id||'uncategorized';let group=groups.get(id);if(!group){group=[];groups.set(id,group);}group.push(a);}

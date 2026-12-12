@@ -1,0 +1,3 @@
+# G2.4 Android candidate
+
+Identical articleReaderPolicy.cjs and scopedMemoryCache.cjs on Web and Android. Shared metadata proof, admission, miss counters and fair bounded scheduler. Android viewport adapter uses measureInWindow and event-coalesced demand; manual tap fallback, native Image and compact binary RAM cache retained. Native toBase64 feature detection with fallback. Fixed concurrency 2 Android / 3 Web pending comparable evidence. No new dependencies, data migrations, durable cache, or permission change. Moment unchanged. Actual viewport, render, CPU/RAM and native compile unmeasured until device acceptance. CI source and Firestore rules only; owner local APK. Rollback via prior source on new test candidate. Full Code sync pending.

@@ -21,7 +21,8 @@ function fromDataUrl(value){
 }
 function toDataUrl(value){
  if(!validBinary(value))throw Error('INVALID_IMAGE');
- const b=value.data,parts=[];let part='';
+ const b=value.data;if(typeof b.toBase64==='function')return 'data:image/'+value.format+';base64,'+b.toBase64();
+ const parts=[];let part='';
  for(let i=0;i<b.length;i+=3){
   const n=(b[i]<<16)|((b[i+1]??0)<<8)|(b[i+2]??0);
   part+=alphabet[n>>>18]+alphabet[(n>>>12)&63]+(i+1<b.length?alphabet[(n>>>6)&63]:'=')+(i+2<b.length?alphabet[n&63]:'=');

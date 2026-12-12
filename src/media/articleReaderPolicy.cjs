@@ -1,0 +1,36 @@
+'use strict';
+// Shared AW policy; platform-specific bytes and display are supplied by adapters.
+const VIEWPORT_MARGIN=240,MAX_IMAGE_BYTES=2097152;
+const format=v=>typeof v==='string'?v.replace(/^image\//,'').replace(/^jpg$/,'jpeg'):'';
+const validFormat=v=>['png','jpeg','webp','gif'].includes(v);
+const key=(scope,a,id)=>JSON.stringify([scope,a.articleId,a.articleRevision,id]);
+function createWarmPolicy({store,scope,article,mediaIds,metadata,valid,warmValid,describe}){
+ const allowed=new Set(mediaIds),proof=new Map();if(typeof article.coverMediaId==='string'&&/^[a-f0-9]{64}$/.test(article.coverMediaId))allowed.add(article.coverMediaId);
+ if(Array.isArray(metadata)&&metadata.length<=21){for(const m of metadata){if(!m||!allowed.has(m.assetId)||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>MAX_IMAGE_BYTES||!validFormat(format(m.format))||proof.has(m.assetId)){proof.clear();break;}proof.set(m.assetId,m);}if(proof.size!==allowed.size)proof.clear();}
+ const counts={hit:0,expired:0,notRetained:0,missingProof:0,metadataMismatch:0,scopeInvalid:0,admissionSkipped:0};
+ return {valid,get(id){
+  if(!warmValid()||!allowed.has(id)){counts.scopeInvalid++;return undefined;}
+  const m=proof.get(id);if(!m){counts.missingProof++;return undefined;}
+  const k=key(scope,article,id),found=store.inspect(k);
+  if(found.state==='expired'){counts.expired++;return undefined;}
+  if(!found.entry){counts.notRetained++;return undefined;}
+  const info=describe(found.entry.value);if(!info||info.bytes!==m.bytes||format(info.format)!==format(m.format)){counts.metadataMismatch++;store.delete(k);return undefined;}
+  store.get(k);counts.hit++;return found.entry.value;
+ },put(id,value){
+  if(!warmValid()||!allowed.has(id))return;
+  const info=describe(value);if(!info||!Number.isSafeInteger(info.bytes)||info.bytes<1||info.bytes>MAX_IMAGE_BYTES||!validFormat(format(info.format)))return;
+  if(!store.putProtected(key(scope,article,id),value,info.bytes,k=>{const v=JSON.parse(k);return v[0]!==scope||v[1]!==article.articleId||v[2]!==article.articleRevision;}))counts.admissionSkipped++;
+ },drop(id){if(warmValid())store.delete(key(scope,article,id));},diagnostics:()=>({...counts})};
+}
+function createMediaScheduler({limit,live,maxQueued=32}){
+ if(!Number.isSafeInteger(limit)||limit<1||limit>4||typeof live!=='function')throw Error('MEDIA_SCHEDULER_CONFIG');
+ let active=0,highStreak=0;const waiting=[],fail=()=>Error('READER_SCOPE_CHANGED');
+ const drain=()=>{while(active<limit&&waiting.length){
+  const high=waiting.findIndex(j=>j.priority===1),normal=waiting.findIndex(j=>j.priority!==1),index=high>=0&&(highStreak<3||normal<0)?high:normal>=0?normal:0,job=waiting.splice(index,1)[0];
+  if(!live(job.turn)){job.reject(fail());continue;}highStreak=job.priority===1?Math.min(3,highStreak+1):0;active++;
+  void Promise.resolve().then(()=>{if(!live(job.turn))throw fail();return job.work();}).then(job.resolve,job.reject).finally(()=>{active--;drain();});
+ }};
+ return {schedule(turn,assetId,priority,work){return new Promise((resolve,reject)=>{if(!live(turn)){reject(fail());return;}if(waiting.length>=maxQueued){reject(Error('MEDIA_QUEUE_FULL'));return;}waiting.push({turn,assetId,priority,work,resolve,reject});drain();});},promote(turn,assetId){const j=waiting.find(j=>j.turn===turn&&j.assetId===assetId);if(j)j.priority=1;},cancel(){for(const j of waiting.splice(0))j.reject(fail());highStreak=0;},drain,stats:()=>({active,queued:waiting.length})};
+}
+function nearViewport(r,v,margin=VIEWPORT_MARGIN){return !!r&&!!v&&[r.x,r.y,r.width,r.height,v.x,v.y,v.width,v.height,margin].every(Number.isFinite)&&r.width>0&&r.height>0&&v.width>0&&v.height>0&&r.x<v.x+v.width&&r.x+r.width>v.x&&r.y<v.y+v.height+margin&&r.y+r.height>v.y-margin;}
+module.exports={VIEWPORT_MARGIN,MAX_IMAGE_BYTES,createWarmPolicy,createMediaScheduler,nearViewport};
