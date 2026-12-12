@@ -23,7 +23,7 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
    if(!Array.isArray(list.articles)||list.articles.length>30||!list.articles.every(validArticle))throw Error('INVALID_LIST');
    let chosen=null,inspected=0;
    for(const a of list.articles.filter(a=>a.visible).slice(0,15)){const v=await open(a);inspected++;if(!chosen||v.ids.length>chosen.ids.length)chosen=v;if(chosen.ids.length===20)break;}
-   metrics={inspected,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated RAM cache; simulated demand; native Image onLoad'};
+   metrics={inspected,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated compact binary RAM cache; simulated demand; native Image onLoad'};
    if(!chosen?.ids.length)record('BLOCKED','NO_IMAGE_FIXTURE');
    else{
     const pass=async warm=>{
@@ -31,8 +31,8 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
      if(JSON.stringify(v.ids)!==JSON.stringify(chosen.ids))throw Error('ARTICLE_CHANGED');
      if(warm&&!Array.isArray(v.metadata))throw Error('MEDIA_METADATA_UNAVAILABLE');
      let mediaRequests=0,duplicateRequests=0,readCount=0,probeCount=0,firstDecodedMs=null,priorityDecodedMs=null;
-     const requested=new Set(),handle=probe.handle(v.article,v.envelope,v.metadata);
-     const load=makeReader(async body=>{fence();if(body.action!=='readArticleMedia'||body.articleId!==v.article.articleId||body.expectedArticleRevision!==v.article.articleRevision||!v.ids.includes(body.assetId))throw Error('READ_ONLY');mediaRequests++;if(requested.has(body.assetId))duplicateRequests++;requested.add(body.assetId);return read(body);},v.article.articleId,v.article.articleRevision,handle);
+     const requested=new Set(),handle=probe.handle(v.article,v.envelope,v.metadata);let binaryResponses=0,jsonResponses=0;
+     const load=makeReader(async body=>{fence();if(body.action!=='readArticleMedia'||body.articleId!==v.article.articleId||body.expectedArticleRevision!==v.article.articleRevision||!v.ids.includes(body.assetId))throw Error('READ_ONLY');mediaRequests++;if(requested.has(body.assetId))duplicateRequests++;requested.add(body.assetId);const r=await read(body);if(r.imageBytes?.data instanceof Uint8Array)binaryResponses++;else if(typeof r.dataUrl==='string')jsonResponses++;return r;},v.article.articleId,v.article.articleRevision,handle);
      let duplicateShared=false;
      const image=async assetId=>{fence();let src;try{src=await load(assetId);fence();readCount++;}catch{fence();return null;}try{await decode(src);fence();probeCount++;if(firstDecodedMs===null)firstDecodedMs=elapsed(start);if(assetId===v.ids[0])priorityDecodedMs=elapsed(start);}catch{fence();}return src;};
      try{
@@ -42,12 +42,12 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
       const initialMediaRequests=mediaRequests,initialReadyMs=elapsed(start);
       // Bounded native decode work as well as network work.
       for(let i=3;i<v.ids.length;i+=2){await Promise.all(v.ids.slice(i,i+2).map(image));fence();}
-      const result={articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,cache:probe.stats(),reader:load.stats()};
+      const result={articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,binaryResponses,jsonResponses,cache:probe.stats(),cacheDiagnostics:handle.diagnostics(),reader:load.stats()};
       load.close();return {...result,afterCloseReader:load.stats()};
      }finally{load.close();}
     };
     metrics.cold=await pass(false);metrics.warm=await pass(true);
-    const c=metrics.cold,w=metrics.warm;metrics.warmMediaRequestsAvoided=c.mediaRequests-w.mediaRequests;metrics.warmCacheHits=chosen.ids.length-w.mediaRequests;
+    const c=metrics.cold,w=metrics.warm;metrics.warmMediaRequestsAvoided=c.mediaRequests-w.mediaRequests;metrics.warmCacheHits=w.cacheDiagnostics.hit;metrics.optimizationTarget={allWarmHits:w.cacheDiagnostics.hit===chosen.ids.length,zeroWarmMediaRequests:w.mediaRequests===0,allColdResponsesBinary:c.binaryResponses===chosen.ids.length,withinBudget:c.cache.bytes<=24*1024*1024&&w.cache.bytes<=24*1024*1024};
     const safe=[c,w].every(x=>x.readCount===chosen.ids.length&&x.probeCount===chosen.ids.length&&x.afterCloseReader.entries===0&&x.afterCloseReader.queued===0&&x.duplicateRequests===0&&x.duplicateShared);
     record(safe?'MEASURED':'FAIL',!safe?'READER_OR_NATIVE_PROBE_FAILED':chosen.ids.length<20?'PARTIAL_FIXTURE_UNDER_20_IMAGES':undefined);
    }
@@ -55,6 +55,6 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
  }catch(e){check();record(['MEDIA_METADATA_UNAVAILABLE','READER_SCOPE_CHANGED'].includes(e?.message)?'BLOCKED':'FAIL',['MEDIA_METADATA_UNAVAILABLE','READER_SCOPE_CHANGED','ARTICLE_CHANGED','INVALID_ARTICLE','INVALID_LIST'].includes(e?.message)?e.message:'READ_OR_DECODE_FAILED');}
  finally{probe?.close();}
  check();cases.push({id:'G2.3B-COMMUNITY-COLD-WARM',status:'BLOCKED',durationMs:null,metrics:{},reason:'LEGACY_COMMUNITY_DEFERRED_BY_OWNER'});
- return {kind:'bloom-read-only-diagnostic',schemaVersion:1,mode:'live-read-only',limits:{articlePage:15,largeArticleMaxImages:20,initialDemand:3,cacheTtlMs:60000,cacheMaxBytes:24*1024*1024,cacheMaxEntries:48},cases,unmeasured:['actualViewportLoading','fullUiRender','ram','networkWireBytes','billedReadsWrites','articleMetadataSdkReadAttempts','mutation','authenticatedCrossPlatform']};
+ return {kind:'bloom-read-only-diagnostic',schemaVersion:1,mode:'live-read-only',limits:{articlePage:15,largeArticleMaxImages:20,initialDemand:3,cacheTtlMs:60000,cacheMaxBytes:24*1024*1024,cacheMaxEntries:48},cases,unmeasured:['actualViewportLoading','fullUiRender','ram','networkWireBytes','billedReadsWrites','articleMetadataSdkReadAttemptsWhenTraceUnavailable','mutation','authenticatedCrossPlatform']};
 }
 module.exports={runIntelligentReaderBenchmark};

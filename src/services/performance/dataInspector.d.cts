@@ -7,7 +7,7 @@ export function discard():void;
 export function mark(metric:Metric):void;
 export function span(startMetric:Metric|null,okMetric:Metric,errorMetric:Metric):((ok:boolean)=>void)|undefined;
 export function summary():InspectorSummary|null;
-export function report():(InspectorSummary&{schemaVersion:2;coverage:string;clock:string;events:unknown[];unmeasured:string[]})|null;
+export function report():(InspectorSummary&{schemaVersion:2;coverage:string;clock:string;events:unknown[];unmeasured:string[];serverCoverage?:{status:'UNMEASURED'|'PARTIAL'|'MEASURED';completedMediaEvents:number;measuredMediaEvents:number;droppedEvents:number;readCounterKind:string;phaseSemantics:string};articleServerCoverage?:{status:'UNMEASURED'|'PARTIAL'|'MEASURED';completedArticleEvents:number;measuredArticleEvents:number;droppedEvents:number;readCounterKind:string;phaseSemantics:string}})|null;
 
 export const guidedCases: readonly Readonly<{id:string;title:string;hint:string}>[];
-export function beginApiAttempt(action:unknown,route:'web'|'gateway'): {response(status:number):void;retry(reason:'auth-refresh'|'upload-route-fallback'):void;finish(ok:boolean,code?:unknown,aborted?:boolean):void}|undefined;
+export function beginApiAttempt(action:unknown,route:'web'|'gateway'): {response(status:number):void;serverTiming(raw:unknown):void;mediaTransport(format:'binary'|'json',authMs:number,bodyMs:number,conversionMs?:number,bodyBytes?:number):void;retry(reason:'auth-refresh'|'upload-route-fallback'):void;finish(ok:boolean,code?:unknown,aborted?:boolean):void}|undefined;

@@ -8,7 +8,8 @@ function createBoundedMemoryStore({maxEntries,maxBytes,ttlMs,clock=Date.now}){
  if(![maxEntries,maxBytes,ttlMs].every(positive)||typeof clock!=='function')throw Error('CACHE_CONFIG');
  const entries=new Map();let bytes=0;
  const remove=key=>{const entry=entries.get(key);if(!entry)return false;bytes-=entry.bytes;return entries.delete(key);};
- const peek=(key,now=clock())=>{const entry=entries.get(key);if(!entry)return undefined;if(!Number.isFinite(now)||now<entry.at||now-entry.at>=ttlMs){remove(key);return undefined;}return entry;};
+ const inspect=(key,now=clock())=>{const entry=entries.get(key);if(!entry)return {state:'absent'};if(!Number.isFinite(now)||now<entry.at||now-entry.at>=ttlMs){remove(key);return {state:'expired'};}return {state:'hit',entry};};
+ const peek=(key,now=clock())=>inspect(key,now).entry;
  const get=(key,now=clock())=>{const entry=peek(key,now);if(entry){entries.delete(key);entries.set(key,entry);}return entry;};
  const put=(key,value,size,at=clock())=>{
   if(!positive(size)||!Number.isFinite(at))throw Error('CACHE_VALUE');
@@ -18,7 +19,19 @@ function createBoundedMemoryStore({maxEntries,maxBytes,ttlMs,clock=Date.now}){
   while(entries.size>maxEntries||bytes>maxBytes)remove(entries.keys().next().value);
   return true;
  };
- return Object.freeze({peek,get,put,delete:remove,keys:()=>entries.keys(),clear(){entries.clear();bytes=0;},stats:()=>({entries:entries.size,bytes})});
+ // Admission protects already-retained entries of the current article against
+ // sequential scan thrashing. Expired entries are pruned; no budget increase.
+ const putProtected=(key,value,size,canEvict,at=clock())=>{
+  if(!positive(size)||!Number.isFinite(at)||typeof canEvict!=='function')throw Error('CACHE_VALUE');
+  if(size>maxBytes)return false;
+  for(const k of entries.keys())peek(k,at);
+  const existing=entries.get(key);let projectedBytes=bytes-(existing?.bytes??0)+size,projectedCount=entries.size-(existing?1:0)+1;
+  const victims=[];
+  for(const [k,e] of entries){if(projectedBytes<=maxBytes&&projectedCount<=maxEntries)break;if(k===key||!canEvict(k))continue;victims.push(k);projectedBytes-=e.bytes;projectedCount--;}
+  if(projectedBytes>maxBytes||projectedCount>maxEntries)return false;
+  for(const k of victims)remove(k);remove(key);entries.set(key,{value,bytes:size,at});bytes+=size;return true;
+ };
+ return Object.freeze({inspect,peek,get,put,putProtected,delete:remove,keys:()=>entries.keys(),clear(){entries.clear();bytes=0;},stats:()=>({entries:entries.size,bytes})});
 }
 function createScopedMemoryCache({maxEntries=24,maxBytes=12*1024*1024,ttlMs=60000,maxActive=4,clock=()=>globalThis.performance?.now?.()??Date.now(),makeController=()=>new AbortController()}={}){
  const positive=n=>Number.isSafeInteger(n)&&n>0;

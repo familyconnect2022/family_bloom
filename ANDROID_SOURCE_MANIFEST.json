@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1961,
+  "fileCount": 1964,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -933,6 +933,11 @@
       "path": "document/guides/BLOOM_DESIGN_SYSTEM.md",
       "bytes": 1528,
       "sha256": "895982ab316a84efa45a4cbcdda0e5fb18c895452cc81932797ae2388d4d8116"
+    },
+    {
+      "path": "document/guides/BLOOM_G2_3D_NATIVE_BINARY.md",
+      "bytes": 1268,
+      "sha256": "08688e483d9e6c2b37378afdedd1a2a3e5da634f1a33cd403b3d43f9e9c1676b"
     },
     {
       "path": "document/guides/BUILD_ANDROID_TEST_APP_README.txt",
@@ -6331,8 +6336,8 @@
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
-      "bytes": 8815,
-      "sha256": "985634e2cf0c127690bc71dd52b3ac9661bf6e0dc2c66566a2d20b10067df036"
+      "bytes": 10290,
+      "sha256": "eb91ee174ced38379d925de35738b092ce98d1ef121009ffe9d2ed34e95e19c2"
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
@@ -6441,8 +6446,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 23575,
-      "sha256": "0b4db5572a621741a57d9cd65bfdabec06a62b50ae578f971484f43afbed8f29"
+      "bytes": 28131,
+      "sha256": "c2fc7ef05d594f06befa1efaef256b2a5cd3d5af812c4960209cca69aa4a6178"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8406,13 +8411,13 @@
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
-      "bytes": 9646,
-      "sha256": "4ff5181cd9533f89236b9767007b80860c096beff184acb2f933073cc6b18f1a"
+      "bytes": 10739,
+      "sha256": "38793edfbe4c1d7c7848446e0c88fc728bff167f6a00d537ef0641511914749d"
     },
     {
       "path": "src/features/learning/articleCatalogSession.d.cts",
-      "bytes": 2340,
-      "sha256": "4bcd76ddad1736f411a6a3bde26a1a0eab9e340840acc451f93cd12b8f2466b7"
+      "bytes": 2618,
+      "sha256": "59aeb13db238574dd6160beb0e0268a1d243aa2e523f8dd922928d2693b1aba5"
     },
     {
       "path": "src/features/learning/articleCategories.cjs",
@@ -8451,8 +8456,8 @@
     },
     {
       "path": "src/features/learning/articleImageSession.ts",
-      "bytes": 1505,
-      "sha256": "ddbdd4debc43191486c4a3a3a7ad0b44994aa9206c1290d6a6a7ab6a411b05f4"
+      "bytes": 1599,
+      "sha256": "538c8a21b59baec7eec8592589d18097960665387850d0cf82b422ef7f4210d8"
     },
     {
       "path": "src/features/learning/articleMediaQueue.ts",
@@ -8461,13 +8466,13 @@
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 3072,
-      "sha256": "24ca0453de6783e7b5f146d0313ef95ebe878dc05ef1cbf98e7b67b6e3a3a748"
+      "bytes": 2868,
+      "sha256": "4dfaea5c1991f6b9389e9d33bd8cbc59c11461c06284241f1d5d3cf5b18422ed"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",
-      "bytes": 680,
-      "sha256": "63bd5d2df0d78951e9cf41519f90dab938e6ad3b04a20bd21b030f3f8d4eb6f1"
+      "bytes": 774,
+      "sha256": "0c9de931dab2119ab2b972b235b7ea7b9ee9a8d00cd6cd1c5722eb6bb77bee8f"
     },
     {
       "path": "src/features/learning/articleReadingLayout.cjs",
@@ -8541,8 +8546,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 3442,
-      "sha256": "779c15af28b8414f00dcb92025538859dc566ca1fd6b46377d7ec464e975c06e"
+      "bytes": 5147,
+      "sha256": "b3e41483fbaec0adc6569faf8fa65a8e3b0a4a69ac23592cf536519b63a216e5"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -8880,9 +8885,19 @@
       "sha256": "e28690699a2207cb65923d759c4d44fe363f05a05bf89b6143c1c38823bbe442"
     },
     {
+      "path": "src/media/nativeArticleBinary.cjs",
+      "bytes": 2908,
+      "sha256": "7e8da1b9decf6d2fb1028dcdedf1f007a17068310476fe9c6fa2e7a7908fee40"
+    },
+    {
+      "path": "src/media/nativeArticleBinary.d.cts",
+      "bytes": 587,
+      "sha256": "19821863f4ea89506c91763fc03c0b3996d717124fed2101971421d4aa967d56"
+    },
+    {
       "path": "src/media/scopedMemoryCache.cjs",
-      "bytes": 4901,
-      "sha256": "a0d3bd2825555f02c40a079a8596f294471bc1d03e4fe2bad18e2db8d88300fa"
+      "bytes": 5926,
+      "sha256": "882fca38a5c3b318322bba06b5bcf1e5cb39dcab2a6adc6193e359b1ef5cb688"
     },
     {
       "path": "src/motion/BloomMotion.tsx",
@@ -9371,8 +9386,8 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 10092,
-      "sha256": "3a07aded65d7e6b8f125ed9ef861b09ec777dc0bd7de47e2bd94cffc4ef2b85e"
+      "bytes": 10111,
+      "sha256": "6f1567746d67978434dbabde2ac04fc777df67770c5c834678c003864a80803d"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9381,13 +9396,13 @@
     },
     {
       "path": "src/services/performance/dataInspector.cjs",
-      "bytes": 6831,
-      "sha256": "8a0d4d32cb5055ac298f6969185b70317b8c9b6f5b57b7da2af2c34f4b169bfb"
+      "bytes": 11274,
+      "sha256": "5671d83db6510358ae077c9a872a1d4caede9fa9abe0a863f01b1da13c385c3c"
     },
     {
       "path": "src/services/performance/dataInspector.d.cts",
-      "bytes": 1227,
-      "sha256": "4c87dc9269a1ba894ac6d77a0a2ff12d8ca6e0c4311d2efb652c5e16f470625a"
+      "bytes": 1740,
+      "sha256": "aa9c599d4b69cc4fe74a9cd33f318b9309569bdd052d5901cfbf7f0630023270"
     },
     {
       "path": "src/services/performance/e2eTestHarnessService.ts",
@@ -9396,8 +9411,8 @@
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.cjs",
-      "bytes": 6421,
-      "sha256": "0dc1de4893a4fc1449fc4bc78b5aec64c2670e9fe47bdd972484ea1bf9c1f513"
+      "bytes": 6938,
+      "sha256": "136c5e716535d1e1cb79495827bc8649710a743460ba59d80df9ec95db5470d0"
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.d.cts",

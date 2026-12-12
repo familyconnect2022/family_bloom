@@ -66,3 +66,12 @@ test('G2.3B native benchmark uses real isolated warm policy, fresh metadata, bou
  const c=r.cases[0];assert.equal(c.status,'MEASURED');assert.equal(media,20);assert.equal(meta,1);assert.equal(probes,40);assert.equal(c.metrics.cold.mediaRequests,20);assert.equal(c.metrics.warm.mediaRequests,0);assert.equal(c.metrics.warm.afterCloseReader.entries,0);assert(!catalog.hasWarmReaderBytes(f,article));assert(!JSON.stringify(r).includes('PRIVATE_TITLE'));assert.equal(r.cases[1].status,'BLOCKED');
  }finally{catalog.setArticleCatalogScope(null,null);}
 });
+
+test('G2.3D Android trace measures binary transport and article metadata separately; no payloads',()=>{
+ i.discard();assert(i.start('android','G1-T05A'));
+ const sample={v:1,totalMs:40,phases:Object.fromEntries(['firebaseVerify','membershipInitial','membershipFinal','articleGet','revisionRead','articleMediaMetadataBatch','service'].map(k=>[k,{calls:1,ms:2}])),counts:{documentGetAttempts:7,queryGetAttempts:1,queryDocsReturned:2,batchGetAttempts:1,batchDocsRequested:18},secret:'PRIVATE'};
+ const a=i.beginApiAttempt('readArticle','gateway');a.response(200);a.serverTiming(JSON.stringify(sample));a.finish(true);
+ const m=i.beginApiAttempt('readArticleMedia','gateway');m.response(200);m.mediaTransport('binary',1,2,undefined,123);m.serverTiming(JSON.stringify({...sample,phases:{...sample.phases,...Object.fromEntries(['revisionVerify','assetMetadataGet','cloudinaryDownload','integrityCheck'].map(k=>[k,{calls:1,ms:2}]))}}));m.finish(true);
+ const d=i.beginApiAttempt('publishArticle','gateway');d.response(200);d.serverTiming(JSON.stringify(sample));d.finish(true);
+ i.stop();const r=i.report();assert.equal(r.articleServerCoverage.status,'MEASURED');assert.equal(r.serverCoverage.status,'MEASURED');assert.equal(r.events.find(x=>x.metric==='apiCompleted'&&x.action==='readArticleMedia').decodedBodyBytes,123);assert(!JSON.stringify(r).includes('PRIVATE'));assert(!r.events.find(x=>x.metric==='apiCompleted'&&x.action==='publishArticle').serverTiming);i.discard();
+});

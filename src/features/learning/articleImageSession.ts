@@ -1,8 +1,9 @@
 import {createArticleReaderCache} from './articleReaderCache.cjs';
+import type {BinaryImage} from '../../media/nativeArticleBinary.cjs';
 import type {WarmReaderHandle} from './articleCatalogSession.cjs';
 import {mark} from '../../services/performance/dataInspector.cjs';
 type ContentNode={type:string;attrs?:Record<string,any>;content?:ContentNode[]};
-type Request=(body:Record<string,unknown>)=>Promise<{dataUrl?:unknown}>;
+type Request=(body:Record<string,unknown>)=>Promise<{dataUrl?:unknown;imageBytes?:BinaryImage}>;
 export type ArticlePhoto={mediaId:string;label:string};
 
 const validId=(value:unknown):value is string=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);

@@ -1,6 +1,6 @@
 'use strict';
 const {createBoundedMemoryStore}=require('../../media/scopedMemoryCache.cjs');
-const {dataInfo}=require('./articleReaderCache.cjs');
+const {validBinary,fromDataUrl,toDataUrl}=require('../../media/nativeArticleBinary.cjs');
 const PAGE_SIZE=15, DEBOUNCE_MS=450, QUERY_TTL=300000, MAX_QUERY_CACHE=24, MAX_ROWS=1500;
 const normalize=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
 let current=null;
@@ -64,12 +64,30 @@ function createWarmReaderHandle(f,a,e,metadata,isolated){
   if(proof.size!==allowed.size)proof.clear();
  }
  const valid=()=>live(f),warmValid=()=>valid()&&f.generation===generation;
- return {valid,get(id){if(!warmValid()||!allowed.has(id))return undefined;const entry=store.get(readerKey(f.scope,a,id)),m=proof.get(id),info=entry&&dataInfo(entry.value);return info&&m&&info.bytes===m.bytes&&info.format===format(m.format)?entry.value:undefined;},put(id,value){if(warmValid()&&allowed.has(id)&&dataInfo(value))store.put(readerKey(f.scope,a,id),value,value.length*2);},drop(id){if(warmValid())store.delete(readerKey(f.scope,a,id));}};
+ const counters={hit:0,expired:0,notRetained:0,missingProof:0,metadataMismatch:0,scopeInvalid:0,admissionSkipped:0};
+ const getBinary=id=>{
+  if(!warmValid()||!allowed.has(id)){counters.scopeInvalid++;return undefined;}
+  const m=proof.get(id);if(!m){counters.missingProof++;return undefined;}
+  const k=readerKey(f.scope,a,id),found=store.inspect(k);
+  if(found.state==='expired'){counters.expired++;return undefined;}
+  if(!found.entry){counters.notRetained++;return undefined;}
+  const v=found.entry.value;
+  if(!validBinary(v)||v.data.byteLength!==m.bytes||v.format!==format(m.format)){counters.metadataMismatch++;store.delete(k);return undefined;}
+  store.get(k);counters.hit++;return v;
+ };
+ return {valid,getBinary,get(id){const v=getBinary(id);return v?toDataUrl(v):undefined;},put(id,value){
+  if(!warmValid()||!allowed.has(id))return;
+  const v=validBinary(value)?value:fromDataUrl(value);if(!v)return;
+  // Preserve this article's retained bytes. Misses may evict other articles,
+  // but never displace its own earlier images during a sequential reopen.
+  const key=readerKey(f.scope,a,id),canEvict=k=>{const [scope,article,revision]=JSON.parse(k);return scope!==f.scope||article!==a.articleId||revision!==a.articleRevision;};
+  if(!store.putProtected(key,v,v.data.byteLength,canEvict))counters.admissionSkipped++;
+ },drop(id){if(warmValid())store.delete(readerKey(f.scope,a,id));},diagnostics:()=>({...counters})};
 }
 function createWarmReaderProbe(f){
  if(!f||!live(f))return null;
  const generation=f.generation,store=createBoundedMemoryStore({maxEntries:48,maxBytes:24*1024*1024,ttlMs:60000});let closed=false;
  const valid=()=>!closed&&live(f)&&generation===f.generation;
- return {valid,handle(a,e,m){if(!valid())throw Error('READER_SCOPE_CHANGED');const h=createWarmReaderHandle(f,a,e,m,store);return {valid:()=>valid()&&h.valid(),get:id=>valid()?h.get(id):undefined,put:(id,b)=>{if(valid())h.put(id,b);},drop:id=>{if(valid())h.drop(id);}};},stats:()=>store.stats(),close(){closed=true;store.clear();}};
+ return {valid,handle(a,e,m){if(!valid())throw Error('READER_SCOPE_CHANGED');const h=createWarmReaderHandle(f,a,e,m,store);return {valid:()=>valid()&&h.valid(),get:id=>valid()?h.get(id):undefined,getBinary:id=>valid()?h.getBinary(id):undefined,put:(id,b)=>{if(valid())h.put(id,b);},drop:id=>{if(valid())h.drop(id);},diagnostics:()=>h.diagnostics()};},stats:()=>store.stats(),close(){closed=true;store.clear();}};
 }
 module.exports={hasWarmReaderBytes,createWarmReaderHandle,createWarmReaderProbe,PAGE_SIZE,DEBOUNCE_MS,normalize,setArticleCatalogScope,getCatalogFeed,subscribeStats,startStats,retryStats,cachedPage,loadCatalogPage,peekCatalogCover,forgetCatalogCover,loadCatalogCover,invalidateArticleCatalog};

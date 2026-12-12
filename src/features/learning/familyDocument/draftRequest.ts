@@ -1,19 +1,40 @@
+import {fetch as expoFetch} from 'expo/fetch';
+import {readNativeBinaryImage} from '../../../media/nativeArticleBinary.cjs';
 import {beginApiAttempt} from '../../../services/performance/dataInspector.cjs';
 import {getAuth} from '@react-native-firebase/auth';
 import {ENV} from '../../../config/env';
 const actions=new Set(['listArticles','listCommunityArticles','searchArticles','searchCommunityArticles','getArticleStats','readCommunityArticle','readCommunityArticleMedia','getLearningPenName','setLearningPenName','uploadLocalArticleMedia','prepareLocalArticleMediaUpload','confirmLocalArticleMediaUpload','publishLocalArticle','localArticleStatus','articleCoverOptions','articleStatus','publishArticle','readArticle','readArticleMedia','withdrawArticle','deleteArticle','list','get','acquire','renew','release','stage','commit','read','uploadMedia','readMedia','listTrash','remove','restoreTrash','listFormDrafts','getFormDraft','saveFormDraft','trashFormDraft','restoreFormDraft','stageFormImage','readFormImage','saveFormImages','stageFormMedia','readFormMedia','saveFormMedia','prepareDirectFormVideo','confirmDirectFormVideo','countSharingAnswers','stageSharingImage','publishSharingEntry','readSharingImage']);
-export async function nativeDraftRequest(uid:string,familyId:string,body:Record<string,unknown>,signal:AbortSignal){
+export async function nativeDraftRequest(uid:string,familyId:string,body:Record<string,unknown>,signal:AbortSignal,options?:{performanceTrace?:boolean}){
  const user=getAuth().currentUser,base=ENV.momentMediaApiUrl.trim().replace(/\/+$/,'');
  if(!user||user.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
  if(!/^https:\/\/[^/?#]+$/.test(base)||!actions.has(String(body.action)))throw Object.assign(Error('INVALID_DRAFT_REQUEST'),{code:'INVALID_DRAFT_REQUEST'});
+ const {_clientArticleBinary,...wireBody}=body;
+ const media=body.action==='readArticleMedia'||body.action==='readCommunityArticleMedia';
+ const binary=media&&_clientArticleBinary===true;
+ const performanceTrace=(media||body.action==='readArticle'||body.action==='readCommunityArticle')&&options?.performanceTrace===true&&user.emailVerified===true;
+ const authStarted=Date.now();
  let authTimer:ReturnType<typeof setTimeout>|undefined;const token=await Promise.race([user.getIdToken(),new Promise<never>((_,reject)=>{authTimer=setTimeout(()=>reject(Object.assign(Error('AUTH_TIMEOUT'),{code:'AUTH_TIMEOUT'})),15000);})]).finally(()=>{if(authTimer)clearTimeout(authTimer);});if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
- const trace=beginApiAttempt(body.action,'gateway');
+ const authMs=Math.max(0,Date.now()-authStarted),trace=beginApiAttempt(body.action,'gateway');
  try{
- const response=await fetch(base+'/api/editor/draft',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({...body,familyId}),signal}).catch(e=>{throw Object.assign(Error(signal.aborted?'REQUEST_TIMEOUT':'NETWORK_ERROR'),{code:signal.aborted?'REQUEST_TIMEOUT':'NETWORK_ERROR'});});
+ const payload=JSON.stringify({...wireBody,familyId,...(binary?{responseFormat:'binary'}:{}),...(performanceTrace?{performanceTrace:true}:{})});
+ const init={method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:payload,signal};
+ const response=await (binary?expoFetch(base+'/api/editor/draft',init):fetch(base+'/api/editor/draft',init)).catch(()=>{throw Object.assign(Error(signal.aborted?'REQUEST_TIMEOUT':'NETWORK_ERROR'),{code:signal.aborted?'REQUEST_TIMEOUT':'NETWORK_ERROR'});});
  trace?.response(response.status);
- const value=await response.json().catch(()=>{throw Object.assign(Error('INVALID_RESPONSE'),{code:'INVALID_RESPONSE'});});if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
+ if(performanceTrace&&response.ok)trace?.serverTiming(response.headers.get('x-bloom-perf'));
+ const bodyStarted=Date.now(),type=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+ if(binary&&response.ok&&type?.startsWith('image/')){
+  const imageBytes=await readNativeBinaryImage(response);
+  if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
+  if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
+  trace?.mediaTransport('binary',authMs,Math.max(0,Date.now()-bodyStarted),undefined,imageBytes.data.byteLength);
+  trace?.finish(true);return {ok:true,imageBytes};
+ }
+ // Legacy JSON response is supported for older gateways; a denied or invalid
+ // binary request is not silently retried.
+ const value=await response.json().catch(()=>{throw Object.assign(Error('INVALID_RESPONSE'),{code:'INVALID_RESPONSE'});});
+ if(media)trace?.mediaTransport('json',authMs,Math.max(0,Date.now()-bodyStarted));if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
  if(!response.ok||value?.ok!==true){const code=typeof value?.code==='string'&&/^[A-Z][A-Z0-9_]{2,63}$/.test(value.code)?value.code:'SYNC_HTTP_ERROR';throw Object.assign(Error(code),{code});}trace?.finish(true);return value;
  }catch(e){trace?.finish(false,(e as {code?:unknown})?.code,signal.aborted);throw e;}finally{trace?.finish(false,undefined,signal.aborted);}
 }
 
-export function nativeArticleRequest(uid:string,familyId:string){return async(body:Record<string,unknown>)=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);try{return await nativeDraftRequest(uid,familyId,body,ctrl.signal);}finally{clearTimeout(timer);}};}
+export function nativeArticleRequest(uid:string,familyId:string,options?:{performanceTrace?:boolean}){return async(body:Record<string,unknown>)=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);try{return await nativeDraftRequest(uid,familyId,body,ctrl.signal,options);}finally{clearTimeout(timer);}};}

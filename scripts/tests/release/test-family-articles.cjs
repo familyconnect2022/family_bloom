@@ -99,3 +99,43 @@ test('native reader drops late result after close and rejects invalid base64',as
  const id='a'.repeat(64),load=createArticleReaderCache(()=>new Promise(r=>{resolve=r;}),id,1),pending=load(id),rejected=assert.rejects(pending,/READER_SCOPE_CHANGED/);
  await Promise.resolve();load.close();resolve({dataUrl:'data:image/png;base64,AAAA'});await rejected;assert.equal(load.stats().entries,0);assert.equal(dataInfo('data:image/png;base64,A'),null);
 });
+
+test('G2.3D compact binary cache preserves earlier images during a bounded sequential scan',async()=>{
+ const {createBoundedMemoryStore}=require('../../../src/media/scopedMemoryCache.cjs');
+ const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');
+ const {fromDataUrl,toDataUrl}=require('../../../src/media/nativeArticleBinary.cjs');
+ const ids=Array.from({length:6},(_,i)=>i.toString(16).padStart(64,'0')),a={articleId:'a'.repeat(64),articleRevision:1,coverMediaId:null},e={mediaIds:ids},value=fromDataUrl('data:image/png;base64,AAAA'),proof=ids.map(assetId=>({assetId,bytes:3,format:'png'}));
+ let now=100,calls=0;
+ const store=createBoundedMemoryStore({maxEntries:6,maxBytes:12,ttlMs:60000,clock:()=>now});
+ c.setArticleCatalogScope('u','f','g23d');try{
+ const f=c.getCatalogFeed('u','f','family'),req=async body=>{assert.equal(body._clientArticleBinary,true);calls++;return {imageBytes:value};};
+ const coldHandle=c.createWarmReaderHandle(f,a,e,undefined,store),cold=createArticleReaderCache(req,a.articleId,1,{warm:coldHandle});
+ for(const id of ids)assert.equal(await cold(id),toDataUrl(value));cold.close();
+ assert.equal(calls,6);assert.deepEqual(store.stats(),{entries:4,bytes:12});assert.equal(coldHandle.diagnostics().admissionSkipped,2);
+ const warmHandle=c.createWarmReaderHandle(f,a,e,proof,store),warm=createArticleReaderCache(req,a.articleId,1,{warm:warmHandle});
+ for(const id of ids)await warm(id);warm.close();assert.equal(calls,8);assert.equal(warmHandle.diagnostics().hit,4);assert.equal(warmHandle.diagnostics().notRetained,2);assert.equal(warmHandle.diagnostics().admissionSkipped,2);
+ assert.equal(c.createWarmReaderHandle(f,a,e,undefined,store).get(ids[0]),undefined);
+ const mismatch=c.createWarmReaderHandle(f,a,e,proof.map((m,i)=>i===0?{...m,bytes:4}:m),store);assert.equal(mismatch.get(ids[0]),undefined);assert.equal(mismatch.diagnostics().metadataMismatch,1);
+ now+=60000;const expired=c.createWarmReaderHandle(f,a,e,proof,store);assert.equal(expired.get(ids[1]),undefined);assert.equal(expired.diagnostics().expired,1);
+ c.setArticleCatalogScope('u','other','g23d');assert.equal(warmHandle.get(ids[2]),undefined);
+ }finally{c.setArticleCatalogScope(null,null);}
+});
+test('G2.3D compact cache fits realistic 18-image payload without increasing budget',async()=>{
+ const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');
+ const ids=Array.from({length:18},(_,i)=>i.toString(16).padStart(64,'0')),a={articleId:'a'.repeat(64),articleRevision:1,coverMediaId:null},e={mediaIds:ids},value={format:'png',data:new Uint8Array(605394)},proof=ids.map(assetId=>({assetId,bytes:value.data.length,format:'png'}));let calls=0;
+ c.setArticleCatalogScope('u','f','g23d-size');try{
+ const f=c.getCatalogFeed('u','f','family'),probe=c.createWarmReaderProbe(f),req=async()=>{calls++;return {imageBytes:value};};
+ const cold=createArticleReaderCache(req,a.articleId,1,{warm:probe.handle(a,e)});for(const id of ids)await cold(id);cold.close();
+ assert.deepEqual(probe.stats(),{entries:18,bytes:18*value.data.length});
+ const warm=createArticleReaderCache(req,a.articleId,1,{warm:probe.handle(a,e,proof)});for(const id of ids)await warm(id);warm.close();assert.equal(calls,18);assert.equal(warm.stats().entries,0);probe.close();assert.equal(probe.stats().bytes,0);
+ }finally{c.setArticleCatalogScope(null,null);}
+});
+test('G2.3D bounded binary transport rejects wrong type, oversize, truncation and cancels stream',async()=>{
+ const {readNativeBinaryImage,fromDataUrl,toDataUrl}=require('../../../src/media/nativeArticleBinary.cjs');
+ for(const n of [1,2,3,7,8193]){const b=Buffer.from(Array.from({length:n},(_,i)=>i%256));const url='data:image/png;base64,'+b.toString('base64');assert.equal(toDataUrl(fromDataUrl(url)),url);}
+ let cancelled=0;const response=(chunks,type='image/png',length=null)=>({headers:{get:k=>k==='content-type'?type:length},body:{getReader:()=>({read:async()=>chunks.length?{done:false,value:chunks.shift()}:{done:true},cancel:async()=>{cancelled++;}})}});
+ const r=await readNativeBinaryImage(response([Uint8Array.of(1,2),Uint8Array.of(3)],'image/png','3'));assert.deepEqual([...r.data],[1,2,3]);
+ await assert.rejects(readNativeBinaryImage(response([Uint8Array.of(1)],'image/png','2')),/INVALID_IMAGE/);
+ await assert.rejects(readNativeBinaryImage(response([new Uint8Array(2097153)])),/INVALID_IMAGE/);
+ await assert.rejects(readNativeBinaryImage(response([Uint8Array.of(1)],'text/html')),/INVALID_IMAGE/);assert.equal(cancelled,3);
+});

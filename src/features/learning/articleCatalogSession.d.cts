@@ -1,3 +1,4 @@
+import type {BinaryImage} from '../../media/nativeArticleBinary.cjs';
 export type Readable={articleId:string;articleRevision:number;title:string;publishedAt:number;coverMediaId?:string|null;categoryId?:string;authorName?:string};
 export type Request=(body:Record<string,unknown>)=>Promise<any>;
 export type Stats={version:1;revision:number;counts:Record<string,number>};
@@ -19,7 +20,7 @@ export function forgetCatalogCover(f:Feed,a:Readable):void;
 export function loadCatalogCover(f:Feed,a:Readable,request:Request):Promise<string|null>;
 export function invalidateArticleCatalog():void;
 
-export type WarmReaderHandle={valid:()=>boolean;get:(id:string)=>string|undefined;put:(id:string,value:string)=>void;drop:(id:string)=>void};
+export type WarmReaderHandle={valid:()=>boolean;get:(id:string)=>string|undefined;getBinary:(id:string)=>BinaryImage|undefined;put:(id:string,value:string|BinaryImage)=>void;drop:(id:string)=>void;diagnostics:()=>{hit:number;expired:number;notRetained:number;missingProof:number;metadataMismatch:number;scopeInvalid:number;admissionSkipped:number}};
 type ReaderIdentity=Pick<Readable,'articleId'|'articleRevision'|'coverMediaId'>;
 export function hasWarmReaderBytes(f:Feed|null,a:Pick<Readable,'articleId'|'articleRevision'>):boolean;
 export function createWarmReaderHandle(f:Feed|null,a:ReaderIdentity,e:{mediaIds:string[]},metadata:unknown):WarmReaderHandle|undefined;

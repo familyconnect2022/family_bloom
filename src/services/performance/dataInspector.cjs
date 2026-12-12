@@ -39,22 +39,53 @@ function span(startMetric,okMetric,errorMetric){
  return ok=>{if(done)return;done=true;record(target,ok===true?okMetric:errorMetric,Math.max(0,now()-t));};
 }
 // Attempt identifiers are local to the run. Never retain raw identifiers, URLs, errors or payloads.
+const serverPhases=Object.freeze(['firebaseVerify','membershipInitial','membershipFinal','communityAuthorMembership','communityPointerGet','articleGet','revisionRead','revisionHeaderGet','revisionVerify','articleMediaMetadataBatch','assetMetadataGet','cloudinaryDownload','cloudinaryHeaders','cloudinaryBody','cloudinaryBase64','integrityCheck','binaryPrepare','service']);
+const serverCounters=Object.freeze(['documentGetAttempts','queryGetAttempts','queryDocsReturned']);
+const articleReadActions=['readArticle','readCommunityArticle'];
+const mediaReadActions=['readArticleMedia','readCommunityArticleMedia','readArticleMediaBatch'];
+const optionalBatchCounters=['batchGetAttempts','batchDocsRequested'];
+const boundedInt=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+function parseServerTiming(raw,action){
+ if(typeof raw!=='string'||raw.length>4096)return null;
+ try{
+  const x=JSON.parse(raw);
+  if(x?.v!==1||!boundedInt(x.totalMs,120000)||!x.phases||typeof x.phases!=='object'||Array.isArray(x.phases)||!x.counts||typeof x.counts!=='object'||Array.isArray(x.counts))return null;
+  const phases={},counts={};
+  for(const k of serverPhases){if(!Object.prototype.hasOwnProperty.call(x.phases,k))continue;const p=x.phases[k];if(!p||!boundedInt(p.calls,100)||p.calls<1||!boundedInt(p.ms,120000))return null;phases[k]={calls:p.calls,ms:p.ms};}
+  const required=['firebaseVerify','membershipInitial','membershipFinal','articleGet','service',...(articleReadActions.includes(action)?['revisionRead']:['revisionVerify','assetMetadataGet','cloudinaryDownload','integrityCheck'])];
+  for(const k of required)if(!phases[k])return null;
+  for(const k of serverCounters){const v=x.counts[k];if(!boundedInt(v,10000))return null;counts[k]=v;}
+  for(const k of optionalBatchCounters){if(Object.prototype.hasOwnProperty.call(x.counts,k)){if(!boundedInt(x.counts[k],10000))return null;counts[k]=x.counts[k];}}
+  return {v:1,totalMs:x.totalMs,phases,counts};
+ }catch{return null;}
+}
 function beginApiAttempt(action,route){
  if(!run?.running)return undefined;
  const target=run,t=now(),attemptId=++target.apiSequence;
  const detail={attemptId,action:apiActions.has(action)?action:'other',route:route==='web'?'web':'gateway'};
- let ended=false,responded=false,headersAt=0,httpStatus;
+ let ended=false,responded=false,headersAt=0,httpStatus,mediaDetail,serverDetail;
  record(target,'apiAttempt',undefined,detail);
  return {
   response(status){if(ended||responded)return;responded=true;headersAt=now();httpStatus=Number.isInteger(status)&&status>=100&&status<=599?status:undefined;record(target,'apiResponse',headersAt-t,{...detail,...(httpStatus===undefined?{}:{httpStatus})});},
+  mediaTransport(format,authMs,bodyMs,conversionMs,bodyBytes){
+   if(ended||!responded||!['readArticleMedia','readCommunityArticleMedia','readArticleMediaBatch'].includes(detail.action)||!['binary','json'].includes(format))return;
+   const bounded=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=120000?Math.round(v):undefined;
+   const fields={transportFormat:format};
+   for(const [k,v] of [['authTokenMs',authMs],['responseBodyMs',bodyMs],...(format==='binary'?[['binaryConversionMs',conversionMs]]:[])]){const n=bounded(v);if(n!==undefined)fields[k]=n;}
+   if(format==='binary'&&Number.isSafeInteger(bodyBytes)&&bodyBytes>0&&bodyBytes<=(detail.action==='readArticleMediaBatch'?3145728:2097152))fields.decodedBodyBytes=bodyBytes;
+   mediaDetail=fields;
+  },
+  serverTiming(raw){if(ended||!responded||httpStatus!==200||![...mediaReadActions,...articleReadActions].includes(detail.action))return;const parsed=parseServerTiming(raw,detail.action);if(parsed)serverDetail=parsed;},
   retry(reason){if(ended||!retryReasons.has(reason))return;record(target,'apiRetry',undefined,{...detail,retryReason:reason});},
   finish(ok,code,aborted=false){if(ended)return;ended=true;const end=now();const failure=aborted===true?'ABORTED':safeErrors.has(code)?code:'OTHER';
    if(!responded)record(target,'apiTransportError',end-t,{...detail,errorCategory:failure});
-   record(target,ok===true&&responded?'apiCompleted':'apiFailed',end-t,{...detail,...(httpStatus===undefined?{}:{httpStatus}),...(responded?{responseToCompletionMs:Math.max(0,Math.round(end-headersAt))}:{}),...(ok===true&&responded?{}:{errorCategory:failure})});
+   record(target,ok===true&&responded?'apiCompleted':'apiFailed',end-t,{...detail,...(httpStatus===undefined?{}:{httpStatus}),...(responded?{responseToCompletionMs:Math.max(0,Math.round(end-headersAt))}:{}),...mediaDetail,...(ok===true&&responded&&serverDetail?{serverTiming:serverDetail}:{}),...(ok===true&&responded?{}:{errorCategory:failure})});
   }
  };
 }
 function stop(){if(run?.running){run.durationMs=Math.max(0,Math.round(now()-run.started));run.running=false;}}
 function summary(){return run?{runId:run.runId,platform:run.platform,scenarioId:run.scenario,running:run.running,durationMs:run.running?Math.max(0,Math.round(now()-run.started)):run.durationMs,counts:{...run.counts},droppedEvents:run.dropped}:null;}
-function report(){return run&&!run.running?{schemaVersion:2,...summary(),coverage:run.platform==='web'?'draft-api and article image reader':'draft-api, article image reader and shared realtime registry',clock:globalThis.performance?.now?'monotonic':'wall-clock-fallback',events:run.events.map(e=>({...e})),unmeasured:['firestoreReadsWrites','billedReadsWrites','backendTargets','authTokenTiming','callerRetryReason','responseDecodeBreakdown','cloudinary','server','cpu','ram','render','wireBytes','startup','socket',...(run.platform==='web'?['listeners']:[])]}:null;}
+function serverCoverage(target){const samples=target.events.filter(e=>e.metric==='apiCompleted'&&['readArticleMedia','readCommunityArticleMedia','readArticleMediaBatch'].includes(e.action));const measured=samples.filter(e=>e.serverTiming);return {status:measured.length===0?'UNMEASURED':measured.length===samples.length&&!target.dropped?'MEASURED':'PARTIAL',completedMediaEvents:samples.length,measuredMediaEvents:measured.length,droppedEvents:target.dropped,readCounterKind:'attempted SDK operations, not billed reads',phaseSemantics:'nested phases may overlap'};}
+function articleServerCoverage(target){const samples=target.events.filter(e=>e.metric==='apiCompleted'&&articleReadActions.includes(e.action)),measured=samples.filter(e=>e.serverTiming);return {status:measured.length===0?'UNMEASURED':measured.length===samples.length&&!target.dropped?'MEASURED':'PARTIAL',completedArticleEvents:samples.length,measuredArticleEvents:measured.length,droppedEvents:target.dropped,readCounterKind:'attempted SDK operations and requested documents, not billed reads',phaseSemantics:'nested and parallel phases may overlap'};}
+function report(){return run&&!run.running?{schemaVersion:2,...summary(),coverage:run.platform==='web'?'draft-api and article image reader':'draft-api, article image reader and shared realtime registry',clock:globalThis.performance?.now?'monotonic':'wall-clock-fallback',events:run.events.map(e=>({...e,...(e.serverTiming?{serverTiming:JSON.parse(JSON.stringify(e.serverTiming))}:{})})),serverCoverage:serverCoverage(run),articleServerCoverage:articleServerCoverage(run),unmeasured:['firestoreReadsWrites','billedReadsWrites','backendTargets','authTokenTiming','callerRetryReason','responseDecodeBreakdown',...(serverCoverage(run).status==='MEASURED'?['serverColdStart','serverResponseTransfer']:['cloudinary','server']),'cpu','ram','render','wireBytes','startup','socket',...(run.platform==='web'?['listeners']:[])]}:null;}
 module.exports={start,stop,discard,mark,span,summary,report,scenarios,guidedCases,beginApiAttempt};
