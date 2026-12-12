@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1959,
+  "fileCount": 1961,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6326,13 +6326,13 @@
     },
     {
       "path": "scripts/tests/performance/android-emulator-smoke.py",
-      "bytes": 6269,
-      "sha256": "0f931e4e6173bf3ff2b5dd09fa2a09050e620e4a9ef99327e8969fc0c17f2508"
+      "bytes": 6604,
+      "sha256": "21820ba61c5b1fb54625e7983c7a19b19edacd30a08627551c005002c487dafa"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
-      "bytes": 6842,
-      "sha256": "e59763a7b09c485f6e0b15e5fd26fb8db1e59ee3291bb9e94a53b74615570925"
+      "bytes": 8815,
+      "sha256": "985634e2cf0c127690bc71dd52b3ac9661bf6e0dc2c66566a2d20b10067df036"
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
@@ -9371,8 +9371,8 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 8906,
-      "sha256": "61064d8bfcda9dcc0ca51e6ed963488b50c8d5f22e4c11ad55aa657905af36ed"
+      "bytes": 10092,
+      "sha256": "3a07aded65d7e6b8f125ed9ef861b09ec777dc0bd7de47e2bd94cffc4ef2b85e"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9395,14 +9395,24 @@
       "sha256": "3b542c638ade42da538fc7bea03ddce157d997fa1ae7c6fc50e261b5a0cdd093"
     },
     {
+      "path": "src/services/performance/intelligentReaderBenchmark.cjs",
+      "bytes": 6421,
+      "sha256": "0dc1de4893a4fc1449fc4bc78b5aec64c2670e9fe47bdd972484ea1bf9c1f513"
+    },
+    {
+      "path": "src/services/performance/intelligentReaderBenchmark.d.cts",
+      "bytes": 727,
+      "sha256": "c513111f42722e4d0dff93ddc935b5af7fc6692026254cbf9deee5aa7fd8a19b"
+    },
+    {
       "path": "src/services/performance/performanceTestService.ts",
       "bytes": 16467,
       "sha256": "a37434ad380ab4d159b6fac8b3f0ab8b61db6e1e868e044015591aa0a82d9bf2"
     },
     {
       "path": "src/services/performance/readOnlyDiagnostics.cjs",
-      "bytes": 4885,
-      "sha256": "9c393c45ba696c2bb0c72dfb146ee174907fac55b52bd2eef53f0bf53a01dbf6"
+      "bytes": 4913,
+      "sha256": "9e3c3d1a64405b5277892ca0aac5d28091d02799e634fe921dbebc666da332bb"
     },
     {
       "path": "src/services/performance/readOnlyDiagnostics.d.cts",

@@ -12,7 +12,8 @@ import {isVerifiedDeveloperAccount} from '../../constants/performanceTest';
 import {nativeArticleRequest} from '../../features/learning/familyDocument/draftRequest';
 import {validArticle} from '../../features/learning/articleContract';
 import {articleImages,articlePhotos} from '../../features/learning/articleImageSession';
-import {createArticleMediaQueue} from '../../features/learning/articleMediaQueue';
+import {getCatalogFeed,createWarmReaderProbe} from '../../features/learning/articleCatalogSession.cjs';
+import {runIntelligentReaderBenchmark} from './intelligentReaderBenchmark.cjs';
 import {runReadOnlyDiagnostics,type DiagnosticResult} from './readOnlyDiagnostics.cjs';
 const cases=guidedCases;
 export function DataInspectorPanel(){
@@ -24,23 +25,28 @@ function ScopedInspector(){
  const {user,activeFamilyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const eligible=isVerifiedDeveloperAccount(user)&&!!activeFamilyId&&!!learningSessionEpoch&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off');
  const live=useRef(true),locked=useRef(false),owner=useRef<string|null>(null);
- const [automatic,setAutomatic]=useState<{diagnostic:DiagnosticResult;inspector:ReturnType<typeof report>;platform:'android';imageProbe:'native-image-get-size'}|null>(null),[autoBusy,setAutoBusy]=useState(false),[step,setStep]=useState('');
+ const [automatic,setAutomatic]=useState<{diagnostic:DiagnosticResult;inspector:ReturnType<typeof report>;platform:'android';imageProbe:'native-image-on-load'}|null>(null),[autoBusy,setAutoBusy]=useState(false),[step,setStep]=useState('');
  useEffect(()=>{live.current=true;return()=>{live.current=false;if(owner.current&&summary()?.runId===owner.current)stop();};},[]);
- const runAutomatic=async()=>{
+ // Mount the actual native Image, rather than relying on getSize for data URLs.
+ const probeId=useRef(0),pending=useRef(new Map<number,{finish:(ok:boolean)=>void}>());
+ const [probeImages,setProbeImages]=useState<{id:number;uri:string}[]>([]);
+ const decode=(uri:string)=>new Promise<void>((resolve,reject)=>{
+  if(!live.current){reject(Error('PROBE_CANCELLED'));return;}
+  const id=++probeId.current;
+  const finish=(ok:boolean)=>{if(!pending.current.has(id))return;pending.current.delete(id);clearTimeout(timer);if(live.current)setProbeImages(old=>old.filter(v=>v.id!==id));if(ok)resolve();else reject(Error('IMAGE_PROBE_FAILED'));};
+  const timer=setTimeout(()=>finish(false),10000);pending.current.set(id,{finish});setProbeImages(old=>[...old,{id,uri}]);
+ });
+ useEffect(()=>()=>{for(const entry of [...pending.current.values()])entry.finish(false);},[]);
+ const runAutomatic=async(intelligent=false)=>{
   if(!eligible||!user?.uid||!activeFamilyId||locked.current||summary()?.running)return;
   locked.current=true;setAutoBusy(true);setAutomatic(null);setNotice('');
   try{
    if(!start('android','G1-T05A'))throw Error('RECORDER_BUSY');
    const id=summary()?.runId;if(!id)throw Error('RECORDER_MISSING');owner.current=id;
    const guard=()=>live.current&&summary()?.runId===id&&summary()?.running===true;
-   const diagnostic=await runReadOnlyDiagnostics({
-    request:nativeArticleRequest(user.uid,activeFamilyId),validArticle,photos:root=>articlePhotos(root).photos,
-    makeReader:(request,articleId,revision)=>{const queue=createArticleMediaQueue();return articleImages(body=>queue.enqueue(()=>request(body)),articleId,revision);},
-    guard,progress:setStep,
-    // Dimensions probe, not a claim that the full native reader has rendered.
-    decode:async uri=>{let timer:ReturnType<typeof setTimeout>|undefined;try{await new Promise<void>((resolve,reject)=>{timer=setTimeout(()=>reject(Error('IMAGE_TIMEOUT')),10000);Image.getSize(uri,(width,height)=>{if(width>0&&height>0)resolve();else reject(Error('INVALID_IMAGE'));},()=>reject(Error('INVALID_IMAGE')));});}finally{if(timer!==undefined)clearTimeout(timer);}}
-   });
-   if(!guard())return;stop();setAutomatic({diagnostic,inspector:report(),platform:'android',imageProbe:'native-image-get-size'});setNotice('Đã đo xong. Sao chép JSON để gửi phân tích.');
+   const common={request:nativeArticleRequest(user.uid,activeFamilyId),validArticle,photos:(root:any)=>articlePhotos(root).photos,guard,progress:setStep,decode};
+   const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,makeReader:articleImages,makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
+   if(!guard())return;stop();setAutomatic({diagnostic,inspector:report(),platform:'android',imageProbe:'native-image-on-load'});setNotice('Đã đo xong. Sao chép JSON để gửi phân tích.');
   }catch{if(live.current)setNotice('Kiểm thử bị gián đoạn. Hãy chạy lại khi phiên đã xác minh.');}
   finally{if(owner.current&&summary()?.runId===owner.current)stop();owner.current=null;locked.current=false;if(live.current){setAutoBusy(false);setState(summary());}}
  };
@@ -54,8 +60,10 @@ function ScopedInspector(){
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test — One Click</Text>
- <Text style={{color:colors.secondaryText}}>Đọc bài, tải tối đa 3 ảnh, mở lại 5 lần, danh sách bản nháp. Không sửa hay xóa dữ liệu. Kiểm tra kích thước ảnh native; chưa đo toàn giao diện.</Text>
- {button(autoBusy?'Đang kiểm thử: '+step:'Chạy kiểm thử tự động',()=>void runAutomatic(),!eligible||autoBusy||!!state?.running)}
+ <Text style={{color:colors.secondaryText}}>Đọc bài, tải tối đa 3 ảnh, mở lại 5 lần, danh sách bản nháp. Không sửa hay xóa dữ liệu. Kiểm tra sự kiện tải ảnh native; chưa đo toàn giao diện.</Text>
+ {button(autoBusy?'Đang kiểm thử: '+step:'G2.3B · Intelligent Reader Cold/Warm',()=>void runAutomatic(true),!eligible||autoBusy||!!state?.running)}
+ {button('G1 · Chạy baseline độc lập',()=>void runAutomatic(false),!eligible||autoBusy||!!state?.running)}
+ {!!probeImages.length&&<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{flexDirection:'row',gap:WEB_SPACE.xs}}>{probeImages.map(v=><Image key={v.id} source={{uri:v.uri}} resizeMode="contain" style={{width:BLOOM_UI.button.standard,height:BLOOM_UI.button.standard}} onLoad={e=>{const s=e.nativeEvent.source;pending.current.get(v.id)?.finish(!!s&&s.width>0&&s.height>0);}} onError={()=>pending.current.get(v.id)?.finish(false)}/>)}</View>}
  {automatic&&<>{automatic.diagnostic.cases.filter(c=>!c.id.startsWith('AW-')).map(c=><Text key={c.id}>{c.id} · {c.status} · {c.durationMs??'—'} ms</Text>)}<Text>Ca chưa hỗ trợ: {automatic.diagnostic.cases.filter(c=>c.status==='BLOCKED').length}</Text></>}
  {button('Sao chép JSON tự động',()=>void copyAutomatic(),!automatic||autoBusy||!eligible)}
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Đo thủ công</Text>

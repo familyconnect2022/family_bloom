@@ -37,6 +37,8 @@ def adb(*args, timeout=30, check=True):
     return stdout
 
 def ui():
+    # Do not accept a stale dump when UIAutomator reports an error.
+    adb("shell", "rm", "-f", "/sdcard/bloom-ci-ui.xml")
     adb("shell", "uiautomator", "dump", "/sdcard/bloom-ci-ui.xml", timeout=20)
     return adb("shell", "cat", "/sdcard/bloom-ci-ui.xml")
 
@@ -82,6 +84,7 @@ try:
     while time.monotonic() < deadline:
         try:
             xml = ui()
+            write("last-ui.xml", xml)
             root = ET.fromstring(xml)
             nodes = [n for n in root.iter("node") if n.get("package") == PACKAGE]
             text = " ".join((n.get("text") or "") + " " + (n.get("content-desc") or "") for n in nodes)
@@ -111,6 +114,7 @@ finally:
             with (OUT / "screen.png").open("wb") as fp:
                 subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=fp, timeout=15, check=False)
             write("crash-log.txt", adb("logcat", "-b", "crash", "-d", check=False))
+            write("startup-log.txt", adb("logcat", "-d", "-t", "1500", "ReactNativeJS:V", "ReactNative:V", "AndroidRuntime:E", "ActivityTaskManager:I", "*:S", check=False))
             write("activity-state.txt", adb("shell", "dumpsys", "activity", "activities", check=False))
         except (subprocess.SubprocessError, OSError):
             pass

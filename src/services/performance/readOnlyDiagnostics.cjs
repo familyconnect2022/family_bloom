@@ -33,7 +33,7 @@ async function runReadOnlyDiagnostics({request,validArticle,photos,makeReader,de
    const readMs=elapsed(started),readReadyAt=elapsed(imageStart),probeStart=clock();
    try{await decode(uri);check();return {readMs,readReadyAt,probeMs:elapsed(probeStart),readOk:true,probeOk:true};}
    catch{check();return {readMs,readReadyAt,probeMs:elapsed(probeStart),readOk:true,probeOk:false};}
-  }));
+  })).finally(()=>load.close?.());
   check();
   const readCount=outcomes.filter(x=>x.readOk).length,probeCount=outcomes.filter(x=>x.probeOk).length;
   return {articleMs,mediaMs:selected.length?elapsed(imageStart):null,mediaReadMs:selected.length&&readCount===selected.length?Math.max(...outcomes.map(x=>x.readReadyAt)):null,openMs:elapsed(t),imageCount:selected.length,totalImages:ids.length,readCount,probeCount,images:outcomes};

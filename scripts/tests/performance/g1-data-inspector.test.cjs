@@ -55,3 +55,14 @@ test('G1.5.1 probe failure preserves media reads and continues all five reopens'
  assert(first.metrics.mediaReadMs>=0);assert.equal(repeat.status,'FAIL');assert.equal(repeat.metrics.cycles.length,5);
  assert.equal(f.actions.filter(a=>a==='readArticleMedia').length,18);assert(!JSON.stringify(r).includes('PRIVATE_NATIVE_ERROR'));
 });
+
+const {runIntelligentReaderBenchmark}=require('../../../src/services/performance/intelligentReaderBenchmark.cjs');
+const catalog=require('../../../src/features/learning/articleCatalogSession.cjs');
+const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');
+test('G2.3B native benchmark uses real isolated warm policy, fresh metadata, bounded reads and private output',async()=>{
+ const ids=Array.from({length:20},(_,i)=>i.toString(16).padStart(64,'0')),article={articleId:'a'.repeat(64),articleRevision:1,visible:true,coverMediaId:null,title:'PRIVATE_TITLE'},envelope={title:article.title,mediaIds:ids,contentJson:{type:'doc'}},metadata=ids.map(assetId=>({assetId,bytes:3,format:'png'}));let media=0,meta=0,probes=0;
+ catalog.setArticleCatalogScope('test','house','test');const f=catalog.getCatalogFeed('test','house','family');
+ try{const r=await runIntelligentReaderBenchmark({request:async b=>{if(b.action==='listArticles')return {articles:[article]};if(b.action==='readArticle'){if(b.includeMediaMetadata)meta++;return {article,envelope,...(b.includeMediaMetadata?{mediaMetadata:metadata}:{})};}if(b.action==='readArticleMedia'){media++;return {dataUrl:'data:image/png;base64,AAAA'};}throw Error('unexpected');},validArticle:a=>a===article,photos:()=>ids.map(mediaId=>({mediaId})),makeProbe:()=>catalog.createWarmReaderProbe(f),makeReader:(req,id,revision,warm)=>createArticleReaderCache(req,id,revision,{warm}),decode:async()=>{probes++;},guard:()=>true});
+ const c=r.cases[0];assert.equal(c.status,'MEASURED');assert.equal(media,20);assert.equal(meta,1);assert.equal(probes,40);assert.equal(c.metrics.cold.mediaRequests,20);assert.equal(c.metrics.warm.mediaRequests,0);assert.equal(c.metrics.warm.afterCloseReader.entries,0);assert(!catalog.hasWarmReaderBytes(f,article));assert(!JSON.stringify(r).includes('PRIVATE_TITLE'));assert.equal(r.cases[1].status,'BLOCKED');
+ }finally{catalog.setArticleCatalogScope(null,null);}
+});

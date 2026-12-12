@@ -1,0 +1,60 @@
+'use strict';
+// Real authenticated family reader with an isolated RAM cache; no production mutations.
+const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+async function runIntelligentReaderBenchmark({request,validArticle,photos,makeReader,makeProbe,decode,guard,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
+ const cases=[],id='G2.3B-FAMILY-COLD-WARM',started=clock(),elapsed=t=>Math.max(0,Math.round(clock()-t));
+ const check=()=>{if(!guard())throw Error('SCOPE_CHANGED');};
+ const probe=makeProbe();let metrics={};
+ const record=(status,reason)=>cases.push({id,status,durationMs:elapsed(started),metrics,...(reason?{reason}:{})});
+ const fence=()=>{check();if(!probe?.valid())throw Error('READER_SCOPE_CHANGED');};
+ const read=async body=>{fence();if(!['listArticles','readArticle','readArticleMedia'].includes(body.action))throw Error('READ_ONLY');const r=await request(body);fence();return r;};
+ const open=async(a,warm=false)=>{
+  const r=await read({action:'readArticle',articleId:a.articleId,expectedArticleRevision:a.articleRevision,...(warm?{includeMediaMetadata:true}:{})}),e=r.envelope;
+  if(!validArticle(r.article)||!r.article.visible||r.article.articleId!==a.articleId||r.article.articleRevision!==a.articleRevision||!e||typeof e.title!=='string'||e.contentJson?.type!=='doc'||!Array.isArray(e.mediaIds)||e.mediaIds.length>21||!e.mediaIds.every(hex))throw Error('INVALID_ARTICLE');
+  let count=0;const visit=(n,d)=>{if(!n||typeof n.type!=='string'||d>64||++count>5000||n.content!==undefined&&!Array.isArray(n.content))throw Error('INVALID_ARTICLE');n.content?.forEach(c=>visit(c,d+1));};visit(e.contentJson,0);
+  const ids=[...new Set(photos(e.contentJson).map(p=>p.mediaId))];if(ids.length>20||ids.some(x=>!hex(x)||!e.mediaIds.includes(x)))throw Error('INVALID_ARTICLE');
+  return {article:r.article,envelope:e,ids,metadata:r.mediaMetadata};
+ };
+ try{
+  check();
+  if(!probe)record('BLOCKED','CATALOG_SCOPE_UNAVAILABLE');
+  else{
+   progress(id+' selection');const selection=clock(),list=await read({action:'listArticles',limit:15});
+   if(!Array.isArray(list.articles)||list.articles.length>30||!list.articles.every(validArticle))throw Error('INVALID_LIST');
+   let chosen=null,inspected=0;
+   for(const a of list.articles.filter(a=>a.visible).slice(0,15)){const v=await open(a);inspected++;if(!chosen||v.ids.length>chosen.ids.length)chosen=v;if(chosen.ids.length===20)break;}
+   metrics={inspected,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated RAM cache; simulated demand; native Image onLoad'};
+   if(!chosen?.ids.length)record('BLOCKED','NO_IMAGE_FIXTURE');
+   else{
+    const pass=async warm=>{
+     progress(id+(warm?' warm':' cold'));const start=clock(),v=await open(chosen.article,warm),articleMs=elapsed(start);
+     if(JSON.stringify(v.ids)!==JSON.stringify(chosen.ids))throw Error('ARTICLE_CHANGED');
+     if(warm&&!Array.isArray(v.metadata))throw Error('MEDIA_METADATA_UNAVAILABLE');
+     let mediaRequests=0,duplicateRequests=0,readCount=0,probeCount=0,firstDecodedMs=null,priorityDecodedMs=null;
+     const requested=new Set(),handle=probe.handle(v.article,v.envelope,v.metadata);
+     const load=makeReader(async body=>{fence();if(body.action!=='readArticleMedia'||body.articleId!==v.article.articleId||body.expectedArticleRevision!==v.article.articleRevision||!v.ids.includes(body.assetId))throw Error('READ_ONLY');mediaRequests++;if(requested.has(body.assetId))duplicateRequests++;requested.add(body.assetId);return read(body);},v.article.articleId,v.article.articleRevision,handle);
+     let duplicateShared=false;
+     const image=async assetId=>{fence();let src;try{src=await load(assetId);fence();readCount++;}catch{fence();return null;}try{await decode(src);fence();probeCount++;if(firstDecodedMs===null)firstDecodedMs=elapsed(start);if(assetId===v.ids[0])priorityDecodedMs=elapsed(start);}catch{fence();}return src;};
+     try{
+      const first=v.ids.slice(0,3),jobs=first.map(image),duplicate=load(first[0],false,1);
+      const outcomes=await Promise.allSettled([...jobs,duplicate]);fence();
+      duplicateShared=outcomes[0].status==='fulfilled'&&typeof outcomes[0].value==='string'&&outcomes[first.length].status==='fulfilled'&&outcomes[0].value===outcomes[first.length].value;
+      const initialMediaRequests=mediaRequests,initialReadyMs=elapsed(start);
+      // Bounded native decode work as well as network work.
+      for(let i=3;i<v.ids.length;i+=2){await Promise.all(v.ids.slice(i,i+2).map(image));fence();}
+      const result={articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,cache:probe.stats(),reader:load.stats()};
+      load.close();return {...result,afterCloseReader:load.stats()};
+     }finally{load.close();}
+    };
+    metrics.cold=await pass(false);metrics.warm=await pass(true);
+    const c=metrics.cold,w=metrics.warm;metrics.warmMediaRequestsAvoided=c.mediaRequests-w.mediaRequests;metrics.warmCacheHits=chosen.ids.length-w.mediaRequests;
+    const safe=[c,w].every(x=>x.readCount===chosen.ids.length&&x.probeCount===chosen.ids.length&&x.afterCloseReader.entries===0&&x.afterCloseReader.queued===0&&x.duplicateRequests===0&&x.duplicateShared);
+    record(safe?'MEASURED':'FAIL',!safe?'READER_OR_NATIVE_PROBE_FAILED':chosen.ids.length<20?'PARTIAL_FIXTURE_UNDER_20_IMAGES':undefined);
+   }
+  }
+ }catch(e){check();record(['MEDIA_METADATA_UNAVAILABLE','READER_SCOPE_CHANGED'].includes(e?.message)?'BLOCKED':'FAIL',['MEDIA_METADATA_UNAVAILABLE','READER_SCOPE_CHANGED','ARTICLE_CHANGED','INVALID_ARTICLE','INVALID_LIST'].includes(e?.message)?e.message:'READ_OR_DECODE_FAILED');}
+ finally{probe?.close();}
+ check();cases.push({id:'G2.3B-COMMUNITY-COLD-WARM',status:'BLOCKED',durationMs:null,metrics:{},reason:'LEGACY_COMMUNITY_DEFERRED_BY_OWNER'});
+ return {kind:'bloom-read-only-diagnostic',schemaVersion:1,mode:'live-read-only',limits:{articlePage:15,largeArticleMaxImages:20,initialDemand:3,cacheTtlMs:60000,cacheMaxBytes:24*1024*1024,cacheMaxEntries:48},cases,unmeasured:['actualViewportLoading','fullUiRender','ram','networkWireBytes','billedReadsWrites','articleMetadataSdkReadAttempts','mutation','authenticatedCrossPlatform']};
+}
+module.exports={runIntelligentReaderBenchmark};
