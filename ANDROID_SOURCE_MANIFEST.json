@@ -6466,8 +6466,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-editor-offline.cjs",
-      "bytes": 9610,
-      "sha256": "0eb7157f6243d4a0bdd672952070961a0b0dc8682b4af58d2b88912097047161"
+      "bytes": 10295,
+      "sha256": "4e1af8c35bd0311e5acce4659f46c90c1f0508c9343ab3310e75bda1665b7db1"
     },
     {
       "path": "scripts/tests/release/test-family-field-document.cjs",
@@ -8516,8 +8516,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 22729,
-      "sha256": "c0536193b780b2cefec41f38f6ba4893c839dd69dd6ec6e7536dabc460bcb816"
+      "bytes": 23684,
+      "sha256": "8de3c826d4e93118167ec7d42773cabe2cc778bcf6dd31134d0f816e8b9c4809"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
