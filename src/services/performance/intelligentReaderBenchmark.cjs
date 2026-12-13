@@ -1,5 +1,6 @@
 'use strict';
 // Real authenticated family reader with an isolated RAM cache; no production mutations.
+const {selectBenchmarkArticle,runBoundedDemand}=require('../../media/articleReaderPolicy.cjs');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 async function runIntelligentReaderBenchmark({request,validArticle,photos,makeReader,makeProbe,decode,guard,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
  const cases=[],id='G2.3B-FAMILY-COLD-WARM',started=clock(),elapsed=t=>Math.max(0,Math.round(clock()-t));
@@ -19,11 +20,10 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
   check();
   if(!probe)record('BLOCKED','CATALOG_SCOPE_UNAVAILABLE');
   else{
-   progress(id+' selection');const selection=clock(),list=await read({action:'listArticles',limit:15});
+   progress(id+' selection');const selection=clock(),list=await read({action:'listArticles',limit:15,includeMediaCountHint:true});
    if(!Array.isArray(list.articles)||list.articles.length>30||!list.articles.every(validArticle))throw Error('INVALID_LIST');
-   let chosen=null,inspected=0;
-   for(const a of list.articles.filter(a=>a.visible).slice(0,15)){const v=await open(a);inspected++;if(!chosen||v.ids.length>chosen.ids.length)chosen=v;if(chosen.ids.length===20)break;}
-   metrics={inspected,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated compact binary RAM cache; simulated demand; native Image onLoad'};
+   const {chosen,inspected,selectionPolicy}=await selectBenchmarkArticle(list.articles.filter(a=>a.visible).slice(0,15),open,20);
+   metrics={inspected,selectionPolicy,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated compact binary RAM cache; simulated demand; native Image onLoad'};
    if(!chosen?.ids.length)record('BLOCKED','NO_IMAGE_FIXTURE');
    else{
     const pass=async warm=>{
@@ -33,16 +33,16 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
      let mediaRequests=0,duplicateRequests=0,readCount=0,probeCount=0,firstDecodedMs=null,priorityDecodedMs=null;
      const requested=new Set(),handle=probe.handle(v.article,v.envelope,v.metadata);let binaryResponses=0,jsonResponses=0;
      const load=makeReader(async body=>{fence();if(body.action!=='readArticleMedia'||body.articleId!==v.article.articleId||body.expectedArticleRevision!==v.article.articleRevision||!v.ids.includes(body.assetId))throw Error('READ_ONLY');mediaRequests++;if(requested.has(body.assetId))duplicateRequests++;requested.add(body.assetId);const r=await read(body);if(r.imageBytes?.data instanceof Uint8Array)binaryResponses++;else if(typeof r.dataUrl==='string')jsonResponses++;return r;},v.article.articleId,v.article.articleRevision,handle);
-     let duplicateShared=false;
-     const image=async assetId=>{fence();let src;try{src=await load(assetId);fence();readCount++;}catch{fence();return null;}try{await decode(src);fence();probeCount++;if(firstDecodedMs===null)firstDecodedMs=elapsed(start);if(assetId===v.ids[0])priorityDecodedMs=elapsed(start);}catch{fence();}return src;};
+     let duplicateShared=false;const acquireTimes=[],decodeTimes=[];
+     const image=async assetId=>{fence();let src;try{const t=clock();src=await load(assetId);acquireTimes.push(elapsed(t));fence();readCount++;}catch{fence();return null;}try{const t=clock();await decode(src);decodeTimes.push(elapsed(t));fence();probeCount++;if(firstDecodedMs===null)firstDecodedMs=elapsed(start);if(assetId===v.ids[0])priorityDecodedMs=elapsed(start);}catch{fence();}return src;};
      try{
       const first=v.ids.slice(0,3),jobs=first.map(image),duplicate=load(first[0],false,1);
       const outcomes=await Promise.allSettled([...jobs,duplicate]);fence();
       duplicateShared=outcomes[0].status==='fulfilled'&&typeof outcomes[0].value==='string'&&outcomes[first.length].status==='fulfilled'&&outcomes[0].value===outcomes[first.length].value;
       const initialMediaRequests=mediaRequests,initialReadyMs=elapsed(start);
       // Bounded native decode work as well as network work.
-      for(let i=3;i<v.ids.length;i+=2){await Promise.all(v.ids.slice(i,i+2).map(image));fence();}
-      const result={articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,binaryResponses,jsonResponses,cache:probe.stats(),cacheDiagnostics:handle.diagnostics(),reader:load.stats()};
+      await runBoundedDemand(v.ids.slice(3),2,image);fence();
+      const result={articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),phaseTiming:{acquireMs:acquireTimes,decodeProbeMs:decodeTimes,nativeConversion:load.conversionStats?.()??null,semantics:'per-image elapsed; overlaps across tasks; native probe includes mount and onLoad'},mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,binaryResponses,jsonResponses,cache:probe.stats(),cacheDiagnostics:handle.diagnostics(),reader:load.stats()};
       load.close();return {...result,afterCloseReader:load.stats()};
      }finally{load.close();}
     };

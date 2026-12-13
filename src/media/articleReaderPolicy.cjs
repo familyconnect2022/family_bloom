@@ -34,4 +34,19 @@ function createMediaScheduler({limit,live,maxQueued=32}){
  return {schedule(turn,assetId,priority,work){return new Promise((resolve,reject)=>{if(!live(turn)){reject(fail());return;}if(waiting.length>=maxQueued){reject(Error('MEDIA_QUEUE_FULL'));return;}waiting.push({turn,assetId,priority,work,resolve,reject});drain();});},promote(turn,assetId){const j=waiting.find(j=>j.turn===turn&&j.assetId===assetId);if(j)j.priority=1;},cancel(){for(const j of waiting.splice(0))j.reject(fail());highStreak=0;},drain,stats:()=>({active,queued:waiting.length})};
 }
 function nearViewport(r,v,margin=VIEWPORT_MARGIN){return !!r&&!!v&&[r.x,r.y,r.width,r.height,v.x,v.y,v.width,v.height,margin].every(Number.isFinite)&&r.width>0&&r.height>0&&v.width>0&&v.height>0&&r.x<v.x+v.width&&r.x+r.width>v.x&&r.y<v.y+v.height+margin&&r.y+r.height>v.y-margin;}
-module.exports={VIEWPORT_MARGIN,MAX_IMAGE_BYTES,createWarmPolicy,createMediaScheduler,nearViewport};
+// Diagnostic only: validated count hints are upper bounds, not authorization.
+async function selectBenchmarkArticle(rows,open,max=20){
+ const hinted=rows.length>0&&rows.every(a=>Number.isSafeInteger(a.mediaCountHint)&&a.mediaCountHint>=0&&a.mediaCountHint<=21);
+ const ordered=hinted?[...rows].sort((a,b)=>b.mediaCountHint-a.mediaCountHint):rows;
+ let chosen=null,inspected=0;
+ for(const a of ordered){if(chosen&&hinted&&a.mediaCountHint<chosen.ids.length)break;const v=await open(a);inspected++;if(!chosen||v.ids.length>chosen.ids.length)chosen=v;if(chosen.ids.length===max)break;}
+ return {chosen,inspected,selectionPolicy:hinted?'authorized-count-upper-bound':'legacy-scan'};
+}
+// Keep a bounded number of active demand tasks, without pair barriers.
+async function runBoundedDemand(items,limit,work){
+ if(!Number.isSafeInteger(limit)||limit<1||limit>4)throw Error('MEDIA_DEMAND_CONFIG');
+ let next=0,failed=false,firstError;
+ const worker=async()=>{while(!failed&&next<items.length){const item=items[next++];try{await work(item);}catch(e){if(!failed){failed=true;firstError=e;}}}};
+ await Promise.all(Array.from({length:Math.min(limit,items.length)},worker));if(failed)throw firstError;
+}
+module.exports={selectBenchmarkArticle,runBoundedDemand,VIEWPORT_MARGIN,MAX_IMAGE_BYTES,createWarmPolicy,createMediaScheduler,nearViewport};

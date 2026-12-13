@@ -6451,8 +6451,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 30669,
-      "sha256": "2cae9bea89dd5038a8a7b4fe3fbf07341990768afa02c2a0f67e5215eb30c824"
+      "bytes": 31993,
+      "sha256": "d22049111dc22038219334cc775c3672285cd89fcebbfd6f88793b177a8f40b6"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8471,13 +8471,13 @@
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 2453,
-      "sha256": "c0e8cea589931eb0db2bb747feea277a0a24215b5198ced551f45488a1b13bcd"
+      "bytes": 2867,
+      "sha256": "a6cefb933a98e7349998fed3feb44631b13243635926d2be1b2cf97555fe7e31"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",
-      "bytes": 774,
-      "sha256": "0c9de931dab2119ab2b972b235b7ea7b9ee9a8d00cd6cd1c5722eb6bb77bee8f"
+      "bytes": 854,
+      "sha256": "256c4e2103a113ae019e90e45c63bf0e6c2f1ee90a933179523cb652e3b5e53f"
     },
     {
       "path": "src/features/learning/articleReadingLayout.cjs",
@@ -8896,8 +8896,8 @@
     },
     {
       "path": "src/media/articleReaderPolicy.cjs",
-      "bytes": 3903,
-      "sha256": "f910252b839b94acb009858492b4203c6aa50dde436b8ed5c582f20ac9c41583"
+      "bytes": 5136,
+      "sha256": "fdb5d4c8d3f5593c39460c9c1a08933381e5bc57659d3b03b38b52e636e09e80"
     },
     {
       "path": "src/media/articleReaderPolicy.d.cts",
@@ -9431,8 +9431,8 @@
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.cjs",
-      "bytes": 6938,
-      "sha256": "136c5e716535d1e1cb79495827bc8649710a743460ba59d80df9ec95db5470d0"
+      "bytes": 7285,
+      "sha256": "6e3eddc69a54ef2be7c46b7a4d12367971d71adcca8199e8d1e79496012ce7ab"
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.d.cts",

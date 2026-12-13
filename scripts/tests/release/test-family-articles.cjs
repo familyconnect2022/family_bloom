@@ -161,3 +161,9 @@ test('G2.4 native viewport loads only nearby images once and ignores stale callb
  flush();assert.deepEqual(hits,['near']);v.refresh();flush();assert.deepEqual(hits,['near']);y=500;v.refresh();flush();assert.deepEqual(hits,['near','far']);
  let late;v.observe(cb=>{late=cb;},()=>hits.push('stale'));flush();v.dispose();late(10,20,50,100);assert.deepEqual(hits,['near','far']);off();assert.equal(frames.size,0);
 });
+
+test('G2.5 native demand advances past a slow sibling and counts display conversions without retaining data URLs',async()=>{
+ const {selectBenchmarkArticle,runBoundedDemand}=require('../../../src/media/articleReaderPolicy.cjs');const rows=[{mediaCountHint:2,n:2},{mediaCountHint:19,n:18},{mediaCountHint:3,n:3}];let calls=0;const open=async a=>{calls++;return {ids:Array(a.n).fill('x')};};const selected=await selectBenchmarkArticle(rows,open);assert.equal(selected.chosen.ids.length,18);assert.equal(calls,1);calls=0;await selectBenchmarkArticle(rows.map(({n})=>({n})),open);assert.equal(calls,3);
+ let release;const slow=new Promise(r=>{release=r;}),started=[];const pending=runBoundedDemand([1,2,3],2,async n=>{started.push(n);if(n===1)await slow;});await new Promise(r=>setImmediate(r));assert.deepEqual(started,[1,2,3]);release();await pending;
+ const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');const id='a'.repeat(64),load=createArticleReaderCache(async()=>({imageBytes:{format:'png',data:Uint8Array.of(1,2,3)}}),id,1);assert.equal(await load(id),'data:image/png;base64,AQID');assert.equal(await load(id),'data:image/png;base64,AQID');assert.equal(load.conversionStats().calls,2);assert.equal(load.stats().bytes,3);load.close();assert.equal(load.stats().bytes,0);
+});
