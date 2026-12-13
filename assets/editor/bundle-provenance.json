@@ -1,14 +1,15 @@
 {
-  "webCommit": "46aa97019848ad464d670df3623a7539139702d2",
-  "webTree": "b9e4d756379ed2e0c6b186988a9ce89434d8e539",
-  "githubActionsRun": 47796680074,
-  "artifactId": 16049597398,
-  "sha256": "5ee22cdc7860958de778c22471de7940e5e7495d8b6c9ac2e68d464f0b577bf6",
-  "bytes": 2630890,
+  "provider": "github-actions",
+  "webCommit": "509b54201d1fe4a4e25ebb380f544131461adc9c",
+  "workflowCommit": "da1097603d35e00f8f81c083d93acefba431b50e",
+  "githubActionsRun": 49145553567,
+  "workflowAttempt": 1,
+  "sha256": "c75ebe7a07c1457d645757f25833a8baead9b9102c3b527372b8d796dd66cd02",
+  "bytes": 2669258,
   "learningSelectionProtocol": 1,
   "articlePublishProtocol": 2,
   "logoutProtocol": 1,
-  "status": "VERIFIED_WEB_BUNDLE_PENDING_ANDROID_DEVICE_TEST",
   "sharingProtocol": 1,
-  "artifactArchiveSha256": "44b03be9840dedca9571dd2b094bd4c09eb2640cb84aaec267eb1476d1083e93"
+  "foregroundProtocol": 1,
+  "status": "VERIFIED_WEB_BUNDLE_PENDING_ANDROID_DEVICE_TEST"
 }
