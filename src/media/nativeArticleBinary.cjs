@@ -19,15 +19,19 @@ function fromDataUrl(value){
  }
  return {format:info.format,data:out};
 }
+// Lazy table contains only public alphabet pairs, never user bytes.
+let pairs;
+function alphabetPairs(){return pairs??=(Array.from({length:4096},(_,i)=>alphabet[i>>>6]+alphabet[i&63]));}
 function toDataUrl(value){
  if(!validBinary(value))throw Error('INVALID_IMAGE');
  const b=value.data;if(typeof b.toBase64==='function')return 'data:image/'+value.format+';base64,'+b.toBase64();
- const parts=[];let part='';
- for(let i=0;i<b.length;i+=3){
-  const n=(b[i]<<16)|((b[i+1]??0)<<8)|(b[i+2]??0);
-  part+=alphabet[n>>>18]+alphabet[(n>>>12)&63]+(i+1<b.length?alphabet[(n>>>6)&63]:'=')+(i+2<b.length?alphabet[n&63]:'=');
+ const table=alphabetPairs(),parts=[];let part='',i=0;
+ for(;i+2<b.length;i+=3){
+  const n=(b[i]<<16)|(b[i+1]<<8)|b[i+2];
+  part+=table[n>>>12]+table[n&4095];
   if(part.length>=8192){parts.push(part);part='';}
  }
+ if(i<b.length){const n=(b[i]<<16)|((b[i+1]??0)<<8);part+=table[n>>>12]+(i+1<b.length?alphabet[(n>>>6)&63]:'=')+'=';}
  parts.push(part);return 'data:image/'+value.format+';base64,'+parts.join('');
 }
 function responseImage(result){return validBinary(result?.imageBytes)?result.imageBytes:fromDataUrl(result?.dataUrl);}
@@ -37,10 +41,13 @@ async function readNativeBinaryImage(response){
  const fail=()=>Object.assign(Error('INVALID_IMAGE'),{code:'INVALID_IMAGE'});
  if(!formats.has(format)||declared!==null&&(!/^\d+$/.test(declared)||Number(declared)<1||Number(declared)>MAX))throw fail();
  const reader=response.body?.getReader();if(!reader)throw fail();
- const chunks=[];let size=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;if(!(value instanceof Uint8Array))throw fail();size+=value.byteLength;if(size>MAX)throw fail();chunks.push(value);}}
+ // For a validated declared length, copy directly into the bounded destination.
+ // Keep the original bounded chunk fallback for responses without Content-Length.
+ const expected=declared===null?null:Number(declared),direct=expected===null?null:new Uint8Array(expected),chunks=[];let size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;if(!(value instanceof Uint8Array))throw fail();const next=size+value.byteLength;if(next>MAX||expected!==null&&next>expected)throw fail();if(direct)direct.set(value,size);else chunks.push(value);size=next;}}
  finally{try{await reader.cancel();}catch{}}
- if(!size||declared!==null&&Number(declared)!==size)throw fail();
+ if(!size||expected!==null&&expected!==size)throw fail();
+ if(direct)return {format,data:direct};
  const data=new Uint8Array(size);let offset=0;for(const chunk of chunks){data.set(chunk,offset);offset+=chunk.byteLength;}
  return {format,data};
 }

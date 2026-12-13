@@ -6451,8 +6451,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 31993,
-      "sha256": "d22049111dc22038219334cc775c3672285cd89fcebbfd6f88793b177a8f40b6"
+      "bytes": 33124,
+      "sha256": "473710471f79bf37c25a88ecbc88328b79a200898a650a6e5f786fcf9eed84aa"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8906,8 +8906,8 @@
     },
     {
       "path": "src/media/nativeArticleBinary.cjs",
-      "bytes": 3008,
-      "sha256": "9dae698f50bc6a8e8bada6ce1a545651b5efddd245f03a21d06c7cb9d38f92c5"
+      "bytes": 3626,
+      "sha256": "87d7d105350aed2e9d66dc37acee57e4ff82ae73ca86cf4483eb2c2224cdffb7"
     },
     {
       "path": "src/media/nativeArticleBinary.d.cts",

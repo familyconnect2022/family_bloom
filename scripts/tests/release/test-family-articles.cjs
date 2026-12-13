@@ -167,3 +167,11 @@ test('G2.5 native demand advances past a slow sibling and counts display convers
  let release;const slow=new Promise(r=>{release=r;}),started=[];const pending=runBoundedDemand([1,2,3],2,async n=>{started.push(n);if(n===1)await slow;});await new Promise(r=>setImmediate(r));assert.deepEqual(started,[1,2,3]);release();await pending;
  const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');const id='a'.repeat(64),load=createArticleReaderCache(async()=>({imageBytes:{format:'png',data:Uint8Array.of(1,2,3)}}),id,1);assert.equal(await load(id),'data:image/png;base64,AQID');assert.equal(await load(id),'data:image/png;base64,AQID');assert.equal(load.conversionStats().calls,2);assert.equal(load.stats().bytes,3);load.close();assert.equal(load.stats().bytes,0);
 });
+
+test('G2.5 native binary fallback encodes exact bytes and enforces declared stream bounds',async()=>{
+ const {toDataUrl,readNativeBinaryImage}=require('../../../src/media/nativeArticleBinary.cjs');
+ for(const n of [1,2,3,4,5,8191,8192,8193,605394,2097152]){const data=Uint8Array.from({length:n},(_,i)=>(i*31+(i>>>8))&255);Object.defineProperty(data,'toBase64',{value:undefined});assert.equal(toDataUrl({format:'png',data}),'data:image/png;base64,'+Buffer.from(data).toString('base64'));}
+ let cancelled=0;const response=(length,chunks)=>({headers:{get:k=>k==='content-type'?'image/png':length},body:{getReader:()=>({read:async()=>chunks.length?{done:false,value:chunks.shift()}:{done:true},cancel:async()=>{cancelled++;}})}});
+ for(const length of ['5',null]){const out=await readNativeBinaryImage(response(length,[Uint8Array.of(1,2),Uint8Array.of(3,4,5)]));assert.deepEqual([...out.data],[1,2,3,4,5]);}
+ await assert.rejects(readNativeBinaryImage(response('2',[Uint8Array.of(1,2,3)])),/INVALID_IMAGE/);await assert.rejects(readNativeBinaryImage(response('4',[Uint8Array.of(1,2)])),/INVALID_IMAGE/);assert.equal(cancelled,4);
+});
