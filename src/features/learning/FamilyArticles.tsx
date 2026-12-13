@@ -42,15 +42,17 @@ function checkedEnvelope(e:any):Envelope{if(!e||typeof e.title!=='string'||e.con
 type PictureProps={asset:Record<string,any>;load:(id:string,retry?:boolean)=>Promise<string>;open:()=>void;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number};
 function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
  const [src,setSrc]=useState(''),[error,setError]=useState(false);
- const alive=useRef(true),anchor=useRef<View>(null),lock=useRef(false);
+ const turn=useRef(0),anchor=useRef<View>(null),lock=useRef<number|null>(null),stopDemand=useRef<(()=>void)|null>(null);
  const viewport=useArticleViewport();
  const read=useCallback(async(retry=false)=>{
-  if(lock.current)return;lock.current=true;
-  setError(false);
-  try{const uri=await load(asset.mediaId,retry);if(alive.current)setSrc(uri);}
-  catch{if(alive.current)setError(true);}finally{lock.current=false;}
+  const generation=turn.current;
+  if(lock.current===generation)return;lock.current=generation;
+  // An explicit tap consumes the same one-shot demand as the viewport observer.
+  stopDemand.current?.();stopDemand.current=null;setError(false);
+  try{const uri=await load(asset.mediaId,retry);if(turn.current===generation)setSrc(uri);}
+  catch{if(turn.current===generation)setError(true);}finally{if(lock.current===generation)lock.current=null;}
  },[load,asset.mediaId]);
- useEffect(()=>{alive.current=true;const stop=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),()=>void read()):undefined;if(!viewport)void read();return()=>{alive.current=false;stop?.();};},[read,viewport]);
+ useEffect(()=>{turn.current++;lock.current=null;setSrc('');setError(false);stopDemand.current=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),()=>void read()):null;if(!viewport)void read();return()=>{turn.current++;lock.current=null;stopDemand.current?.();stopDemand.current=null;};},[read,viewport]);
  return <View ref={anchor} collapsable={false} onLayout={viewport?.refresh} style={{marginVertical:groupHeight?0:8,alignSelf:imageAlignment(asset),width:`${groupHeight&&fit==='cover'?100:clamp(asset.width,20,100,70)}%`}}><View style={{gap:5}}>
   {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onError={()=>{setSrc('');setError(true);}}/></Pressable>
    :error?<Pressable accessibilityRole="button" onPress={()=>void read(true)} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,justifyContent:'center'}}><Text style={{color:colors.primary,textAlign:'center'}}>Chưa tải được ảnh · Thử lại</Text></Pressable>

@@ -6451,8 +6451,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 33124,
-      "sha256": "473710471f79bf37c25a88ecbc88328b79a200898a650a6e5f786fcf9eed84aa"
+      "bytes": 33815,
+      "sha256": "fc92133cccb0cec7452f338c580751c84c2c9301fc6967d9704532b21ab67118"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8386,8 +8386,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 41448,
-      "sha256": "b5ae7cc8483bd4063548ac171e903acaae95b2e0d24dd9f572baee70815a6448"
+      "bytes": 41824,
+      "sha256": "6eda57678921c2bad85c66a6cb4873e0fee2efea6f02c524b346ce7477a3776e"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
