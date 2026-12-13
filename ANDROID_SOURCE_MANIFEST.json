@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
-      "bytes": 10290,
-      "sha256": "eb91ee174ced38379d925de35738b092ce98d1ef121009ffe9d2ed34e95e19c2"
+      "bytes": 12159,
+      "sha256": "6c9a41d0c7539a8bc6dcad614f0a0ec375e50b1ab39a4a916c25fe82ecd6b171"
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
@@ -9406,8 +9406,8 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 10111,
-      "sha256": "6f1567746d67978434dbabde2ac04fc777df67770c5c834678c003864a80803d"
+      "bytes": 10376,
+      "sha256": "0cdc1182be9061a856cabd4c551aecf2cac9e2f4b40c24e5c1a16d78032278fc"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9431,13 +9431,13 @@
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.cjs",
-      "bytes": 7285,
-      "sha256": "6e3eddc69a54ef2be7c46b7a4d12367971d71adcca8199e8d1e79496012ce7ab"
+      "bytes": 8515,
+      "sha256": "e03f831db5eac158bdd33185d79145fac4581327dca8e819971d68173c4bff3f"
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.d.cts",
-      "bytes": 727,
-      "sha256": "c513111f42722e4d0dff93ddc935b5af7fc6692026254cbf9deee5aa7fd8a19b"
+      "bytes": 769,
+      "sha256": "31f525da2ba5f623525c05ded339959297664e598a2d43263e027b5ef7afe905"
     },
     {
       "path": "src/services/performance/performanceTestService.ts",

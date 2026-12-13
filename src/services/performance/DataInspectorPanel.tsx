@@ -6,11 +6,12 @@ import {BloomText as Text} from '../../components/ui/BloomText';
 import {BloomCard,BloomSectionHeader} from '../../components/ui/BloomPageComponents';
 import {useA3Theme} from '../../appearance3/useAppearance3';
 import {WEB_SPACE,WEB_TYPE,BLOOM_UI} from '../../theme/bloomUiTokens';
-import {start,stop,summary,report,guidedCases,type InspectorSummary} from './dataInspector.cjs';
+import {start,stop,summary,report,mark,guidedCases,type InspectorSummary} from './dataInspector.cjs';
 import {useAuth} from '../../context/AuthContext';
 import {isVerifiedDeveloperAccount} from '../../constants/performanceTest';
 import {nativeArticleRequest} from '../../features/learning/familyDocument/draftRequest';
 import {validArticle} from '../../features/learning/articleContract';
+import {createArticleReaderCache} from '../../features/learning/articleReaderCache.cjs';
 import {articleImages,articlePhotos} from '../../features/learning/articleImageSession';
 import {getCatalogFeed,createWarmReaderProbe} from '../../features/learning/articleCatalogSession.cjs';
 import {runIntelligentReaderBenchmark} from './intelligentReaderBenchmark.cjs';
@@ -45,7 +46,7 @@ function ScopedInspector(){
    const id=summary()?.runId;if(!id)throw Error('RECORDER_MISSING');owner.current=id;
    const guard=()=>live.current&&summary()?.runId===id&&summary()?.running===true;
    const common={request:nativeArticleRequest(user.uid,activeFamilyId,{performanceTrace:true}),validArticle,photos:(root:any)=>articlePhotos(root).photos,guard,progress:setStep,decode};
-   const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,makeReader:articleImages,makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
+   const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,compareConcurrency:true,makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
    if(!guard())return;stop();setAutomatic({diagnostic,inspector:report(),platform:'android',imageProbe:'native-image-on-load'});setNotice('Đã đo xong. Sao chép JSON để gửi phân tích.');
   }catch{if(live.current)setNotice('Kiểm thử bị gián đoạn. Hãy chạy lại khi phiên đã xác minh.');}
   finally{if(owner.current&&summary()?.runId===owner.current)stop();owner.current=null;locked.current=false;if(live.current){setAutoBusy(false);setState(summary());}}
@@ -60,8 +61,8 @@ function ScopedInspector(){
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test — One Click</Text>
- <Text style={{color:colors.secondaryText}}>Đọc bài, tải tối đa 3 ảnh, mở lại 5 lần, danh sách bản nháp. Không sửa hay xóa dữ liệu. Kiểm tra sự kiện tải ảnh native; chưa đo toàn giao diện.</Text>
- {button(autoBusy?'Đang kiểm thử: '+step:'G2.3D · Binary Reader Cold/Warm',()=>void runAutomatic(true),!eligible||autoBusy||!!state?.running)}
+ <Text style={{color:colors.secondaryText}}>Đọc bài, tải tối đa 3 ảnh, mở lại 5 lần, danh sách bản nháp. Không sửa hay xóa dữ liệu. G2.5 đo cùng bài với giới hạn 2 và 3, cache cô lập; một lượt cố định 2 rồi 3, chưa đo toàn giao diện.</Text>
+ {button(autoBusy?'Đang kiểm thử: '+step:'G2.5 · Binary Reader 2/3 Cold/Warm',()=>void runAutomatic(true),!eligible||autoBusy||!!state?.running)}
  {button('G1 · Chạy baseline độc lập',()=>void runAutomatic(false),!eligible||autoBusy||!!state?.running)}
  {!!probeImages.length&&<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{flexDirection:'row',gap:WEB_SPACE.xs}}>{probeImages.map(v=><Image key={v.id} source={{uri:v.uri}} resizeMode="contain" style={{width:BLOOM_UI.button.standard,height:BLOOM_UI.button.standard}} onLoad={e=>{const s=e.nativeEvent.source;pending.current.get(v.id)?.finish(!!s&&s.width>0&&s.height>0);}} onError={()=>pending.current.get(v.id)?.finish(false)}/>)}</View>}
  {automatic&&<>{automatic.diagnostic.cases.filter(c=>!c.id.startsWith('AW-')).map(c=><Text key={c.id}>{c.id} · {c.status} · {c.durationMs??'—'} ms</Text>)}<Text>Ca chưa hỗ trợ: {automatic.diagnostic.cases.filter(c=>c.status==='BLOCKED').length}</Text></>}

@@ -2,10 +2,10 @@
 // Real authenticated family reader with an isolated RAM cache; no production mutations.
 const {selectBenchmarkArticle,runBoundedDemand}=require('../../media/articleReaderPolicy.cjs');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-async function runIntelligentReaderBenchmark({request,validArticle,photos,makeReader,makeProbe,decode,guard,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
+async function runIntelligentReaderBenchmark({request,validArticle,photos,makeReader,makeProbe,decode,guard,compareConcurrency=false,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
  const cases=[],id='G2.3B-FAMILY-COLD-WARM',started=clock(),elapsed=t=>Math.max(0,Math.round(clock()-t));
  const check=()=>{if(!guard())throw Error('SCOPE_CHANGED');};
- const probe=makeProbe();let metrics={};
+ let probe=makeProbe(),metrics={};
  const record=(status,reason)=>cases.push({id,status,durationMs:elapsed(started),metrics,...(reason?{reason}:{})});
  const fence=()=>{check();if(!probe?.valid())throw Error('READER_SCOPE_CHANGED');};
  const read=async body=>{fence();if(!['listArticles','readArticle','readArticleMedia'].includes(body.action))throw Error('READ_ONLY');const r=await request(body);fence();return r;};
@@ -26,13 +26,13 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
    metrics={inspected,selectionPolicy,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated compact binary RAM cache; simulated demand; native Image onLoad'};
    if(!chosen?.ids.length)record('BLOCKED','NO_IMAGE_FIXTURE');
    else{
-    const pass=async warm=>{
+    const pass=async(warm,limit=2)=>{
      progress(id+(warm?' warm':' cold'));const start=clock(),v=await open(chosen.article,warm),articleMs=elapsed(start);
      if(JSON.stringify(v.ids)!==JSON.stringify(chosen.ids))throw Error('ARTICLE_CHANGED');
      if(warm&&!Array.isArray(v.metadata))throw Error('MEDIA_METADATA_UNAVAILABLE');
      let mediaRequests=0,duplicateRequests=0,readCount=0,probeCount=0,firstDecodedMs=null,priorityDecodedMs=null;
      const requested=new Set(),handle=probe.handle(v.article,v.envelope,v.metadata);let binaryResponses=0,jsonResponses=0;
-     const load=makeReader(async body=>{fence();if(body.action!=='readArticleMedia'||body.articleId!==v.article.articleId||body.expectedArticleRevision!==v.article.articleRevision||!v.ids.includes(body.assetId))throw Error('READ_ONLY');mediaRequests++;if(requested.has(body.assetId))duplicateRequests++;requested.add(body.assetId);const r=await read(body);if(r.imageBytes?.data instanceof Uint8Array)binaryResponses++;else if(typeof r.dataUrl==='string')jsonResponses++;return r;},v.article.articleId,v.article.articleRevision,handle);
+     const load=makeReader(async body=>{fence();if(body.action!=='readArticleMedia'||body.articleId!==v.article.articleId||body.expectedArticleRevision!==v.article.articleRevision||!v.ids.includes(body.assetId))throw Error('READ_ONLY');mediaRequests++;if(requested.has(body.assetId))duplicateRequests++;requested.add(body.assetId);const r=await read(body);if(r.imageBytes?.data instanceof Uint8Array)binaryResponses++;else if(typeof r.dataUrl==='string')jsonResponses++;return r;},v.article.articleId,v.article.articleRevision,handle,limit);
      let duplicateShared=false;const acquireTimes=[],decodeTimes=[];
      const image=async assetId=>{fence();let src;try{const t=clock();src=await load(assetId);acquireTimes.push(elapsed(t));fence();readCount++;}catch{fence();return null;}try{const t=clock();await decode(src);decodeTimes.push(elapsed(t));fence();probeCount++;if(firstDecodedMs===null)firstDecodedMs=elapsed(start);if(assetId===v.ids[0])priorityDecodedMs=elapsed(start);}catch{fence();}return src;};
      try{
@@ -41,8 +41,8 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
       duplicateShared=outcomes[0].status==='fulfilled'&&typeof outcomes[0].value==='string'&&outcomes[first.length].status==='fulfilled'&&outcomes[0].value===outcomes[first.length].value;
       const initialMediaRequests=mediaRequests,initialReadyMs=elapsed(start);
       // Bounded native decode work as well as network work.
-      await runBoundedDemand(v.ids.slice(3),2,image);fence();
-      const result={articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),phaseTiming:{acquireMs:acquireTimes,decodeProbeMs:decodeTimes,nativeConversion:load.conversionStats?.()??null,semantics:'per-image elapsed; overlaps across tasks; native probe includes mount and onLoad'},mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,binaryResponses,jsonResponses,cache:probe.stats(),cacheDiagnostics:handle.diagnostics(),reader:load.stats()};
+      await runBoundedDemand(v.ids.slice(3),limit,image);fence();
+      const result={demandLimit:limit,articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),phaseTiming:{acquireMs:acquireTimes,decodeProbeMs:decodeTimes,nativeConversion:load.conversionStats?.()??null,semantics:'per-image elapsed; overlaps across tasks; native probe includes mount and onLoad'},mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,binaryResponses,jsonResponses,cache:probe.stats(),cacheDiagnostics:handle.diagnostics(),reader:load.stats()};
       load.close();return {...result,afterCloseReader:load.stats()};
      }finally{load.close();}
     };
@@ -50,6 +50,20 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
     const c=metrics.cold,w=metrics.warm;metrics.warmMediaRequestsAvoided=c.mediaRequests-w.mediaRequests;metrics.warmCacheHits=w.cacheDiagnostics.hit;metrics.optimizationTarget={allWarmHits:w.cacheDiagnostics.hit===chosen.ids.length,zeroWarmMediaRequests:w.mediaRequests===0,allColdResponsesBinary:c.binaryResponses===chosen.ids.length,withinBudget:c.cache.bytes<=24*1024*1024&&w.cache.bytes<=24*1024*1024};
     const safe=[c,w].every(x=>x.readCount===chosen.ids.length&&x.probeCount===chosen.ids.length&&x.afterCloseReader.entries===0&&x.afterCloseReader.queued===0&&x.duplicateRequests===0&&x.duplicateShared);
     record(safe?'MEASURED':'FAIL',!safe?'READER_OR_NATIVE_PROBE_FAILED':chosen.ids.length<20?'PARTIAL_FIXTURE_UNDER_20_IMAGES':undefined);
+    if(compareConcurrency&&safe){
+     // Independent reader and cache on exactly the same authorized revision.
+     // One fixed-order observation, not a production concurrency decision.
+     const comparisonStart=clock(),comparison={order:'2-then-3',sampleCountPerLimit:1,imageCount:chosen.ids.length,referenceLimit:2,comparisonLimit:3};
+     let status='FAIL',reason='COMPARISON_FAILED';
+     try{
+      probe.close();probe=makeProbe();fence();
+      comparison.cold=await pass(false,3);comparison.warm=await pass(true,3);
+      const x=comparison.cold,y=comparison.warm;
+      const ok=[x,y].every(v=>v.readCount===chosen.ids.length&&v.probeCount===chosen.ids.length&&v.afterCloseReader.entries===0&&v.afterCloseReader.queued===0&&v.duplicateRequests===0&&v.duplicateShared);
+      status=ok?'MEASURED':'FAIL';reason=ok?'SINGLE_FIXED_ORDER_OBSERVATION':'READER_OR_NATIVE_PROBE_FAILED';
+     }catch(e){check();if(['READER_SCOPE_CHANGED','MEDIA_METADATA_UNAVAILABLE','ARTICLE_CHANGED'].includes(e?.message)){status='BLOCKED';reason=e.message;}}
+     cases.push({id:'G2.5-ANDROID-CONCURRENCY-3',status,durationMs:elapsed(comparisonStart),metrics:comparison,reason});
+    }
    }
   }
  }catch(e){check();record(['MEDIA_METADATA_UNAVAILABLE','READER_SCOPE_CHANGED'].includes(e?.message)?'BLOCKED':'FAIL',['MEDIA_METADATA_UNAVAILABLE','READER_SCOPE_CHANGED','ARTICLE_CHANGED','INVALID_ARTICLE','INVALID_LIST'].includes(e?.message)?e.message:'READ_OR_DECODE_FAILED');}
