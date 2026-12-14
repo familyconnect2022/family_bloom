@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 4541,
-      "sha256": "4f545070808448b59fd9b186a0ef28ccd1d2dbc76d7293a6dac6b9896d87b4ae"
+      "bytes": 7379,
+      "sha256": "e64ba2e4d9639ec00ad189b0ea7c3ec9897bd60724940403f3a2453c50abd87b"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
@@ -7596,8 +7596,8 @@
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
-      "bytes": 22025,
-      "sha256": "cf58b8dbd9ae9d87013c53e026514de41bb9ec9e4ee7d5ef8ad780ca433c4ae8"
+      "bytes": 22816,
+      "sha256": "412365d95ff525e1ed6beea1e82433733577170f6f958a4bf1390a0d816ef850"
     },
     {
       "path": "src/app/(tabs)/family.tsx",
@@ -8281,8 +8281,8 @@
     },
     {
       "path": "src/context/TabRuntimeContext.tsx",
-      "bytes": 18113,
-      "sha256": "f5d0dfaa9c745b0c67554981658d8d1b51449bfc2b92ae5cac3db46730a8bfed"
+      "bytes": 18149,
+      "sha256": "b06049663539ecf7382df5a198eaee4e6c8d61e0991d66730d338adde01541c3"
     },
     {
       "path": "src/context/TabStartupContext.tsx",
@@ -9411,8 +9411,8 @@
     },
     {
       "path": "src/services/performance/AutoTestRoot.tsx",
-      "bytes": 2796,
-      "sha256": "a3dcb949cade7a9fb4e9cdc08996c3836ffe3261d3cf763ffa9e39cb654ace11"
+      "bytes": 2979,
+      "sha256": "b3861ea2943098ab9f547f131d1eacce2acef33bafa3508a88708d37b4b7234c"
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
@@ -9421,13 +9421,13 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 4744,
-      "sha256": "a6c072dea7efe9423e391b1fa55079a6187a28caaea46cb0be77ff9d963682f7"
+      "bytes": 6889,
+      "sha256": "fa175bfca540c7e51feb723cd1e4bf9e45bb9b9b581b9c5316dba9451fa8bb64"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 867,
-      "sha256": "45c6b25ca0bbeb70080ffed30ed96cb7304d8e695c133263fa45ba61cfcefff2"
+      "bytes": 1370,
+      "sha256": "ffc1737a62977a51937aa87d1d2eaba0de46628eab91951af35cc76ccf3b1341"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",

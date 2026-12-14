@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {createAutoTestController}=require('../../../src/services/performance/autoTestController.cjs');
+const {createAutoTestController,navigateNativeTab}=require('../../../src/services/performance/autoTestController.cjs');
 const routes=['home','moments','planner','family','play'].map(id=>({id,path:'/'+id,href:'/(tabs)/'+id}));
 function harness({stuck=false,unexpected=false}={}){
  let now=0,traceFinished=0,discarded=0,foreground=true;
@@ -30,11 +30,52 @@ test('Android source invokes the existing native dock handler and keeps controll
  const read=p=>fs.readFileSync(path.resolve(__dirname,'../../..',p),'utf8');
  const root=read('src/app/_layout.tsx'),dock=read('src/app/(tabs)/_layout.tsx'),host=read('src/services/performance/AutoTestRoot.tsx');
  assert.match(root,/<AutoTestRoot enabled=\{allowFamilyRoutes&&!familyTransition\}/);
- assert.match(dock,/registerNativeAutoTestDock\(chooseTab\)/);
+ assert.match(dock,/registerNativeAutoTestDock\(\{/);
  assert.match(dock,/persistentTabBarController\.press\(safeIndex\)/);
- assert.match(host,/dockPress\(dockOrder\.indexOf\(target\.id\)\)/);
+ assert.match(host,/await navigateNativeTab\(/);
+ assert.match(dock,/tabRuntime\.getSnapshot\(commit\.tab\)/);
+ assert.match(dock,/this\.navigation\?\.isFocused\(\)/);
  assert.match(host,/learningSessionEpoch/);
  assert.match(host,/AppState\.currentState==='active'/);
  assert.match(host,/path:'\/',href:'\/\(tabs\)'/);
  assert.match(host,/path:'\/developer-tools',href:'\/\(internal\)\/developer-tools'/);
+});
+
+function nativeHarness({missingDock=false,prevented=false,neverLive=false,interrupt=false}={}){
+ let now=0,path='/developer-tools',inTabs=false,active='home',focused=false,live=false,allowed=true,pending=null;
+ const calls=[];
+ const nativeRoutes=[{id:'home',path:'/',href:'/(tabs)'},...routes.slice(1)];
+ const origin={id:'inspector',path:'/developer-tools',href:'/developer-tools'};
+ const controller=createAutoTestController({clock:()=>now,sleep:async ms=>{now+=ms;},timeoutMs:1000,settleMs:0});
+ const bridge={snapshot:()=>({tab:active,focused,live}),press:tab=>{
+  calls.push(tab);if(prevented)return {prevented:true,navigated:false};
+  pending=tab;live=false;return {prevented:false,navigated:true};
+ }};
+ const options={target:nativeRoutes[1],origin,routes:nativeRoutes,readRoute:()=>({path,inTabs}),readDock:()=>missingDock?null:bridge,openRoute:href=>{calls.push(href);},guard:()=>allowed,clock:()=>now,timeoutMs:600,
+  sleep:async ms=>{now+=ms;if(interrupt){allowed=false;return;}
+   if(!inTabs&&now>=75){inTabs=true;path='/';focused=true;active='home';}
+   if(pending){active=pending;path=nativeRoutes.find(r=>r.id===active).path;pending=null;return;}
+   if(!neverLive&&now>=225)live=true;
+  }};
+ return {options,calls,controller,clock:()=>now};
+}
+test('native entry resumes actual last tab then waits for focus/lifecycle before one dock press',async()=>{
+ const h=nativeHarness();await navigateNativeTab(h.options);
+ assert.deepEqual(h.calls,['/(tabs)','moments']);assert(h.clock()>=300);
+});
+test('native dock absent or not live blocks without fake success or repeated press',async()=>{
+ for(const options of [{missingDock:true},{neverLive:true}]){
+  const h=nativeHarness(options);await assert.rejects(navigateNativeTab(h.options),/NATIVE_DOCK_TIMEOUT/);assert.deepEqual(h.calls,['/(tabs)']);
+ }
+});
+test('native prevented press is terminal and never retried',async()=>{
+ const h=nativeHarness({prevented:true});await assert.rejects(navigateNativeTab(h.options),/NATIVE_TAB_PREVENTED/);assert.deepEqual(h.calls,['/(tabs)','moments']);
+});
+test('native scope or foreground interrupt prevents further actions',async()=>{
+ const h=nativeHarness({interrupt:true});await assert.rejects(navigateNativeTab(h.options),/NATIVE_DRIVER_ABORTED/);assert.deepEqual(h.calls,['/(tabs)']);
+});
+test('native route commit without lifecycle ready times out after exactly one press',async()=>{
+ const h=nativeHarness();const original=h.options.readDock;
+ h.options.readDock=()=>{const b=original();return {...b,snapshot:()=>{const s=b.snapshot();return {...s,live:s.tab==='moments'?false:s.live};}};};
+ await assert.rejects(navigateNativeTab(h.options),/NATIVE_TAB_COMMIT_TIMEOUT/);assert.deepEqual(h.calls,['/(tabs)','moments']);
 });

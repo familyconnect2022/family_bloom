@@ -8,6 +8,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  const empty=()=>({running:false,report:null,completed:0,total:25,step:null});
  const snapshot=()=>state;
  const subscribe=f=>{listeners.add(f);return()=>listeners.delete(f);};
+ const navigationErrors=['ROUTE_TIMEOUT','UNEXPECTED_ROUTE','SCOPE_CHANGED','CANCELLED','BACKGROUND','NATIVE_DOCK_TIMEOUT','NATIVE_TAB_COMMIT_TIMEOUT','NATIVE_TAB_PREVENTED','NATIVE_DRIVER_ABORTED'];
  const traceEnd=(run,discard=false)=>{if(!run.trace)return null;const id=run.trace;run.trace=null;return run.finishTrace(id,discard);};
  function configure(next){
   if(ctx?.scope!==next?.scope){
@@ -23,7 +24,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  async function go(run,target,settle=true){
   check(run);const before=ctx.path,started=clock();
   // A route acknowledgement is not a paint, a physical tap or a data-ready signal.
-  if(before!==target.path)ctx.navigate(target.href);
+  if(before!==target.path){await ctx.navigate(target.href,()=>valid(run));check(run);}
   while(true){
    check(run);
    if(ctx.path===target.path)break;
@@ -42,9 +43,9 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
     check(run);
     emit({...state,step:{cycle,tab:target.id}});
     try{const durationMs=await go(run,target);steps.push({cycle,tab:target.id,status:'MEASURED',durationMs});emit({...state,completed:steps.length});}
-    catch(e){const code=e?.message;steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:['ROUTE_TIMEOUT','UNEXPECTED_ROUTE','SCOPE_CHANGED','CANCELLED','BACKGROUND'].includes(code)?code:'NAVIGATION_ERROR'});throw e;}
+    catch(e){const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
    }
-  }catch(e){failure=['ROUTE_TIMEOUT','UNEXPECTED_ROUTE','SCOPE_CHANGED','CANCELLED','BACKGROUND'].includes(e?.message)?e.message:'NAVIGATION_ERROR';}
+  }catch(e){failure=!valid(run)?reason(run):navigationErrors.includes(e?.message)?e.message:'NAVIGATION_ERROR';}
   // Never hijack an unexpected route or re-enter a revoked/backgrounded scope.
   if(valid(run)&&failure!=='UNEXPECTED_ROUTE'&&[run.origin.path,...run.routes.map(t=>t.path)].includes(ctx.path)){
    try{await go(run,run.origin,false);returned=true;}catch{if(!failure)failure='RETURN_TIMEOUT';}
@@ -57,14 +58,14 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,steps,returned,inspector:trace,
-    evidence:'committed-path-only',unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
+    evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
    blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01']
   }});
  }
  function start({benchmarkStages=[],benchmarkInspector=null}={}){
   if(active||!ctx?.scope||!ctx.foreground()||ctx.path!==ctx.origin.path||ctx.routes.length!==5)return false;
   const trace=ctx.startTrace();if(!trace)return false;
-  const run={scope:ctx.scope,platform:ctx.platform,routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
+  const run={scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
   active=run;emit({running:true,report:null,completed:0,total:25,step:null});
   void execute(run);
   return true;
@@ -72,5 +73,47 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  function cancel(){if(active)active.cancelled=true;}
  return {configure,disconnect,snapshot,subscribe,start,cancel};
 }
+
+// Native-only adapter. Wait for a focused native navigator, a committed tab
+// identity and its existing lifecycle owner. Never retry a dispatched press.
+// The entry route may resolve to the last selected tab; only known tab paths
+// are accepted during that handoff. No physical tap / paint is claimed.
+async function navigateNativeTab({target,origin,routes,readRoute,readDock,openRoute,guard,clock=()=>globalThis.performance?.now?.()??Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),timeoutMs=8000}){
+ const started=clock();
+ const check=()=>{if(!guard())throw Error('NATIVE_DRIVER_ABORTED');};
+ const known=path=>routes.find(r=>r.path===path);
+ const wait=async(predicate,timeoutCode)=>{
+  while(true){check();const value=predicate();if(value)return value;if(clock()-started>=timeoutMs)throw Error(timeoutCode);await sleep(75);}
+ };
+ const readCurrent=()=>{
+  const route=readRoute();
+  if(route.path===origin.path)return null;
+  if(!route.inTabs||!known(route.path))throw Error('UNEXPECTED_ROUTE');
+  return route;
+ };
+ check();
+ const entering=readRoute().path===origin.path;
+ if(entering)openRoute('/(tabs)');
+ const initial=await wait(()=>{
+  const route=readCurrent();if(!route)return null;
+  const bridge=readDock(),state=bridge?.snapshot();
+  if(!state?.focused||state.tab!==known(route.path)?.id||!state.live)return null;
+  return {bridge,route};
+ },'NATIVE_DOCK_TIMEOUT');
+ check();
+ if(initial.route.path!==target.path){
+  const before=initial.route.path;
+  const outcome=initial.bridge.press(target.id);
+  if(!outcome||outcome.prevented||!outcome.navigated)throw Error('NATIVE_TAB_PREVENTED');
+  await wait(()=>{
+   const route=readCurrent();
+   if(!route||![before,target.path].includes(route.path))throw Error('UNEXPECTED_ROUTE');
+   const state=readDock()?.snapshot();
+   return route.path===target.path&&state?.focused&&state.tab===target.id&&state.live;
+  },'NATIVE_TAB_COMMIT_TIMEOUT');
+ }
+ check();
+}
+
 const autoTestController=createAutoTestController();
-module.exports={createAutoTestController,autoTestController};
+module.exports={createAutoTestController,autoTestController,navigateNativeTab};

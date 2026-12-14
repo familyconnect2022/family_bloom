@@ -41,6 +41,7 @@ type TabRoute = { key: string; name: string };
 type TabNavigation = {
   emit: (event: { type: string; target: string; canPreventDefault?: boolean }) => { defaultPrevented?: boolean };
   navigate: (name: string) => void;
+  isFocused: () => boolean;
   preload?: (name: string) => void;
 };
 type TabNavigationState = { index: number; routes: TabRoute[] };
@@ -120,6 +121,14 @@ class PersistentTabBarController {
     return () => {
       if (this.commitListener === listener) this.commitListener = null;
     };
+  }
+
+  readNativeCommit() {
+    return { focused: this.navigation?.isFocused() === true, tab: runtimeTabIdForRoute(this.state?.routes[this.state.index]?.name) };
+  }
+
+  clearNavigator(navigation: TabNavigation) {
+    if (this.navigation === navigation) { this.state = null; this.navigation = null; }
   }
 
   getCommittedIndex() {
@@ -242,9 +251,17 @@ function PersistentBloomTabBarHost() {
         ? bubbleAt(resolvedIndex, itemWidth)
         : withSpring(bubbleAt(resolvedIndex, itemWidth), TAB_SPRING);
     }
+    return outcome;
   }, [tabRuntime, previewIndex, bubbleX, itemWidth]);
 
-  useLayoutEffect(() => registerNativeAutoTestDock(chooseTab), [chooseTab]);
+  useLayoutEffect(() => registerNativeAutoTestDock({
+    press: tab => chooseTab(MAIN_TAB_ROUTES.findIndex(name => runtimeTabIdForRoute(name) === tab)),
+    snapshot: () => {
+      const commit = persistentTabBarController.readNativeCommit();
+      const live = commit.tab ? tabRuntime.getSnapshot(commit.tab) : null;
+      return { ...commit, live: !!live?.focused && live.live && live.state === 'active' };
+    },
+  }), [chooseTab, tabRuntime]);
 
   const notifyHold = useCallback((index: number) => persistentTabBarController.longPress(index), []);
 
@@ -403,6 +420,7 @@ function TabNavigatorControllerBridge({ state, navigation }: TabBridgeProps) {
 
   useLayoutEffect(() => {
     persistentTabBarController.updateNavigator(state, navigation);
+    return () => persistentTabBarController.clearNavigator(navigation);
   }, [navigation, state]);
 
   useEffect(() => {

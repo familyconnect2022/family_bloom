@@ -387,6 +387,7 @@ const useStore = () => {
 export function useTabRuntimeController() {
   const store = useStore();
   return useMemo(() => ({
+    getSnapshot: store.getSnapshot,
     prepareFocus: store.prepareFocus,
     beginInteraction: store.beginInteraction,
     restoreFocus: store.focus,
