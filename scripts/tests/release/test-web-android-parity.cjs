@@ -16,14 +16,14 @@ const { mediaQueueSignal } = require(media + 'mediaQueueSignal.cjs');
 const { privateImage } = require(media + 'imageMetadata.cjs');
 const { transferNativeArticleImage } = require('../../../src/features/learning/familyDocument/nativeArticleImageTransfer.cjs');
 
-const webCommit = '509b54201d1fe4a4e25ebb380f544131461adc9c';
+const webCommit = '196a717d7037d5b20e4ac026a2b28a9e77426daf';
 
 test('Android ships exact verified Web policy, quality metrics, work queue and Editor artifact', () => {
   const origin = JSON.parse(read('assets/editor/bundle-provenance.json'));
   const html = read('assets/editor/family-editor.html');
   assert.equal(origin.webCommit, webCommit);
-  assert.equal(origin.githubActionsRun, 49145553567);
-  assert.equal(origin.workflowCommit, 'da1097603d35e00f8f81c083d93acefba431b50e');
+  assert.equal(origin.githubActionsRun, 49195021566);
+  assert.equal(origin.workflowCommit, '50c4a8b02977351f45c496903fd1e8a7750ec365');
   assert.equal(origin.provider, 'github-actions');
   assert.equal(origin.foregroundProtocol, 1);
   assert.ok(html.includes(Buffer.from('familyBloomSetForeground')));
