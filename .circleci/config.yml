@@ -53,7 +53,7 @@ jobs:
       - run:
           name: "G1 Data Inspector shared fixture"
           command: |
-            node --test scripts/tests/performance/g1-data-inspector.test.cjs scripts/tests/performance/unified-report.test.cjs
+            node --test scripts/tests/performance/g1-data-inspector.test.cjs scripts/tests/performance/unified-report.test.cjs scripts/tests/performance/auto-test-controller.test.cjs
       - run:
           name: "Plan 3 native garden scale and cache regression"
           command: |

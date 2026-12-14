@@ -1,3 +1,4 @@
+import { AutoTestRoot } from "../services/performance/AutoTestRoot";
 import { familyBloomSessionDiagnostics as diagnostic, sessionDiagnosticsEnabled } from "../diagnostics/sessionDiagnostics";
 import { metroTestLogsEnabled } from "../diagnostics/metroLogging";
 import { BloomThemeProvider , useBloomColorsRevision, useBloomTypographyRevision} from '../theme/BloomThemeProvider';
@@ -393,6 +394,7 @@ const RootNavigator = ({ runtimeReady, criticalVisualAssetsReady }: { runtimeRea
         }}>
         {navigationStack}
       </BloomThemedPlane>
+      <AutoTestRoot enabled={allowFamilyRoutes&&!familyTransition} />
       {familyTransition && !welcomeBlocking ? (
         <BloomAppBootstrap ready={false} message={`Đang vào ${familyTransition.targetFamilyName}…`} />
       ) : null}

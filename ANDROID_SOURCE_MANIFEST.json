@@ -2,12 +2,12 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1968,
+  "fileCount": 1972,
   "files": [
     {
       "path": ".circleci/config.yml",
-      "bytes": 18511,
-      "sha256": "7e461cd5732b28178a8f72662ba1cf97235aef5da817aaf2ee339ea5d257739a"
+      "bytes": 18567,
+      "sha256": "9786e4991d7814e766216f73e7175a7d4e02fd91e20b3cbb35f98910571ac127"
     },
     {
       "path": ".easignore",
@@ -6340,6 +6340,11 @@
       "sha256": "21820ba61c5b1fb54625e7983c7a19b19edacd30a08627551c005002c487dafa"
     },
     {
+      "path": "scripts/tests/performance/auto-test-controller.test.cjs",
+      "bytes": 4541,
+      "sha256": "4f545070808448b59fd9b186a0ef28ccd1d2dbc76d7293a6dac6b9896d87b4ae"
+    },
+    {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
       "bytes": 12159,
       "sha256": "6c9a41d0c7539a8bc6dcad614f0a0ec375e50b1ab39a4a916c25fe82ecd6b171"
@@ -7591,8 +7596,8 @@
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
-      "bytes": 21861,
-      "sha256": "8ffd66e4d1d0493514291613758cd81bf0e08034b6a6c608134071365dc8efde"
+      "bytes": 22025,
+      "sha256": "cf58b8dbd9ae9d87013c53e026514de41bb9ec9e4ee7d5ef8ad780ca433c4ae8"
     },
     {
       "path": "src/app/(tabs)/family.tsx",
@@ -7621,8 +7626,8 @@
     },
     {
       "path": "src/app/_layout.tsx",
-      "bytes": 29906,
-      "sha256": "e4626bae6fc9ff8c68e9c2eb0d5f19930e21710475f3badb086c855357a35d26"
+      "bytes": 30045,
+      "sha256": "7fb5aca6d4f55663df0c6c79448f9a79a2356ffd3a9f48718ded6e1e5f485bf5"
     },
     {
       "path": "src/app/session-gate.tsx",
@@ -9405,9 +9410,24 @@
       "sha256": "d1196b3cde7706e198d02b13c9def02f9d0599ec3b4e756288be7a3d12d4eb46"
     },
     {
+      "path": "src/services/performance/AutoTestRoot.tsx",
+      "bytes": 2796,
+      "sha256": "a3dcb949cade7a9fb4e9cdc08996c3836ffe3261d3cf763ffa9e39cb654ace11"
+    },
+    {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 10376,
-      "sha256": "0cdc1182be9061a856cabd4c551aecf2cac9e2f4b40c24e5c1a16d78032278fc"
+      "bytes": 12746,
+      "sha256": "32e1f94d7b6b8a93066c1f0bc73bb3c4e960c162d1d794e42ada184f486a48c4"
+    },
+    {
+      "path": "src/services/performance/autoTestController.cjs",
+      "bytes": 4744,
+      "sha256": "a6c072dea7efe9423e391b1fa55079a6187a28caaea46cb0be77ff9d963682f7"
+    },
+    {
+      "path": "src/services/performance/autoTestController.d.cts",
+      "bytes": 867,
+      "sha256": "45c6b25ca0bbeb70080ffed30ed96cb7304d8e695c133263fa45ba61cfcefff2"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",

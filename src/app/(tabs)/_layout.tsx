@@ -1,3 +1,4 @@
+import { registerNativeAutoTestDock } from "../../services/performance/AutoTestRoot";
 import { BLOOM_UI, WEB_SPACE, WEB_WEIGHT } from '../../theme/bloomUiTokens';
 import { useBloomThemeRevision, useBloomColorsRevision, useBloomMotionRevision , useBloomTypographyRevision} from '../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../theme/createBloomStyles';
@@ -242,6 +243,8 @@ function PersistentBloomTabBarHost() {
         : withSpring(bubbleAt(resolvedIndex, itemWidth), TAB_SPRING);
     }
   }, [tabRuntime, previewIndex, bubbleX, itemWidth]);
+
+  useLayoutEffect(() => registerNativeAutoTestDock(chooseTab), [chooseTab]);
 
   const notifyHold = useCallback((index: number) => persistentTabBarController.longPress(index), []);
 

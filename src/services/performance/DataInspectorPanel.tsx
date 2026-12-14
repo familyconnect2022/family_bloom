@@ -1,5 +1,5 @@
-import {useEffect,useState,useRef} from 'react';
-import {View,Pressable,Image} from 'react-native';
+import {useEffect,useState,useRef,useSyncExternalStore} from 'react';
+import {View,Pressable,Image,AppState} from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Clipboard from 'expo-clipboard';
 import {BloomText as Text} from '../../components/ui/BloomText';
@@ -16,6 +16,7 @@ import {articleImages,articlePhotos} from '../../features/learning/articleImageS
 import {getCatalogFeed,createWarmReaderProbe} from '../../features/learning/articleCatalogSession.cjs';
 import {runIntelligentReaderBenchmark} from './intelligentReaderBenchmark.cjs';
 import {runReadOnlyDiagnostics,type DiagnosticResult} from './readOnlyDiagnostics.cjs';
+import {autoTestController} from './autoTestController.cjs';
 const cases=guidedCases;
 export function DataInspectorPanel(){
  const {user,activeFamilyId,learningSessionEpoch,authStatus,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
@@ -25,6 +26,7 @@ export function DataInspectorPanel(){
 function ScopedInspector(){
  const {user,activeFamilyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const eligible=isVerifiedDeveloperAccount(user)&&!!activeFamilyId&&!!learningSessionEpoch&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off');
+ const nav=useSyncExternalStore(autoTestController.subscribe,autoTestController.snapshot,autoTestController.snapshot);
  const live=useRef(true),locked=useRef(false),owner=useRef<string|null>(null);
  const [automatic,setAutomatic]=useState<{diagnostic:DiagnosticResult;inspector:ReturnType<typeof report>;platform:'android';imageProbe:'native-image-on-load'}|null>(null),[autoBusy,setAutoBusy]=useState(false),[step,setStep]=useState('');
  useEffect(()=>{live.current=true;return()=>{live.current=false;if(owner.current&&summary()?.runId===owner.current)stop();};},[]);
@@ -38,14 +40,27 @@ function ScopedInspector(){
   const timer=setTimeout(()=>finish(false),10000);pending.current.set(id,{finish});setProbeImages(old=>[...old,{id,uri}]);
  });
  useEffect(()=>()=>{for(const entry of [...pending.current.values()])entry.finish(false);},[]);
- const runAutomatic=async(intelligent=false)=>{
-  if(!eligible||!user?.uid||!activeFamilyId||locked.current||summary()?.running)return;
+ const runAutomatic=async(intelligent=false,suite=false)=>{
+  if(!eligible||!user?.uid||!activeFamilyId||locked.current||autoTestController.snapshot().running||summary()?.running)return;
   locked.current=true;setAutoBusy(true);setAutomatic(null);setNotice('');
   try{
    if(!start('android','G1-T05A'))throw Error('RECORDER_BUSY');
    const id=summary()?.runId;if(!id)throw Error('RECORDER_MISSING');owner.current=id;
-   const guard=()=>live.current&&summary()?.runId===id&&summary()?.running===true;
+   const guard=()=>live.current&&AppState.currentState==='active'&&summary()?.runId===id&&summary()?.running===true;
    const common={request:nativeArticleRequest(user.uid,activeFamilyId,{performanceTrace:true}),validArticle,photos:(root:any)=>articlePhotos(root).photos,guard,progress:setStep,decode};
+   if(suite){
+    const stages:unknown[]=[];
+    const stage=async(name:string,work:()=>Promise<DiagnosticResult>)=>{
+     if(!guard())throw Error('SCOPE_CHANGED');
+     try{const diagnostic=await work();if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,diagnostic});}
+     catch{if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,status:'FAIL',reason:'DIAGNOSTIC_FAILED'});}
+    };
+    await stage('baseline',()=>runReadOnlyDiagnostics({...common,makeReader:articleImages}));
+    await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,compareConcurrency:true,makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
+    if(!guard())return;stop();
+    if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:report()}))throw Error('NAVIGATION_NOT_READY');
+    return;
+   }
    const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,compareConcurrency:true,makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
    if(!guard())return;stop();setAutomatic({diagnostic,inspector:report(),platform:'android',imageProbe:'native-image-on-load'});setNotice('Đã đo xong. Sao chép JSON để gửi phân tích.');
   }catch{if(live.current)setNotice('Kiểm thử bị gián đoạn. Hãy chạy lại khi phiên đã xác minh.');}
@@ -60,24 +75,30 @@ function ScopedInspector(){
  const copyJson=async()=>{const value=report();if(!value)return;try{await Clipboard.setStringAsync(JSON.stringify(value,null,2));setNotice('Đã sao chép JSON.');}catch{setNotice('Chưa sao chép được.');}};
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
- <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test — One Click</Text>
+ <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
+ <Text style={{color:colors.secondaryText}}>Một lượt đo baseline, Binary Reader 2/3 Cold/Warm và tự chuyển 5 tab trong 5 vòng. Không cần ADB. Xác nhận route, không thay thế test chạm hay render thật.</Text>
+ {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}
+ {button('Chỉ kiểm thử chuyển tab',()=>{if(!autoTestController.start())setNotice('Chưa thể bắt đầu chuyển tab.');},!eligible||autoBusy||nav.running||!!state?.running)}
+ {nav.running&&button('Dừng chuyển tab',()=>autoTestController.cancel())}
+ {nav.report!==null&&eligible&&button('Sao chép JSON Auto Test 2.0',()=>{void Clipboard.setStringAsync(JSON.stringify(nav.report,null,2)).then(()=>setNotice('Đã sao chép JSON.'),()=>setNotice('Không thể sao chép JSON.'));})}
+ <Text style={{fontSize:WEB_TYPE.cardTitle}}>Benchmark riêng G2</Text>
  <Text style={{color:colors.secondaryText}}>Đọc bài, tải tối đa 3 ảnh, mở lại 5 lần, danh sách bản nháp. Không sửa hay xóa dữ liệu. G2.5 đo cùng bài với giới hạn 2 và 3, cache cô lập; một lượt cố định 2 rồi 3, chưa đo toàn giao diện.</Text>
- {button(autoBusy?'Đang kiểm thử: '+step:'G2.5 · Binary Reader 2/3 Cold/Warm',()=>void runAutomatic(true),!eligible||autoBusy||!!state?.running)}
- {button('G1 · Chạy baseline độc lập',()=>void runAutomatic(false),!eligible||autoBusy||!!state?.running)}
+ {button(autoBusy?'Đang kiểm thử: '+step:'G2.5 · Binary Reader 2/3 Cold/Warm',()=>void runAutomatic(true),!eligible||autoBusy||nav.running||!!state?.running)}
+ {button('G1 · Chạy baseline độc lập',()=>void runAutomatic(false),!eligible||autoBusy||nav.running||!!state?.running)}
  {!!probeImages.length&&<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{flexDirection:'row',gap:WEB_SPACE.xs}}>{probeImages.map(v=><Image key={v.id} source={{uri:v.uri}} resizeMode="contain" style={{width:BLOOM_UI.button.standard,height:BLOOM_UI.button.standard}} onLoad={e=>{const s=e.nativeEvent.source;pending.current.get(v.id)?.finish(!!s&&s.width>0&&s.height>0);}} onError={()=>pending.current.get(v.id)?.finish(false)}/>)}</View>}
  {automatic&&<>{automatic.diagnostic.cases.filter(c=>!c.id.startsWith('AW-')).map(c=><Text key={c.id}>{c.id} · {c.status} · {c.durationMs??'—'} ms</Text>)}<Text>Ca chưa hỗ trợ: {automatic.diagnostic.cases.filter(c=>c.status==='BLOCKED').length}</Text></>}
- {button('Sao chép JSON tự động',()=>void copyAutomatic(),!automatic||autoBusy||!eligible)}
+ {button('Sao chép JSON tự động',()=>void copyAutomatic(),!automatic||autoBusy||nav.running||!eligible)}
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Đo thủ công</Text>
  <Text style={{color:colors.secondaryText}}>G1.2 · Đo từng hành động API, lỗi, cache ảnh và registry listener.</Text>
- {cases.map((c,n)=><View key={c.id}>{button((index===n?'✓ ':'')+c.title,()=>setIndex(n),autoBusy||!!state?.running)}</View>)}
+ {cases.map((c,n)=><View key={c.id}>{button((index===n?'✓ ':'')+c.title,()=>setIndex(n),autoBusy||nav.running||!!state?.running)}</View>)}
  <Text style={{color:colors.secondaryText}}>{cases[index].id} · {cases[index].hint}</Text>
- {button('Bắt đầu đo',()=>{setNotice(start('android',cases[index].id)?'Đang đo. Rời Cài đặt để thử, sau đó quay lại.':'Không thể bắt đầu.');setState(summary());},autoBusy||!!state?.running)}
- {button('Kết thúc đo',()=>{stop();setState(summary());setNotice('Đã kết thúc.');},autoBusy||!state?.running)}
+ {button('Bắt đầu đo',()=>{setNotice(start('android',cases[index].id)?'Đang đo. Rời Cài đặt để thử, sau đó quay lại.':'Không thể bắt đầu.');setState(summary());},autoBusy||nav.running||!!state?.running)}
+ {button('Kết thúc đo',()=>{stop();setState(summary());setNotice('Đã kết thúc.');},autoBusy||nav.running||!state?.running)}
  <Text>{state?state.scenarioId+' · '+(state.running?'Đang đo':'Đã kết thúc')+' · '+Math.round(state.durationMs/1000)+' giây':'Chưa bắt đầu'}</Text>
  {state&&<><Text>API: {state.counts.apiAttempt} lần thử · {state.counts.apiResponse} phản hồi · {state.counts.apiTransportError} lỗi transport · {state.counts.apiFailed} thất bại</Text><Text>Ảnh: {state.counts.imageCacheReuse} dùng lại · {state.counts.imageCacheMiss} miss · {state.counts.imageRetry} retry</Text><Text>Registry: {state.counts.listenerAcquire} acquire · {state.counts.listenerRelease} release · {state.counts.listenerStart} lần start · {state.counts.listenerStop} lần stop</Text><Text>Sự kiện bỏ qua: {state.droppedEvents}</Text></>}
  <Text style={{color:colors.secondaryText}}>Firestore reads/writes, listener ngoài registry, server, CPU, RAM và bytes: Chưa đo.</Text>
- {button('Xuất JSON',()=>void exportJson(),autoBusy||busy||!state||state.running)}
- {button('Sao chép JSON',()=>void copyJson(),autoBusy||busy||!state||state.running)}
+ {button('Xuất JSON',()=>void exportJson(),autoBusy||nav.running||busy||!state||state.running)}
+ {button('Sao chép JSON',()=>void copyJson(),autoBusy||nav.running||busy||!state||state.running)}
  {!!notice&&<Text>{notice}</Text>}
  </View></BloomCard></View>;
 }
