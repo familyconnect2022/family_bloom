@@ -7951,8 +7951,8 @@
     },
     {
       "path": "src/components/moments/MomentCard.tsx",
-      "bytes": 61993,
-      "sha256": "0d3e81a16bd1c0de6494bee2a1a19ea1b80f53498dc08d15c404055bdeadafb4"
+      "bytes": 62038,
+      "sha256": "a6b2a8d1dc99a109e3ed6f597897b3e0c459abe9f24ae6386bf0f046cbcb1e52"
     },
     {
       "path": "src/components/moments/MomentFamilyMultiPicker.tsx",

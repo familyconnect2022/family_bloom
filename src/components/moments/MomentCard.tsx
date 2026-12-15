@@ -473,7 +473,7 @@ function MomentCardComponent({
 
     setMyReaction(nextReaction);
     setReactionCounts((current) => reactionPlan({
-      like:0,love:0,haha:0,wow:0,sad:0,celebrate:0,...current
+      like:0,love:0,haha:0,wow:0,sad:0,celebrate:0,...(current as Partial<Record<MomentReaction, number>>)
     },previousReaction,nextReaction).counts);
     setShowReactionPicker(false);
     persistReactionLater(nextReaction);
