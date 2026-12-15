@@ -18,6 +18,7 @@ import {
   where,
 } from "@react-native-firebase/firestore";
 import { getAuth } from "@react-native-firebase/auth";
+import {reactionPlan} from "./reactionMutation.cjs";
 import { DATA_LIMITS } from "../../constants/dataLimits";
 import {
   CreateMomentInput,
@@ -609,23 +610,23 @@ export const momentsService = {
     const postRef = doc(db, FIRESTORE_PATHS.moment(familyId, postId));
     const reactionRef = doc(db, FIRESTORE_PATHS.momentReaction(familyId, postId, uid));
     const timestamp = now();
+    const assertUid=()=>{if(getAuth().currentUser?.uid!==uid)throw Error("AUTH_CHANGED");};
+    assertUid();
 
     return runTransaction(db, async (tx) => {
+      assertUid();
       const [postSnap, oldSnap] = await Promise.all([tx.get(postRef), tx.get(reactionRef)]);
+      assertUid();
       if (!postSnap.exists()) throw new Error("MOMENT_NOT_FOUND");
 
       const post = normalizeMomentPost(postSnap.data() as Record<string, unknown>, postId, familyId);
-      const counts = { ...emptyCounts(), ...(post.reactionCounts || {}) };
       const old = oldSnap.exists() ? oldSnap.data() as MomentReactionRecord : null;
+      const plan = reactionPlan(post.reactionCounts,old?.reaction??null,reaction);
+      const counts=plan.counts;
 
-      if (old?.reaction === reaction) return { reactionCounts: counts, reaction };
-
-      if (old) {
-        counts[old.reaction] = Math.max(0, (counts[old.reaction] || 0) - 1);
-      }
+      if (!plan.changed) return { reactionCounts: counts, reaction };
 
       if (reaction) {
-        counts[reaction] = (counts[reaction] || 0) + 1;
         tx.set(reactionRef, {
           uid,
           reaction,

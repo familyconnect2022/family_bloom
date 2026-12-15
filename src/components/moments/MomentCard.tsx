@@ -20,6 +20,7 @@ import { useBloomToast } from "../ui/BloomToast";
 import { COLORS } from "../../constants/theme";
 import { BLOOM_SUPPER } from "../../constants/bloomSupper";
 import { momentsService } from "../../services/moments/momentsService";
+import {reactionPlan} from "../../services/moments/reactionMutation.cjs";
 import type {
   FamilyMember,
   MomentComment,
@@ -443,16 +444,9 @@ function MomentCardComponent({
     desiredReactionRef.current = nextReaction;
 
     setMyReaction(nextReaction);
-    setReactionCounts((current) => {
-      const nextCounts = { ...(current || {}) } as Record<MomentReaction, number>;
-      if (previousReaction) {
-        nextCounts[previousReaction] = Math.max(0, (nextCounts[previousReaction] || 0) - 1);
-      }
-      if (nextReaction) {
-        nextCounts[nextReaction] = (nextCounts[nextReaction] || 0) + 1;
-      }
-      return nextCounts;
-    });
+    setReactionCounts((current) => reactionPlan({
+      like:0,love:0,haha:0,wow:0,sad:0,celebrate:0,...current
+    },previousReaction,nextReaction).counts);
     setShowReactionPicker(false);
     persistReactionLater(nextReaction);
   };
