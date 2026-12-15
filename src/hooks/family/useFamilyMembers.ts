@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useOptionalTabLiveEffect, type MainTabId } from "../../context/TabRuntimeContext";
 import { familyService } from "../../services/family/familyService";
 import { familyHomeWarmCache } from "../../services/bootstrap/familyHomeWarmCache";
+import { subscribeSharedRealtime } from "../../services/realtime/sharedRealtimeRegistry";
 import type { FamilyMember } from "../../types";
 
 type Options = { runtimeTabId?: MainTabId };
@@ -18,73 +19,87 @@ const sortMembers = (items: FamilyMember[]) => [...items].sort((a, b) => a.displ
  * a normal mount-scoped listener. The legacy root provider is cache-only.
  */
 export const useFamilyMembers = (familyId: string | null | undefined, options: Options = {}) => {
-  const { user } = useAuth();
+  const { user, learningSessionEpoch, profileStatus, membershipStatus, singleSessionStatus, families } = useAuth();
   const shared = useFamilyMembersRealtime();
-  const sharedMatches = !!familyId && shared?.familyId === familyId;
+  const verified=profileStatus==="ready"&&membershipStatus==="ready"&&(singleSessionStatus==="active"||singleSessionStatus==="off");
+  const memberRole=families.find(item=>item.familyId===familyId)?.role;
+  const scopeKey=verified&&user?.uid&&familyId&&learningSessionEpoch&&memberRole?JSON.stringify([user.uid,familyId,learningSessionEpoch,memberRole]):null;
+  const sharedMatches = !!scopeKey && shared?.scopeKey === scopeKey && shared?.familyId === familyId;
   const [members, setMembers] = useState<FamilyMember[]>(() => sharedMatches ? shared?.members ?? [] : []);
   const [loading, setLoading] = useState(!!familyId && !(sharedMatches && shared?.members.length));
   const [error, setError] = useState<unknown>(null);
   const runtimeTabId = options.runtimeTabId;
   const activeFamilyRef = useRef<string | null | undefined>(familyId);
   const activeUserUidRef = useRef(user?.uid);
+  const scopeRef=useRef(scopeKey);
+  scopeRef.current=scopeKey;
+  const [displayScope,setDisplayScope]=useState(scopeKey);
   activeFamilyRef.current = familyId;
   activeUserUidRef.current = user?.uid;
 
   useEffect(() => {
     const cached = sharedMatches ? shared?.members ?? [] : [];
+    setDisplayScope(scopeKey);
     setMembers(cached);
     setError(sharedMatches ? shared?.error ?? null : null);
     setLoading(!!familyId && cached.length === 0);
-  }, [familyId, shared?.error, shared?.members, sharedMatches]);
+  }, [familyId, scopeKey, shared?.error, shared?.members, sharedMatches]);
 
   // Transient/detail routes own a listener only for their mounted lifetime.
   useEffect(() => {
-    if (!familyId || runtimeTabId) return;
+    if (!familyId || runtimeTabId || !scopeKey) return;
     setLoading((current) => current || members.length === 0);
-    return familyService.watchMembers(
-      familyId,
-      (items) => {
+    return subscribeSharedRealtime<FamilyMember[]>({
+      key:`family.members:${scopeKey}`,listenerName:"family.members",
+      start:(onData,onError)=>familyService.watchMembers(familyId,onData,onError),
+      onData:(items) => {
         const requestUid = user?.uid;
-        if (activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
+        if (scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
         const sorted = sortMembers(items);
+        setDisplayScope(scopeKey);
         setMembers(sorted);
+        setError(null);
         if (requestUid) familyHomeWarmCache.update(requestUid, familyId, { members: sorted });
         setLoading(false);
       },
-      (nextError) => {
-        if (activeFamilyRef.current !== familyId || activeUserUidRef.current !== user?.uid) return;
+      onError:(nextError) => {
+        if (scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== user?.uid) return;
         setError(nextError);
         setLoading(false);
       },
-    );
-  }, [familyId, runtimeTabId, user?.uid]); // members intentionally excluded: it is only an initial-loading hint.
+    });
+  }, [familyId, runtimeTabId, user?.uid, scopeKey]); // members intentionally excluded: it is only an initial-loading hint.
 
   // Main tabs do not stay live while hidden. The ACTIVE tab owns the listener.
   useOptionalTabLiveEffect(runtimeTabId, (scope) => {
-    if (!runtimeTabId || !familyId) return;
+    if (!runtimeTabId || !familyId || !scopeKey) return;
     setLoading((current) => current || members.length === 0);
-    return familyService.watchMembers(
-      familyId,
-      (items) => {
+    return subscribeSharedRealtime<FamilyMember[]>({
+      key:`family.members:${scopeKey}`,listenerName:"family.members",
+      start:(onData,onError)=>familyService.watchMembers(familyId,onData,onError),
+      onData:(items) => {
         const requestUid = user?.uid;
-        if (!scope.isCurrent() || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
+        if (!scope.isCurrent() || scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
         const sorted = sortMembers(items);
+        setDisplayScope(scopeKey);
         setMembers(sorted);
+        setError(null);
         if (requestUid) familyHomeWarmCache.update(requestUid, familyId, { members: sorted });
         setLoading(false);
       },
-      (nextError) => {
-        if (!scope.isCurrent() || activeFamilyRef.current !== familyId || activeUserUidRef.current !== user?.uid) return;
+      onError:(nextError) => {
+        if (!scope.isCurrent() || scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== user?.uid) return;
         setError(nextError);
         setLoading(false);
       },
-    );
-  }, [familyId, runtimeTabId, user?.uid]);
+    });
+  }, [familyId, runtimeTabId, user?.uid, scopeKey]);
 
+  const visibleMembers=useMemo(()=>scopeKey&&displayScope===scopeKey?members:[],[scopeKey,displayScope,members]);
   const memberByUid = useMemo(
-    () => new Map(members.map((member) => [member.uid, member])),
-    [members],
+    () => new Map(visibleMembers.map((member) => [member.uid, member])),
+    [visibleMembers],
   );
 
-  return { members, memberByUid, loading, error };
+  return { members:visibleMembers, memberByUid, loading:!!scopeKey&&(displayScope!==scopeKey||loading), error:scopeKey&&displayScope===scopeKey?error:null };
 };

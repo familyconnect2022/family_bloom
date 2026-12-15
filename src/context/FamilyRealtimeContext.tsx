@@ -4,6 +4,7 @@ import type { EventPage, FamilyEvent, FamilyMember, MomentPage } from "../types"
 import { useAuth } from "./AuthContext";
 
 type FamilyMembersRealtimeValue = {
+  scopeKey:string|null;
   familyId: string | null;
   members: FamilyMember[];
   memberByUid: Map<string, FamilyMember>;
@@ -52,11 +53,13 @@ const FamilyEventsRealtimeContext = createContext<FamilyEventsRealtimeValue | nu
  * without re-introducing root listener ownership.
  */
 export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode; liveReady?: boolean }) => {
-  const { user, userProfile, families, profileStatus } = useAuth();
+  const { user, userProfile, families, profileStatus,membershipStatus,singleSessionStatus,learningSessionEpoch } = useAuth();
   const requestedFamilyId = userProfile?.activeFamilyId ?? null;
-  const familyId = profileStatus === "ready" && requestedFamilyId && families.some((item) => item.familyId === requestedFamilyId)
-    ? requestedFamilyId
-    : null;
+  const verified=profileStatus==="ready"&&membershipStatus==="ready"&&(singleSessionStatus==="active"||singleSessionStatus==="off");
+  const role=families.find(item=>item.familyId===requestedFamilyId)?.role;
+  const familyId = verified&&requestedFamilyId&&role ? requestedFamilyId : null;
+  const scopeKey=familyId&&user?.uid&&learningSessionEpoch?JSON.stringify([user.uid,familyId,learningSessionEpoch,role]):null;
+  const [hydratedScope,setHydratedScope]=useState<string|null>(null);
 
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [momentsPage, setMomentsPage] = useState<MomentPage>(EMPTY_MOMENT_PAGE);
@@ -69,6 +72,7 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
   const reloadCache = useCallback(() => setReloadKey((value) => value + 1), []);
 
   useEffect(() => {
+    setHydratedScope(null);
     setMembers([]);
     setMomentsPage(EMPTY_MOMENT_PAGE);
     setUpcomingPage(EMPTY_EVENT_PAGE);
@@ -76,7 +80,7 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
     setLoading(!!familyId);
     setError(null);
 
-    if (!user?.uid || !familyId) {
+    if (!user?.uid || !familyId || !scopeKey) {
       setLoading(false);
       return;
     }
@@ -84,6 +88,7 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
     let cancelled = false;
     const apply = (cached: Awaited<ReturnType<typeof familyHomeWarmCache.read>> | null) => {
       if (cancelled) return;
+      setHydratedScope(scopeKey);
       if (cached) {
         setMembers(cached.members);
         setUpcomingPage({ items: cached.upcomingEvents, cursor: null, hasMore: cached.upcomingHasMore });
@@ -109,40 +114,43 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
       });
 
     return () => { cancelled = true; };
-  }, [familyId, reloadKey, user?.uid]);
+  }, [familyId, reloadKey, user?.uid,scopeKey]);
 
+  const visible=!!scopeKey&&hydratedScope===scopeKey;
+  const visibleMembers=useMemo(()=>visible?members:[],[visible,members]);
   const memberByUid = useMemo(
-    () => new Map(members.map((member) => [member.uid, member])),
-    [members],
+    () => new Map(visibleMembers.map((member) => [member.uid, member])),
+    [visibleMembers],
   );
 
   const membersValue = useMemo<FamilyMembersRealtimeValue>(() => ({
-    familyId,
-    members,
+    scopeKey:visible?scopeKey:null,
+    familyId:visible?familyId:null,
+    members:visibleMembers,
     memberByUid,
-    loading,
-    error,
+    loading:!!scopeKey&&(!visible||loading),
+    error:visible?error:null,
     retryRealtime: reloadCache,
-  }), [error, familyId, loading, memberByUid, members, reloadCache]);
+  }), [error, familyId, loading, memberByUid, visibleMembers, reloadCache,scopeKey,visible]);
 
   const momentsValue = useMemo<FamilyMomentsRealtimeValue>(() => ({
-    familyId,
-    page: momentsPage,
-    loading,
-    error,
+    familyId:visible?familyId:null,
+    page:visible?momentsPage:EMPTY_MOMENT_PAGE,
+    loading:!!scopeKey&&(!visible||loading),
+    error:visible?error:null,
     retryRealtime: reloadCache,
-  }), [error, familyId, loading, momentsPage, reloadCache]);
+  }), [error, familyId, loading, momentsPage, reloadCache,visible,scopeKey]);
 
   const eventsValue = useMemo<FamilyEventsRealtimeValue>(() => ({
-    familyId,
-    upcomingPage,
-    upcomingLoading: loading,
-    upcomingError: error,
-    yearlyEvents,
-    yearlyLoading: loading,
-    yearlyError: error,
+    familyId:visible?familyId:null,
+    upcomingPage:visible?upcomingPage:EMPTY_EVENT_PAGE,
+    upcomingLoading:!!scopeKey&&(!visible||loading),
+    upcomingError:visible?error:null,
+    yearlyEvents:visible?yearlyEvents:[],
+    yearlyLoading:!!scopeKey&&(!visible||loading),
+    yearlyError:visible?error:null,
     retryRealtime: reloadCache,
-  }), [error, familyId, loading, reloadCache, upcomingPage, yearlyEvents]);
+  }), [error, familyId, loading, reloadCache, upcomingPage, yearlyEvents,visible,scopeKey]);
 
   return (
     <FamilyMembersRealtimeContext.Provider value={membersValue}>
