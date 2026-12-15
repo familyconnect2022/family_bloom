@@ -33,9 +33,12 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const pendingReads = new Map<string, {uid:string;promise:Promise<FamilyHomeWarmRecord|null>}>();
 const pendingWrites = new Map<string, {uid:string;promise:Promise<void>}>();
 const clearing = new Map<string, Promise<void>>();
+const memberObservers = new Map<string, Set<(members:FamilyMember[])=>void>>();
+const deniedMembers = new Set<string>();
 const recordKey = (uid: string, familyId: string) => `${uid}:${familyId}`;
 const featureKey = (uid: string, familyId: string, feature: CacheFeature) => `${PREFIX}:${uid}:${familyId}:${feature}`;
 const legacyKey = (uid: string, familyId: string) => `${LEGACY_PREFIX}:${uid}:${familyId}`;
+const notifyMembers=(uid:string,familyId:string,members:FamilyMember[])=>{for(const observer of [...(memberObservers.get(recordKey(uid,familyId))??[])]){try{observer(members);}catch{console.warn("[BloomCache] member observer failed");}}};
 
 const setBoundedMemoryRecord = (key: string, record: FamilyHomeWarmRecord) => {
   memory.delete(key);
@@ -75,12 +78,12 @@ const validEnvelope = <T,>(value: unknown, uid: string, familyId: string): value
     && isCacheFresh(item.updatedAt,Date.now(),MAX_AGE_MS) && "data" in item;
 };
 
-const scheduleFeaturePersist = (uid: string, familyId: string, feature: CacheFeature, data: unknown, updatedAt: number) => {
+const scheduleFeaturePersist = (uid: string, familyId: string, feature: CacheFeature, data: unknown, updatedAt: number, immediate=false) => {
   if(clearing.has(uid))return;
   const key = featureKey(uid, familyId, feature);
   const existing = timers.get(key);
   if (existing) clearTimeout(existing);
-  timers.set(key, setTimeout(() => {
+  const persist=()=>{
     timers.delete(key);
     const envelope: FeatureEnvelope<unknown> = { version: 2, uid, familyId, updatedAt, data };
     if(clearing.has(uid))return;
@@ -91,7 +94,8 @@ const scheduleFeaturePersist = (uid: string, familyId: string, feature: CacheFea
     const entry={uid,promise};
     pendingWrites.set(key,entry);
     void promise.then(()=>{if(pendingWrites.get(key)===entry)pendingWrites.delete(key);});
-  }, 500));
+  };
+  if(immediate)persist();else timers.set(key,setTimeout(persist,500));
 };
 
 const parse = (raw: string | null) => {
@@ -116,7 +120,7 @@ const migrateLegacy = async (uid: string, familyId: string, isCurrent:()=>boolea
       momentsHaveMore: !!legacy.momentsHaveMore,
       updatedAt: legacy.updatedAt,
     };
-    scheduleFeaturePersist(uid, familyId, "members", { members: next.members }, next.updatedAt);
+    if(!deniedMembers.has(recordKey(uid,familyId)))scheduleFeaturePersist(uid, familyId, "members", { members: next.members }, next.updatedAt);
     scheduleFeaturePersist(uid, familyId, "events", { upcomingEvents: next.upcomingEvents, upcomingHasMore: next.upcomingHasMore, yearlyEvents: next.yearlyEvents }, next.updatedAt);
     scheduleFeaturePersist(uid, familyId, "moments", { moments: next.moments, momentsHaveMore: next.momentsHaveMore }, next.updatedAt);
     void AsyncStorage.removeItem(legacyKey(uid, familyId)).catch(() => undefined);
@@ -150,14 +154,14 @@ export const familyHomeWarmCache = {
         const migrated = await migrateLegacy(uid, familyId,()=>isCurrent()&&!memory.has(memoryKey));
         if(!isCurrent())return null;
         const newer=touchMemoryRecord(memoryKey);if(newer)return newer;
-        if (migrated) setBoundedMemoryRecord(memoryKey, migrated);
+        if (migrated){if(deniedMembers.has(memoryKey))migrated.members=[];setBoundedMemoryRecord(memoryKey,migrated);}
         return migrated;
       }
 
       const next = emptyRecord(uid, familyId);
       let newest = 0;
       const membersEnvelope = envelopes[0];
-      if (validEnvelope<{ members?: FamilyMember[] }>(membersEnvelope, uid, familyId)) {
+      if (!deniedMembers.has(memoryKey)&&validEnvelope<{ members?: FamilyMember[] }>(membersEnvelope, uid, familyId)) {
         next.members = Array.isArray(membersEnvelope.data?.members) ? membersEnvelope.data.members : [];
         newest = Math.max(newest, membersEnvelope.updatedAt);
       }
@@ -185,6 +189,27 @@ export const familyHomeWarmCache = {
     return entry.promise;
   },
 
+  subscribeMembers(uid:string,familyId:string,observer:(members:FamilyMember[])=>void){
+    const key=recordKey(uid,familyId);
+    let listeners=memberObservers.get(key);
+    if(!listeners){listeners=new Set();memberObservers.set(key,listeners);}
+    const owned=listeners;owned.add(observer);
+    return ()=>{owned.delete(observer);if(!owned.size&&memberObservers.get(key)===owned)memberObservers.delete(key);};
+  },
+
+  invalidateMembers(uid:string,familyId:string){
+    if(!uid||!familyId||clearing.has(uid))return;
+    const key=recordKey(uid,familyId);
+    // Detach an older disk read before it can restore the denied member list.
+    pendingReads.delete(key);
+    deniedMembers.add(key);
+    const current=memory.get(key);
+    if(current)setBoundedMemoryRecord(key,{...current,members:[]});
+    // Keep a tombstone in the feature slot to prevent legacy migration.
+    scheduleFeaturePersist(uid,familyId,"members",{members:[]},0,true);
+    notifyMembers(uid,familyId,[]);
+  },
+
   update(uid: string, familyId: string, patch: FamilyHomeWarmPatch) {
     if (!uid || !familyId || clearing.has(uid)) return;
     const key = recordKey(uid, familyId);
@@ -192,7 +217,7 @@ export const familyHomeWarmCache = {
     const next: FamilyHomeWarmRecord = { ...(memory.get(key) ?? emptyRecord(uid, familyId)), ...patch, uid, familyId, version: 2, updatedAt: now };
     setBoundedMemoryRecord(key, next);
 
-    if ("members" in patch) scheduleFeaturePersist(uid, familyId, "members", { members: next.members }, now);
+    if ("members" in patch){deniedMembers.delete(key);scheduleFeaturePersist(uid,familyId,"members",{members:next.members},now);notifyMembers(uid,familyId,next.members);}
     if ("upcomingEvents" in patch || "upcomingHasMore" in patch || "yearlyEvents" in patch) {
       scheduleFeaturePersist(uid, familyId, "events", {
         upcomingEvents: next.upcomingEvents,
@@ -209,6 +234,8 @@ export const familyHomeWarmCache = {
     if (!uid) return Promise.resolve();
     const active=clearing.get(uid);if(active)return active;
     [...memory.keys()].filter((key) => key.startsWith(`${uid}:`)).forEach((key) => memory.delete(key));
+    for(const key of deniedMembers)if(key.startsWith(`${uid}:`))deniedMembers.delete(key);
+    for(const key of memberObservers.keys())if(key.startsWith(`${uid}:`))memberObservers.delete(key);
     for(const [key,entry] of pendingReads)if(entry.uid===uid)pendingReads.delete(key);
     [...timers.entries()].forEach(([key, timer]) => {
       if (!key.startsWith(`${PREFIX}:${uid}:`)) return;

@@ -9,8 +9,13 @@ import {isAuthorizationError} from "../../services/performance/cachePolicy.cjs";
 import type { FamilyMember } from "../../types";
 
 type Options = { runtimeTabId?: MainTabId };
+const EMPTY_MEMBERS:FamilyMember[]=[];
 
 const sortMembers = (items: FamilyMember[]) => [...items].sort((a, b) => a.displayName.localeCompare(b.displayName, "vi"));
+// Only the physical owner normalizes and persists a server-confirmed snapshot.
+const watchMemberOwner=(uid:string,familyId:string,onData:(members:FamilyMember[])=>void,onError:(error:unknown)=>void)=>familyService.watchMembers(familyId,items=>{
+ const sorted=sortMembers(items);familyHomeWarmCache.update(uid,familyId,{members:sorted});onData(sorted);
+},error=>{if(isAuthorizationError(error))familyHomeWarmCache.invalidateMembers(uid,familyId);onError(error);},{confirmedOnly:true});
 
 /**
  * Cache-first member hook.
@@ -55,16 +60,14 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     setLoading((current) => current || members.length === 0);
     return subscribeSharedRealtime<FamilyMember[]>({
       key:`family.members:${scopeKey}`,listenerName:"family.members",
-      start:(onData,onError)=>familyService.watchMembers(familyId,onData,onError),
+      start:(onData,onError)=>watchMemberOwner(user!.uid,familyId,onData,onError),
       onData:(items) => {
         const requestUid = user?.uid;
         if (scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
         liveScopeRef.current=scopeKey;
-        const sorted = sortMembers(items);
         setDisplayScope(scopeKey);
-        setMembers(sorted);
+        setMembers(items);
         setError(null);
-        if (requestUid) familyHomeWarmCache.update(requestUid, familyId, { members: sorted });
         setLoading(false);
       },
       onError:(nextError) => {
@@ -82,16 +85,14 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     setLoading((current) => current || members.length === 0);
     return subscribeSharedRealtime<FamilyMember[]>({
       key:`family.members:${scopeKey}`,listenerName:"family.members",
-      start:(onData,onError)=>familyService.watchMembers(familyId,onData,onError),
+      start:(onData,onError)=>watchMemberOwner(user!.uid,familyId,onData,onError),
       onData:(items) => {
         const requestUid = user?.uid;
         if (!scope.isCurrent() || scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
         liveScopeRef.current=scopeKey;
-        const sorted = sortMembers(items);
         setDisplayScope(scopeKey);
-        setMembers(sorted);
+        setMembers(items);
         setError(null);
-        if (requestUid) familyHomeWarmCache.update(requestUid, familyId, { members: sorted });
         setLoading(false);
       },
       onError:(nextError) => {
@@ -103,7 +104,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     });
   }, [familyId, runtimeTabId, user?.uid, scopeKey]);
 
-  const visibleMembers=useMemo(()=>scopeKey&&displayScope===scopeKey?members:[],[scopeKey,displayScope,members]);
+  const visibleMembers=useMemo(()=>scopeKey&&displayScope===scopeKey?members:EMPTY_MEMBERS,[scopeKey,displayScope,members]);
   const memberByUid = useMemo(
     () => new Map(visibleMembers.map((member) => [member.uid, member])),
     [visibleMembers],

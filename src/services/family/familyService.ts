@@ -245,10 +245,11 @@ export const familyService = {
 
 
   /** Realtime member list for the active family UI. */
-  watchMembers(familyId: string, onChange: (members: FamilyMember[]) => void, onError?: (error: unknown) => void) {
+  watchMembers(familyId: string, onChange: (members: FamilyMember[]) => void, onError?: (error: unknown) => void, options:{confirmedOnly?:boolean}={}) {
     return onSnapshot(
       collection(getFirestore(), FIRESTORE_PATHS.familyMembers(familyId)),
-      snap => onChange(snap.docs.map(d => readFamilyMember(d.data(), d.id)).filter((r): r is FamilyMember => r !== null)),
+      {includeMetadataChanges:!!options.confirmedOnly},
+      snap => {if(options.confirmedOnly&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;onChange(snap.docs.map(d => readFamilyMember(d.data(), d.id)).filter((r): r is FamilyMember => r !== null));},
       onError,
     );
   },

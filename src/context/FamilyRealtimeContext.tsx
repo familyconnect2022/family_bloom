@@ -86,11 +86,13 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
     }
 
     let cancelled = false;
+    let liveMembers=false;
+    const stopMembers=familyHomeWarmCache.subscribeMembers(user.uid,familyId,items=>{if(!cancelled){liveMembers=true;setMembers(items);}});
     const apply = (cached: Awaited<ReturnType<typeof familyHomeWarmCache.read>> | null) => {
       if (cancelled) return;
       setHydratedScope(scopeKey);
       if (cached) {
-        setMembers(cached.members);
+        if(!liveMembers)setMembers(cached.members);
         setUpcomingPage({ items: cached.upcomingEvents, cursor: null, hasMore: cached.upcomingHasMore });
         setYearlyEvents(cached.yearlyEvents);
         setMomentsPage({ items: cached.moments, cursor: null, hasMore: cached.momentsHaveMore });
@@ -101,7 +103,7 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
     const memory = familyHomeWarmCache.peek(user.uid, familyId);
     if (memory) {
       apply(memory);
-      return () => { cancelled = true; };
+      return () => { cancelled = true; stopMembers(); };
     }
 
     void familyHomeWarmCache.read(user.uid, familyId)
@@ -114,7 +116,7 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
         }
       });
 
-    return () => { cancelled = true; };
+    return () => { cancelled = true; stopMembers(); };
   }, [familyId, reloadKey, user?.uid,scopeKey]);
 
   const visible=!!scopeKey&&hydratedScope===scopeKey;

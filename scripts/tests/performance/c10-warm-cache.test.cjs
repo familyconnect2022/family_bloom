@@ -28,3 +28,12 @@ test('logout waits for already-started persistence and removes its data',async()
 test('future-dated disk cache cannot be treated as valid',async()=>{
  const x=setup();x.seed('future',Date.now()+60000);const result=await x.cache.read('u','f');assert.equal(result.members.length,0);
 });
+
+test('denial clears member projection and fences a pending disk read',async()=>{
+ const x=setup();x.seed('private');const gate=x.pauseRead();const old=x.cache.read('u','f');await Promise.resolve();
+ const updates=[];const stop=x.cache.subscribeMembers('u','f',items=>updates.push(items.length));
+ x.cache.invalidateMembers('u','f');gate.resolve();assert.equal(await old,null);
+ const after=await x.cache.read('u','f');assert.equal(after.members.length,0);
+ x.cache.update('u','f',{members:['verified']});assert.equal(x.cache.peek('u','f').members[0],'verified');
+ assert.deepEqual(updates,[0,1]);stop();
+});
