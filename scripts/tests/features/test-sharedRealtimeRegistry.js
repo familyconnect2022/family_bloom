@@ -131,5 +131,16 @@ let deniedData,deniedError,deniedStops=0;
  let syncStops=0;
  const sync=subscribeSharedRealtime({key:'sync-denial',start:(_,error)=>{error(denial);return()=>syncStops++;},onData:()=>{}});
  assert.equal(syncStops,1);sync();assert.equal(syncStops,1);
+ // The physical owner must not persist a detached snapshot before the registry rejects it.
+ let detachedWrite,detachedError;const cacheWrites=[];
+ const releaseOwner=subscribeSharedRealtime({key:'cache-owner',start:(data,error,isCurrent)=>{
+  detachedWrite=value=>{if(isCurrent()){cacheWrites.push(value);data(value);}};
+  detachedError=()=>{if(isCurrent()){cacheWrites.push('denial');error(denial);}};
+  return()=>{};
+ },onData:()=>{}});
+ detachedWrite('current');sharedRealtimeRegistryDebug.clearForTests();
+ const replacement=subscribeSharedRealtime({key:'cache-owner',start:()=>()=>{},onData:()=>{}});
+ detachedWrite('old');detachedError();releaseOwner();
+ assert.deepEqual(cacheWrites,['current']);replacement();
  fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');

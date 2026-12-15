@@ -23,7 +23,7 @@ type SharedEntry<T> = {
 type SharedSubscribeOptions<T> = {
   key: string;
   listenerName?: string;
-  start: (onData: (value: T) => void, onError: (error: unknown) => void) => (() => void) | undefined | null;
+  start: (onData: (value: T) => void, onError: (error: unknown) => void, isCurrent:()=>boolean) => (() => void) | undefined | null;
   onData: (value: T) => void;
   onError?: (error: unknown) => void;
   /** Keep the underlying listener alive briefly after the last subscriber leaves. */
@@ -112,7 +112,9 @@ export function subscribeSharedRealtime<T>({
       physicalStartSequence += 1;
       entry.physicalStarts += 1;
       mark("listenerStart");
-      const rawStop = start(broadcastData, broadcastError) ?? undefined;
+      // A transport adapter must fence side effects (e.g. cache writes), not only delivery.
+      const isCurrent=()=>entries.get(key)===ownedEntry&&!(ownedEntry.hasError&&isAuthorizationError(ownedEntry.lastError));
+      const rawStop = start(broadcastData, broadcastError, isCurrent) ?? undefined;
       if (entries.get(key) === ownedEntry && !(ownedEntry.hasError&&isAuthorizationError(ownedEntry.lastError))) {
         ownedEntry.stop = rawStop ?? undefined;
       } else if (rawStop) {

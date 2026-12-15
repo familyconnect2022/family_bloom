@@ -6,6 +6,7 @@ import { familyService } from "../../services/family/familyService";
 import { familyHomeWarmCache } from "../../services/bootstrap/familyHomeWarmCache";
 import { subscribeSharedRealtime } from "../../services/realtime/sharedRealtimeRegistry";
 import {isAuthorizationError} from "../../services/performance/cachePolicy.cjs";
+import {getAuth} from '@react-native-firebase/auth';
 import type { FamilyMember } from "../../types";
 
 type Options = { runtimeTabId?: MainTabId };
@@ -13,9 +14,13 @@ const EMPTY_MEMBERS:FamilyMember[]=[];
 
 const sortMembers = (items: FamilyMember[]) => [...items].sort((a, b) => a.displayName.localeCompare(b.displayName, "vi"));
 // Only the physical owner normalizes and persists a server-confirmed snapshot.
-const watchMemberOwner=(uid:string,familyId:string,onData:(members:FamilyMember[])=>void,onError:(error:unknown)=>void)=>familyService.watchMembers(familyId,items=>{
- const sorted=sortMembers(items);familyHomeWarmCache.update(uid,familyId,{members:sorted});onData(sorted);
-},error=>{if(isAuthorizationError(error))familyHomeWarmCache.invalidateMembers(uid,familyId);onError(error);},{confirmedOnly:true});
+const watchMemberOwner=(uid:string,familyId:string,onData:(members:FamilyMember[])=>void,onError:(error:unknown)=>void,isCurrent:()=>boolean)=>{
+ const live=()=>isCurrent()&&getAuth().currentUser?.uid===uid;
+ return familyService.watchMembers(familyId,items=>{
+  if(!live())return;
+  const sorted=sortMembers(items);familyHomeWarmCache.update(uid,familyId,{members:sorted});onData(sorted);
+ },error=>{if(!live())return;if(isAuthorizationError(error))familyHomeWarmCache.invalidateMembers(uid,familyId);onError(error);},{confirmedOnly:true});
+};
 
 /**
  * Cache-first member hook.
@@ -60,7 +65,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     setLoading((current) => current || members.length === 0);
     return subscribeSharedRealtime<FamilyMember[]>({
       key:`family.members:${scopeKey}`,listenerName:"family.members",
-      start:(onData,onError)=>watchMemberOwner(user!.uid,familyId,onData,onError),
+      start:(onData,onError,isCurrent)=>watchMemberOwner(user!.uid,familyId,onData,onError,isCurrent),
       onData:(items) => {
         const requestUid = user?.uid;
         if (scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
@@ -85,7 +90,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     setLoading((current) => current || members.length === 0);
     return subscribeSharedRealtime<FamilyMember[]>({
       key:`family.members:${scopeKey}`,listenerName:"family.members",
-      start:(onData,onError)=>watchMemberOwner(user!.uid,familyId,onData,onError),
+      start:(onData,onError,isCurrent)=>watchMemberOwner(user!.uid,familyId,onData,onError,isCurrent),
       onData:(items) => {
         const requestUid = user?.uid;
         if (!scope.isCurrent() || scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
