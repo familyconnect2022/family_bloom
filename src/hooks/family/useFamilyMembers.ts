@@ -59,6 +59,21 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     setLoading(!!familyId && cached.length === 0);
   }, [familyId, scopeKey, shared?.error, shared?.members, sharedMatches]);
 
+  // All mounted consumers (including retained inactive tabs) observe the same
+  // local owner. A fresh confirmed snapshot or denial must reach them without
+  // opening a second Firestore subscription. Scope changes fence callbacks.
+  useEffect(()=>{
+    if(!scopeKey||!user?.uid||!familyId)return;
+    const uid=user.uid;
+    return familyHomeWarmCache.subscribeMembers(uid,familyId,items=>{
+      if(scopeRef.current!==scopeKey||activeUserUidRef.current!==uid||activeFamilyRef.current!==familyId)return;
+      liveScopeRef.current=scopeKey;
+      setDisplayScope(scopeKey);
+      setMembers(items);
+      setLoading(false);
+    });
+  },[scopeKey,user?.uid,familyId]);
+
   // Transient/detail routes own a listener only for their mounted lifetime.
   useEffect(() => {
     if (!familyId || runtimeTabId || !scopeKey) return;

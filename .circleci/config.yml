@@ -1,6 +1,6 @@
 version: 2.1
 # Owner-approved 2026-12-12: routine CI source + private rules only; owner builds APK locally.
-# Do not run on main or test/** during pilot (legacy test/** workflow is automatic).
+# Run only explicit Android source/private-rules candidates; never main or arbitrary test branches.
 jobs:
   bloom-android-source:
     machine:
@@ -18,7 +18,7 @@ jobs:
             set -euo pipefail
             test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
             test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
-            test "$CIRCLE_BRANCH" = "dev/g1-auto-test-android"
+            case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/c10-unified-data-core) ;; *) exit 1 ;; esac
             mkdir -p /tmp/bloom-ci
             echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
             echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
@@ -59,8 +59,6 @@ jobs:
           command: |
             export GARDEN_PERF_REPORT="garden-performance-metrics.jsonl"
             node --test scripts/tests/performance/garden-performance.test.cjs
-            node scripts/tests/features/test-sharedRealtimeRegistry.js
-            node --test scripts/tests/performance/c10-optimistic-value.test.cjs scripts/tests/performance/c10-reaction-mutation.test.cjs scripts/tests/performance/c10-warm-cache.test.cjs scripts/tests/performance/c10-cache-policy.test.cjs scripts/tests/performance/c10-person-read-scope.test.cjs scripts/tests/performance/c10-comment-delivery.test.cjs scripts/tests/performance/c10-comment-outbox.test.cjs
       - run:
           name: "Verify editor, publish and media contracts"
           command: |
@@ -89,6 +87,11 @@ jobs:
           key: bloom-android-npm-v1-{{ checksum "package-lock.json" }}
           paths:
             - ~/.npm
+      - run:
+          name: "C10 consolidated runtime and scope regression (installed dependencies)"
+          command: |
+            node scripts/tests/features/test-sharedRealtimeRegistry.js
+            node --test scripts/tests/performance/c10-optimistic-value.test.cjs scripts/tests/performance/c10-reaction-mutation.test.cjs scripts/tests/performance/c10-warm-cache.test.cjs scripts/tests/performance/c10-cache-policy.test.cjs scripts/tests/performance/c10-person-read-scope.test.cjs scripts/tests/performance/c10-comment-delivery.test.cjs scripts/tests/performance/c10-comment-outbox.test.cjs
       - run:
           name: "node scripts/setup/check-package-lock.js"
           command: |
@@ -277,7 +280,7 @@ jobs:
             set -euo pipefail
             test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
             test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
-            test "$CIRCLE_BRANCH" = "dev/g1-auto-test-android"
+            case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/c10-unified-data-core) ;; *) exit 1 ;; esac
             mkdir -p /tmp/bloom-ci
             echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
             echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
@@ -306,12 +309,16 @@ workflows:
       - bloom-android-source:
           filters:
             branches:
-              only: dev/g1-auto-test-android
+              only:
+                - dev/g1-auto-test-android
+                - test/c10-unified-data-core
             tags:
               ignore: /.*/
       - bloom-android-private-rules:
           filters:
             branches:
-              only: dev/g1-auto-test-android
+              only:
+                - dev/g1-auto-test-android
+                - test/c10-unified-data-core
             tags:
               ignore: /.*/

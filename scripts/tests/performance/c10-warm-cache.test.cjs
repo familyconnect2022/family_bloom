@@ -64,3 +64,13 @@ test('partial RAM record can still hydrate other feature data on demand',async()
  assert.equal(result.members[0],'disk-member');assert.equal(result.moments[0],'live-moment');
  assert.equal(x.reads(),1);await x.cache.read('u','f');assert.equal(x.reads(),1);
 });
+
+test('shared member cache notifies all local consumers and propagates invalidation',()=>{
+ const x=setup(),a=[],b=[];
+ const stopA=x.cache.subscribeMembers('u','f',rows=>a.push(rows.join(',')));
+ const stopB=x.cache.subscribeMembers('u','f',rows=>b.push(rows.join(',')));
+ x.cache.update('u','f',{members:['first']});
+ stopA();x.cache.update('u','f',{members:['second']});
+ x.cache.invalidateMembers('u','f');stopB();
+ assert.deepEqual(a,['first']);assert.deepEqual(b,['first','second','']);
+});
