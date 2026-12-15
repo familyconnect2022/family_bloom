@@ -34,10 +34,13 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
   const scopeRef=useRef(scopeKey);
   scopeRef.current=scopeKey;
   const [displayScope,setDisplayScope]=useState(scopeKey);
+  const liveScopeRef=useRef<string|null>(null);
+  if(liveScopeRef.current!==scopeKey)liveScopeRef.current=null;
   activeFamilyRef.current = familyId;
   activeUserUidRef.current = user?.uid;
 
   useEffect(() => {
+    if(scopeKey&&liveScopeRef.current===scopeKey)return;
     const cached = sharedMatches ? shared?.members ?? [] : [];
     setDisplayScope(scopeKey);
     setMembers(cached);
@@ -55,6 +58,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
       onData:(items) => {
         const requestUid = user?.uid;
         if (scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
+        liveScopeRef.current=scopeKey;
         const sorted = sortMembers(items);
         setDisplayScope(scopeKey);
         setMembers(sorted);
@@ -80,6 +84,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
       onData:(items) => {
         const requestUid = user?.uid;
         if (!scope.isCurrent() || scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== requestUid) return;
+        liveScopeRef.current=scopeKey;
         const sorted = sortMembers(items);
         setDisplayScope(scopeKey);
         setMembers(sorted);

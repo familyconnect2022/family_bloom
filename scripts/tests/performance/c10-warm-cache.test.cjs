@@ -1,0 +1,30 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
+const source=fs.readFileSync(path.resolve(__dirname,'../../../src/services/bootstrap/familyHomeWarmCache.ts'),'utf8');
+const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText;
+const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
+function setup(){
+ const store=new Map(),timers=new Map();let seq=0,reads=0,readGate=null,writeGate=null;
+ const storage={multiGet:async keys=>{reads++;const snapshot=keys.map(k=>[k,store.get(k)??null]);if(readGate)await readGate.promise;return snapshot;},getItem:async k=>store.get(k)??null,setItem:async(k,v)=>{if(writeGate)await writeGate.promise;store.set(k,v);},removeItem:async k=>store.delete(k),getAllKeys:async()=>[...store.keys()],multiRemove:async keys=>{keys.forEach(k=>store.delete(k));}};
+ const module={exports:{}};vm.runInNewContext(compiled,{module,exports:module.exports,require:()=>storage,Date,Map,Promise,JSON,Number,Array,setTimeout:fn=>{const id=++seq;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
+ const key='family-bloom:feature-cache:v2:u:f:members';
+ const seed=(value,at=Date.now())=>store.set(key,JSON.stringify({version:2,uid:'u',familyId:'f',updatedAt:at,data:{members:[value]}}));
+ return {cache:module.exports.familyHomeWarmCache,store,key,seed,reads:()=>reads,pauseRead:()=>readGate=deferred(),pauseWrite:()=>writeGate=deferred(),flush:()=>{for(const fn of [...timers.values()])fn();timers.clear();}};
+}
+test('concurrent local reads share one operation; late disk snapshot does not overwrite live data',async()=>{
+ const x=setup();x.seed('old');const gate=x.pauseRead();
+ const a=x.cache.read('u','f'),b=x.cache.read('u','f');assert.equal(a,b);await Promise.resolve();assert.equal(x.reads(),1);
+ x.cache.update('u','f',{members:['live']});gate.resolve();
+ assert.equal((await a).members[0],'live');assert.equal((await b).members[0],'live');assert.equal(x.cache.peek('u','f').members[0],'live');
+});
+test('logout detaches a pending read and blocks resurrection',async()=>{
+ const x=setup();x.seed('old');const gate=x.pauseRead();const read=x.cache.read('u','f');await Promise.resolve();await x.cache.clearUser('u');gate.resolve();
+ assert.equal(await read,null);assert.equal(x.cache.peek('u','f'),null);assert.equal(x.store.has(x.key),false);
+});
+test('logout waits for already-started persistence and removes its data',async()=>{
+ const x=setup();const gate=x.pauseWrite();x.cache.update('u','f',{members:['live']});x.flush();await Promise.resolve();
+ const clear=x.cache.clearUser('u');assert.equal(await x.cache.read('u','f'),null);gate.resolve();await clear;assert.equal(x.store.has(x.key),false);assert.equal(x.cache.peek('u','f'),null);
+});
+test('future-dated disk cache cannot be treated as valid',async()=>{
+ const x=setup();x.seed('future',Date.now()+60000);const result=await x.cache.read('u','f');assert.equal(result.members.length,0);
+});

@@ -29,6 +29,9 @@ type FeatureEnvelope<T> = { version: 2; uid: string; familyId: string; updatedAt
 const memory = new Map<string, FamilyHomeWarmRecord>();
 const MAX_MEMORY_FAMILY_RECORDS = 4;
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const pendingReads = new Map<string, {uid:string;promise:Promise<FamilyHomeWarmRecord|null>}>();
+const pendingWrites = new Map<string, {uid:string;promise:Promise<void>}>();
+const clearing = new Map<string, Promise<void>>();
 const recordKey = (uid: string, familyId: string) => `${uid}:${familyId}`;
 const featureKey = (uid: string, familyId: string, feature: CacheFeature) => `${PREFIX}:${uid}:${familyId}:${feature}`;
 const legacyKey = (uid: string, familyId: string) => `${LEGACY_PREFIX}:${uid}:${familyId}`;
@@ -68,17 +71,25 @@ const validEnvelope = <T,>(value: unknown, uid: string, familyId: string): value
   if (!value || typeof value !== "object") return false;
   const item = value as Partial<FeatureEnvelope<T>>;
   return item.version === 2 && item.uid === uid && item.familyId === familyId
-    && typeof item.updatedAt === "number" && Date.now() - item.updatedAt <= MAX_AGE_MS && "data" in item;
+    && typeof item.updatedAt === "number" && Number.isFinite(item.updatedAt) && Date.now() >= item.updatedAt && Date.now() - item.updatedAt <= MAX_AGE_MS && "data" in item;
 };
 
 const scheduleFeaturePersist = (uid: string, familyId: string, feature: CacheFeature, data: unknown, updatedAt: number) => {
+  if(clearing.has(uid))return;
   const key = featureKey(uid, familyId, feature);
   const existing = timers.get(key);
   if (existing) clearTimeout(existing);
   timers.set(key, setTimeout(() => {
     timers.delete(key);
     const envelope: FeatureEnvelope<unknown> = { version: 2, uid, familyId, updatedAt, data };
-    void AsyncStorage.setItem(key, JSON.stringify(envelope)).catch(() => undefined);
+    if(clearing.has(uid))return;
+    const prior=pendingWrites.get(key)?.promise;
+    const promise=Promise.resolve(prior).then(async()=>{
+      if(!clearing.has(uid))await AsyncStorage.setItem(key,JSON.stringify(envelope));
+    }).catch(()=>undefined);
+    const entry={uid,promise};
+    pendingWrites.set(key,entry);
+    void promise.then(()=>{if(pendingWrites.get(key)===entry)pendingWrites.delete(key);});
   }, 500));
 };
 
@@ -87,12 +98,13 @@ const parse = (raw: string | null) => {
   try { return JSON.parse(raw) as unknown; } catch { return null; }
 };
 
-const migrateLegacy = async (uid: string, familyId: string): Promise<FamilyHomeWarmRecord | null> => {
+const migrateLegacy = async (uid: string, familyId: string, isCurrent:()=>boolean): Promise<FamilyHomeWarmRecord | null> => {
   try {
     const raw = await AsyncStorage.getItem(legacyKey(uid, familyId));
+    if(!isCurrent())return null;
     const legacy = parse(raw) as any;
     if (!legacy || legacy.uid !== uid || legacy.familyId !== familyId || typeof legacy.updatedAt !== "number") return null;
-    if (Date.now() - legacy.updatedAt > MAX_AGE_MS) return null;
+    if (!Number.isFinite(legacy.updatedAt)||Date.now()<legacy.updatedAt||Date.now() - legacy.updatedAt > MAX_AGE_MS) return null;
     const next: FamilyHomeWarmRecord = {
       ...emptyRecord(uid, familyId),
       members: Array.isArray(legacy.members) ? legacy.members : [],
@@ -113,19 +125,30 @@ const migrateLegacy = async (uid: string, familyId: string): Promise<FamilyHomeW
 
 export const familyHomeWarmCache = {
   peek(uid: string, familyId: string) {
-    return touchMemoryRecord(recordKey(uid, familyId));
+    return clearing.has(uid)?null:touchMemoryRecord(recordKey(uid, familyId));
   },
 
-  async read(uid: string, familyId: string) {
+  read(uid: string, familyId: string):Promise<FamilyHomeWarmRecord|null> {
+    if(clearing.has(uid))return Promise.resolve(null);
     const memoryKey = recordKey(uid, familyId);
     const existing = touchMemoryRecord(memoryKey);
-    if (existing) return existing;
+    if (existing) return Promise.resolve(existing);
+    const active=pendingReads.get(memoryKey);
+    if(active)return active.promise;
+    const entry:{uid:string;promise:Promise<FamilyHomeWarmRecord|null>}={uid,promise:Promise.resolve(null)};
+    const isCurrent=()=>pendingReads.get(memoryKey)===entry&&!clearing.has(uid);
+    entry.promise=Promise.resolve().then(async()=>{
     try {
       const keys = (["members", "events", "moments"] as CacheFeature[]).map((feature) => featureKey(uid, familyId, feature));
+      if(!isCurrent())return null;
       const rows = await AsyncStorage.multiGet(keys);
+      if(!isCurrent())return null;
+      const newer=touchMemoryRecord(memoryKey);if(newer)return newer;
       const envelopes = rows.map(([, raw]) => parse(raw));
       if (!envelopes.some(Boolean)) {
-        const migrated = await migrateLegacy(uid, familyId);
+        const migrated = await migrateLegacy(uid, familyId,()=>isCurrent()&&!memory.has(memoryKey));
+        if(!isCurrent())return null;
+        const newer=touchMemoryRecord(memoryKey);if(newer)return newer;
         if (migrated) setBoundedMemoryRecord(memoryKey, migrated);
         return migrated;
       }
@@ -156,10 +179,13 @@ export const familyHomeWarmCache = {
     } catch {
       return null;
     }
+    }).finally(()=>{if(pendingReads.get(memoryKey)===entry)pendingReads.delete(memoryKey);});
+    pendingReads.set(memoryKey,entry);
+    return entry.promise;
   },
 
   update(uid: string, familyId: string, patch: FamilyHomeWarmPatch) {
-    if (!uid || !familyId) return;
+    if (!uid || !familyId || clearing.has(uid)) return;
     const key = recordKey(uid, familyId);
     const now = Date.now();
     const next: FamilyHomeWarmRecord = { ...(memory.get(key) ?? emptyRecord(uid, familyId)), ...patch, uid, familyId, version: 2, updatedAt: now };
@@ -178,19 +204,27 @@ export const familyHomeWarmCache = {
     }
   },
 
-  async clearUser(uid: string) {
-    if (!uid) return;
+  clearUser(uid: string):Promise<void> {
+    if (!uid) return Promise.resolve();
+    const active=clearing.get(uid);if(active)return active;
     [...memory.keys()].filter((key) => key.startsWith(`${uid}:`)).forEach((key) => memory.delete(key));
+    for(const [key,entry] of pendingReads)if(entry.uid===uid)pendingReads.delete(key);
     [...timers.entries()].forEach(([key, timer]) => {
-      if (!key.includes(`:${uid}:`)) return;
+      if (!key.startsWith(`${PREFIX}:${uid}:`)) return;
       clearTimeout(timer);
       timers.delete(key);
     });
-    try {
-      const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(`${PREFIX}:${uid}:`) || key.startsWith(`${LEGACY_PREFIX}:${uid}:`));
-      if (keys.length) await AsyncStorage.multiRemove(keys);
-    } catch {
-      // Best-effort privacy cleanup; AuthContext clears in-memory sources synchronously.
-    }
+    const promise=Promise.resolve().then(async()=>{
+      // Finish writes already in progress, then delete; queued writes skip clearing users.
+      await Promise.all([...pendingWrites.values()].filter(entry=>entry.uid===uid).map(entry=>entry.promise));
+      try {
+        const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(`${PREFIX}:${uid}:`) || key.startsWith(`${LEGACY_PREFIX}:${uid}:`));
+        if (keys.length) await AsyncStorage.multiRemove(keys);
+      } catch {
+        // Best-effort privacy cleanup; AuthContext clears in-memory sources synchronously.
+      }
+    }).finally(()=>{if(clearing.get(uid)===promise)clearing.delete(uid);});
+    clearing.set(uid,promise);
+    return promise;
   },
 };

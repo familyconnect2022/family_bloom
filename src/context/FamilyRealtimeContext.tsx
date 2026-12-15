@@ -108,6 +108,7 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
       .then(apply)
       .catch((nextError) => {
         if (!cancelled) {
+          setHydratedScope(scopeKey);
           setError(nextError);
           setLoading(false);
         }
