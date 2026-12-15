@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../../components/ui/BloomText';
 import { useAuth } from "@/context/AuthContext";
 import { homeKitchenService } from "@/services/home/homeKitchenService";
+import {createOptimisticValue} from "../../../services/performance/optimisticValue.cjs";
 import type { BloomRecipe, KitchenPreferenceTag } from "@/types/homeLiving";
 import { BloomNoteCallout } from "@/components/ui/BloomNoteCallout";
 import { BloomTextInput } from "@/components/ui/BloomInputComponents";
@@ -69,31 +70,40 @@ function RecipeDetail({ recipe, onClose }: { recipe: BloomRecipe; onClose: () =>
   );
 }
 
+const tagsEq=(a:readonly string[],b:readonly string[])=>a.length===b.length&&a.every(tag=>b.includes(tag));
 export function KitchenFeaturePanel() {
+ const {user,activeFamilyId,learningSessionEpoch}=useAuth();
+ return <ScopedKitchenFeaturePanel key={JSON.stringify([user?.uid,activeFamilyId,learningSessionEpoch])}/>;
+}
+function ScopedKitchenFeaturePanel() {
   const __a3Colors = useA3Theme().colors;
   const __a3_styles = useA3LegacyStyles(styles);
 
   
-  const { user, activeFamilyId } = useAuth();
+  const { user, activeFamilyId, profileStatus, membershipStatus, singleSessionStatus } = useAuth();
   const uid = user?.uid ?? "";
-  const [myTags, setMyTags] = useState<KitchenPreferenceTag[]>(["normal"]);
-  const [saving, setSaving] = useState(false);
+  const allowed=profileStatus==="ready"&&membershipStatus==="ready"&&(singleSessionStatus==="active"||singleSessionStatus==="off");
+  const [controller]=useState(()=>createOptimisticValue<KitchenPreferenceTag[]>(["normal"],tagsEq));
+  const [preference,setPreference]=useState(()=>controller.snapshot());
+  const myTags=preference.value,saving=!!preference.pending;
   const [offsets, setOffsets] = useState({ sang: 0, trua: 0, toi: 0 });
   const [opened, setOpened] = useState<BloomRecipe | null>(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!activeFamilyId || !uid) return;
-    setMyTags(["normal"]);
+    controller.reset();setPreference(controller.snapshot());setOffsets({sang:0,trua:0,toi:0});setOpened(null);setSearch("");setError(null);
+    if (!activeFamilyId || !uid || !allowed) return;
+    let live=true;
     const unsub = homeKitchenService.watchMyPreferences(
       activeFamilyId,
       uid,
-      mine => setMyTags(mine?.tags?.length ? mine.tags : ["normal"]),
-      e => setError(userFacingMessage(e,"Bloom chưa nhớ được lựa chọn ăn uống của bạn. Thử lại một chút nhé.")),
+      mine => {if(!live)return;controller.receive(mine?.tags?.length ? mine.tags : ["normal"]);setPreference(controller.snapshot());},
+      e => {if(!live)return;controller.reset();setPreference(controller.snapshot());setError(userFacingMessage(e,"Bloom chưa nhớ được lựa chọn ăn uống của bạn. Thử lại một chút nhé."));},
+      {confirmedOnly:true},
     );
-    return unsub;
-  }, [activeFamilyId, uid]);
+    return ()=>{live=false;controller.reset();unsub();};
+  }, [activeFamilyId, uid, allowed, controller]);
 
   const menu = useMemo(() => activeFamilyId && uid
     ? homeKitchenService.dailyMenu(activeFamilyId, uid, new Date(), myTags, offsets)
@@ -101,20 +111,22 @@ export function KitchenFeaturePanel() {
   const searchResults = useMemo(() => search.trim() ? homeKitchenService.search(search, 20) : [], [search]);
 
   const togglePref = (tag: KitchenPreferenceTag) => {
-    setMyTags(current => {
-      if (tag === "normal") return ["normal"];
-      const base = current.filter(x => x !== "normal");
-      const next = base.includes(tag) ? base.filter(x => x !== tag) : [...base, tag];
-      return next.length ? next : ["normal"];
-    });
+    if(!allowed)return;
+    const current=controller.snapshot().value,base=current.filter(x=>x!=="normal");
+    const next:KitchenPreferenceTag[]=tag==="normal"?["normal"]:base.includes(tag)?base.filter(x=>x!==tag):[...base,tag];
+    if(controller.edit(next.length?next:["normal"])){setPreference(controller.snapshot());setOffsets({sang:0,trua:0,toi:0});setError(null);}
   };
 
   const save = async () => {
-    if (!activeFamilyId || !uid) return;
-    setSaving(true); setError(null);
-    try { await homeKitchenService.saveMyPreferences(activeFamilyId, uid, myTags); }
-    catch (e) { setError(userFacingMessage(e,"Bloom chưa cất được lựa chọn này. Bạn thử lại nhé.")); }
-    finally { setSaving(false); }
+    if (!activeFamilyId || !uid || !allowed) return;
+    const operation=controller.begin();if(!operation)return;
+    setPreference(controller.snapshot());setError(null);
+    try {
+      await homeKitchenService.saveMyPreferences(activeFamilyId,uid,operation.value);
+      if(controller.ack(operation))setPreference(controller.snapshot());
+    } catch(e) {
+      if(controller.fail(operation)){setPreference(controller.snapshot());setOffsets({sang:0,trua:0,toi:0});setError(userFacingMessage(e,"Chưa xác nhận được lựa chọn. Đã khôi phục khẩu vị đã xác nhận gần nhất."));}
+    }
   };
 
   if (opened) return <RecipeDetail recipe={opened} onClose={() => setOpened(null)} />;
@@ -142,14 +154,14 @@ export function KitchenFeaturePanel() {
           {PREFS.map(pref => {
             const selected = myTags.includes(pref.key);
             return (
-              <Pressable key={pref.key} onPress={() => togglePref(pref.key)} style={[__a3_styles.prefChip, selected && __a3_styles.prefChipActive]}>
+              <Pressable key={pref.key} disabled={saving||!allowed||!preference.ready} onPress={() => togglePref(pref.key)} style={[__a3_styles.prefChip, selected && __a3_styles.prefChipActive]}>
                 <Ionicons name={pref.icon} size={15} color={selected ? __a3Colors.primaryText : __a3Colors.secondaryText} />
                 <Text style={[__a3_styles.prefText, selected && __a3_styles.prefTextActive]}>{pref.label}</Text>
               </Pressable>
             );
           })}
         </View>
-        <Pressable disabled={saving} onPress={() => void save()} style={[__a3_styles.saveButton, saving && { opacity: 0.55 }]}><Text style={__a3_styles.saveText}>{saving ? "Đang lưu…" : "Lưu lựa chọn"}</Text></Pressable>
+        <Pressable disabled={saving||!allowed||!preference.ready||tagsEq(myTags,preference.base)} onPress={() => void save()} style={[__a3_styles.saveButton, saving && { opacity: 0.55 }]}><Text style={__a3_styles.saveText}>{saving ? "Đang đồng bộ…" : "Lưu lựa chọn"}</Text></Pressable>
       </View>
 
       {!!error && <Text style={__a3_styles.error}>{error}</Text>}

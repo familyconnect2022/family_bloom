@@ -6,6 +6,7 @@ import {
   onSnapshot,
   setDoc,
 } from "@react-native-firebase/firestore";
+import { getAuth } from "@react-native-firebase/auth";
 import { BLOOM_RECIPES_V1 } from "@/data/kitchen/bloomRecipesV1";
 import type { BloomRecipe, HomeKitchenPreference, KitchenPreferenceTag } from "@/types/homeLiving";
 import { FIRESTORE_PATHS } from "../firebase/firestorePaths";
@@ -103,12 +104,13 @@ export const homeKitchenService = {
   hasCustomFilters,
 
   async saveMyPreferences(familyId: string, uid: string, tags: KitchenPreferenceTag[]) {
+    if(getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');
     const normalized = normalizeTags(tags);
     const ref = doc(getFirestore(), `${preferenceCollection(familyId)}/${uid}`);
     // "Ăn bình thường" is the absence of personalization. Deleting the preference doc
     // keeps default users on the exact same shared family menu and avoids unnecessary reads.
     if (!hasCustomFilters(normalized)) {
-      await deleteDoc(ref).catch(() => {});
+      await deleteDoc(ref);
       return;
     }
     await setDoc(ref, { familyId, uid, tags: normalized, updatedAt: nowIso() });
@@ -124,10 +126,15 @@ export const homeKitchenService = {
     uid: string,
     onChange: (item: HomeKitchenPreference | null) => void,
     onError?: (error: unknown) => void,
+    options: {confirmedOnly?:boolean} = {},
   ) {
     return onSnapshot(
       doc(getFirestore(), `${preferenceCollection(familyId)}/${uid}`),
-      snap => onChange(snap.exists() ? (snap.data() as HomeKitchenPreference) : null),
+      {includeMetadataChanges:!!options.confirmedOnly},
+      snap => {
+        if(options.confirmedOnly&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
+        onChange(snap.exists() ? (snap.data() as HomeKitchenPreference) : null);
+      },
       onError,
     );
   },
