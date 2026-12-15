@@ -26,6 +26,7 @@ const inspector='src/services/performance/dataInspector.cjs';
 fs.mkdirSync(path.dirname(path.join(out,inspector)),{recursive:true});
 fs.copyFileSync(path.join(root,inspector),path.join(out,inspector));
 const policy='src/services/performance/cachePolicy.cjs';fs.copyFileSync(path.join(root,policy),path.join(out,policy));
+const delivery='src/services/performance/listenerDelivery.cjs';fs.copyFileSync(path.join(root,delivery),path.join(out,delivery));
 
 const { subscribeSharedRealtime, sharedRealtimeRegistryDebug } = require(path.join(out, 'src/services/realtime/sharedRealtimeRegistry.js'));
 
@@ -113,13 +114,22 @@ subscribeSharedRealtime({key:'reentrant',start:()=>()=>{
 sharedRealtimeRegistryDebug.clearForTests();
 assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),['reentrant']);
 replacementStop();assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),[]);
-let deniedData,deniedError;
+let deniedData,deniedError,deniedStops=0;
  const denial=Object.assign(Error('denied'),{code:'firestore/permission-denied'});
- const deniedStop=subscribeSharedRealtime({key:'denied',start:(data,error)=>{deniedData=data;deniedError=error;return ()=>{};},onData:()=>{}});
- deniedData('private');deniedError(denial);deniedData('late');
+ const deniedStop=subscribeSharedRealtime({key:'denied',start:(data,error)=>{deniedData=data;deniedError=error;return ()=>{deniedStops++;};},onData:()=>{}});
+ deniedData('private');deniedError(denial);assert.equal(deniedStops,1);deniedData('late');
  const replay=[],failure=[];
  const deniedLateStop=subscribeSharedRealtime({key:'denied',start:()=>{throw Error('must share');},onData:v=>replay.push(v),onError:e=>failure.push(e)});
  assert.deepEqual(replay,[]);assert.deepEqual(failure,[denial]);
- deniedStop();deniedLateStop();
+ deniedStop();deniedLateStop();assert.equal(deniedStops,1);
+ let viewEmit,viewError,viewStops=0;
+ const viewValues=[],viewErrors=[];
+ const bad=subscribeSharedRealtime({key:'view',start:(data,error)=>{viewEmit=data;viewError=error;return()=>viewStops++;},onData:()=>{throw Error('view');},onError:e=>viewErrors.push(e.message)});
+ const good=subscribeSharedRealtime({key:'view',start:()=>{throw Error('must share');},onData:v=>viewValues.push(v)});
+ viewEmit(1);viewEmit(2);assert.deepEqual(viewValues,[1,2]);assert.deepEqual(viewErrors,['view','view']);assert.equal(viewStops,0);
+ viewError(denial);assert.equal(viewStops,1);bad();good();assert.equal(viewStops,1);
+ let syncStops=0;
+ const sync=subscribeSharedRealtime({key:'sync-denial',start:(_,error)=>{error(denial);return()=>syncStops++;},onData:()=>{}});
+ assert.equal(syncStops,1);sync();assert.equal(syncStops,1);
  fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');

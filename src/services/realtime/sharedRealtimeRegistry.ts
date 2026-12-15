@@ -1,5 +1,6 @@
 import {mark} from "../performance/dataInspector.cjs";
 import {isAuthorizationError} from "../performance/cachePolicy.cjs";
+import {notifyData,notifyError,stopListener} from "../performance/listenerDelivery.cjs";
 import { metroTestLogsEnabled } from "../../diagnostics/metroLogging";
 type Subscriber<T> = {
   onData: (value: T) => void;
@@ -76,8 +77,8 @@ export function subscribeSharedRealtime<T>({
   entry.subscribers.set(subscriberId, { onData, onError });
   mark("listenerAcquire");
 
-  if (entry.hasValue) onData(entry.lastValue as T);
-  if (entry.hasError && onError) onError(entry.lastError);
+  if (entry.hasValue) notifyData(onData,onError,entry.lastValue as T);
+  if (entries.get(key)===ownedEntry && entry.hasError) notifyError(onError,entry.lastError);
 
   if (isNewEntry) {
     const broadcastData = (value: T) => {
@@ -87,16 +88,24 @@ export function subscribeSharedRealtime<T>({
       current.lastValue = value;
       current.hasError = false;
       current.lastError = undefined;
-      current.subscribers.forEach((subscriber) => subscriber.onData(value));
+      for(const [id,subscriber] of [...current.subscribers]){
+        if(entries.get(key)!==current||!current.subscribers.has(id)||(current.hasError&&isAuthorizationError(current.lastError)))continue;
+        notifyData(subscriber.onData,subscriber.onError,value);
+      }
     };
     const broadcastError = (error: unknown) => {
       const current = entries.get(key) as SharedEntry<T> | undefined;
       if (!current || current !== ownedEntry) return;
       if(current.hasError&&isAuthorizationError(current.lastError))return;
-      if(isAuthorizationError(error)){current.hasValue=false;current.lastValue=undefined;}
+      const terminal=isAuthorizationError(error);
+      if(terminal){current.hasValue=false;current.lastValue=undefined;}
       current.hasError = true;
       current.lastError = error;
-      current.subscribers.forEach((subscriber) => subscriber.onError?.(error));
+      if(terminal&&current.stop){const stop=current.stop;current.stop=undefined;mark("listenerStop");stopListener(stop);}
+      for(const [id,subscriber] of [...current.subscribers]){
+        if(entries.get(key)!==current||!current.subscribers.has(id))continue;
+        notifyError(subscriber.onError,error);
+      }
     };
 
     try {
@@ -104,17 +113,18 @@ export function subscribeSharedRealtime<T>({
       entry.physicalStarts += 1;
       mark("listenerStart");
       const rawStop = start(broadcastData, broadcastError) ?? undefined;
-      if (entries.get(key) === ownedEntry) {
+      if (entries.get(key) === ownedEntry && !(ownedEntry.hasError&&isAuthorizationError(ownedEntry.lastError))) {
         ownedEntry.stop = rawStop ?? undefined;
       } else if (rawStop) {
         // A synchronous callback may have reset the registry during start().
         mark("listenerStop");
-        rawStop();
+        stopListener(rawStop);
       }
     } catch (error) {
       if (entries.get(key) === ownedEntry) entries.delete(key);
+      const failed=[...ownedEntry.subscribers.values()];
       ownedEntry.subscribers.clear();
-      onError?.(error);
+      for(const subscriber of failed)notifyError(subscriber.onError,error);
       return () => {};
     }
   }
@@ -135,7 +145,7 @@ export function subscribeSharedRealtime<T>({
       entries.delete(key);
       latest.disposeTimer = undefined;
       if(latest.stop)mark("listenerStop");
-      latest.stop?.();
+      stopListener(latest.stop);
     };
 
     if (keepAliveMs > 0) {
@@ -176,7 +186,7 @@ export const resetSharedRealtimeRegistry = () => {
     if (entry.disposeTimer) clearTimeout(entry.disposeTimer);
     entry.subscribers.clear();
     if(entry.stop)mark("listenerStop");
-    entry.stop?.();
+    stopListener(entry.stop);
   });
 };
 
