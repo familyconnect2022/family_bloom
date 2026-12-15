@@ -69,6 +69,8 @@ export function subscribeSharedRealtime<T>({
     entry.disposeTimer = undefined;
   }
 
+  // The key can be reused after a scope reset; callbacks must belong to this exact entry.
+  const ownedEntry = entry;
   const subscriberId = subscriberSequence++;
   entry.subscribers.set(subscriberId, { onData, onError });
   mark("listenerAcquire");
@@ -79,7 +81,7 @@ export function subscribeSharedRealtime<T>({
   if (isNewEntry) {
     const broadcastData = (value: T) => {
       const current = entries.get(key) as SharedEntry<T> | undefined;
-      if (!current) return;
+      if (!current || current !== ownedEntry) return;
       current.hasValue = true;
       current.lastValue = value;
       current.hasError = false;
@@ -88,7 +90,7 @@ export function subscribeSharedRealtime<T>({
     };
     const broadcastError = (error: unknown) => {
       const current = entries.get(key) as SharedEntry<T> | undefined;
-      if (!current) return;
+      if (!current || current !== ownedEntry) return;
       current.hasError = true;
       current.lastError = error;
       current.subscribers.forEach((subscriber) => subscriber.onError?.(error));
@@ -99,10 +101,16 @@ export function subscribeSharedRealtime<T>({
       entry.physicalStarts += 1;
       mark("listenerStart");
       const rawStop = start(broadcastData, broadcastError) ?? undefined;
-      entry.stop = rawStop ?? undefined;
+      if (entries.get(key) === ownedEntry) {
+        ownedEntry.stop = rawStop ?? undefined;
+      } else if (rawStop) {
+        // A synchronous callback may have reset the registry during start().
+        mark("listenerStop");
+        rawStop();
+      }
     } catch (error) {
-      entries.delete(key);
-      entry.subscribers.clear();
+      if (entries.get(key) === ownedEntry) entries.delete(key);
+      ownedEntry.subscribers.clear();
       onError?.(error);
       return () => {};
     }
@@ -113,8 +121,9 @@ export function subscribeSharedRealtime<T>({
     if (closed) return;
     closed = true;
     const current = entries.get(key) as SharedEntry<T> | undefined;
-    if (!current) return;
-    if(current.subscribers.delete(subscriberId))mark("listenerRelease");
+    if (!current || current !== ownedEntry) return;
+    if (!current.subscribers.delete(subscriberId)) return;
+    mark("listenerRelease");
     if (current.subscribers.size > 0) return;
 
     const dispose = () => {
@@ -157,12 +166,15 @@ export const getSharedRealtimeRegistrySnapshot = (): SharedRealtimeRegistryRow[]
 
 /** Account/family boundary cleanup. Safe in production; consumers will recreate on demand. */
 export const resetSharedRealtimeRegistry = () => {
-  [...entries.values()].forEach((entry) => {
+  const previous = [...entries.values()];
+  // Detach all entries before invoking SDK unsubscribe, including synchronous callbacks.
+  entries.clear();
+  previous.forEach((entry) => {
     if (entry.disposeTimer) clearTimeout(entry.disposeTimer);
+    entry.subscribers.clear();
     if(entry.stop)mark("listenerStop");
     entry.stop?.();
   });
-  entries.clear();
 };
 
 export const sharedRealtimeRegistryDebug = {

@@ -8,8 +8,7 @@ const assert = require('assert');
 const root = path.resolve(__legacyScriptsDir, '..');
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-shared-realtime-'));
 const files = [
-  'src/constants/performanceTest.ts',
-  'src/services/performance/performanceTestService.ts',
+  'src/diagnostics/metroLogging.ts',
   'src/services/realtime/sharedRealtimeRegistry.ts',
 ];
 for (const rel of files) {
@@ -22,6 +21,10 @@ for (const rel of files) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, js);
 }
+
+const inspector='src/services/performance/dataInspector.cjs';
+fs.mkdirSync(path.dirname(path.join(out,inspector)),{recursive:true});
+fs.copyFileSync(path.join(root,inspector),path.join(out,inspector));
 
 const { subscribeSharedRealtime, sharedRealtimeRegistryDebug } = require(path.join(out, 'src/services/realtime/sharedRealtimeRegistry.js'));
 
@@ -79,4 +82,35 @@ assert.equal(secondStarts, 1, 'different family/query key must own an independen
 stopOther();
 sharedRealtimeRegistryDebug.clearForTests();
 
+// Same-key reopen after account/family reset must reject old data, errors and releases.
+let oldData,oldError,newData,newStops=0;
+const received=[],receivedErrors=[];
+const staleStop=subscribeSharedRealtime({key:'scope:key',start:(data,error)=>{
+ oldData=data;oldError=error;return ()=>{data('during-unsubscribe');};
+},onData:()=>{}});
+sharedRealtimeRegistryDebug.clearForTests();
+const freshStop=subscribeSharedRealtime({key:'scope:key',start:data=>{
+ newData=data;return ()=>{newStops++;};
+},onData:v=>received.push(v),onError:e=>receivedErrors.push(e)});
+oldData('stale');oldError(Error('stale'));staleStop();
+assert.deepEqual(received,[]);assert.deepEqual(receivedErrors,[]);
+assert.equal(sharedRealtimeRegistryDebug.snapshot()[0].subscribers,1);
+newData('fresh');assert.deepEqual(received,['fresh']);freshStop();assert.equal(newStops,1);
+
+// Reset during a synchronous initial callback must stop the detached transport.
+let detachedStops=0;
+subscribeSharedRealtime({key:'sync-reset',start:data=>{
+ data('first');return ()=>{detachedStops++;};
+},onData:()=>sharedRealtimeRegistryDebug.clearForTests()});
+assert.equal(detachedStops,1);assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),[]);
+
+// Reopening during old transport unsubscribe must not be erased by reset.
+let replacementStop;
+subscribeSharedRealtime({key:'reentrant',start:()=>()=>{
+ replacementStop=subscribeSharedRealtime({key:'reentrant',start:()=>()=>{},onData:()=>{}});
+},onData:()=>{}});
+sharedRealtimeRegistryDebug.clearForTests();
+assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),['reentrant']);
+replacementStop();assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),[]);
+fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');
