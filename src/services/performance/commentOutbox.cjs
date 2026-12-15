@@ -1,0 +1,52 @@
+'use strict';
+// C10 durable intent journal. No network, no automatic replay, no author credentials.
+// Adapter update must be atomic within its storage domain.
+const MAX_ROWS=32,MAX_TEXT=16000,MAX_WIRE=600000;
+const fail=code=>{throw Object.assign(Error(code),{code});};
+const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,180}$/.test(v);
+const validCommentId=v=>validId(v)&&v.length>=12;
+function normalize(row){
+ if(!row||!validCommentId(row.id)||typeof row.text!=='string'||!row.text.trim()||row.text!==row.text.trim()||row.text.length>MAX_TEXT||!Number.isSafeInteger(row.createdAt)||row.createdAt<0)fail('OUTBOX_INVALID');
+ return {id:row.id,text:row.text,createdAt:row.createdAt};
+}
+const same=(a,b)=>a.id===b.id&&a.text===b.text&&a.createdAt===b.createdAt;
+function createCommentOutbox(store,{uid,familyId,postId}){
+ if(!validId(uid)||!validId(familyId)||!validId(postId))fail('OUTBOX_SCOPE');
+ const scope=JSON.stringify([uid,familyId,postId]);
+ const key='bloom:comment-outbox:v1:'+scope;
+ function decode(value){
+  if(value===null)return [];
+  if(!value||value.schema!==1||value.scope!==scope||!Array.isArray(value.rows)||value.rows.length>MAX_ROWS)fail('OUTBOX_INVALID');
+  const rows=value.rows.map(normalize);
+  if(new Set(rows.map(x=>x.id)).size!==rows.length||JSON.stringify(value).length>MAX_WIRE)fail('OUTBOX_INVALID');
+  return rows;
+ }
+ function encode(rows){
+  if(!rows.length)return null;
+  const value={schema:1,scope,rows};
+  if(rows.length>MAX_ROWS||JSON.stringify(value).length>MAX_WIRE)fail('OUTBOX_FULL');
+  return value;
+ }
+ async function restore(){return decode(await store.read(key));}
+ async function stage(input){
+  const row=normalize(input);
+  await store.update(key,old=>{
+   const rows=decode(old),existing=rows.find(x=>x.id===row.id);
+   if(existing){if(!same(existing,row))fail('OUTBOX_ID_CONFLICT');return old;}
+   return encode([...rows,row]);
+  });
+  return row;
+ }
+ async function settle(input){
+  const row=normalize(input);let removed=false;
+  await store.update(key,old=>{
+   const rows=decode(old),existing=rows.find(x=>x.id===row.id);
+   if(!existing)return old;
+   if(!same(existing,row))fail('OUTBOX_ID_CONFLICT');
+   removed=true;return encode(rows.filter(x=>x.id!==row.id));
+  });
+  return removed;
+ }
+ return {restore,stage,settle};
+}
+module.exports={createCommentOutbox};
