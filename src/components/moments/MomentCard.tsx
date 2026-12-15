@@ -318,15 +318,17 @@ function MomentCardComponent({
   // actually inside the FlatList viewability window owns a listener. Offscreen
   // cards keep their last tiny snapshot but release Firestore immediately.
   useEffect(() => {
-    if (!showComments || !realtimeEnabled) return;
-    return momentsService.listComments(familyId, post.id, setComments);
-  }, [familyId, post.id, realtimeEnabled, showComments]);
-
-  useEffect(() => {
-    if (!comments.length) return;
-    const serverIds = new Set(comments.map((item) => item.id));
-    setPendingComments((current) => current.filter((item) => !serverIds.has(item.id)));
-  }, [comments]);
+    if (!showComments || !realtimeEnabled || !canComment) return;
+    let live=true;
+    const current=()=>live&&commentScope.current.canComment&&commentScope.current.outbox===outbox&&commentScope.current.learningSessionEpoch===learningSessionEpoch&&getAuth().currentUser?.uid===currentUid;
+    const stop=momentsService.listComments(familyId,post.id,rows=>{if(current())setComments(rows);},undefined,server=>{
+      if(!current())return;
+      void outbox.reconcileConfirmed(server).then(ids=>{
+        if(current())setPendingComments(local=>local.filter(p=>!ids.includes(p.id)&&!server.some(c=>c.id===p.id&&c.authorUid===p.authorUid&&c.text===p.text)));
+      }).catch(()=>{if(current())showToast({type:"error",title:"Chưa dọn được bình luận đã xác nhận",message:"Dữ liệu đang chờ được giữ an toàn.",duration:2800});});
+    });
+    return()=>{live=false;stop();};
+  }, [familyId,post.id,realtimeEnabled,showComments,canComment,outbox,learningSessionEpoch,currentUid]);
 
   useEffect(() => {
     if (!realtimeEnabled || reactionHydratedRef.current) return;

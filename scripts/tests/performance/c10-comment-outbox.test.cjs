@@ -73,3 +73,13 @@ test('Android comment UI preserves immediate projection, durable staging and sta
  assert.ok(ui.includes('const merged = [...pendingComments, ...olderComments, ...comments]'),'server projection must win by ID');
  assert.ok(ui.includes('comments.some(entry=>entry.id===item.id)||olderComments.some(entry=>entry.id===item.id)?undefined:pendingComments.find'),'confirmed row must not display retry status');
 });
+
+test('confirmed listener reconciles exact author, post, ID and content without resending',async()=>{
+ const x=setup(),a=x.open();await a.stage(intent(1));await a.stage(intent(2));
+ const row={id:intent(1).id,postId:'p',authorUid:'u',text:'hello'};
+ assert.deepEqual(await a.reconcileConfirmed([{...row,authorUid:'v'},{...row,postId:'q'},{...row,text:'different'}]),[]);
+ assert.equal((await a.restore()).length,2);
+ assert.deepEqual(await a.reconcileConfirmed([row]),[row.id]);
+ assert.deepEqual(await a.restore(),[intent(2)]);
+ assert.deepEqual(await a.reconcileConfirmed([row]),[]);
+});

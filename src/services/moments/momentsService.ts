@@ -566,6 +566,7 @@ export const momentsService = {
     postId: string,
     onChange: (comments: MomentComment[]) => void,
     onError?: (error: unknown) => void,
+    onConfirmed?: (comments: MomentComment[]) => void,
   ) {
     const q = query(
       collection(getFirestore(), FIRESTORE_PATHS.momentComments(familyId, postId)),
@@ -574,9 +575,12 @@ export const momentsService = {
     );
     return onSnapshot(
       q,
-      (snapshot) => onChange(
-        snapshot.docs.map((item) => item.data() as MomentComment),
-      ),
+      {includeMetadataChanges:!!onConfirmed},
+      (snapshot) => {
+        const rows=snapshot.docs.map((item)=>item.data() as MomentComment);
+        onChange(rows);
+        if(onConfirmed&&!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites)onConfirmed(rows);
+      },
       onError,
     );
   },

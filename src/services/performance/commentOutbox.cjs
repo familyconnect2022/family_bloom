@@ -47,7 +47,21 @@ function createCommentOutbox(store,{uid,familyId,postId}){
   });
   return removed;
  }
- return {restore,stage,settle};
+ // Called only with a server-confirmed snapshot. Reuse existing listener;
+ // a matching ID alone is not sufficient proof that this intent committed.
+ async function reconcileConfirmed(comments){
+  const matches=new Map(comments.filter(c=>c&&c.authorUid===uid&&c.postId===postId&&validCommentId(c.id)&&typeof c.text==='string').map(c=>[c.id,c.text]));
+  if(!matches.size)return [];
+  let removed=[];
+  await store.update(key,old=>{
+   const rows=decode(old);
+   removed=rows.filter(r=>matches.get(r.id)===r.text).map(r=>r.id);
+   if(!removed.length)return old;
+   const ids=new Set(removed);return encode(rows.filter(r=>!ids.has(r.id)));
+  });
+  return removed;
+ }
+ return {restore,stage,settle,reconcileConfirmed};
 }
 // The journal must be durable before any remote dispatch. A failed cleanup
 // after an ACK is not a failed server write. Replaying the same ID remains safe.
