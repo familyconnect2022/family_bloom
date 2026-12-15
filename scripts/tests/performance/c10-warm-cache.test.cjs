@@ -6,7 +6,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {
 function setup(){
  const store=new Map(),timers=new Map();let seq=0,reads=0,readGate=null,writeGate=null;
  const storage={multiGet:async keys=>{reads++;const snapshot=keys.map(k=>[k,store.get(k)??null]);if(readGate)await readGate.promise;return snapshot;},getItem:async k=>store.get(k)??null,setItem:async(k,v)=>{if(writeGate)await writeGate.promise;store.set(k,v);},removeItem:async k=>store.delete(k),getAllKeys:async()=>[...store.keys()],multiRemove:async keys=>{keys.forEach(k=>store.delete(k));}};
- const module={exports:{}};vm.runInNewContext(compiled,{module,exports:module.exports,require:()=>storage,Date,Map,Promise,JSON,Number,Array,setTimeout:fn=>{const id=++seq;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
+ const module={exports:{}};vm.runInNewContext(compiled,{module,exports:module.exports,require:id=>id.includes('cachePolicy')?require('../../../src/services/performance/cachePolicy.cjs'):storage,Date,Map,Promise,JSON,Number,Array,setTimeout:fn=>{const id=++seq;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
  const key='family-bloom:feature-cache:v2:u:f:members';
  const seed=(value,at=Date.now())=>store.set(key,JSON.stringify({version:2,uid:'u',familyId:'f',updatedAt:at,data:{members:[value]}}));
  return {cache:module.exports.familyHomeWarmCache,store,key,seed,reads:()=>reads,pauseRead:()=>readGate=deferred(),pauseWrite:()=>writeGate=deferred(),flush:()=>{for(const fn of [...timers.values()])fn();timers.clear();}};

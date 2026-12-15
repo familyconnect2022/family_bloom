@@ -25,6 +25,7 @@ for (const rel of files) {
 const inspector='src/services/performance/dataInspector.cjs';
 fs.mkdirSync(path.dirname(path.join(out,inspector)),{recursive:true});
 fs.copyFileSync(path.join(root,inspector),path.join(out,inspector));
+const policy='src/services/performance/cachePolicy.cjs';fs.copyFileSync(path.join(root,policy),path.join(out,policy));
 
 const { subscribeSharedRealtime, sharedRealtimeRegistryDebug } = require(path.join(out, 'src/services/realtime/sharedRealtimeRegistry.js'));
 
@@ -112,5 +113,13 @@ subscribeSharedRealtime({key:'reentrant',start:()=>()=>{
 sharedRealtimeRegistryDebug.clearForTests();
 assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),['reentrant']);
 replacementStop();assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),[]);
-fs.rmSync(out,{recursive:true,force:true});
+let deniedData,deniedError;
+ const denial=Object.assign(Error('denied'),{code:'firestore/permission-denied'});
+ const deniedStop=subscribeSharedRealtime({key:'denied',start:(data,error)=>{deniedData=data;deniedError=error;return ()=>{};},onData:()=>{}});
+ deniedData('private');deniedError(denial);deniedData('late');
+ const replay=[],failure=[];
+ const deniedLateStop=subscribeSharedRealtime({key:'denied',start:()=>{throw Error('must share');},onData:v=>replay.push(v),onError:e=>failure.push(e)});
+ assert.deepEqual(replay,[]);assert.deepEqual(failure,[denial]);
+ deniedStop();deniedLateStop();
+ fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');

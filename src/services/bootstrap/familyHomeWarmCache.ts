@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {isCacheFresh} from "../performance/cachePolicy.cjs";
 import type { FamilyEvent, FamilyMember, MomentPost } from "../../types";
 
 const PREFIX = "family-bloom:feature-cache:v2";
@@ -71,7 +72,7 @@ const validEnvelope = <T,>(value: unknown, uid: string, familyId: string): value
   if (!value || typeof value !== "object") return false;
   const item = value as Partial<FeatureEnvelope<T>>;
   return item.version === 2 && item.uid === uid && item.familyId === familyId
-    && typeof item.updatedAt === "number" && Number.isFinite(item.updatedAt) && Date.now() >= item.updatedAt && Date.now() - item.updatedAt <= MAX_AGE_MS && "data" in item;
+    && isCacheFresh(item.updatedAt,Date.now(),MAX_AGE_MS) && "data" in item;
 };
 
 const scheduleFeaturePersist = (uid: string, familyId: string, feature: CacheFeature, data: unknown, updatedAt: number) => {
@@ -104,7 +105,7 @@ const migrateLegacy = async (uid: string, familyId: string, isCurrent:()=>boolea
     if(!isCurrent())return null;
     const legacy = parse(raw) as any;
     if (!legacy || legacy.uid !== uid || legacy.familyId !== familyId || typeof legacy.updatedAt !== "number") return null;
-    if (!Number.isFinite(legacy.updatedAt)||Date.now()<legacy.updatedAt||Date.now() - legacy.updatedAt > MAX_AGE_MS) return null;
+    if (!isCacheFresh(legacy.updatedAt,Date.now(),MAX_AGE_MS)) return null;
     const next: FamilyHomeWarmRecord = {
       ...emptyRecord(uid, familyId),
       members: Array.isArray(legacy.members) ? legacy.members : [],

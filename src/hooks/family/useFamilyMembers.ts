@@ -5,6 +5,7 @@ import { useOptionalTabLiveEffect, type MainTabId } from "../../context/TabRunti
 import { familyService } from "../../services/family/familyService";
 import { familyHomeWarmCache } from "../../services/bootstrap/familyHomeWarmCache";
 import { subscribeSharedRealtime } from "../../services/realtime/sharedRealtimeRegistry";
+import {isAuthorizationError} from "../../services/performance/cachePolicy.cjs";
 import type { FamilyMember } from "../../types";
 
 type Options = { runtimeTabId?: MainTabId };
@@ -68,6 +69,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
       },
       onError:(nextError) => {
         if (scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== user?.uid) return;
+        if(isAuthorizationError(nextError)){liveScopeRef.current=scopeKey;setDisplayScope(scopeKey);setMembers([]);}
         setError(nextError);
         setLoading(false);
       },
@@ -94,6 +96,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
       },
       onError:(nextError) => {
         if (!scope.isCurrent() || scopeRef.current !== scopeKey || activeFamilyRef.current !== familyId || activeUserUidRef.current !== user?.uid) return;
+        if(isAuthorizationError(nextError)){liveScopeRef.current=scopeKey;setDisplayScope(scopeKey);setMembers([]);}
         setError(nextError);
         setLoading(false);
       },

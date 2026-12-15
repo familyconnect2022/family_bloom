@@ -60,7 +60,7 @@ jobs:
             export GARDEN_PERF_REPORT="garden-performance-metrics.jsonl"
             node --test scripts/tests/performance/garden-performance.test.cjs
             node scripts/tests/features/test-sharedRealtimeRegistry.js
-            node --test scripts/tests/performance/c10-optimistic-value.test.cjs scripts/tests/performance/c10-reaction-mutation.test.cjs scripts/tests/performance/c10-warm-cache.test.cjs
+            node --test scripts/tests/performance/c10-optimistic-value.test.cjs scripts/tests/performance/c10-reaction-mutation.test.cjs scripts/tests/performance/c10-warm-cache.test.cjs scripts/tests/performance/c10-cache-policy.test.cjs
       - run:
           name: "Verify editor, publish and media contracts"
           command: |

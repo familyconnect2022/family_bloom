@@ -1,4 +1,5 @@
 import {mark} from "../performance/dataInspector.cjs";
+import {isAuthorizationError} from "../performance/cachePolicy.cjs";
 import { metroTestLogsEnabled } from "../../diagnostics/metroLogging";
 type Subscriber<T> = {
   onData: (value: T) => void;
@@ -81,7 +82,7 @@ export function subscribeSharedRealtime<T>({
   if (isNewEntry) {
     const broadcastData = (value: T) => {
       const current = entries.get(key) as SharedEntry<T> | undefined;
-      if (!current || current !== ownedEntry) return;
+      if (!current || current !== ownedEntry || (current.hasError&&isAuthorizationError(current.lastError))) return;
       current.hasValue = true;
       current.lastValue = value;
       current.hasError = false;
@@ -91,6 +92,8 @@ export function subscribeSharedRealtime<T>({
     const broadcastError = (error: unknown) => {
       const current = entries.get(key) as SharedEntry<T> | undefined;
       if (!current || current !== ownedEntry) return;
+      if(current.hasError&&isAuthorizationError(current.lastError))return;
+      if(isAuthorizationError(error)){current.hasValue=false;current.lastValue=undefined;}
       current.hasError = true;
       current.lastError = error;
       current.subscribers.forEach((subscriber) => subscriber.onError?.(error));
