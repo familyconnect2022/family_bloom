@@ -12,6 +12,7 @@ type FamilyHomeWarmRecord = {
   familyId: string;
   updatedAt: number;
   featureUpdatedAt: Record<CacheFeature,number|null>;
+  diskHydrated:boolean;
   members: FamilyMember[];
   upcomingEvents: FamilyEvent[];
   upcomingHasMore: boolean;
@@ -72,6 +73,7 @@ const emptyRecord = (uid: string, familyId: string): FamilyHomeWarmRecord => ({
   familyId,
   updatedAt: Date.now(),
   featureUpdatedAt:{members:null,events:null,moments:null},
+  diskHydrated:false,
   members: [],
   upcomingEvents: [],
   upcomingHasMore: false,
@@ -128,6 +130,7 @@ const migrateLegacy = async (uid: string, familyId: string, isCurrent:()=>boolea
       moments: Array.isArray(legacy.moments) ? legacy.moments : [],
       momentsHaveMore: !!legacy.momentsHaveMore,
       updatedAt: legacy.updatedAt,
+      diskHydrated:true,
       featureUpdatedAt:{members:deniedMembers.has(recordKey(uid,familyId))?null:legacy.updatedAt,events:legacy.updatedAt,moments:legacy.updatedAt},
     };
     if(!deniedMembers.has(recordKey(uid,familyId)))scheduleFeaturePersist(uid, familyId, "members", { members: next.members }, next.updatedAt);
@@ -147,7 +150,7 @@ export const familyHomeWarmCache = {
     if(clearing.has(uid))return Promise.resolve(null);
     const memoryKey = recordKey(uid, familyId);
     const existing = touchMemoryRecord(memoryKey);
-    if (existing) return Promise.resolve(existing);
+    if (existing?.diskHydrated) return Promise.resolve(existing);
     const active=pendingReads.get(memoryKey);
     if(active)return active.promise;
     const entry:{uid:string;promise:Promise<FamilyHomeWarmRecord|null>}={uid,promise:Promise.resolve(null)};
@@ -158,12 +161,12 @@ export const familyHomeWarmCache = {
       if(!isCurrent())return null;
       const rows = await AsyncStorage.multiGet(keys);
       if(!isCurrent())return null;
-      const newer=touchMemoryRecord(memoryKey);if(newer)return newer;
       const envelopes = rows.map(([, raw]) => parse(raw));
       if (!envelopes.some(Boolean)) {
         const migrated = await migrateLegacy(uid, familyId,()=>isCurrent()&&!memory.has(memoryKey));
         if(!isCurrent())return null;
-        const newer=touchMemoryRecord(memoryKey);if(newer)return newer;
+        const newer=touchMemoryRecord(memoryKey);
+        if(newer){const next={...newer,diskHydrated:true};setBoundedMemoryRecord(memoryKey,next);return next;}
         if (migrated){if(deniedMembers.has(memoryKey))migrated.members=[];setBoundedMemoryRecord(memoryKey,migrated);}
         return migrated;
       }
@@ -192,6 +195,17 @@ export const familyHomeWarmCache = {
         newest = Math.max(newest, momentsEnvelope.updatedAt);
       }
       next.updatedAt = newest || Date.now();
+      next.diskHydrated=true;
+      // A partial RAM update during hydration supersedes only its own feature.
+      // Preserve eligible local data for the other features.
+      const live=touchMemoryRecord(memoryKey);
+      if(live){
+        const stamp=live.featureUpdatedAt;
+        if(stamp.members!==null||deniedMembers.has(memoryKey)){next.members=live.members;next.featureUpdatedAt.members=stamp.members;}
+        if(stamp.events!==null){next.upcomingEvents=live.upcomingEvents;next.upcomingHasMore=live.upcomingHasMore;next.yearlyEvents=live.yearlyEvents;next.featureUpdatedAt.events=stamp.events;}
+        if(stamp.moments!==null){next.moments=live.moments;next.momentsHaveMore=live.momentsHaveMore;next.featureUpdatedAt.moments=stamp.moments;}
+        next.updatedAt=Math.max(next.updatedAt,live.updatedAt);
+      }
       setBoundedMemoryRecord(memoryKey, next);
       return next;
     } catch {

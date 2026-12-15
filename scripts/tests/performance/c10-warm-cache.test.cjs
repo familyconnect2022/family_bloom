@@ -49,3 +49,18 @@ test('updating events does not refresh the retention age of members or moments',
  assert.equal(v.upcomingEvents[0],'new-event');
  assert.equal(v.featureUpdatedAt.members,null);assert.notEqual(v.featureUpdatedAt.events,null);
 });
+
+test('partial RAM updates do not discard independent disk feature data',async()=>{
+ const x=setup();x.seed('disk-member');
+ const gate=x.pauseRead();const pending=x.cache.read('u','f');await Promise.resolve();
+ x.cache.update('u','f',{moments:['live-moment']});gate.resolve();
+ const merged=await pending;
+ assert.equal(merged.members[0],'disk-member');assert.equal(merged.moments[0],'live-moment');
+ assert.equal(x.cache.peek('u','f').diskHydrated,true);
+});
+test('partial RAM record can still hydrate other feature data on demand',async()=>{
+ const x=setup();x.seed('disk-member');x.cache.update('u','f',{moments:['live-moment']});
+ const result=await x.cache.read('u','f');
+ assert.equal(result.members[0],'disk-member');assert.equal(result.moments[0],'live-moment');
+ assert.equal(x.reads(),1);await x.cache.read('u','f');assert.equal(x.reads(),1);
+});
