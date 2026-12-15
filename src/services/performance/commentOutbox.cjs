@@ -49,4 +49,14 @@ function createCommentOutbox(store,{uid,familyId,postId}){
  }
  return {restore,stage,settle};
 }
-module.exports={createCommentOutbox};
+// The journal must be durable before any remote dispatch. A failed cleanup
+// after an ACK is not a failed server write. Replaying the same ID remains safe.
+async function dispatchCommentIntent(outbox,intent,send,isCurrent){
+ await outbox.stage(intent);
+ if(!isCurrent())return {status:'deferred'};
+ await send();
+ let cleanupPending=false;
+ try{await outbox.settle(intent);}catch{cleanupPending=true;}
+ return {status:'acked',cleanupPending};
+}
+module.exports={createCommentOutbox,dispatchCommentIntent};

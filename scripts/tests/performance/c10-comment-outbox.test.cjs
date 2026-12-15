@@ -39,3 +39,17 @@ test('invalid stored payload fails closed instead of overwriting it',async()=>{
  await assert.rejects(a.restore(),/OUTBOX_INVALID/);await assert.rejects(a.stage(intent(2)),/OUTBOX_INVALID/);
  assert.equal(x.map.get(key).scope,'wrong');
 });
+
+test('delivery stages before sending; scope loss defers without dispatch',async()=>{
+ const x=setup(),a=x.open(),{dispatchCommentIntent}=require('../../../src/services/performance/commentOutbox.cjs');
+ let calls=0;const send=async()=>{calls++;assert.deepEqual(await a.restore(),[intent()]);};
+ assert.equal((await dispatchCommentIntent(a,intent(),send,()=>false)).status,'deferred');
+ assert.equal(calls,0);assert.equal((await dispatchCommentIntent(a,intent(),send,()=>true)).status,'acked');assert.equal(calls,1);assert.deepEqual(await a.restore(),[]);
+});
+test('network failure retains intent; cleanup failure does not turn ACK into rejection',async()=>{
+ const x=setup(),a=x.open(),{dispatchCommentIntent}=require('../../../src/services/performance/commentOutbox.cjs');
+ await assert.rejects(dispatchCommentIntent(a,intent(),async()=>{throw Error('network');},()=>true),/network/);
+ assert.deepEqual(await a.restore(),[intent()]);
+ const ack=await dispatchCommentIntent(a,intent(),async()=>{x.fail();},()=>true);
+ assert.deepEqual(ack,{status:'acked',cleanupPending:true});assert.deepEqual(await a.restore(),[intent()]);
+});

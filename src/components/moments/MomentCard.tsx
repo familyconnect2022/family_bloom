@@ -22,6 +22,10 @@ import { BLOOM_SUPPER } from "../../constants/bloomSupper";
 import { momentsService } from "../../services/moments/momentsService";
 import {reactionPlan} from "../../services/moments/reactionMutation.cjs";
 import {acquireCommentFlight,isDefiniteCommentFailure} from "../../services/performance/commentDelivery.cjs";
+import {createCommentOutbox,dispatchCommentIntent} from "../../services/performance/commentOutbox.cjs";
+import {commentOutboxStore} from "../../services/performance/commentOutboxStore";
+import {useAuth} from "../../context/AuthContext";
+import {getAuth} from "@react-native-firebase/auth";
 import type {
   FamilyMember,
   MomentComment,
@@ -164,6 +168,14 @@ function MomentCardComponent({
   const [olderComments, setOlderComments] = useState<MomentComment[]>([]);
   const [pendingComments, setPendingComments] = useState<LocalComment[]>([]);
   const commentFlights=useRef(new Set<string>());
+  const {user,activeFamilyId,profileStatus,membershipStatus,singleSessionStatus,learningSessionEpoch}=useAuth();
+  const canComment=!!learningSessionEpoch&&user?.uid===currentUid&&activeFamilyId===familyId&&profileStatus==="ready"&&membershipStatus==="ready"&&(singleSessionStatus==="active"||singleSessionStatus==="off");
+  const outbox=useMemo(()=>createCommentOutbox(commentOutboxStore,{uid:currentUid,familyId,postId:post.id}),[currentUid,familyId,post.id]);
+  const commentScope=useRef({outbox,canComment,learningSessionEpoch,mounted:true});
+  commentScope.current={...commentScope.current,outbox,canComment,learningSessionEpoch};
+  useEffect(()=>{commentScope.current.mounted=true;return()=>{commentScope.current.mounted=false;};},[]);
+  useEffect(()=>{setPendingComments([]);},[outbox,learningSessionEpoch]);
+  const commentIdentity=useRef({name:currentName,avatar:currentAvatarUrl});commentIdentity.current={name:currentName,avatar:currentAvatarUrl};
   const [comment, setComment] = useState("");
   const [myReaction, setMyReaction] = useState<MomentReaction | null>(null);
   const [reactionCounts, setReactionCounts] = useState(post.reactionCounts || {} as Record<MomentReaction, number>);
@@ -290,6 +302,17 @@ function MomentCardComponent({
       setPostActionBusy(false);
     }
   };
+
+  useEffect(()=>{
+    if(!showComments||!realtimeEnabled||!canComment)return;
+    let live=true;
+    void outbox.restore().then(rows=>{
+      if(!live||!commentScope.current.canComment||commentScope.current.outbox!==outbox||commentScope.current.learningSessionEpoch!==learningSessionEpoch||getAuth().currentUser?.uid!==currentUid)return;
+      const identity=commentIdentity.current;
+      setPendingComments(list=>[...list,...rows.filter(r=>!list.some(p=>p.id===r.id)).map(r=>({id:r.id,postId:post.id,authorUid:currentUid,authorName:identity.name,...(identity.avatar?{authorAvatarUrl:identity.avatar}:{}),text:r.text,createdAt:new Date(r.createdAt).toISOString(),updatedAt:new Date(r.createdAt).toISOString(),delivery:"failed" as const}))]);
+    }).catch(()=>{if(live)showToast({type:"error",title:"Không đọc được bình luận chờ gửi",message:"Dữ liệu trên thiết bị chưa sẵn sàng.",duration:2800});});
+    return()=>{live=false;};
+  },[showComments,realtimeEnabled,canComment,outbox,currentUid,post.id,learningSessionEpoch]);
 
   // Comments are lazy and visibility-aware: only an expanded card that is
   // actually inside the FlatList viewability window owns a listener. Offscreen
@@ -453,21 +476,23 @@ function MomentCardComponent({
     persistReactionLater(nextReaction);
   };
 
-  const submitOptimisticComment = async (item: LocalComment) => {
-    if(item.authorUid!==currentUid||item.postId!==post.id||!acquireCommentFlight(commentFlights.current,item.id))return;
+  const submitOptimisticComment = async (item: LocalComment,fresh=false) => {
+    if(!canComment||item.authorUid!==currentUid||item.postId!==post.id||!acquireCommentFlight(commentFlights.current,item.id))return;
     setPendingComments(current=>current.map(entry=>entry.id===item.id?{...entry,delivery:"sending"}:entry));
+    const intent={id:item.id,text:item.text,createdAt:Date.parse(item.createdAt)};
+    const current=()=>commentScope.current.mounted&&commentScope.current.outbox===outbox&&commentScope.current.canComment&&commentScope.current.learningSessionEpoch===learningSessionEpoch&&getAuth().currentUser?.uid===currentUid;
     try {
-      await momentsService.addCommentWithId(
-        familyId,
-        post.id,
-        item.id,
-        { uid: currentUid, displayName: currentName, avatarUrl: currentAvatarUrl },
-        item.text,
-      );
+      const result=await dispatchCommentIntent(outbox,intent,()=>momentsService.addCommentWithId(
+        familyId,post.id,item.id,{uid:currentUid,displayName:currentName,avatarUrl:currentAvatarUrl},item.text
+      ),current);
+      if(!current())return;
       // Keep it visible until the lazy realtime listener sees the exact reserved id.
-      setPendingComments((current) => current.map((entry) => entry.id === item.id ? { ...entry, delivery: "sent" } : entry));
+      setPendingComments((current) => current.map((entry) => entry.id === item.id ? { ...entry, delivery: result.status==="acked"?"sent":"failed" } : entry));
     } catch(error) {
-      if(isDefiniteCommentFailure(error)){
+      if(!current())return;
+      if(fresh&&isDefiniteCommentFailure(error)){
+        try{await outbox.settle(intent);}catch{if(current())setPendingComments(list=>list.map(entry=>entry.id===item.id?{...entry,delivery:"failed"}:entry));return;}
+        if(!current())return;
         setPendingComments(current=>current.filter(entry=>entry.id!==item.id));
         showToast({type:"error",title:"Không gửi được bình luận",message:"Đã hoàn tác bình luận chưa được gửi.",duration:2800});
       }else setPendingComments((current) => current.map((entry) => entry.id === item.id ? { ...entry, delivery: "failed" } : entry));
@@ -476,7 +501,7 @@ function MomentCardComponent({
 
   const sendComment = () => {
     const clean = comment.trim();
-    if (!clean) return;
+    if (!clean||!canComment) return;
     const id = momentsService.reserveCommentId(familyId, post.id);
     const optimistic: LocalComment = {
       id,
@@ -492,7 +517,7 @@ function MomentCardComponent({
     setComment("");
     setShowComments(true);
     setPendingComments((current) => [...current, optimistic]);
-    void submitOptimisticComment(optimistic);
+    void submitOptimisticComment(optimistic,true);
   };
 
   const retryComment = (item: LocalComment) => {
