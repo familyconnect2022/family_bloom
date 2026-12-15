@@ -103,7 +103,7 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
     const memory = familyHomeWarmCache.peek(user.uid, familyId);
     if (memory) {
       apply(memory);
-      return () => { cancelled = true; stopMembers(); };
+      if(memory.diskHydrated)return () => { cancelled = true; stopMembers(); };
     }
 
     void familyHomeWarmCache.read(user.uid, familyId)

@@ -21,6 +21,7 @@ import { COLORS } from "../../constants/theme";
 import { BLOOM_SUPPER } from "../../constants/bloomSupper";
 import { momentsService } from "../../services/moments/momentsService";
 import {reactionPlan} from "../../services/moments/reactionMutation.cjs";
+import {acquireCommentFlight,isDefiniteCommentFailure} from "../../services/performance/commentDelivery.cjs";
 import type {
   FamilyMember,
   MomentComment,
@@ -162,6 +163,7 @@ function MomentCardComponent({
   const [comments, setComments] = useState<MomentComment[]>([]);
   const [olderComments, setOlderComments] = useState<MomentComment[]>([]);
   const [pendingComments, setPendingComments] = useState<LocalComment[]>([]);
+  const commentFlights=useRef(new Set<string>());
   const [comment, setComment] = useState("");
   const [myReaction, setMyReaction] = useState<MomentReaction | null>(null);
   const [reactionCounts, setReactionCounts] = useState(post.reactionCounts || {} as Record<MomentReaction, number>);
@@ -452,6 +454,8 @@ function MomentCardComponent({
   };
 
   const submitOptimisticComment = async (item: LocalComment) => {
+    if(item.authorUid!==currentUid||item.postId!==post.id||!acquireCommentFlight(commentFlights.current,item.id))return;
+    setPendingComments(current=>current.map(entry=>entry.id===item.id?{...entry,delivery:"sending"}:entry));
     try {
       await momentsService.addCommentWithId(
         familyId,
@@ -462,9 +466,12 @@ function MomentCardComponent({
       );
       // Keep it visible until the lazy realtime listener sees the exact reserved id.
       setPendingComments((current) => current.map((entry) => entry.id === item.id ? { ...entry, delivery: "sent" } : entry));
-    } catch {
-      setPendingComments((current) => current.map((entry) => entry.id === item.id ? { ...entry, delivery: "failed" } : entry));
-    }
+    } catch(error) {
+      if(isDefiniteCommentFailure(error)){
+        setPendingComments(current=>current.filter(entry=>entry.id!==item.id));
+        showToast({type:"error",title:"Không gửi được bình luận",message:"Đã hoàn tác bình luận chưa được gửi.",duration:2800});
+      }else setPendingComments((current) => current.map((entry) => entry.id === item.id ? { ...entry, delivery: "failed" } : entry));
+    }finally{commentFlights.current.delete(item.id);}
   };
 
   const sendComment = () => {
@@ -490,7 +497,6 @@ function MomentCardComponent({
 
   const retryComment = (item: LocalComment) => {
     const sending = { ...item, delivery: "sending" as const };
-    setPendingComments((current) => current.map((entry) => entry.id === item.id ? sending : entry));
     void submitOptimisticComment(sending);
   };
 

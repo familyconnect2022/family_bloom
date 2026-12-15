@@ -19,6 +19,7 @@ import {
 } from "@react-native-firebase/firestore";
 import { getAuth } from "@react-native-firebase/auth";
 import {reactionPlan} from "./reactionMutation.cjs";
+import {assertCommentReplay} from "../performance/commentDelivery.cjs";
 import { DATA_LIMITS } from "../../constants/dataLimits";
 import {
   CreateMomentInput,
@@ -507,6 +508,9 @@ export const momentsService = {
   ) {
     const clean = text.trim();
     if (!clean) throw new Error("COMMENT_EMPTY");
+    if(!/^[A-Za-z0-9_-]{12,180}$/.test(commentId))throw Error("COMMENT_ID_INVALID");
+    const assertUid=()=>{if(getAuth().currentUser?.uid!==author.uid)throw Error("AUTH_CHANGED");};
+    assertUid();
     const db = getFirestore();
     const commentRef = doc(db, FIRESTORE_PATHS.momentComment(familyId, postId, commentId));
     const postRef = doc(db, FIRESTORE_PATHS.moment(familyId, postId));
@@ -523,14 +527,16 @@ export const momentsService = {
     };
 
     await runTransaction(db, async (tx) => {
+      assertUid();
       const [postSnap, existingComment] = await Promise.all([
         tx.get(postRef),
         tx.get(commentRef),
       ]);
+      assertUid();
       if (!postSnap.exists()) throw new Error("MOMENT_NOT_FOUND");
       // Safe retry: if the exact reserved comment already committed, do not
       // increment commentCount a second time.
-      if (existingComment.exists()) return;
+      if (existingComment.exists()){assertCommentReplay(existingComment.data(),author.uid,clean);return;}
       const current = normalizeMomentPost(postSnap.data() as Record<string, unknown>, postId, familyId);
       tx.set(commentRef, removeUndefinedDeep(comment) as unknown as Record<string, unknown>);
       tx.update(postRef, {
