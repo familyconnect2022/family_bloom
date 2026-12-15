@@ -53,3 +53,23 @@ test('network failure retains intent; cleanup failure does not turn ACK into rej
  const ack=await dispatchCommentIntent(a,intent(),async()=>{x.fail();},()=>true);
  assert.deepEqual(ack,{status:'acked',cleanupPending:true});assert.deepEqual(await a.restore(),[intent()]);
 });
+
+test('Android comment UI preserves immediate projection, durable staging and stable retry ID',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const root=path.resolve(__dirname,'../../..');
+ const ui=fs.readFileSync(path.join(root,'src/components/moments/MomentCard.tsx'),'utf8');
+ const core=fs.readFileSync(path.join(root,'src/services/performance/commentOutbox.cjs'),'utf8');
+ const repo=fs.readFileSync(path.join(root,'src/services/moments/momentsService.ts'),'utf8');
+ const add=ui.slice(ui.indexOf('  const sendComment = () => {'),ui.indexOf('  const retryComment ='));
+ const optimistic=add.indexOf('setPendingComments((current) => [...current, optimistic])');
+ const send=add.indexOf('void submitOptimisticComment(optimistic,true)');
+ assert.ok(optimistic>=0&&send>optimistic,'projection must precede dispatch');
+ const stage=core.indexOf('await outbox.stage(intent);'),dispatch=core.indexOf('await send();');
+ assert.ok(stage>=0&&dispatch>stage,'durable stage must precede remote call');
+ assert.ok(ui.includes('await dispatchCommentIntent(outbox,intent,()=>momentsService.addCommentWithId('));
+ const retry=ui.slice(ui.indexOf('  const retryComment ='),ui.indexOf('  const loadReactionPage'));
+ assert.ok(retry.includes('void submitOptimisticComment(sending)')&&!retry.includes('reserveCommentId'),'retry reuses ID');
+ assert.ok(repo.includes('assertCommentReplay(existingComment.data(),author.uid,clean);return;'));
+ assert.ok(ui.includes('const merged = [...pendingComments, ...olderComments, ...comments]'),'server projection must win by ID');
+ assert.ok(ui.includes('comments.some(entry=>entry.id===item.id)||olderComments.some(entry=>entry.id===item.id)?undefined:pendingComments.find'),'confirmed row must not display retry status');
+});

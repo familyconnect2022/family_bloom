@@ -390,7 +390,8 @@ function MomentCardComponent({
   }, [myReaction]);
 
   const visibleComments = useMemo(() => {
-    const merged = [...olderComments, ...comments, ...pendingComments];
+    // A restored optimistic row must never replace the server projection.
+    const merged = [...pendingComments, ...olderComments, ...comments];
     const byId = new Map(merged.map((item) => [item.id, item]));
     return Array.from(byId.values()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }, [comments, olderComments, pendingComments]);
@@ -706,7 +707,7 @@ function MomentCardComponent({
                 showsVerticalScrollIndicator={false}
               >
                 {visibleComments.map((item) => {
-                  const local = pendingComments.find((entry) => entry.id === item.id);
+                  const local = comments.some(entry=>entry.id===item.id)||olderComments.some(entry=>entry.id===item.id)?undefined:pendingComments.find((entry) => entry.id === item.id);
                   return (
                     <View key={item.id} style={[__a3_styles.comment, local?.delivery === "sending" && __a3_styles.commentSending]}>
                       <Pressable
