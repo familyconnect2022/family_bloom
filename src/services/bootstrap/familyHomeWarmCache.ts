@@ -11,6 +11,7 @@ type FamilyHomeWarmRecord = {
   uid: string;
   familyId: string;
   updatedAt: number;
+  featureUpdatedAt: Record<CacheFeature,number|null>;
   members: FamilyMember[];
   upcomingEvents: FamilyEvent[];
   upcomingHasMore: boolean;
@@ -53,9 +54,16 @@ const setBoundedMemoryRecord = (key: string, record: FamilyHomeWarmRecord) => {
 const touchMemoryRecord = (key: string) => {
   const record = memory.get(key);
   if (!record) return null;
+  const now=Date.now();
+  const stamps=record.featureUpdatedAt;
+  const expired=(feature:CacheFeature)=>stamps[feature]!==null&&!isCacheFresh(stamps[feature],now,MAX_AGE_MS);
+  let next=record;
+  if(expired('members'))next={...next,members:[],featureUpdatedAt:{...next.featureUpdatedAt,members:null}};
+  if(expired('events'))next={...next,upcomingEvents:[],yearlyEvents:[],upcomingHasMore:false,featureUpdatedAt:{...next.featureUpdatedAt,events:null}};
+  if(expired('moments'))next={...next,moments:[],momentsHaveMore:false,featureUpdatedAt:{...next.featureUpdatedAt,moments:null}};
   memory.delete(key);
-  memory.set(key, record);
-  return record;
+  memory.set(key, next);
+  return next;
 };
 
 const emptyRecord = (uid: string, familyId: string): FamilyHomeWarmRecord => ({
@@ -63,6 +71,7 @@ const emptyRecord = (uid: string, familyId: string): FamilyHomeWarmRecord => ({
   uid,
   familyId,
   updatedAt: Date.now(),
+  featureUpdatedAt:{members:null,events:null,moments:null},
   members: [],
   upcomingEvents: [],
   upcomingHasMore: false,
@@ -119,6 +128,7 @@ const migrateLegacy = async (uid: string, familyId: string, isCurrent:()=>boolea
       moments: Array.isArray(legacy.moments) ? legacy.moments : [],
       momentsHaveMore: !!legacy.momentsHaveMore,
       updatedAt: legacy.updatedAt,
+      featureUpdatedAt:{members:deniedMembers.has(recordKey(uid,familyId))?null:legacy.updatedAt,events:legacy.updatedAt,moments:legacy.updatedAt},
     };
     if(!deniedMembers.has(recordKey(uid,familyId)))scheduleFeaturePersist(uid, familyId, "members", { members: next.members }, next.updatedAt);
     scheduleFeaturePersist(uid, familyId, "events", { upcomingEvents: next.upcomingEvents, upcomingHasMore: next.upcomingHasMore, yearlyEvents: next.yearlyEvents }, next.updatedAt);
@@ -163,6 +173,7 @@ export const familyHomeWarmCache = {
       const membersEnvelope = envelopes[0];
       if (!deniedMembers.has(memoryKey)&&validEnvelope<{ members?: FamilyMember[] }>(membersEnvelope, uid, familyId)) {
         next.members = Array.isArray(membersEnvelope.data?.members) ? membersEnvelope.data.members : [];
+        next.featureUpdatedAt.members=membersEnvelope.updatedAt;
         newest = Math.max(newest, membersEnvelope.updatedAt);
       }
       const eventsEnvelope = envelopes[1];
@@ -170,12 +181,14 @@ export const familyHomeWarmCache = {
         next.upcomingEvents = Array.isArray(eventsEnvelope.data?.upcomingEvents) ? eventsEnvelope.data.upcomingEvents : [];
         next.upcomingHasMore = !!eventsEnvelope.data?.upcomingHasMore;
         next.yearlyEvents = Array.isArray(eventsEnvelope.data?.yearlyEvents) ? eventsEnvelope.data.yearlyEvents : [];
+        next.featureUpdatedAt.events=eventsEnvelope.updatedAt;
         newest = Math.max(newest, eventsEnvelope.updatedAt);
       }
       const momentsEnvelope = envelopes[2];
       if (validEnvelope<{ moments?: MomentPost[]; momentsHaveMore?: boolean }>(momentsEnvelope, uid, familyId)) {
         next.moments = Array.isArray(momentsEnvelope.data?.moments) ? momentsEnvelope.data.moments : [];
         next.momentsHaveMore = !!momentsEnvelope.data?.momentsHaveMore;
+        next.featureUpdatedAt.moments=momentsEnvelope.updatedAt;
         newest = Math.max(newest, momentsEnvelope.updatedAt);
       }
       next.updatedAt = newest || Date.now();
@@ -204,7 +217,7 @@ export const familyHomeWarmCache = {
     pendingReads.delete(key);
     deniedMembers.add(key);
     const current=memory.get(key);
-    if(current)setBoundedMemoryRecord(key,{...current,members:[]});
+    if(current)setBoundedMemoryRecord(key,{...current,members:[],featureUpdatedAt:{...current.featureUpdatedAt,members:null}});
     // Keep a tombstone in the feature slot to prevent legacy migration.
     scheduleFeaturePersist(uid,familyId,"members",{members:[]},0,true);
     notifyMembers(uid,familyId,[]);
@@ -214,7 +227,12 @@ export const familyHomeWarmCache = {
     if (!uid || !familyId || clearing.has(uid)) return;
     const key = recordKey(uid, familyId);
     const now = Date.now();
-    const next: FamilyHomeWarmRecord = { ...(memory.get(key) ?? emptyRecord(uid, familyId)), ...patch, uid, familyId, version: 2, updatedAt: now };
+    const prior=touchMemoryRecord(key)??emptyRecord(uid,familyId);
+    const featureUpdatedAt={...prior.featureUpdatedAt};
+    if("members" in patch)featureUpdatedAt.members=now;
+    if("upcomingEvents" in patch||"upcomingHasMore" in patch||"yearlyEvents" in patch)featureUpdatedAt.events=now;
+    if("moments" in patch||"momentsHaveMore" in patch)featureUpdatedAt.moments=now;
+    const next: FamilyHomeWarmRecord = {...prior,...patch,uid,familyId,version:2,updatedAt:now,featureUpdatedAt};
     setBoundedMemoryRecord(key, next);
 
     if ("members" in patch){deniedMembers.delete(key);scheduleFeaturePersist(uid,familyId,"members",{members:next.members},now);notifyMembers(uid,familyId,next.members);}

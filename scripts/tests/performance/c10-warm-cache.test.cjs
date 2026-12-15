@@ -4,12 +4,13 @@ const source=fs.readFileSync(path.resolve(__dirname,'../../../src/services/boots
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText;
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 function setup(){
+ let now=Date.now();const clock={now:()=>now};
  const store=new Map(),timers=new Map();let seq=0,reads=0,readGate=null,writeGate=null;
  const storage={multiGet:async keys=>{reads++;const snapshot=keys.map(k=>[k,store.get(k)??null]);if(readGate)await readGate.promise;return snapshot;},getItem:async k=>store.get(k)??null,setItem:async(k,v)=>{if(writeGate)await writeGate.promise;store.set(k,v);},removeItem:async k=>store.delete(k),getAllKeys:async()=>[...store.keys()],multiRemove:async keys=>{keys.forEach(k=>store.delete(k));}};
- const module={exports:{}};vm.runInNewContext(compiled,{module,exports:module.exports,require:id=>id.includes('cachePolicy')?require('../../../src/services/performance/cachePolicy.cjs'):storage,Date,Map,Promise,JSON,Number,Array,setTimeout:fn=>{const id=++seq;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
+ const module={exports:{}};vm.runInNewContext(compiled,{module,exports:module.exports,require:id=>id.includes('cachePolicy')?require('../../../src/services/performance/cachePolicy.cjs'):storage,Date:clock,Map,Promise,JSON,Number,Array,setTimeout:fn=>{const id=++seq;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)});
  const key='family-bloom:feature-cache:v2:u:f:members';
- const seed=(value,at=Date.now())=>store.set(key,JSON.stringify({version:2,uid:'u',familyId:'f',updatedAt:at,data:{members:[value]}}));
- return {cache:module.exports.familyHomeWarmCache,store,key,seed,reads:()=>reads,pauseRead:()=>readGate=deferred(),pauseWrite:()=>writeGate=deferred(),flush:()=>{for(const fn of [...timers.values()])fn();timers.clear();}};
+ const seed=(value,at=now)=>store.set(key,JSON.stringify({version:2,uid:'u',familyId:'f',updatedAt:at,data:{members:[value]}}));
+ return {cache:module.exports.familyHomeWarmCache,store,key,seed,advance:ms=>{now+=ms;},reads:()=>reads,pauseRead:()=>readGate=deferred(),pauseWrite:()=>writeGate=deferred(),flush:()=>{for(const fn of [...timers.values()])fn();timers.clear();}};
 }
 test('concurrent local reads share one operation; late disk snapshot does not overwrite live data',async()=>{
  const x=setup();x.seed('old');const gate=x.pauseRead();
@@ -36,4 +37,15 @@ test('denial clears member projection and fences a pending disk read',async()=>{
  const after=await x.cache.read('u','f');assert.equal(after.members.length,0);
  x.cache.update('u','f',{members:['verified']});assert.equal(x.cache.peek('u','f').members[0],'verified');
  assert.deepEqual(updates,[0,1]);stop();
+});
+
+test('updating events does not refresh the retention age of members or moments',()=>{
+ const x=setup();const day=86400000;
+ x.cache.update('u','f',{members:['old-member'],moments:['old-moment']});
+ x.advance(13*day);x.cache.update('u','f',{upcomingEvents:['new-event']});
+ x.advance(2*day);
+ const v=x.cache.peek('u','f');
+ assert.equal(v.members.length,0);assert.equal(v.moments.length,0);
+ assert.equal(v.upcomingEvents[0],'new-event');
+ assert.equal(v.featureUpdatedAt.members,null);assert.notEqual(v.featureUpdatedAt.events,null);
 });
