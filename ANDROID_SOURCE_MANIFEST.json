@@ -6366,8 +6366,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-person-read-scope.test.cjs",
-      "bytes": 1397,
-      "sha256": "a8d32ae35fe4b9dbdbbd3fe6071ea84509ea322ddf0981009a47f066961be4ac"
+      "bytes": 3671,
+      "sha256": "c6af5dcc9c64f9fa4fb1e558c5f33111853518e82ff14712fa623baf6d5b6e36"
     },
     {
       "path": "scripts/tests/performance/c10-reaction-mutation.test.cjs",
@@ -8881,8 +8881,8 @@
     },
     {
       "path": "src/hooks/family/useFamilyPersonDirectory.ts",
-      "bytes": 1884,
-      "sha256": "d94cdd88669252454028eafa4c97806cbe04a23ea13dc5fc25effd1b0d8fc139"
+      "bytes": 1891,
+      "sha256": "d2f9d9e78c31bca244a1cbf1d99130db3e669ef4c1376a177d72312bfb6260a9"
     },
     {
       "path": "src/hooks/family/useFamilyPersonIntegrations.ts",
@@ -9091,8 +9091,8 @@
     },
     {
       "path": "src/services/familyGraph/familyGraphMutationService.ts",
-      "bytes": 33902,
-      "sha256": "eedfa8668f7c7bdb29fc946d922f9d2dbf419b868c7ff924deec16466e31f06e"
+      "bytes": 34251,
+      "sha256": "a04b768ccc72de9ec34dd799ac49852335421f160f33b39ca0d5d28d72e35e29"
     },
     {
       "path": "src/services/familyGraph/familyGraphQueryEngine.ts",
@@ -9101,13 +9101,13 @@
     },
     {
       "path": "src/services/familyGraph/familyGraphRepository.ts",
-      "bytes": 4060,
-      "sha256": "3b85734793c601a4ff83200288fe714857addb68e237cae672173f7bbe2d12d9"
+      "bytes": 4461,
+      "sha256": "5d2a9e750b4e54d4ae4652e3458148be452d1ee6b66c5bebf5594af3e4ea1caa"
     },
     {
       "path": "src/services/familyGraph/familyGraphService.ts",
-      "bytes": 5739,
-      "sha256": "3b5ef9a95b81854cc24bd2f70216e25ad3e55dbcc2fcc020cc18c31355af1a79"
+      "bytes": 6069,
+      "sha256": "ff262a4ee25601f05e24769c712c35e967274686ee0f9c91a3ec536928a5c134"
     },
     {
       "path": "src/services/familyGraph/familyKinshipResolver.ts",
@@ -9121,18 +9121,18 @@
     },
     {
       "path": "src/services/familyGraph/graphProposalService.ts",
-      "bytes": 8085,
-      "sha256": "785c12d8ec639ebf0f01640d3b7aaaca44de1eefbec3cd472946992bc5df11fb"
+      "bytes": 8208,
+      "sha256": "ea0e3138db191e6c5ed0b053ae8ae22db02a47df78d7bc11bfbc19c70b3149c1"
     },
     {
       "path": "src/services/familyGraph/personReadScope.cjs",
-      "bytes": 1106,
-      "sha256": "2593d543a1cbfa6da08ace8a2055229479a805f1b86eccf281552eba8ad37059"
+      "bytes": 2580,
+      "sha256": "1d5cf6bd270bd8afde8513e06cb5636610da1976f02a594d2a6eaa487534b9b2"
     },
     {
       "path": "src/services/familyGraph/personReadScope.d.cts",
-      "bytes": 302,
-      "sha256": "9c2ec3e9e38c03ae35144c46792ec4ce336a0ea2694546d9bf149702b9d58d5d"
+      "bytes": 581,
+      "sha256": "2782680f1eb84cac6f968cc01377ea9c4d476539542ef6fec6b91d1f52a90403"
     },
     {
       "path": "src/services/firebase/firestorePaths.ts",

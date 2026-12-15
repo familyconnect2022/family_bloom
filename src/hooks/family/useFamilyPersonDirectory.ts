@@ -18,7 +18,7 @@ export function useFamilyPersonDirectory(familyId: string | null | undefined, en
     setError(null);
     if (!familyId || !scope) { setLoading(false); return; }
     setLoading(true);
-    familyGraphService.listPersons(familyId)
+    familyGraphService.listDisplayPersons(familyId)
       .then((items) => {
         if (!cancelled) setPersons(items);
       })

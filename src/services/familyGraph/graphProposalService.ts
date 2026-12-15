@@ -1,3 +1,4 @@
+import {personReadScope} from "./personReadScope.cjs";
 import { postFamilyGraphMutation } from "./familyGraphCloudGateway";
 import { getAuth } from "@react-native-firebase/auth";
 import { collection, doc, getDoc, getDocs, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, setDoc, where } from "@react-native-firebase/firestore";
@@ -38,6 +39,7 @@ export const graphProposalService = {
     return ref.id;
   },
   async review(familyId: string, id: string, decision: "approved" | "rejected" | "withdrawn", note: string) {
+    return personReadScope.withMutation(familyId,async()=>{
     if (FEATURE_FLAGS.USE_CLOUD_FUNCTIONS && decision === "approved") { await postFamilyGraphMutation(familyId, "approveGraphProposal", { proposalId: id, note }); return; }
     if (decision === "rejected" && !note.trim()) throw new Error("Hãy ghi lý do từ chối.");
     if (note.length > 2000) throw new Error("Ghi chú tối đa 2.000 ký tự.");
@@ -82,6 +84,7 @@ export const graphProposalService = {
       if (applied) tx.set(target,applied); else tx.delete(target);
       tx.set(stateRef,{revision:Number(state.data()?.revision||0)+1,updatedAt:now});
       tx.update(ref,{status:decision,reviewedByUid:uid,reviewedAt:now,reviewNote:note.trim() || null,applied});
+    });
     });
   },
 };

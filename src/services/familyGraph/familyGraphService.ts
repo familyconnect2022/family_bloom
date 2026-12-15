@@ -6,6 +6,7 @@ import type {
 import { AppError } from "../../types/errors";
 import { familyGraphRepository } from "./familyGraphRepository";
 import {getAuth} from "@react-native-firebase/auth";
+import {AppState} from "react-native";
 import {personReadScope} from "./personReadScope.cjs";
 import { createFamilyGraphQueryEngine } from "./familyGraphQueryEngine";
 import type { FamilyGraphQueryRuntimeConfig } from "../../constants/appConfiguration";
@@ -13,18 +14,16 @@ import { subscribeSharedRealtime } from "../realtime/sharedRealtimeRegistry";
 
 export type FamilyGraphUnsubscribe = () => void;
 
-// Deduplicate concurrent one-shot Person directory reads (Moments composer, Planner,
-// Graph entry can request the same family at nearly the same time). This is NOT a
-// persistent cache: the entry is removed as soon as Firestore resolves, so graph edits
-// cannot leave stale Person data hanging around.
-const readScoped=<T>(familyId:string,kind:string,work:()=>Promise<T>)=>{
+// Only explicit display callers may reuse a confirmed short-lived projection.
+// Ordinary graph reads and validation retain their existing transport semantics.
+const readScoped=<T>(familyId:string,kind:string,work:()=>Promise<T>,options?:{reuse?:boolean;forceServer?:boolean;cacheable?:(value:T)=>boolean})=>{
  const uid=getAuth().currentUser?.uid;
  return personReadScope.read(uid,familyId,kind,async()=>{
   if(!uid||getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');
   const value=await work();
   if(getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');
   return value;
- });
+ },options);
 };
 const getPersonDeduped=(familyId:string,personId:string)=>readScoped(familyId,JSON.stringify(['person',personId]),()=>familyGraphRepository.getPerson(familyId,personId));
 const listPersonsDeduped=(familyId:string)=>readScoped(familyId,'persons',()=>familyGraphRepository.listPersons(familyId));
@@ -45,6 +44,12 @@ export const familyGraphService = {
 
   async listPersons(familyId: string): Promise<FamilyPerson[]> {
     return listPersonsDeduped(familyId);
+  },
+
+  async listDisplayPersons(familyId:string):Promise<FamilyPerson[]> {
+    const foreground=AppState.currentState==="active";
+    const result=await readScoped(familyId,"display-persons",()=>familyGraphRepository.listPersonsForDisplay(familyId),{reuse:foreground,forceServer:!foreground,cacheable:value=>value.confirmed});
+    return result.rows;
   },
 
   async getPersonsByIds(familyId: string, personIds: readonly string[]): Promise<FamilyPerson[]> {

@@ -1,30 +1,47 @@
 'use strict';
-// Runtime-only single-flight. No settled graph cache or write authorization.
-function createPersonReadScope(){
- let scope=null,epoch=0;
- const pending=new Map();
+const {isCacheFresh,isAuthorizationError}=require('../performance/cachePolicy.cjs');
+// Display-only RAM projection. A fresh cache is never authorization.
+const DISPLAY_TTL_MS=10000;
+function createPersonReadScope({clock=Date.now,scopeError='GRAPH_SCOPE_CHANGED',dataError='GRAPH_DATA_CHANGED'}={}){
+ let scope=null,scopeEpoch=0,dataEpoch=0;
+ const pending=new Map(),settled=new Map(),mutations=new Map();
+ const matches=(uid,fid)=>!!scope&&JSON.parse(scope).slice(0,2).every((v,i)=>v===[uid,fid][i]);
+ function clear(){dataEpoch++;pending.clear();settled.clear();}
  function setScope(uid,fid,stamp){
   const next=uid&&fid&&stamp?JSON.stringify([uid,fid,stamp]):null;
-  if(next!==scope){scope=next;epoch++;pending.clear();}
+  if(next!==scope){scope=next;scopeEpoch++;clear();}
  }
- function read(uid,fid,kind,work){
-  const captured=epoch;
-  const matches=scope&&JSON.parse(scope).slice(0,2).every((v,i)=>v===[uid,fid][i]);
+ function invalidate(fid){if(scope&&JSON.parse(scope)[1]===fid)clear();}
+ async function withMutation(fid,work){
+  mutations.set(fid,(mutations.get(fid)||0)+1);invalidate(fid);
+  try{return await work();}
+  finally{const n=(mutations.get(fid)||1)-1;if(n)mutations.set(fid,n);else mutations.delete(fid);invalidate(fid);}
+ }
+ function read(uid,fid,kind,work,{reuse=false,forceServer=false,cacheable=()=>true}={}){
+  const se=scopeEpoch,de=dataEpoch,matched=matches(uid,fid);
+  const share=matched&&!forceServer&&!mutations.has(fid);
   const key=JSON.stringify([uid,fid,kind]);
-  if(matches&&pending.has(key))return pending.get(key);
-  const request=Promise.resolve().then(()=>{
-   if(captured!==epoch)throw Error('GRAPH_SCOPE_CHANGED');
-   return work();
-  }).then(value=>{
-   if(captured!==epoch)throw Error('GRAPH_SCOPE_CHANGED');
+  const check=()=>{if(se!==scopeEpoch)throw Error(scopeError);if(matched&&de!==dataEpoch)throw Error(dataError);};
+  if(share&&pending.has(key))return pending.get(key);
+  const cached=settled.get(key);
+  if(share&&reuse&&cached&&isCacheFresh(cached.at,clock(),DISPLAY_TTL_MS)){
+   return Promise.resolve().then(()=>{check();if(settled.get(key)!==cached)throw Error(dataError);return cached.value;});
+  }
+  if(cached&&!isCacheFresh(cached.at,clock(),DISPLAY_TTL_MS))settled.delete(key);
+  let raw;try{check();raw=Promise.resolve(work());}catch(e){raw=Promise.reject(e);}
+  const request=raw.then(value=>{
+   check();
+   if(share&&reuse&&pending.get(key)===request&&cacheable(value)){
+    settled.set(key,{at:clock(),value});while(settled.size>8)settled.delete(settled.keys().next().value);
+   }
    return value;
-  });
-  if(matches)pending.set(key,request);
+  },error=>{if(matched&&se===scopeEpoch&&de===dataEpoch&&isAuthorizationError(error))invalidate(fid);throw error;});
+  if(share)pending.set(key,request);
   const release=()=>{if(pending.get(key)===request)pending.delete(key);};
   void request.then(release,release);
   return request;
  }
- return {setScope,read};
+ return {setScope,read,invalidate,withMutation};
 }
 const personReadScope=createPersonReadScope();
-module.exports={createPersonReadScope,personReadScope};
+module.exports={createPersonReadScope,personReadScope,DISPLAY_TTL_MS};

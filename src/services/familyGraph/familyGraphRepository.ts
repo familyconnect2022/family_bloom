@@ -44,6 +44,12 @@ export const familyGraphRepository = {
     return mapPersons(familyId, snapshot.docs);
   },
 
+  async listPersonsForDisplay(familyIdInput:string):Promise<{rows:FamilyPerson[];confirmed:boolean}> {
+    const familyId=assertFamilyId(familyIdInput);
+    const snapshot=await getDocsFromServer(collection(getFirestore(),FIRESTORE_PATHS.familyPersons(familyId)));
+    return {rows:mapPersons(familyId,snapshot.docs),confirmed:!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites};
+  },
+
   async getPerson(familyIdInput: string, personId: string): Promise<FamilyPerson | null> {
     const familyId = assertFamilyId(familyIdInput);
     const normalizedPersonId = personId.trim();

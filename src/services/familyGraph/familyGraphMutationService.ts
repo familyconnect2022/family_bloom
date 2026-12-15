@@ -1,3 +1,4 @@
+import {personReadScope} from "./personReadScope.cjs";
 import {
   collection,
   doc,
@@ -714,16 +715,16 @@ const activeMutationService = (): typeof directFamilyGraphMutationService => FEA
   : directFamilyGraphMutationService;
 
 export const familyGraphMutationService = {
-  createPerson: (...args: Parameters<typeof directFamilyGraphMutationService.createPerson>) => activeMutationService().createPerson(...args),
-  updatePerson: (...args: Parameters<typeof directFamilyGraphMutationService.updatePerson>) => activeMutationService().updatePerson(...args),
-  deletePerson: (...args: Parameters<typeof directFamilyGraphMutationService.deletePerson>) => activeMutationService().deletePerson(...args),
-  deletePersonCascade: (...args: Parameters<typeof directFamilyGraphMutationService.deletePersonCascade>) => activeMutationService().deletePersonCascade(...args),
-  linkPerson: (...args: Parameters<typeof directFamilyGraphMutationService.linkPerson>) => activeMutationService().linkPerson(...args),
-  unlinkPerson: (...args: Parameters<typeof directFamilyGraphMutationService.unlinkPerson>) => activeMutationService().unlinkPerson(...args),
+  createPerson: (...args: Parameters<typeof directFamilyGraphMutationService.createPerson>) => personReadScope.withMutation(args[0],()=>activeMutationService().createPerson(...args)),
+  updatePerson: (...args: Parameters<typeof directFamilyGraphMutationService.updatePerson>) => personReadScope.withMutation(args[0],()=>activeMutationService().updatePerson(...args)),
+  deletePerson: (...args: Parameters<typeof directFamilyGraphMutationService.deletePerson>) => personReadScope.withMutation(args[0],()=>activeMutationService().deletePerson(...args)),
+  deletePersonCascade: (...args: Parameters<typeof directFamilyGraphMutationService.deletePersonCascade>) => personReadScope.withMutation(args[0],()=>activeMutationService().deletePersonCascade(...args)),
+  linkPerson: (...args: Parameters<typeof directFamilyGraphMutationService.linkPerson>) => personReadScope.withMutation(args[0],()=>activeMutationService().linkPerson(...args)),
+  unlinkPerson: (...args: Parameters<typeof directFamilyGraphMutationService.unlinkPerson>) => personReadScope.withMutation(args[0],()=>activeMutationService().unlinkPerson(...args)),
   // Server-signed avatar contract is enforced by Firestore Rules + Vercel.
   // Keep this atomic direct Firestore transaction even while unrelated graph
   // mutations use Cloud Functions, until that gateway implements avatarAssetId.
-  setPersonAvatar: (...args: Parameters<typeof directFamilyGraphMutationService.setPersonAvatar>) => directFamilyGraphMutationService.setPersonAvatar(...args),
+  setPersonAvatar: (...args: Parameters<typeof directFamilyGraphMutationService.setPersonAvatar>) => personReadScope.withMutation(args[0],()=>directFamilyGraphMutationService.setPersonAvatar(...args)),
   createRelationship: (...args: Parameters<typeof directFamilyGraphMutationService.createRelationship>) => activeMutationService().createRelationship(...args),
   createParentChildRelationshipsBatch: (...args: Parameters<typeof directFamilyGraphMutationService.createParentChildRelationshipsBatch>) => activeMutationService().createParentChildRelationshipsBatch(...args),
   updatePartnerRelationship: (...args: Parameters<typeof directFamilyGraphMutationService.updatePartnerRelationship>) => activeMutationService().updatePartnerRelationship(...args),
