@@ -2,12 +2,12 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1972,
+  "fileCount": 1994,
   "files": [
     {
       "path": ".circleci/config.yml",
-      "bytes": 18567,
-      "sha256": "9786e4991d7814e766216f73e7175a7d4e02fd91e20b3cbb35f98910571ac127"
+      "bytes": 19404,
+      "sha256": "3fc56307d87815d8413a95e9f2c0a0fc0bdc4e66fb8b5cce2806a9c37410dd56"
     },
     {
       "path": ".easignore",
@@ -5711,8 +5711,8 @@
     },
     {
       "path": "scripts/tests/features/test-sharedRealtimeRegistry.js",
-      "bytes": 3004,
-      "sha256": "05797638690cfe474dbb21d7b324eb59d1f0cef0404ef53a730f670506a967fe"
+      "bytes": 7324,
+      "sha256": "7e470614f8f561ab3f3188bc77efa34c5b6f7c1f6ac9f6ce50e598f4a27d42d1"
     },
     {
       "path": "scripts/tests/features/test-tabStartup.js",
@@ -6343,6 +6343,41 @@
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
       "bytes": 7379,
       "sha256": "e64ba2e4d9639ec00ad189b0ea7c3ec9897bd60724940403f3a2453c50abd87b"
+    },
+    {
+      "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
+      "bytes": 1211,
+      "sha256": "d7ae2009987a5f9d50bbdd0a38836a233f3681c609cb216c4aa04f5238319be0"
+    },
+    {
+      "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
+      "bytes": 1441,
+      "sha256": "6afae93c11d45901c4b8f785bfc0d3dfa358426283298c8230c69febb1b1c6d5"
+    },
+    {
+      "path": "scripts/tests/performance/c10-comment-outbox.test.cjs",
+      "bytes": 6130,
+      "sha256": "dff99428e2969a278fe3325815f36cc085242149ddd21c7634f12e82705df6f5"
+    },
+    {
+      "path": "scripts/tests/performance/c10-optimistic-value.test.cjs",
+      "bytes": 2446,
+      "sha256": "49e792c458bf0067caed228d2784bd84653be0da7aefa09917b692160986cbe9"
+    },
+    {
+      "path": "scripts/tests/performance/c10-person-read-scope.test.cjs",
+      "bytes": 1397,
+      "sha256": "a8d32ae35fe4b9dbdbbd3fe6071ea84509ea322ddf0981009a47f066961be4ac"
+    },
+    {
+      "path": "scripts/tests/performance/c10-reaction-mutation.test.cjs",
+      "bytes": 2201,
+      "sha256": "8db38acd472b9e2f30a22f4f8001003b1812b846cb7e90c89df63c1efa19c2d1"
+    },
+    {
+      "path": "scripts/tests/performance/c10-warm-cache.test.cjs",
+      "bytes": 5820,
+      "sha256": "a34e1f4f81f66d0f25cea52225fc737d87e44843e12244a74db80abd5bde6e66"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
@@ -7916,8 +7951,8 @@
     },
     {
       "path": "src/components/moments/MomentCard.tsx",
-      "bytes": 57789,
-      "sha256": "2e9cd6be604365a6ff1324383eb1546cde1e3557db2d0a95149bbba437c58723"
+      "bytes": 61993,
+      "sha256": "0d3e81a16bd1c0de6494bee2a1a19ea1b80f53498dc08d15c404055bdeadafb4"
     },
     {
       "path": "src/components/moments/MomentFamilyMultiPicker.tsx",
@@ -8256,13 +8291,13 @@
     },
     {
       "path": "src/context/AuthContext.tsx",
-      "bytes": 54330,
-      "sha256": "2fa2ab7fd00eedd515532139502abc7cc3d6e310d37fd870b5f995e6e6557c2b"
+      "bytes": 54922,
+      "sha256": "da0889814cc6780df2a06c00a21dd31fd0e5035b185ed0a73f4763905896a6db"
     },
     {
       "path": "src/context/FamilyRealtimeContext.tsx",
-      "bytes": 5728,
-      "sha256": "1ea0ee9a464198a5e940fc3d8d8e2449a7d3aafe3ed475a535f21e1f06fc3b9c"
+      "bytes": 7064,
+      "sha256": "bc07ae7fb07e9bc305770af26b53509cd7890b68fc9ff5a8accb19fd8762c8d6"
     },
     {
       "path": "src/context/HomeMusicPlayerContext.tsx",
@@ -8341,8 +8376,8 @@
     },
     {
       "path": "src/features/home/kitchen/KitchenFeaturePanel.tsx",
-      "bytes": 13905,
-      "sha256": "b9c6dafe074a76a26af31ee6c222b60c038b09e4f6c1138c99a2f8e9b85a1247"
+      "bytes": 15487,
+      "sha256": "ab1b27ec124a601d66e5182bb143a77ee56951a5f0cf1c09572b36fa886b8306"
     },
     {
       "path": "src/features/home/music/HomeMusicPanel.tsx",
@@ -8836,8 +8871,8 @@
     },
     {
       "path": "src/hooks/family/useFamilyMembers.ts",
-      "bytes": 4001,
-      "sha256": "ca857f01dc967581ecd782fe65abf4098cfc75d24c8506628245a080cc63c4e5"
+      "bytes": 7324,
+      "sha256": "92e973578b484242f289d66331f89ec500c5e4e72848e1c0a288d6f91edef836"
     },
     {
       "path": "src/hooks/family/useFamilyPersonContent.ts",
@@ -8846,8 +8881,8 @@
     },
     {
       "path": "src/hooks/family/useFamilyPersonDirectory.ts",
-      "bytes": 1152,
-      "sha256": "a647365a2c31d430cb7097b92e25d4de8b2db170af68f09fc225ce8f7cfbda61"
+      "bytes": 1884,
+      "sha256": "d94cdd88669252454028eafa4c97806cbe04a23ea13dc5fc25effd1b0d8fc139"
     },
     {
       "path": "src/hooks/family/useFamilyPersonIntegrations.ts",
@@ -8971,8 +9006,8 @@
     },
     {
       "path": "src/services/bootstrap/familyHomeWarmCache.ts",
-      "bytes": 8523,
-      "sha256": "88da72a58ad5a5846e480cc86ec8bef18111da545bee66f2bdc8be9c1e5e96ef"
+      "bytes": 14861,
+      "sha256": "5169a4ff4d2cfa6f2777812ee3c9d57484b42c4876be2672b94ea357abe3f319"
     },
     {
       "path": "src/services/calendar/calendarIndex.ts",
@@ -9031,8 +9066,8 @@
     },
     {
       "path": "src/services/family/familyService.ts",
-      "bytes": 14216,
-      "sha256": "84271ce23d139892e7070622b39c8bae7bc2079ef82a798afedf61800f75b462"
+      "bytes": 14403,
+      "sha256": "71b7590d36d0e14f94c51f5addb5e28f97c84e92c7e35e5dacf7c2d4a00e5c20"
     },
     {
       "path": "src/services/familyGraph/crossFamilyGraphBridge.ts",
@@ -9066,13 +9101,13 @@
     },
     {
       "path": "src/services/familyGraph/familyGraphRepository.ts",
-      "bytes": 4070,
-      "sha256": "01b57308c7b8c1f3bd6b80a1d42f60200bc5cbfe1a5787144097f4c44e81bd69"
+      "bytes": 4060,
+      "sha256": "3b85734793c601a4ff83200288fe714857addb68e237cae672173f7bbe2d12d9"
     },
     {
       "path": "src/services/familyGraph/familyGraphService.ts",
-      "bytes": 6007,
-      "sha256": "3b37e08deddd29aa5953a4a041c4efc121c581e876058b17b6f728fb05cf2676"
+      "bytes": 5739,
+      "sha256": "3b5ef9a95b81854cc24bd2f70216e25ad3e55dbcc2fcc020cc18c31355af1a79"
     },
     {
       "path": "src/services/familyGraph/familyKinshipResolver.ts",
@@ -9088,6 +9123,16 @@
       "path": "src/services/familyGraph/graphProposalService.ts",
       "bytes": 8085,
       "sha256": "785c12d8ec639ebf0f01640d3b7aaaca44de1eefbec3cd472946992bc5df11fb"
+    },
+    {
+      "path": "src/services/familyGraph/personReadScope.cjs",
+      "bytes": 1106,
+      "sha256": "2593d543a1cbfa6da08ace8a2055229479a805f1b86eccf281552eba8ad37059"
+    },
+    {
+      "path": "src/services/familyGraph/personReadScope.d.cts",
+      "bytes": 302,
+      "sha256": "9c2ec3e9e38c03ae35144c46792ec4ce336a0ea2694546d9bf149702b9d58d5d"
     },
     {
       "path": "src/services/firebase/firestorePaths.ts",
@@ -9161,8 +9206,8 @@
     },
     {
       "path": "src/services/home/homeKitchenService.ts",
-      "bytes": 6678,
-      "sha256": "9f7bac8ac06c935285a41fecc55996b3bf96157faf14009ce574e0bf77404157"
+      "bytes": 7005,
+      "sha256": "3819621269049647050eafa35738523f22f4d605c378ddf16a989bbd81d0b2e5"
     },
     {
       "path": "src/services/home/homePollService.ts",
@@ -9331,8 +9376,18 @@
     },
     {
       "path": "src/services/moments/momentsService.ts",
-      "bytes": 28060,
-      "sha256": "7a76aa5391094baec97aff2d341f0ba46cdc95e4c64b544c1899cd41bd9ed570"
+      "bytes": 28741,
+      "sha256": "54af95448656885aa3e0375fccd48d767eb4af024ea67b4dda11dc56f9ea4799"
+    },
+    {
+      "path": "src/services/moments/reactionMutation.cjs",
+      "bytes": 625,
+      "sha256": "295140483f5fa0d08f680fecdd78f27fb689fc84132c5f48d647c60b95cc4d01"
+    },
+    {
+      "path": "src/services/moments/reactionMutation.d.cts",
+      "bytes": 250,
+      "sha256": "5bf509cf9c3c83e04a91b2fdb48b0893a0a85fe440c3e14018bb9332a6ee4615"
     },
     {
       "path": "src/services/navigation/authoritativeMembershipProof.ts",
@@ -9435,6 +9490,41 @@
       "sha256": "deb921afa7745873e5a86306884091d3f80014d552aa4dc8a43bd273dea756af"
     },
     {
+      "path": "src/services/performance/cachePolicy.cjs",
+      "bytes": 516,
+      "sha256": "908458e2b2f2f33869338ae3e07eae4e9abaa4423a0607c760baf9763e2442b9"
+    },
+    {
+      "path": "src/services/performance/cachePolicy.d.cts",
+      "bytes": 135,
+      "sha256": "7e988df1b7b393df93ae9f24583fad4c8c4d4e23aaf66977a3b689f1b3e90916"
+    },
+    {
+      "path": "src/services/performance/commentDelivery.cjs",
+      "bytes": 772,
+      "sha256": "be6f004508f54eb0a3391f579b3a5a469ad4f8d7dd1f77a9cbaf0ba93d6da884"
+    },
+    {
+      "path": "src/services/performance/commentDelivery.d.cts",
+      "bytes": 224,
+      "sha256": "1ce8f0943220ac4de24e98341ae0f8b56dd867c5d906037be3895603e9ad6ec4"
+    },
+    {
+      "path": "src/services/performance/commentOutbox.cjs",
+      "bytes": 3484,
+      "sha256": "cc840d8d1243f339b999275446d53d3926c02d03cfe03b95fda8c440509114f7"
+    },
+    {
+      "path": "src/services/performance/commentOutbox.d.cts",
+      "bytes": 906,
+      "sha256": "7ae33bc1ce02e3e259dda056dcef397d6a9470ae21f98a79136b372bf5376f42"
+    },
+    {
+      "path": "src/services/performance/commentOutboxStore.ts",
+      "bytes": 1070,
+      "sha256": "1817314e72ad5acc8176d5e8a33fada8f84124ba5e22034ecff0b6654b5d1727"
+    },
+    {
       "path": "src/services/performance/dataInspector.cjs",
       "bytes": 11274,
       "sha256": "5671d83db6510358ae077c9a872a1d4caede9fa9abe0a863f01b1da13c385c3c"
@@ -9458,6 +9548,26 @@
       "path": "src/services/performance/intelligentReaderBenchmark.d.cts",
       "bytes": 769,
       "sha256": "31f525da2ba5f623525c05ded339959297664e598a2d43263e027b5ef7afe905"
+    },
+    {
+      "path": "src/services/performance/listenerDelivery.cjs",
+      "bytes": 556,
+      "sha256": "dd5ee96f287fa5100563c45c27947eaf4268ea869bd17828e8f3e64112c8424f"
+    },
+    {
+      "path": "src/services/performance/listenerDelivery.d.cts",
+      "bytes": 260,
+      "sha256": "21fd43bc28573249ac9f946a085b3955a45d54a502eed6bb0a8b9c43c68d70ec"
+    },
+    {
+      "path": "src/services/performance/optimisticValue.cjs",
+      "bytes": 1956,
+      "sha256": "9fec2d22d1f89b26ec53baf4ef3794eef267af6a0c34e308de5ec3d438717eb0"
+    },
+    {
+      "path": "src/services/performance/optimisticValue.d.cts",
+      "bytes": 492,
+      "sha256": "9748e1c59cc9e51906a13b7c03c3c96d9050aa738fbaa588a25d64f056ff5b30"
     },
     {
       "path": "src/services/performance/performanceTestService.ts",
@@ -9511,8 +9621,8 @@
     },
     {
       "path": "src/services/realtime/sharedRealtimeRegistry.ts",
-      "bytes": 5400,
-      "sha256": "ffa6ebdcae20e6f9a93aecf08603cf1e22917079733302877d8a1969d996655e"
+      "bytes": 7386,
+      "sha256": "c9fde47bc67e0eae72d97696061797849036b824a1d9494d22ba59cd7219d03a"
     },
     {
       "path": "src/services/realtime/uiSignalStore.ts",
@@ -9865,6 +9975,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "G1-ANDROID-INITIAL",
+  "candidate": "C10-ANDROID-INTEGRATION",
   "candidateStatus": "UNVERIFIED"
 }
