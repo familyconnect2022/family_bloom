@@ -5,6 +5,8 @@ import type {
 } from "../../types/familyGraph";
 import { AppError } from "../../types/errors";
 import { familyGraphRepository } from "./familyGraphRepository";
+import {getAuth} from "@react-native-firebase/auth";
+import {personReadScope} from "./personReadScope.cjs";
 import { createFamilyGraphQueryEngine } from "./familyGraphQueryEngine";
 import type { FamilyGraphQueryRuntimeConfig } from "../../constants/appConfiguration";
 import { subscribeSharedRealtime } from "../realtime/sharedRealtimeRegistry";
@@ -15,31 +17,17 @@ export type FamilyGraphUnsubscribe = () => void;
 // Graph entry can request the same family at nearly the same time). This is NOT a
 // persistent cache: the entry is removed as soon as Firestore resolves, so graph edits
 // cannot leave stale Person data hanging around.
-const personListInflight = new Map<string, Promise<FamilyPerson[]>>();
-const personLookupInflight = new Map<string, Promise<FamilyPerson | null>>();
-
-const getPersonDeduped = (familyId: string, personId: string): Promise<FamilyPerson | null> => {
-  const key = `${familyId}:${personId}`;
-  const existing = personLookupInflight.get(key);
-  if (existing) return existing;
-  const request = familyGraphRepository.getPerson(familyId, personId)
-    .finally(() => {
-      if (personLookupInflight.get(key) === request) personLookupInflight.delete(key);
-    });
-  personLookupInflight.set(key, request);
-  return request;
+const readScoped=<T>(familyId:string,kind:string,work:()=>Promise<T>)=>{
+ const uid=getAuth().currentUser?.uid;
+ return personReadScope.read(uid,familyId,kind,async()=>{
+  if(!uid||getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');
+  const value=await work();
+  if(getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');
+  return value;
+ });
 };
-
-const listPersonsDeduped = (familyId: string): Promise<FamilyPerson[]> => {
-  const existing = personListInflight.get(familyId);
-  if (existing) return existing;
-  const request = familyGraphRepository.listPersons(familyId)
-    .finally(() => {
-      if (personListInflight.get(familyId) === request) personListInflight.delete(familyId);
-    });
-  personListInflight.set(familyId, request);
-  return request;
-};
+const getPersonDeduped=(familyId:string,personId:string)=>readScoped(familyId,JSON.stringify(['person',personId]),()=>familyGraphRepository.getPerson(familyId,personId));
+const listPersonsDeduped=(familyId:string)=>readScoped(familyId,'persons',()=>familyGraphRepository.listPersons(familyId));
 
 /**
  * Read-side Graph Foundation service. Mutations live in familyGraphMutationService.

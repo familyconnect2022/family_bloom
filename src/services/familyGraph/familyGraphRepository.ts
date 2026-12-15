@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getDocsFromServer,
   getFirestore,
   onSnapshot,
 } from "@react-native-firebase/firestore";
@@ -36,9 +37,10 @@ const mapRelationships = (
 );
 
 export const familyGraphRepository = {
-  async listPersons(familyIdInput: string): Promise<FamilyPerson[]> {
+  async listPersons(familyIdInput: string, forceServer=false): Promise<FamilyPerson[]> {
     const familyId = assertFamilyId(familyIdInput);
-    const snapshot = await getDocs(collection(getFirestore(), FIRESTORE_PATHS.familyPersons(familyId)));
+    const ref=collection(getFirestore(), FIRESTORE_PATHS.familyPersons(familyId));
+    const snapshot = forceServer?await getDocsFromServer(ref):await getDocs(ref);
     return mapPersons(familyId, snapshot.docs);
   },
 

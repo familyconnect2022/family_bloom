@@ -117,7 +117,7 @@ const pageFromSnapshot = (
 const validatePersonIds = async (familyId: string, values: string[] | undefined): Promise<string[]> => {
   const ids = Array.from(new Set((values ?? []).map((value) => String(value).trim()).filter(Boolean))).slice(0, 24);
   if (!ids.length) return [];
-  const persons = await familyGraphRepository.listPersons(familyId);
+  const persons = await familyGraphRepository.listPersons(familyId,true);
   const valid = new Set(persons.map((person) => person.id));
   if (ids.some((id) => !valid.has(id))) throw new AppError("PERSON_NOT_FOUND", "PERSON");
   return ids;

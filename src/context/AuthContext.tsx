@@ -28,6 +28,7 @@ import { familyHomeWarmCache } from "../services/bootstrap/familyHomeWarmCache";
 import { localNotificationService } from "../services/push/localNotificationService";
 import { pushTokenService } from "../services/push/pushTokenService";
 import { resetSharedRealtimeRegistry } from "../services/realtime/sharedRealtimeRegistry";
+import {personReadScope} from "../services/familyGraph/personReadScope.cjs";
 import { ConfirmationResult, User, getAuth } from "@react-native-firebase/auth";
 import { NativeDraftLogoutHost, type NativeDraftLogoutJob } from "../features/learning/familyDocument/NativeDraftLogoutHost";
 import { prepareDraftLogout, type LogoutAction, type LogoutChoice, type LogoutPhase, type LogoutResult } from "../features/learning/familyDocument/nativeDraftLogoutPolicy.cjs";
@@ -935,6 +936,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setArticleCatalogScope(ready?user?.uid:null,ready?activeMembership?.familyId:null,learningSessionEpoch??'');
     return()=>{setRecentCoverScope(null,null);setArticleCatalogScope(null,null);};
   },[user?.uid,activeMembership?.familyId,learningSessionEpoch,profileStatus,membershipStatus]);
+  useLayoutEffect(()=>{
+    const ready=profileStatus==="ready"&&membershipStatus==="ready"&&(singleSessionStatus==="active"||singleSessionStatus==="off");
+    personReadScope.setScope(ready?user?.uid:null,ready?activeMembership?.familyId:null,ready?JSON.stringify([learningSessionEpoch,activeMembership?.role]):null);
+    return()=>personReadScope.setScope(null,null,null);
+  },[user?.uid,activeMembership?.familyId,activeMembership?.role,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus]);
   useLayoutEffect(()=>{discardInspector();return()=>discardInspector();},[user?.uid,user?.emailVerified,activeMembership?.familyId,learningSessionEpoch,authStatus,profileStatus,membershipStatus,singleSessionStatus]);
   const learningScopeRef = useRef({uid:user?.uid,familyId:activeMembership?.familyId});
   learningScopeRef.current={uid:user?.uid,familyId:activeMembership?.familyId};
