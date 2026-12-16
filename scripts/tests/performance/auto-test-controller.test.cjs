@@ -3,13 +3,13 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createAutoTestController,navigateNativeTab}=require('../../../src/services/performance/autoTestController.cjs');
 const routes=['home','moments','planner','family','play'].map(id=>({id,path:'/'+id,href:'/(tabs)/'+id}));
-function harness({stuck=false,unexpected=false}={}){
+function harness({stuck=false,unexpected=false,delays=[]}={}){
  let now=0,traceFinished=0,discarded=0,foreground=true;
  const actions=[];
  const controller=createAutoTestController({clock:()=>now,sleep:async ms=>{now+=ms;},timeoutMs:150,settleMs:10});
  const origin={id:'inspector',path:'/developer-inspector',href:'/developer-inspector'};
  let context={scope:'private-scope',platform:'web',path:origin.path,origin,routes,foreground:()=>foreground,
-  navigate:href=>{actions.push(href);if(stuck)return;context={...context,path:unexpected?'/other':href.replace('/(tabs)','')};controller.configure(context);},
+  navigate:href=>{now+=delays[actions.length]??0;actions.push(href);if(stuck)return;context={...context,path:unexpected?'/other':href.replace('/(tabs)','')};controller.configure(context);},
   startTrace:()=> 'trace',finishTrace:(id,drop)=>{assert.equal(id,'trace');traceFinished++;if(drop)discarded++;return drop?null:{events:[]};}};
  controller.configure(context);
  const done=()=>new Promise(resolve=>{if(!controller.snapshot().running)return resolve();const unsub=controller.subscribe(()=>{if(!controller.snapshot().running){unsub();resolve();}});});
@@ -78,4 +78,21 @@ test('native route commit without lifecycle ready times out after exactly one pr
  const h=nativeHarness();const original=h.options.readDock;
  h.options.readDock=()=>{const b=original();return {...b,snapshot:()=>{const s=b.snapshot();return {...s,live:s.tab==='moments'?false:s.live};}};};
  await assert.rejects(navigateNativeTab(h.options),/NATIVE_TAB_COMMIT_TIMEOUT/);assert.deepEqual(h.calls,['/(tabs)','moments']);
+});
+
+test('C10 tab latency uses numerical nearest ranks, with measured zero and separate tab samples',async()=>{
+ const samples=[0,100,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24];
+ const h=harness({delays:samples});
+ assert(h.controller.start());await h.done();
+ const m=h.controller.snapshot().report.navigation.tabLatency;
+ assert.deepEqual([m.samples,m.excluded,m.p50Ms,m.p95Ms],[25,0,13,24]);
+ assert.deepEqual(m.byTab[0],{tab:'home',samples:5,excluded:0,p50Ms:10,p95Ms:20});
+ assert.equal(m.byTab[1].p95Ms,100);
+ assert.equal(m.byTab.length,5);
+});
+test('C10 failed first attempt leaves both percentiles unmeasured',async()=>{
+ const h=harness({stuck:true});assert(h.controller.start());await h.done();
+ const m=h.controller.snapshot().report.navigation.tabLatency;
+ assert.deepEqual([m.planned,m.attempted,m.samples,m.excluded,m.p50Ms,m.p95Ms],[25,1,0,1,null,null]);
+ assert.equal(m.byTab[0].p50Ms,null);
 });

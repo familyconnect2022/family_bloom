@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 7379,
-      "sha256": "e64ba2e4d9639ec00ad189b0ea7c3ec9897bd60724940403f3a2453c50abd87b"
+      "bytes": 8349,
+      "sha256": "08a056d62576bdd03a854ef3c380ff682c1835804fa52e16db5f8fdbb78880ee"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -9481,8 +9481,8 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 6942,
-      "sha256": "ea48660229f56bff8d890dd3e9d1473d4811e18e04cf5148d965b5a1aa8b362f"
+      "bytes": 7819,
+      "sha256": "ddb759a1bfe0695d95cfaa920cba3d74f84a345158bf1e92af257d277f1d1a4e"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",

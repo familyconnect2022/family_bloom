@@ -1,6 +1,22 @@
 'use strict';
 // Developer-only, in-memory navigation driver. It owns the run independently
 // of any inspector screen, and never stores account/family identifiers in a report.
+// AW-T02 has five tabs over five cycles. Additional audit routes have a
+// different workload and must not affect the tab latency distribution.
+function tabLatency(steps){
+ const tabs=steps.slice(0,25);
+ function summarize(rows){
+  const values=rows.filter(s=>s.status==='MEASURED'&&Number.isFinite(s.durationMs)&&s.durationMs>=0)
+   .map(s=>s.durationMs).sort((a,b)=>a-b);
+  const rank=p=>values.length?values[Math.ceil(values.length*p/100)-1]:null;
+  return {samples:values.length,excluded:rows.length-values.length,p50Ms:rank(50),p95Ms:rank(95)};
+ }
+ const ids=[...new Set(tabs.map(s=>s.tab))];
+ return {method:'nearest-rank',measurement:'observed route acknowledgement, excluding settle time and screen paint',
+  planned:25,attempted:tabs.length,...summarize(tabs),
+  byTab:ids.map(tab=>({tab,...summarize(tabs.filter(s=>s.tab===tab))}))};
+}
+
 function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),timeoutMs=8000,settleMs=350}={}){
  let ctx=null,active=null,state={running:false,report:null,completed:0,total:25,step:null};
  const listeners=new Set();
@@ -57,7 +73,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   emit({running:false,completed:steps.filter(s=>s.status==='MEASURED').length,total:25,step:null,report:{
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
-   navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,steps,returned,inspector:trace,
+   navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,steps,tabLatency:tabLatency(steps),returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
    blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01','AW-C10-READ','AW-C10-MUTATION','AW-C10-PERFORMANCE']
   }});
