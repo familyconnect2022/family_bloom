@@ -19,6 +19,7 @@ import {
 } from "@react-native-firebase/firestore";
 import { getAuth } from "@react-native-firebase/auth";
 import {reactionPlan} from "./reactionMutation.cjs";
+import {isServerConfirmed} from "../performance/cachePolicy.cjs";
 import {assertCommentReplay,commentQueryParameters,commentSnapshot,deliverCommentSnapshot,type CommentSnapshot} from "../performance/commentDelivery.cjs";
 import {subscribeSharedRealtime} from "../realtime/sharedRealtimeRegistry";
 import { DATA_LIMITS } from "../../constants/dataLimits";
@@ -218,6 +219,7 @@ export const momentsService = {
 
   async getByIdFromServer(familyId: string, postId: string) {
     const snapshot=await getDocFromServer(doc(getFirestore(),FIRESTORE_PATHS.moment(familyId,postId)));
+    if(!isServerConfirmed(snapshot.metadata))throw Error("MOMENT_SERVER_UNCONFIRMED");
     return snapshot.exists()?normalizeMomentPost(snapshot.data() as Record<string,unknown>,postId,familyId):null;
   },
   async getById(familyId: string, postId: string) {

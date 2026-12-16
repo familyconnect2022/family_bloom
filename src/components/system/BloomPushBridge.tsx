@@ -45,11 +45,11 @@ export function BloomPushBridge() {
     }
     openingRef.current = true;
     try {
-      if (data.sourceType === "moment" && data.sourceId) {
+      if (data.familyId === activeFamilyId && data.sourceType === "moment" && data.sourceId) {
         void momentDeepLinkCache.prefetch(
           data.familyId,
           data.sourceId,
-          () => momentsService.getById(data.familyId!, data.sourceId!),
+          () => momentsService.getByIdFromServer(data.familyId!, data.sourceId!),
         ).catch(() => null);
       }
       if (data.familyId !== activeFamilyId) {

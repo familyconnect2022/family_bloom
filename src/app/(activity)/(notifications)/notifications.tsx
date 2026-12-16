@@ -208,14 +208,14 @@ function NotificationsScoped() {
       // Paint the transition first so a slow family switch / Firestore read never feels frozen.
       await waitForOverlayPaint();
 
-      // Start the exact Moment read immediately after the overlay paints. For a cross-family
-      // notification it runs in parallel with switchFamily; for the current family we navigate
-      // right away. The Moments screen reuses this same in-flight promise, so there is no second read.
-      const momentPrefetch = activity.sourceType === "moment" && activity.sourceId
+      // Start the exact server read only in the already verified active family. Cross-family
+      // navigation switches scope first; the destination starts the read in its new scope.
+      // The Moments screen joins this same in-flight promise for the active family.
+      const momentPrefetch = activity.familyId === activeFamilyId && activity.sourceType === "moment" && activity.sourceId
         ? momentDeepLinkCache.prefetch(
             activity.familyId,
             activity.sourceId,
-            () => momentsService.getById(activity.familyId, activity.sourceId!),
+            () => momentsService.getByIdFromServer(activity.familyId, activity.sourceId!),
           ).catch(() => null)
         : null;
 

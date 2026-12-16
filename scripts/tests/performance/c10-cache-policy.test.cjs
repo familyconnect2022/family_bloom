@@ -324,3 +324,28 @@ test('C10 Moment identity requires matching content and never crosses the verifi
  assert.deepEqual(read([{...item,familyId:'other'},{...item,moderationStatus:'hidden'}]),[]);
  assert.notEqual(read([structuredClone(item)])[0],item);assert.deepEqual(createMomentEntityCache(null)([item]),[]);
 });
+
+test('C10 native notifications and Moment deep links use the same verified server-read owner',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const source=p=>fs.readFileSync(path.resolve(__dirname,'../../..',p),'utf8');
+ const moments=source('src/app/(tabs)/moments.tsx'),notifications=source('src/app/(activity)/(notifications)/notifications.tsx'),push=source('src/components/system/BloomPushBridge.tsx'),service=source('src/services/moments/momentsService.ts');
+ assert.match(moments,/momentDeepLinkCache.getPending\(activeFamilyId,highlightMomentId\)[\s\S]*?getByIdFromServer\(activeFamilyId, highlightMomentId\)/);
+ assert.match(notifications,/activity.familyId === activeFamilyId && activity.sourceType === "moment"/);
+ assert.match(notifications,/getByIdFromServer\(activity.familyId, activity.sourceId!\)/);
+ assert.match(push,/data.familyId === activeFamilyId && data.sourceType === "moment"/);
+ assert.match(push,/getByIdFromServer\(data.familyId!, data.sourceId!\)/);
+ assert.match(service,/getDocFromServer\(doc\(getFirestore\(\),FIRESTORE_PATHS.moment\(familyId,postId\)\)\);\s*if\(!isServerConfirmed\(snapshot.metadata\)\)throw/);
+});
+
+test('C10 native Moment server read cannot confirm a pending write or cache-only absence',async()=>{
+ const ts=require('typescript'),fs=require('node:fs'),path=require('node:path'),policy=require('../../../src/services/performance/cachePolicy.cjs'),api={exports:{}};
+ const source=fs.readFileSync(path.resolve(__dirname,'../../../src/services/moments/momentsService.ts'),'utf8');
+ let metadata,reads=0;
+ const snapshot={exists:()=>false,get metadata(){return metadata;}};
+ const modules={'@react-native-firebase/firestore':{doc:()=>({}),getFirestore:()=>({}),getDocFromServer:async()=>{reads++;return snapshot;}},'../firebase/firestorePaths':{FIRESTORE_PATHS:{moment:(f,m)=>f+'/'+m}},'../performance/cachePolicy.cjs':policy};
+ new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(name=>modules[name]??{},api,api.exports);
+ for(const m of [{fromCache:true,hasPendingWrites:false},{fromCache:false,hasPendingWrites:true},undefined]){
+  metadata=m;await assert.rejects(api.exports.momentsService.getByIdFromServer('f','m'),/MOMENT_SERVER_UNCONFIRMED/);
+ }
+ metadata={fromCache:false,hasPendingWrites:false};assert.equal(await api.exports.momentsService.getByIdFromServer('f','m'),null);assert.equal(reads,4);
+});

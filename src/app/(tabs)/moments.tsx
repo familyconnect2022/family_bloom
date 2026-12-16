@@ -374,7 +374,7 @@ export default function MomentsScreen() {
     setHighlightOpening(true);
     const targetPromise=momentDeepLinkCache.getPending(activeFamilyId,highlightMomentId)
       ?? momentDeepLinkCache.prefetch(activeFamilyId,highlightMomentId,
-        ()=>momentsService.getById(activeFamilyId, highlightMomentId));
+        ()=>momentsService.getByIdFromServer(activeFamilyId, highlightMomentId));
     void targetPromise
       .then((post) => {
         if (requestId !== highlightFetchRef.current)return;
