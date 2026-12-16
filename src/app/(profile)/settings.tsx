@@ -43,7 +43,7 @@ export default function SettingsScreen(){
 
   
   const router=useRouter();
-  const {user,userProfile,families,activeFamilyId}=useAuth();
+  const {user,userProfile,families,activeFamilyId,activeMembership,learningSessionEpoch}=useAuth();
   const showDeveloperTools=isPerformanceTestAccount(user?.email) && isVerifiedDeveloperAccount(user);
   const initial=(userProfile?.displayName||user?.displayName||"F").trim().slice(0,1).toUpperCase();
   return <ScreenContainer edgeToEdgeTop edgeToEdgeHorizontal backgroundColor={__a3Colors.background}>
@@ -68,7 +68,7 @@ export default function SettingsScreen(){
         <BloomSectionHeader title="Bản nháp của tôi" subtitle="Quản lý những nội dung đang viết trong nhà này"/>
         <BloomCard style={__a3_styles.listCard}>
           {process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'&&<><SettingRow icon="images-outline" title="Kỷ niệm" caption="Mở bản nháp ảnh, video và lời nhắn" onPress={()=>router.push({pathname:'/(tabs)/moments',params:{drafts:'1'}} as never)}/></>}
-          <DraftCatalogue uid={user.uid} familyId={activeFamilyId} key={JSON.stringify([user.uid,activeFamilyId])} learning={false} moment={process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'} colors={__a3Colors} request={async body=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),35000);try{return await nativeDraftRequest(user.uid,activeFamilyId,body,ctrl.signal);}finally{clearTimeout(timer);}}} onOpen={kind=>kind==='learning'?router.push('/learning-editor' as never):router.push({pathname:'/(tabs)/moments',params:{drafts:'1'}} as never)}/>
+          <DraftCatalogue uid={user.uid} familyId={activeFamilyId} key={JSON.stringify([user.uid,activeFamilyId,activeMembership?.role,learningSessionEpoch])} learning={false} moment={process.env.EXPO_PUBLIC_FAMILY_FORM_DRAFTS_ENABLED==='1'} colors={__a3Colors} request={async body=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),35000);try{return await nativeDraftRequest(user.uid,activeFamilyId,body,ctrl.signal);}finally{clearTimeout(timer);}}} onOpen={kind=>kind==='learning'?router.push('/learning-editor' as never):router.push({pathname:'/(tabs)/moments',params:{drafts:'1'}} as never)}/>
         </BloomCard>
       </View>}
       <View style={__a3_styles.section}>

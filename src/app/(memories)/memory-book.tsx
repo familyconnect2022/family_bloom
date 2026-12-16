@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../components/ui/BloomText';
 import { ScreenContainer } from "../../components/layout/ScreenContainer";
@@ -14,6 +14,7 @@ import { BloomTextInput } from "../../components/ui/BloomInputComponents";
 import { BloomEmptyState } from "../../components/ui/BloomPageComponents";
 import { COLORS } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
+import { createRouteReadOwner } from "../../services/performance/routeReadOwner.cjs";
 import { memoryBookService } from "../../services/memory/memoryBookService";
 import type { MemoryBookScope } from "../../types/memoryBook";
 import type { MomentPost } from "../../types/moments";
@@ -22,6 +23,12 @@ import { useA3LegacyStyles } from '../../appearance3/compatReactiveStyles';
 
 
 export default function MemoryBookScreen() {
+  const {user,activeFamilyId,activeMembership,learningSessionEpoch}=useAuth();
+  const params=useLocalSearchParams<{scope?:string;personId?:string;personName?:string}>();
+  if(!user?.uid||!activeFamilyId)return null;
+  return <ScopedMemoryBook key={JSON.stringify([user.uid,activeFamilyId,activeMembership?.role,learningSessionEpoch,params.scope,params.personId])}/>;
+}
+function ScopedMemoryBook() {
   const __a3Theme = useA3Theme();
 
   const __a3Colors = __a3Theme.colors;
@@ -43,23 +50,26 @@ export default function MemoryBookScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error,setError]=useState("");
+  const [saveError,setSaveError]=useState("");
+  const owner=useMemo(()=>createRouteReadOwner(),[]);
+  const bookId=useRef<string|null>(null);
+  useLayoutEffect(()=>{owner.open();return()=>owner.close();},[owner]);
 
   useEffect(() => {
-    let live = true;
-    if (!activeFamilyId) {
-      setLoading(false);
-      return () => { live = false; };
-    }
-    setLoading(true);
+    if(!activeFamilyId)return;
+    const ticket=owner.begin(true);if(!ticket)return;
+    setLoading(true);setError("");
     memoryBookService.loadSourceMoments(activeFamilyId, scope, personId, 120)
       .then((items) => {
-        if (!live) return;
+        if(!ticket.isCurrent())return;
         setSource(items);
         setSelected(items.slice(0, 40).map((item) => item.id));
       })
-      .finally(() => { if (live) setLoading(false); });
-    return () => { live = false; };
-  }, [activeFamilyId, personId, scope]);
+      .catch(()=>{if(ticket.isCurrent())setError("Chưa tải được kỷ niệm. Hãy quay lại và thử lại.");})
+      .finally(()=>{if(ticket.finish())setLoading(false);});
+    return ()=>{ticket.finish();};
+  }, [activeFamilyId, personId, scope, owner]);
 
   const chosen = useMemo(
     () => selected.map((id) => source.find((item) => item.id === id)).filter((item): item is MomentPost => !!item),
@@ -79,10 +89,13 @@ export default function MemoryBookScreen() {
   });
 
   const save = async () => {
-    if (!activeFamilyId) return;
-    setSaving(true);
+    if(!activeFamilyId||loading||error||!selected.length)return;
+    const ticket=owner.begin();if(!ticket)return;
+    setSaving(true);setSaved(false);setSaveError("");
     try {
+      bookId.current??=memoryBookService.reserveId(activeFamilyId);
       await memoryBookService.save({
+        id:bookId.current,
         familyId: activeFamilyId,
         scope,
         personId,
@@ -90,11 +103,14 @@ export default function MemoryBookScreen() {
         subtitle: scope === "person" ? `Những mảnh ký ức của ${personName}` : `Những điều ${familyName} muốn giữ lại`,
         coverMomentId: selected[0] || null,
         momentIds: selected,
-      });
+      },ticket.isCurrent);
+      if(!ticket.isCurrent())return;
       setSaved(true);
       setEditing(false);
+    } catch {
+      if(ticket.isCurrent()){setSaved(false);setSaveError("Chưa xác nhận lưu kỷ yếu. Hãy thử lại.");}
     } finally {
-      setSaving(false);
+      if(ticket.finish())setSaving(false);
     }
   };
 
@@ -121,12 +137,13 @@ export default function MemoryBookScreen() {
             <Ionicons name={editing ? "book-outline" : "create-outline"} size={18} color={__a3Colors.primaryText} />
             <Text style={__a3_styles.toolText}>{editing ? "Xem sách" : "Biên tập"}</Text>
           </Pressable>
-          <Pressable disabled={saving} onPress={() => void save()} style={({ pressed }) => [__a3_styles.save, saving && __a3_styles.disabled, pressed && __a3_styles.pressed]}>
+          <Pressable disabled={saving||loading||!!error||!selected.length} onPress={() => void save()} style={({ pressed }) => [__a3_styles.save, saving && __a3_styles.disabled, pressed && __a3_styles.pressed]}>
             {saving ? <ActivityIndicator size="small" color={__a3Colors.white} /> : <Ionicons name={saved ? "checkmark-circle" : "heart-outline"} size={17} color={__a3Colors.white} />}
             <Text style={__a3_styles.saveText}>{saving ? "Bloom đang cất…" : saved ? "Đã cất vào sách" : "Lưu kỷ yếu"}</Text>
           </Pressable>
         </View>
 
+        {(!!error||!!saveError)&&<Text accessibilityRole="alert" style={__a3_styles.muted}>{error||saveError}</Text>}
         {loading ? (
           <View style={__a3_styles.loading}>
             <ActivityIndicator color={__a3Colors.primary} />

@@ -1,4 +1,5 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useLayoutEffect,useMemo,useState} from 'react';
+import {createRouteReadOwner} from '../../../services/performance/routeReadOwner.cjs';
 import {Pressable,View,TextInput} from 'react-native';
 import {BloomText as Text} from '../../../components/ui/BloomText';
 import {readPage,mergeRows,changeRow,momentSelection,learningSelection,type DraftKind,type CatalogueRow} from './draftCatalogue.cjs';
@@ -11,26 +12,26 @@ const names={learning:'Góc học tập',moment:'Kỷ niệm'};
 const supportsLearningSelection=(require('../../../../assets/editor/bundle-provenance.json') as {learningSelectionProtocol?:number}).learningSelectionProtocol===1;
 export function DraftCatalogue({uid,familyId,request,learning,moment,colors,onOpen}:Props){
  const [mode,setMode]=useState<'active'|'trash'|null>(null),[slots,setSlots]=useState<Record<DraftKind,Slot>>({learning:blank(),moment:blank()}),[busy,setBusy]=useState(false),[query,setQuery]=useState(''),[confirm,setConfirm]=useState<CatalogueRow|null>(null),[notice,setNotice]=useState(''),[stale,setStale]=useState(false);
- const live=useRef(true),lock=useRef(false);useEffect(()=>{live.current=true;return()=>{live.current=false;};},[]);
+ const owner=useMemo(()=>createRouteReadOwner(),[]);useLayoutEffect(()=>{owner.open();return()=>owner.close();},[owner]);
  const enabled=kinds.filter(k=>k==='learning'?learning:moment);
  async function load(next:'active'|'trash',only?:DraftKind){
-  if(lock.current||!enabled.length)return;lock.current=true;setBusy(true);setConfirm(null);const reset=!only;
+  if(!enabled.length||(only&&!enabled.includes(only)))return;const ticket=owner.begin();if(!ticket)return;setBusy(true);setConfirm(null);const reset=!only;
   if(reset){setMode(next);setSlots({learning:blank(),moment:blank()});setQuery('');setConfirm(null);setNotice('');setStale(false);}
-  try{for(const kind of only?[only]:enabled){if(!live.current)return;const prior=reset?blank():slots[kind];if(!reset&&prior.loaded&&!prior.cursor&&!prior.error)continue;
-   try{const page=await readPage(request,kind,next==='trash',prior.cursor);if(!live.current)return;setSlots(old=>({...old,[kind]:{loaded:true,error:false,cursor:page.cursor,rows:mergeRows(prior.rows,page.rows)}}));}
-   catch{if(!live.current)return;setSlots(old=>({...old,[kind]:{...prior,error:true}}));}
-  }}finally{lock.current=false;if(live.current)setBusy(false);}
+  try{for(const kind of only?[only]:enabled){if(!ticket.isCurrent())return;const prior=reset?blank():slots[kind];if(!reset&&prior.loaded&&!prior.cursor&&!prior.error)continue;
+   try{const page=await readPage(request,kind,next==='trash',prior.cursor);if(!ticket.isCurrent())return;setSlots(old=>({...old,[kind]:{loaded:true,error:false,cursor:page.cursor,rows:mergeRows(prior.rows,page.rows)}}));}
+   catch{if(!ticket.isCurrent())return;setSlots(old=>({...old,[kind]:{...prior,error:true}}));}
+  }}finally{if(ticket.finish())setBusy(false);}
  }
  async function mutate(row:CatalogueRow){
-  if(lock.current||stale||!mode||!enabled.includes(row.kind)||!slots[row.kind].rows.some(r=>r.id===row.id&&r.revision===row.revision))return;
-  lock.current=true;setBusy(true);setConfirm(null);setNotice('');const trash=mode==='active';
-  try{await changeRow(request,row,trash,()=>Date.now().toString(16).padStart(12,'0').slice(-12)+Array.from({length:20},()=>Math.floor(Math.random()*16).toString(16)).join(''));if(!live.current)return;
+  if(stale||!mode||!enabled.includes(row.kind)||!slots[row.kind].rows.some(r=>r.id===row.id&&r.revision===row.revision))return;
+  const ticket=owner.begin();if(!ticket)return;setBusy(true);setConfirm(null);setNotice('');const trash=mode==='active';
+  try{await changeRow(request,row,trash,()=>Date.now().toString(16).padStart(12,'0').slice(-12)+Array.from({length:20},()=>Math.floor(Math.random()*16).toString(16)).join(''));if(!ticket.isCurrent())return;
    setSlots(old=>({...old,[row.kind]:{...old[row.kind],rows:old[row.kind].rows.filter(r=>r.id!==row.id)}}));
    setNotice(trash?'Đã chuyển bản nháp trên server vào thùng rác. Media và bản sao thiết bị được giữ nguyên.':'Đã khôi phục bản nháp trên server. Mở chức năng để đồng bộ về thiết bị.');
-  }catch{if(live.current){setStale(true);setNotice('Chưa xác nhận được thao tác. Có thể bản nháp đang được sửa hoặc kết nối bị gián đoạn. Tải lại danh sách trước khi thử tiếp.');}}
-  finally{lock.current=false;if(live.current)setBusy(false);}
+  }catch{if(ticket.isCurrent()){setStale(true);setNotice('Chưa xác nhận được thao tác. Có thể bản nháp đang được sửa hoặc kết nối bị gián đoạn. Tải lại danh sách trước khi thử tiếp.');}}
+  finally{if(ticket.finish())setBusy(false);}
  }
- const button=(label:string,fn:()=>void)=><Pressable accessibilityRole="button" disabled={busy} onPress={fn} style={{padding:10,borderWidth:1,borderColor:colors.border,borderRadius:12,opacity:busy ? 0.6 : 1}}><Text style={{color:colors.primary,fontWeight:'700'}}>{label}</Text></Pressable>;
+ const button=(label:string,fn:()=>void)=><Pressable accessibilityRole="button" disabled={busy} onPress={()=>{if(owner.isActive())fn();}} style={{padding:10,borderWidth:1,borderColor:colors.border,borderRadius:12,opacity:busy ? 0.6 : 1}}><Text style={{color:colors.primary,fontWeight:'700'}}>{label}</Text></Pressable>;
  const all=mergeRows(slots.learning.rows,slots.moment.rows);const complete=enabled.every(kind=>slots[kind].loaded&&!slots[kind].error&&!slots[kind].cursor);const hasRows=all.length>0;const q=query.trim().toLocaleLowerCase('vi');const visible=all.filter(row=>!q||`${names[row.kind]} ${row.title}`.toLocaleLowerCase('vi').includes(q));
  if(!enabled.length)return null;
  return <View style={{gap:8,paddingVertical:10}}><Text style={{fontWeight:'800',color:colors.primaryText}}>Danh sách đồng bộ</Text><Text style={{color:colors.secondaryText}}>Chỉ bản nháp đã lưu lên máy chủ của tài khoản và nhà hiện tại. Bản nháp ngoại tuyến vẫn ở trong từng chức năng.</Text>

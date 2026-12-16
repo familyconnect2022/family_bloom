@@ -16,19 +16,26 @@ const normalize = (raw: Record<string, unknown>, id: string): MemoryBookDraft =>
 });
 
 export const memoryBookService = {
+  reserveId(familyId: string) {
+    return doc(collection(getFirestore(), FIRESTORE_PATHS.memoryBooks(familyId))).id;
+  },
   async loadSourceMoments(familyId: string, scope: MemoryBookScope, personId?: string | null, max = 120): Promise<MomentPost[]> {
-    if (scope === "person" && personId) return momentsService.listForPersonOnce(familyId, personId, max);
+    if (scope === "person") {
+      if (!personId) throw new Error("PERSON_REQUIRED");
+      return momentsService.listForPersonOnce(familyId, personId, max);
+    }
     return momentsService.listFamilyTimelineOnce(familyId, max);
   },
   async load(familyId: string, bookId: string) {
     const snap = await getDoc(doc(getFirestore(), FIRESTORE_PATHS.memoryBook(familyId, bookId)));
     return snap.exists() ? normalize(snap.data() as Record<string, unknown>, bookId) : null;
   },
-  async save(input: Omit<MemoryBookDraft, "id" | "createdByUid" | "createdAt" | "updatedAt"> & { id?: string }) {
-    const uid = getAuth().currentUser?.uid; if (!uid) throw new Error("AUTH_REQUIRED");
+  async save(input: Omit<MemoryBookDraft, "id" | "createdByUid" | "createdAt" | "updatedAt"> & { id?: string }, isCurrent: () => boolean = () => true) {
+    const uid = getAuth().currentUser?.uid; if (!uid || !isCurrent()) throw new Error("AUTH_REQUIRED");
     const db = getFirestore(); const ref = input.id ? doc(db, FIRESTORE_PATHS.memoryBook(input.familyId, input.id)) : doc(collection(db, FIRESTORE_PATHS.memoryBooks(input.familyId)));
     const existing = input.id ? await getDoc(ref) : null; const timestamp = now();
     const draft: MemoryBookDraft = { ...input, id: ref.id, createdByUid: existing?.exists() ? String((existing.data() as any).createdByUid || uid) : uid, createdAt: existing?.exists() ? String((existing.data() as any).createdAt || timestamp) : timestamp, updatedAt: timestamp };
+    if (!isCurrent() || getAuth().currentUser?.uid !== uid) throw new Error("AUTH_CHANGED");
     await setDoc(ref, draft); return draft;
   },
 };

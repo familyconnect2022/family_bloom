@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 14102,
-      "sha256": "390638879131e426f3de8aed8883719240539ccb4c01f14860643322f1179ddd"
+      "bytes": 18705,
+      "sha256": "80682f1715daf686806cbf35cc51aa5413053a3cf99ce8f61dd31c75fe7fa25b"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -7606,8 +7606,8 @@
     },
     {
       "path": "src/app/(memories)/memory-book.tsx",
-      "bytes": 13632,
-      "sha256": "227419783e5390f363a4e48eee5ad335d4f2927d492d961fe67cece0c5b6f00b"
+      "bytes": 15090,
+      "sha256": "1ed66d64535885e2bd9cc1bcd672f44d4dfe0e110832cd9bbdd6b9c9737ed454"
     },
     {
       "path": "src/app/(profile)/cloud-manager.tsx",
@@ -7626,8 +7626,8 @@
     },
     {
       "path": "src/app/(profile)/settings.tsx",
-      "bytes": 8650,
-      "sha256": "12098d7ba15d1ba6f8fd97fe40f835b0650b527dd8f124a80688f074caf53ad2"
+      "bytes": 8732,
+      "sha256": "cc69f5791bbe6b533f064c968fa3820237739b989a7c60f663e1ed51eedfab9e"
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
@@ -8551,8 +8551,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/DraftCatalogue.tsx",
-      "bytes": 7831,
-      "sha256": "6b9a08b7e978e572109cb0e6bbf98d0f2567552ce090f0d4fbdb0e58a8d57be5"
+      "bytes": 8017,
+      "sha256": "f6a4493a71b1355a8d09a4a830bf665f9247809d9cd9e5ee404ede0c4c15ff84"
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
@@ -9361,8 +9361,8 @@
     },
     {
       "path": "src/services/memory/memoryBookService.ts",
-      "bytes": 2598,
-      "sha256": "a79e7f239d0fb01360cb71af91efab340be802d3d26c19c0f391453b079e997e"
+      "bytes": 2928,
+      "sha256": "8abd21484c7841f4a3f5639ae3255265a538b06327228801e6504619a4094f59"
     },
     {
       "path": "src/services/moments/momentDeepLinkCache.ts",

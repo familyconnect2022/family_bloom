@@ -178,3 +178,54 @@ test('C10 shared auto-test stage records synthetic assertions and explicit unmea
  assert.ok(result.unmeasured.includes('persistent storage after process death'));
  await assert.rejects(runC10SyntheticAudit({guard:()=>false}),/SCOPE_CHANGED/);
 });
+
+// Exercise the actual catalogue component with synthetic React and request boundaries.
+test('C10 draft catalogue prevents double fetch and ignores completion after scope retirement',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+ const source=fs.readFileSync(path.resolve(__dirname,'../../../src/features/learning/familyDocument/DraftCatalogue.tsx'),'utf8');
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true},reportDiagnostics:true});
+ assert.equal(compiled.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
+ let cleanup,updates=0,requests=0;
+ const react={useState(v){return [v,()=>updates++];},useMemo(fn){return fn();},useLayoutEffect(fn){cleanup=fn();},createElement(type,props,...children){return {type,props:props||{},children};}};
+ const job=deferred(),api={exports:{}};
+ new Function('require','module','exports',compiled.outputText)(name=>{
+  if(name==='react')return react;
+  if(name==='react-native')return {Pressable:'Pressable',View:'View',TextInput:'TextInput'};
+  if(name.endsWith('BloomText'))return {BloomText:'Text'};
+  if(name.endsWith('routeReadOwner.cjs'))return {createRouteReadOwner};
+  if(name.endsWith('bundle-provenance.json'))return {learningSelectionProtocol:1};
+  if(name==='./draftCatalogue.cjs')return {mergeRows:(...rows)=>rows.flat(),readPage:async()=>{requests++;return job.promise;}};
+  throw Error(name);
+ },api,api.exports);
+ const root=api.exports.DraftCatalogue({uid:'synthetic',familyId:'family',request:async()=>{},learning:false,moment:true,colors:{},onOpen:()=>{}});
+ const press=root.children.find(c=>c?.type==='Pressable');assert.ok(press);
+ press.props.onPress();press.props.onPress();assert.equal(requests,1);
+ cleanup();const before=updates;job.resolve({cursor:null,rows:[]});await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ assert.equal(updates,before);press.props.onPress();assert.equal(requests,1);
+});
+
+// No live Firebase writes: exercise the real memory-book adapter with a mock transport.
+test('C10 memory book retains the reserved identity after ambiguous save and rejects retired scope',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+ const source=fs.readFileSync(path.resolve(__dirname,'../../../src/services/memory/memoryBookService.ts'),'utf8');
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});
+ assert.equal(compiled.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
+ let reservations=0,reads=0,writes=0,loseAck=true,active=true,wait=null;const data=new Map(),auth={currentUser:{uid:'synthetic'}};
+ const firestore={getFirestore:()=>({}),collection:(_db,p)=>({path:p}),doc:(db,p)=>p?{id:p.split('/').pop(),path:p}:{id:'reserved-'+(++reservations),path:db.path+'/reserved-'+reservations},getDoc:async ref=>{reads++;if(wait)await wait.promise;return {exists:()=>data.has(ref.path),data:()=>data.get(ref.path)};},setDoc:async(ref,body)=>{writes++;data.set(ref.path,body);if(loseAck){loseAck=false;throw Error('ACK_LOST');}}};
+ const api={exports:{}};
+ new Function('require','module','exports',compiled.outputText)(name=>{
+  if(name==='@react-native-firebase/firestore')return firestore;
+  if(name==='@react-native-firebase/auth')return {getAuth:()=>auth};
+  if(name.endsWith('firestorePaths'))return {FIRESTORE_PATHS:{memoryBook:(f,id)=>f+'/books/'+id,memoryBooks:f=>f+'/books'}};
+  if(name.endsWith('momentsService'))return {momentsService:{listFamilyTimelineOnce:()=>{throw Error('unexpected family fallback');}}};
+  throw Error(name);
+ },api,api.exports);
+ const service=api.exports.memoryBookService,id=service.reserveId('family');
+ const input={id,familyId:'family',scope:'family',personId:null,title:'First',subtitle:'',coverMomentId:'a',momentIds:['a']};
+ await assert.rejects(service.save(input,()=>active),/ACK_LOST/);
+ const saved=await service.save({...input,title:'Second'},()=>active);
+ assert.equal(saved.id,id);assert.equal(data.size,1);assert.equal(writes,2);assert.equal(reservations,1);assert.equal(data.get('family/books/'+id).title,'Second');
+ await assert.rejects(service.loadSourceMoments('family','person',null),/PERSON_REQUIRED/);
+ wait=deferred();const pending=service.save(input,()=>active);const rejected=assert.rejects(pending,/AUTH_CHANGED/);active=false;wait.resolve();await rejected;
+ assert.equal(writes,2);assert.equal(reads,3);
+});
