@@ -132,6 +132,98 @@ const MomentMediaGrid = React.memo(function MomentMediaGrid({ media, onOpen }: {
 
 const EMPTY_MEDIA: MomentMedia[] = [];
 
+type ReactionState = Pick<MomentPost, "reactionCounts"> & {reaction: MomentReaction | null};
+function createReactionQueue(initial: MomentPost["reactionCounts"],
+  idle: () => void) {
+  type Client = {
+    show: (view: ReactionState) => void;
+    write: (desired: MomentReaction | null) => Promise<ReactionState>;
+    read: () => Promise<MomentReaction | null>;
+  };
+  let client: Client;
+  let base: ReactionState = {reaction:null, reactionCounts:initial};
+  let desired: MomentReaction | null = null;
+  let hydrated = false, reading = false, writing = false, dirty = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const observers = new Set<Client>();
+
+  function notify() {
+    const view = dirty ? {reaction:desired, reactionCounts:reactionPlan({
+      like:0,love:0,haha:0,wow:0,sad:0,celebrate:0,
+      ...(base.reactionCounts as Partial<MomentPost["reactionCounts"]>)
+    },base.reaction,desired).counts} : base;
+    observers.forEach(observer => observer.show(view));
+  }
+  async function hydrate() {
+    if (reading || hydrated || writing || !observers.size) return;
+    reading = true;
+    try {
+      const reaction = await client.read();
+      if (hydrated || writing || !observers.size) return;
+      base = {...base,reaction};
+      hydrated = true;
+      if (!dirty) desired = reaction;
+      notify();
+    } catch { /* A later viewport entry may retry. */ }
+    finally { reading = false; }
+  }
+  async function flush() {
+    if (timer) clearTimeout(timer);
+    timer = undefined;
+    if (writing || !dirty) return;
+    writing = true;
+    while (dirty) {
+      const sent = desired;
+      try {
+        base = await client.write(sent);
+        hydrated = true;
+        dirty = desired !== base.reaction;
+      } catch {
+        // A failed older request must not undo a newer selection.
+        if (sent === desired) {
+          desired = base.reaction;
+          dirty = false;
+        }
+      }
+      notify();
+    }
+    writing = false;
+    if (!observers.size) idle();
+    else if (!hydrated) void hydrate();
+  }
+  return {
+    subscribe(observer: Client) {
+      client = observer;
+      observers.add(observer);
+      notify();
+      return () => {
+        observers.delete(observer);
+        if (observers.size) {
+          observers.forEach(active => { client = active; });
+          return;
+        }
+        if (dirty) void flush();
+        else idle();
+      };
+    },
+    hydrate,
+    counts(reactionCounts: MomentPost["reactionCounts"]) {
+      if (writing) return;
+      base = {...base,reactionCounts};
+      notify();
+    },
+    tap(kind: MomentReaction) {
+      desired = desired === kind ? null : kind;
+      dirty = true;
+      notify();
+      if (writing) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(flush, 180);
+    },
+  };
+}
+const reactionQueues = new Map<string, ReturnType<typeof createReactionQueue>>();
+
 function MomentCardComponent({
   post,
   familyId,
@@ -184,7 +276,6 @@ function MomentCardComponent({
   const [commentViewportHeight, setCommentViewportHeight] = useState(0);
   const [commentContentHeight, setCommentContentHeight] = useState(0);
   const [showReactionPicker, setShowReactionPicker] = useState(false);
-  const [reactionPending, setReactionPending] = useState(false);
   const [reactionDetailVisible, setReactionDetailVisible] = useState(false);
   const [reactionRecords, setReactionRecords] = useState<MomentReactionRecord[]>([]);
   const [reactionCursor, setReactionCursor] = useState<MomentReactionPageCursor | null>(null);
@@ -200,11 +291,6 @@ function MomentCardComponent({
   const editBaseline = useRef(post);
   const [postActionBusy, setPostActionBusy] = useState(false);
   const commentInputRef = useRef<React.ElementRef<typeof BloomScaledInput>>(null);
-  const reactionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reactionVersionRef = useRef(0);
-  const desiredReactionRef = useRef<MomentReaction | null>(null);
-  const reactionDirtyRef = useRef(false);
-  const reactionHydratedRef = useRef(false);
   const postMenuMountedRef = useRef(false);
   const editFlowMountedRef = useRef(false);
   const reactionPickerMountedRef = useRef(false);
@@ -331,46 +417,52 @@ function MomentCardComponent({
     return()=>{live=false;stop();};
   }, [familyId,post.id,realtimeEnabled,showComments,canComment,outbox,learningSessionEpoch,currentUid,commentReadScope]);
 
+  const reactionKey = JSON.stringify([familyId, post.id, currentUid, commentReadScope]);
+  const reactionQueue = useRef<ReturnType<typeof createReactionQueue> | null>(null);
   useEffect(() => {
-    if (!realtimeEnabled || reactionHydratedRef.current) return;
-    let active = true;
-    // A card can cross the viewability threshold while the user is still
-    // flinging the feed. Delay the one-shot personal-reaction read slightly so
-    // transient cards do not compete with scroll/layout work. Leaving the
-    // viewport cancels the timer before Firestore is touched.
-    const hydrateTimer = setTimeout(() => {
-      if (!active || reactionHydratedRef.current) return;
-      void momentsService
-        .getMyReaction(familyId, post.id, currentUid)
-        .then((result) => {
-          if (!active || reactionDirtyRef.current) return;
-          const reaction = result?.reaction ?? null;
-          reactionHydratedRef.current = true;
-          setMyReaction(reaction);
-          desiredReactionRef.current = reaction;
-        })
-        .catch(() => {});
-    }, 180);
+    setMyReaction(null);
+    setReactionCounts(post.reactionCounts);
+    if (!canComment) return;
+    let queue = reactionQueues.get(reactionKey);
+    if (!queue) {
+      queue = createReactionQueue(post.reactionCounts, () => reactionQueues.delete(reactionKey));
+      reactionQueues.set(reactionKey,queue);
+    }
+    reactionQueue.current = queue;
+    const authorized = () => commentScope.current.canComment &&
+      commentScope.current.outbox === outbox && commentScope.current.commentReadScope === commentReadScope &&
+      getAuth().currentUser?.uid === currentUid;
+    const unsubscribe = queue.subscribe({
+      async write(desired) {
+        if (!authorized()) throw Error("AUTH_CHANGED");
+        return momentsService.setReaction(familyId, post.id, currentUid, desired);
+      },
+      async read() {
+        if (!authorized()) throw Error("AUTH_CHANGED");
+        return (await momentsService.getMyReaction(familyId, post.id, currentUid))?.reaction ?? null;
+      },
+      show(view) {
+        setMyReaction(view.reaction);
+        setReactionCounts(view.reactionCounts);
+      },
+    });
     return () => {
-      active = false;
-      clearTimeout(hydrateTimer);
+      reactionQueue.current = null;
+      unsubscribe();
     };
-  }, [familyId, post.id, currentUid, realtimeEnabled]);
+  }, [reactionKey, canComment]);
 
   useEffect(() => {
-    if (!reactionPending) {
-      setReactionCounts(post.reactionCounts || {} as Record<MomentReaction, number>);
-    }
-  }, [post.reactionCounts, post.updatedAt, reactionPending]);
+    reactionQueue.current?.counts(post.reactionCounts);
+  }, [post.reactionCounts, post.updatedAt]);
 
-  useEffect(() => () => {
-    if (reactionTimerRef.current) clearTimeout(reactionTimerRef.current);
-    if (reactionDirtyRef.current) {
-      void momentsService
-        .setReaction(familyId, post.id, currentUid, desiredReactionRef.current)
-        .catch(() => {});
-    }
-  }, [familyId, post.id, currentUid]);
+  useEffect(() => {
+    if (!realtimeEnabled || !canComment) return;
+    const timer = setTimeout(() => void reactionQueue.current?.hydrate(),180);
+    return () => clearTimeout(timer);
+  }, [reactionKey, canComment, realtimeEnabled]);
+
+
 
   const reactionCount = useMemo(
     () => Object.values(reactionCounts || {}).reduce((sum, value) => sum + value, 0),
@@ -425,59 +517,9 @@ function MomentCardComponent({
     [reactionFilter, reactionRecords],
   );
 
-  const persistReactionLater = (desired: MomentReaction | null) => {
-    desiredReactionRef.current = desired;
-    reactionDirtyRef.current = true;
-    reactionVersionRef.current += 1;
-    const version = reactionVersionRef.current;
-
-    if (reactionTimerRef.current) clearTimeout(reactionTimerRef.current);
-    setReactionPending(true);
-
-    reactionTimerRef.current = setTimeout(async () => {
-      try {
-        const committed = await momentsService.setReaction(familyId, post.id, currentUid, desired);
-        if (version === reactionVersionRef.current) {
-          reactionDirtyRef.current = false;
-          setReactionCounts(committed.reactionCounts);
-          setMyReaction(committed.reaction);
-          desiredReactionRef.current = committed.reaction;
-          setReactionPending(false);
-        }
-      } catch {
-        if (version === reactionVersionRef.current) {
-          reactionDirtyRef.current = false;
-          setReactionPending(false);
-          try {
-            const [serverPost, serverReaction] = await Promise.all([
-              momentsService.getById(familyId, post.id),
-              momentsService.getMyReaction(familyId, post.id, currentUid),
-            ]);
-            setMyReaction(serverReaction?.reaction ?? null);
-            desiredReactionRef.current = serverReaction?.reaction ?? null;
-            if (serverPost?.reactionCounts) setReactionCounts(serverPost.reactionCounts);
-          } catch {
-            setReactionCounts(post.reactionCounts || {} as Record<MomentReaction, number>);
-          }
-        }
-      }
-    }, 2200);
-  };
-
   const react = (reaction: MomentReaction) => {
-    // Ref is the synchronous source of truth between rapid taps. React state can
-    // still contain the previous render for a few milliseconds; using it here
-    // caused the visible total to jump 2 → 3 → 2 when switching emoji quickly.
-    const previousReaction = desiredReactionRef.current;
-    const nextReaction = previousReaction === reaction ? null : reaction;
-    desiredReactionRef.current = nextReaction;
-
-    setMyReaction(nextReaction);
-    setReactionCounts((current) => reactionPlan({
-      like:0,love:0,haha:0,wow:0,sad:0,celebrate:0,...(current as Partial<Record<MomentReaction, number>>)
-    },previousReaction,nextReaction).counts);
+    if (canComment) reactionQueue.current?.tap(reaction);
     setShowReactionPicker(false);
-    persistReactionLater(nextReaction);
   };
 
   const submitOptimisticComment = async (item: LocalComment,fresh=false) => {

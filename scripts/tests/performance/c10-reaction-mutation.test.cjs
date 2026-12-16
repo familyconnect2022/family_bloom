@@ -33,3 +33,70 @@ test('Android uses same desired state projection in service and UI',()=>{
  assert.ok(write.includes('if (!plan.changed) return')&&write.includes('tx.update(postRef, { reactionCounts: counts'));
  assert.ok(card.includes('reactionPlan({')&&card.includes('momentsService.setReaction(familyId, post.id, currentUid, desired)'));
 });
+
+function setupQueue(read=async()=>null){
+ const ts=require('typescript'),fs=require('node:fs');
+ const src=fs.readFileSync(require.resolve('../../../src/components/moments/MomentCard.tsx'),'utf8');
+ const body=src.slice(src.indexOf('type ReactionState ='),src.indexOf('const reactionQueues ='));
+ let run,view,idles=0;
+ const writes=[];
+ const create=new Function('reactionPlan','setTimeout','clearTimeout',
+   ts.transpile(body,{target:ts.ScriptTarget.ES2022})+'\nreturn createReactionQueue')(
+   reactionPlan,fn=>{run=fn;return 1},()=>{run=null});
+ const queue=create({...empty(),love:2},()=>idles++);
+ const subscribe=()=>queue.subscribe({show:v=>{view=v},read,
+   write:kind=>new Promise((resolve,reject)=>writes.push({kind,resolve,reject}))});
+ return {queue,subscribe,stop:subscribe(),writes,start:()=>run(),view:()=>view,idles:()=>idles};
+}
+test('late personal read reprojects the first tap and restores the previous reaction on failure',async()=>{
+ const q=setupQueue(async()=>'love');
+ const loading=q.queue.hydrate();
+ q.queue.tap('like');
+ assert.equal(q.view().reaction,'like');
+ await loading;
+ assert.deepEqual(q.view().reactionCounts,{...empty(),like:1,love:1});
+ const done=q.start();
+ q.writes[0].reject(Error('offline'));
+ await done;
+ assert.deepEqual(q.view(),{reaction:'love',reactionCounts:{...empty(),love:2}});
+});
+test('one writer survives remount, coalesces taps and rolls back to latest acknowledgement',async()=>{
+ const q=setupQueue();
+ q.queue.tap('like');
+ const done=q.start();
+ q.stop();
+ const detach=q.subscribe();
+ q.queue.tap('sad');q.queue.tap('wow');
+ assert.equal(q.view().reaction,'wow');
+ assert.equal(q.writes.length,1);
+ q.writes[0].resolve({reaction:'like',reactionCounts:{...empty(),like:4,love:2}});
+ await Promise.resolve();
+ assert.deepEqual(q.writes.map(x=>x.kind),['like','wow']);
+ assert.deepEqual(q.view().reactionCounts,{...empty(),like:3,love:2,wow:1});
+ q.writes[1].reject(Error('denied'));
+ await done;
+ assert.equal(q.view().reaction,'like');
+ assert.equal(q.view().reactionCounts.like,4);
+ detach();
+ assert.equal(q.idles(),1);
+});
+test('leaving flushes only the last selection, including removal',async()=>{
+ const q=setupQueue();
+ q.queue.tap('love');q.queue.tap('love');
+ q.stop();
+ assert.deepEqual(q.writes.map(x=>x.kind),[null]);
+ q.writes[0].resolve({reaction:null,reactionCounts:empty()});
+ await Promise.resolve();
+ assert.equal(q.idles(),1);
+});
+test('a stale read cannot overwrite a successful write',async()=>{
+ let finish;
+ const q=setupQueue(()=>new Promise(resolve=>{finish=resolve}));
+ const loading=q.queue.hydrate();
+ q.queue.tap('wow');
+ const done=q.start();
+ q.writes[0].resolve({reaction:'wow',reactionCounts:{...empty(),wow:1}});
+ await done;
+ finish('love');await loading;
+ assert.equal(q.view().reaction,'wow');
+});
