@@ -106,7 +106,7 @@ function NotificationsScoped() {
   // Retain a bounded projection only in this authorized mounted route, never in a global map.
   const cacheRef=useRef<NotificationsCacheEntry|null>(null);
   const readOwner=useMemo(()=>createRouteReadOwner(),[]);
-  useLayoutEffect(()=>{readOwner.open();return()=>{readOwner.close();cacheRef.current=null}},[readOwner]);
+  useLayoutEffect(()=>()=>{readOwner.close();cacheRef.current=null},[readOwner]);
   const [items, setItems] = useState<ActivityWithFamily[]>([]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -117,6 +117,7 @@ function NotificationsScoped() {
 
 
   const load = useCallback(async (options: { force?: boolean; blocking?: boolean } = {}) => {
+    if(!readOwner.isActive())return;
     if (!user) {
       setItems([]);
       setLoading(false);
@@ -189,10 +190,13 @@ function NotificationsScoped() {
   // projection. Only a stale/changed notification view revalidates, and when
   // cached rows exist that refresh is silent rather than a full-screen loader.
   useFocusEffect(useCallback(() => {
+    readOwner.open();
     const cached = cacheRef.current;
     const stale = !cached || !isCacheFresh(cached.loadedAt,Date.now(),NOTIFICATIONS_FOCUS_TTL_MS);
     if (stale) void load({ blocking: itemsRef.current.length === 0 });
-  }, [load]));
+    else setLoading(false);
+    return()=>readOwner.close();
+  }, [load,readOwner]));
 
   const sections = useMemo(() => buildActivitySections(items), [items]);
 

@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 30144,
-      "sha256": "164779b73031ed5d3375535b851b0ef35943e0b9c7d0348e4b1211dd45e0b891"
+      "bytes": 30395,
+      "sha256": "8d8da9513bf10770a8e8e3352d9b2d8a5faad63e4ff2b9b4a50dc3cc51c6397b"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -7336,8 +7336,8 @@
     },
     {
       "path": "src/app/(activity)/(notifications)/notifications.tsx",
-      "bytes": 20590,
-      "sha256": "c65f72c92258017bd36e6421f38b882ad9eedb2cdd5b47faf670e2b6102cadfe"
+      "bytes": 20695,
+      "sha256": "54b6e3e18606b956aaecccc4d2ff1c94e8216ca94095102d783ea0148a23eeab"
     },
     {
       "path": "src/app/(activity)/event/[eventId].tsx",

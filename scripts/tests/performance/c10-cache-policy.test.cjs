@@ -70,6 +70,9 @@ test('notification and fund adapters fence scope and read the official ledger',(
  const notifications=source("src/app/(activity)/(notifications)/notifications.tsx"),fund=source("src/app/(home)/(fund)/home-fund.tsx"),service=source("src/services/home/homeFundService.ts");
  assert.match(notifications,/createRouteReadOwner/);
  assert.match(notifications,/ticket\.isCurrent\(\)/);
+ assert.match(notifications,/useFocusEffect\(useCallback\(\(\) => \{\s*readOwner.open\(\)/);
+ assert.match(notifications,/if\(!readOwner.isActive\(\)\)return;/);
+ assert.match(notifications,/return\(\)=>readOwner.close\(\);\s*}, \[load,readOwner\]/);
  assert.match(notifications,/key=\{JSON\.stringify/);
  assert.match(fund,/pageRevision\.current/);
  assert.match(fund,/ticket\.isCurrent\(\)/);
