@@ -24,6 +24,7 @@ type SharedEntry<T> = {
   running: boolean;
   starting: boolean;
   stopping: boolean;
+  terminalOnError: boolean;
 };
 
 type SharedSubscribeOptions<T> = {
@@ -36,13 +37,15 @@ type SharedSubscribeOptions<T> = {
   keepAliveMs?: number;
   /** A new entry may be created while its scoped write is in flight. */
   suspended?: boolean;
+  /** Firestore onSnapshot errors are terminal for these adapters. */
+  terminalOnError?: boolean;
 };
 
 const entries = new Map<string, SharedEntry<unknown>>();
 let subscriberSequence = 1;
 let physicalStartSequence = 0;
 
-const terminal=<T,>(entry:SharedEntry<T>)=>entry.hasError&&isAuthorizationError(entry.lastError);
+const terminal=<T,>(entry:SharedEntry<T>)=>entry.hasError&&(entry.terminalOnError||isAuthorizationError(entry.lastError));
 function stopEntry<T>(entry:SharedEntry<T>){
   // Fence queued SDK callbacks before unsubscribe, including synchronous callbacks.
   entry.generation++;entry.running=false;
@@ -66,7 +69,7 @@ function startEntry<T>(key:string,entry:SharedEntry<T>){
   };
   const broadcastError=(error:unknown)=>{
     if(!isCurrent())return;
-    const denied=isAuthorizationError(error);
+    const denied=entry.terminalOnError||isAuthorizationError(error);
     if(denied){entry.hasValue=false;entry.lastValue=undefined;}
     entry.hasError=true;entry.lastError=error;
     if(denied)stopEntry(entry);
@@ -128,6 +131,7 @@ export function subscribeSharedRealtime<T>({
   onError,
   keepAliveMs = 0,
   suspended = false,
+  terminalOnError = false,
 }: SharedSubscribeOptions<T>): () => void {
   const resolvedName = listenerName?.trim() || key;
   let entry = entries.get(key) as SharedEntry<T> | undefined;
@@ -139,7 +143,7 @@ export function subscribeSharedRealtime<T>({
       listenerName: resolvedName,
       physicalStarts: 0,
       createdAt: Date.now(),
-      start,generation:0,suspended,running:false,starting:false,stopping:false,
+      start,generation:0,suspended,running:false,starting:false,stopping:false,terminalOnError,
     };
     entries.set(key, entry as SharedEntry<unknown>);
   } else if (metroTestLogsEnabled && entry.listenerName !== resolvedName) {

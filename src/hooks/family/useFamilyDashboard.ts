@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DATA_LIMITS } from "../../constants/dataLimits";
-import { useFamilyEventsRealtime, useFamilyMomentsRealtime } from "../../context/FamilyRealtimeContext";
+import { useFamilyEventsRealtime, useFamilyMomentsRealtime, useVerifiedFamilyQueryScope } from "../../context/FamilyRealtimeContext";
 import { useTabLiveEffect } from "../../context/TabRuntimeContext";
-import { calendarService } from "../../services/calendar/calendarService";
+import { calendarService, subscribeSharedYearlyEvents } from "../../services/calendar/calendarService";
 import { familyHomeWarmCache } from "../../services/bootstrap/familyHomeWarmCache";
 import { momentsService } from "../../services/moments/momentsService";
 import { subscribeSharedRealtime } from "../../services/realtime/sharedRealtimeRegistry";
@@ -19,6 +19,8 @@ import { useFamilyMembers } from "./useFamilyMembers";
  */
 export const useFamilyDashboard = (familyId: string | null | undefined) => {
   const { user } = useAuth();
+  const yearlyScope=useVerifiedFamilyQueryScope(familyId);
+  const yearlyScopeRef=useRef(yearlyScope);yearlyScopeRef.current=yearlyScope;
   const sharedEvents = useFamilyEventsRealtime();
   const sharedMoments = useFamilyMomentsRealtime();
   const sharedEventsMatch = !!familyId && sharedEvents?.familyId === familyId;
@@ -75,18 +77,15 @@ export const useFamilyDashboard = (familyId: string | null | undefined) => {
         },
         keepAliveMs: 1200,
       }),
-      subscribeSharedRealtime<FamilyEvent[]>({
-        key: `home.events.yearly:${familyId}`,
-        listenerName: "home.events.yearly",
-        start: (onData, onError) => calendarService.subscribeYearly(familyId, onData, onError),
+      subscribeSharedYearlyEvents(familyId,yearlyScope,`home.events.yearly:${familyId}`,"home.events.yearly",{
         onData: (items) => {
-          if (!scope.isCurrent()) return;
+          if (!scope.isCurrent()||yearlyScopeRef.current!==yearlyScope) return;
           setYearlyEvents(items);
           setEventsLoading(false);
           if (user?.uid) familyHomeWarmCache.update(user.uid, familyId, { yearlyEvents: items });
         },
         onError: (nextError) => {
-          if (!scope.isCurrent()) return;
+          if (!scope.isCurrent()||yearlyScopeRef.current!==yearlyScope) return;
           setError(nextError);
           setEventsLoading(false);
         },
@@ -118,7 +117,7 @@ export const useFamilyDashboard = (familyId: string | null | undefined) => {
       }),
     ];
     return () => stops.forEach((stop) => stop());
-  }, [familyId, user?.uid]);
+  }, [familyId, user?.uid, yearlyScope]);
 
   const upcomingEvents = useMemo(() => {
     const now = new Date();

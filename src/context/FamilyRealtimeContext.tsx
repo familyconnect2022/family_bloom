@@ -169,3 +169,11 @@ export const FamilyRealtimeProvider = ({ children }: { children: React.ReactNode
 export const useFamilyMembersRealtime = () => useContext(FamilyMembersRealtimeContext);
 export const useFamilyMomentsRealtime = () => useContext(FamilyMomentsRealtimeContext);
 export const useFamilyEventsRealtime = () => useContext(FamilyEventsRealtimeContext);
+
+// Verified application authorization identity, independent of cache hydration.
+// No persisted key or new permission proof. Unverified callers retain legacy ownership.
+export function useVerifiedFamilyQueryScope(familyId:string|null|undefined){
+  const {user,activeFamilyId,activeMembership,profileStatus,membershipStatus,singleSessionStatus,learningSessionEpoch}=useAuth();
+  return familyId&&activeFamilyId===familyId&&user?.uid&&activeMembership?.role&&learningSessionEpoch&&profileStatus==="ready"&&membershipStatus==="ready"&&(singleSessionStatus==="active"||singleSessionStatus==="off")
+    ?JSON.stringify([user.uid,familyId,learningSessionEpoch,activeMembership.role,activeMembership.joinedAt??null]):null;
+}

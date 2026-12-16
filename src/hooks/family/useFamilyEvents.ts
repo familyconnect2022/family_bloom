@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useFamilyEventsRealtime } from "../../context/FamilyRealtimeContext";
+import { useFamilyEventsRealtime, useVerifiedFamilyQueryScope } from "../../context/FamilyRealtimeContext";
 import { useTabLiveEffect, type MainTabId } from "../../context/TabRuntimeContext";
-import { calendarService } from "../../services/calendar/calendarService";
+import { calendarService, subscribeSharedYearlyEvents } from "../../services/calendar/calendarService";
 import { subscribeSharedRealtime } from "../../services/realtime/sharedRealtimeRegistry";
 import { canonicalizeFamilyEvents, canonicalizeFamilyEventsStable } from "../../services/event/eventEntityCache";
 import type { EventPage, EventPageCursor, FamilyEvent } from "../../types";
@@ -43,6 +43,8 @@ export const useFamilyEvents = ({
   runtimeTabId = "planner",
 }: UseFamilyEventsOptions) => {
   const shared = useFamilyEventsRealtime();
+  const yearlyScope=useVerifiedFamilyQueryScope(familyId);
+  const yearlyScopeRef=useRef(yearlyScope);yearlyScopeRef.current=yearlyScope;
   const sharedMatches = !!familyId && shared?.familyId === familyId;
 
   const [monthBase, setMonthBase] = useState<FamilyEvent[]>([]);
@@ -139,17 +141,14 @@ export const useFamilyEvents = ({
       },
       keepAliveMs: PLANNER_REALTIME_KEEP_ALIVE_MS,
     });
-    const stopYearly = subscribeSharedRealtime<FamilyEvent[]>({
-      key: `planner.events.yearly_local:${familyId}`,
-      listenerName: "planner.events.yearly_local",
-      start: (onData, onError) => calendarService.subscribeYearly(familyId, onData, onError),
+    const stopYearly = subscribeSharedYearlyEvents(familyId,yearlyScope,`planner.events.yearly_local:${familyId}`,"planner.events.yearly_local",{
       onData: (items) => {
-        if (!scope.isCurrent()) return;
+        if (!scope.isCurrent()||yearlyScopeRef.current!==yearlyScope) return;
         setYearlyLocal((current) => canonicalizeFamilyEventsStable(familyId, current, items));
         setYearlyLoadingLocal(false);
       },
       onError: (nextError) => {
-        if (!scope.isCurrent()) return;
+        if (!scope.isCurrent()||yearlyScopeRef.current!==yearlyScope) return;
         setError(nextError);
         setYearlyLoadingLocal(false);
       },
@@ -159,7 +158,7 @@ export const useFamilyEvents = ({
       stopUpcoming();
       stopYearly();
     };
-  }, [familyId, listEnabled]);
+  }, [familyId, listEnabled, yearlyScope]);
 
   useEffect(() => {
     setPastBase([]);

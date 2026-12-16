@@ -10,6 +10,8 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-shared-realtime-'));
 const files = [
   'src/diagnostics/metroLogging.ts',
   'src/services/realtime/sharedRealtimeRegistry.ts',
+  'src/services/calendar/calendarService.ts',
+  'src/constants/dataLimits.ts',
 ];
 for (const rel of files) {
   const source = fs.readFileSync(path.join(root, rel), 'utf8');
@@ -202,5 +204,38 @@ let deniedData,deniedError,deniedStops=0;
  let dormantStarts=0;
  const dormant=subscribeSharedRealtime({key:'dormant',suspended:true,start:()=>{dormantStarts++;return()=>{};},onData:()=>{}});
  dormant();setSharedRealtimeSuspendedWhere(k=>k==='dormant',false);assert.equal(dormantStarts,0);
+
+ // Firestore comment transport errors are terminal even when not authorization errors.
+ let commentStarts=0,commentStops=0,commentEmit,commentFail;
+ const commentValues=[],commentErrors=[],lateComments=[];
+ const commentStart=(data,error)=>{commentStarts++;commentEmit=data;commentFail=error;return()=>commentStops++;};
+ const ca=subscribeSharedRealtime({key:'comment-exact',terminalOnError:true,start:commentStart,onData:v=>commentValues.push(v),onError:e=>commentErrors.push(e.message)});
+ const cb=subscribeSharedRealtime({key:'comment-exact',terminalOnError:true,start:commentStart,onData:v=>commentValues.push(v),onError:e=>commentErrors.push(e.message)});
+ assert.equal(commentStarts,1);commentEmit('server');assert.deepEqual(commentValues,['server','server']);
+ commentFail(Error('terminal-network'));assert.equal(commentStops,1);commentEmit('late');
+ const cc=subscribeSharedRealtime({key:'comment-exact',terminalOnError:true,start:commentStart,onData:v=>lateComments.push(v),onError:e=>commentErrors.push(e.message)});
+ assert.equal(commentStarts,1);assert.deepEqual(lateComments,[]);assert.deepEqual(commentErrors,['terminal-network','terminal-network','terminal-network']);
+ ca();cb();cc();assert.equal(commentStops,1);assert.deepEqual(sharedRealtimeRegistryDebug.activeKeys(),[]);
+ const freshComment=subscribeSharedRealtime({key:'comment-exact',terminalOnError:true,start:commentStart,onData:()=>{}});
+ assert.equal(commentStarts,2);freshComment();assert.equal(commentStops,2);
+
+ // Real calendar adapter with a synthetic SDK transport: exact Home/Planner query shares.
+ const fakeEventModule=path.join(out,'src/services/event/eventService.js');
+ fs.mkdirSync(path.dirname(fakeEventModule),{recursive:true});
+ fs.writeFileSync(fakeEventModule,"exports.eventService={subscribeYearly:(...args)=>exports.transport(...args)}");
+ const fakeEvent=require(fakeEventModule);
+ let yearlyStarts=0,yearlyStops=0,yearlyEmit;
+ fakeEvent.transport=(family,data)=>{yearlyStarts++;yearlyEmit=data;return()=>yearlyStops++;};
+ const {subscribeSharedYearlyEvents,yearlyEventRealtimeKey}=require(path.join(out,'src/services/calendar/calendarService.js'));
+ const scope1=JSON.stringify(['u','f','epoch','member']),scope2=JSON.stringify(['u','f','epoch2','member']);
+ assert.equal(yearlyEventRealtimeKey(scope1,'f','home'),yearlyEventRealtimeKey(scope1,'f','planner'));
+ assert.notEqual(yearlyEventRealtimeKey(scope1,'f','home'),yearlyEventRealtimeKey(scope2,'f','planner'));
+ assert.notEqual(yearlyEventRealtimeKey(scope1,'f','home'),yearlyEventRealtimeKey(scope1,'other','planner'));
+ assert.notEqual(yearlyEventRealtimeKey(null,'f','home'),yearlyEventRealtimeKey(null,'f','planner'));
+ const yrA=[],yrB=[];
+ const ya=subscribeSharedYearlyEvents('f',scope1,'home','home',{onData:v=>yrA.push(v),onError:()=>{},keepAliveMs:0});
+ const yb=subscribeSharedYearlyEvents('f',scope1,'planner','planner',{onData:v=>yrB.push(v),onError:()=>{},keepAliveMs:0});
+ assert.equal(yearlyStarts,1);yearlyEmit(['repeat']);assert.deepEqual(yrA,[['repeat']]);assert.deepEqual(yrB,yrA);
+ ya();assert.equal(yearlyStops,0);yb();assert.equal(yearlyStops,1);
  fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');

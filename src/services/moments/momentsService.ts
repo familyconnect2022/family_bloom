@@ -19,7 +19,8 @@ import {
 } from "@react-native-firebase/firestore";
 import { getAuth } from "@react-native-firebase/auth";
 import {reactionPlan} from "./reactionMutation.cjs";
-import {assertCommentReplay} from "../performance/commentDelivery.cjs";
+import {assertCommentReplay,commentQueryParameters,commentSnapshot,deliverCommentSnapshot,type CommentSnapshot} from "../performance/commentDelivery.cjs";
+import {subscribeSharedRealtime} from "../realtime/sharedRealtimeRegistry";
 import { DATA_LIMITS } from "../../constants/dataLimits";
 import {
   CreateMomentInput,
@@ -567,22 +568,29 @@ export const momentsService = {
     onChange: (comments: MomentComment[]) => void,
     onError?: (error: unknown) => void,
     onConfirmed?: (comments: MomentComment[]) => void,
+    authorizationScope?: string,
   ) {
+    const uid=getAuth().currentUser?.uid;
     const q = query(
       collection(getFirestore(), FIRESTORE_PATHS.momentComments(familyId, postId)),
       orderBy("createdAt", "desc"),
       limit(DATA_LIMITS.moments.commentsPage),
     );
-    return onSnapshot(
-      q,
-      {includeMetadataChanges:!!onConfirmed},
-      (snapshot) => {
-        const rows=snapshot.docs.map((item)=>item.data() as MomentComment);
-        onChange(rows);
-        if(onConfirmed&&!snapshot.metadata.fromCache&&!snapshot.metadata.hasPendingWrites)onConfirmed(rows);
-      },
-      onError,
+    const open=(next:(result:CommentSnapshot<MomentComment>)=>void,fail?:(error:unknown)=>void)=>onSnapshot(
+      q,{includeMetadataChanges:!!onConfirmed},snapshot=>{
+        if(getAuth().currentUser?.uid!==uid)return;
+        next(commentSnapshot(snapshot.docs.map(item=>item.data() as MomentComment),snapshot.metadata));
+      },fail,
     );
+    const deliver=(result:CommentSnapshot<MomentComment>)=>{
+      if(getAuth().currentUser?.uid===uid)deliverCommentSnapshot(result,onChange,onConfirmed);
+    };
+    if(!authorizationScope)return open(deliver,onError);
+    if(!uid)return ()=>{};
+    return subscribeSharedRealtime<CommentSnapshot<MomentComment>>({
+      key:JSON.stringify(["moment-comments",uid,familyId,...commentQueryParameters(postId,DATA_LIMITS.moments.commentsPage,!!onConfirmed,authorizationScope)]),
+      listenerName:"moment-comments",start:open,onData:deliver,onError,terminalOnError:true,
+    });
   },
 
 

@@ -5711,8 +5711,8 @@
     },
     {
       "path": "scripts/tests/features/test-sharedRealtimeRegistry.js",
-      "bytes": 11280,
-      "sha256": "60a12d3dcf8032557a681117d7d44fcce6cd6d119fbc011f1c40821ea17e7a5a"
+      "bytes": 14487,
+      "sha256": "03e97f2cf8f9010b373a8f832e86baaf55aecd30a02744eaac33b7d8a6344ee4"
     },
     {
       "path": "scripts/tests/features/test-tabStartup.js",
@@ -6351,8 +6351,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
-      "bytes": 1441,
-      "sha256": "6afae93c11d45901c4b8f785bfc0d3dfa358426283298c8230c69febb1b1c6d5"
+      "bytes": 2533,
+      "sha256": "e7898a1fab5f63905648134d3e6f30c2d99397178cc46d6226689dbf9fc72bd8"
     },
     {
       "path": "scripts/tests/performance/c10-comment-outbox.test.cjs",
@@ -7951,8 +7951,8 @@
     },
     {
       "path": "src/components/moments/MomentCard.tsx",
-      "bytes": 62038,
-      "sha256": "a6b2a8d1dc99a109e3ed6f597897b3e0c459abe9f24ae6386bf0f046cbcb1e52"
+      "bytes": 62236,
+      "sha256": "5d1e4432e8deb0ce307831bacc5cfb9cf7c72bd02b2400369d437cca171a7489"
     },
     {
       "path": "src/components/moments/MomentFamilyMultiPicker.tsx",
@@ -8296,8 +8296,8 @@
     },
     {
       "path": "src/context/FamilyRealtimeContext.tsx",
-      "bytes": 7064,
-      "sha256": "bc07ae7fb07e9bc305770af26b53509cd7890b68fc9ff5a8accb19fd8762c8d6"
+      "bytes": 7783,
+      "sha256": "3aad3c23da38bf2e7c57f3a829ba16782f733b4b4c82c8cd7aaac9bcc37013ab"
     },
     {
       "path": "src/context/HomeMusicPlayerContext.tsx",
@@ -8851,8 +8851,8 @@
     },
     {
       "path": "src/hooks/family/useFamilyDashboard.ts",
-      "bytes": 6763,
-      "sha256": "9a0610f8a5e7a92838c92624a6bcdd136f9a8d48f97aca61326ee2fac2ca78e9"
+      "bytes": 6933,
+      "sha256": "c16c2a4050af2755b27006179c68757aec9aee9b2772382ab613876bcabad5ad"
     },
     {
       "path": "src/hooks/family/useFamilyEvent.ts",
@@ -8861,8 +8861,8 @@
     },
     {
       "path": "src/hooks/family/useFamilyEvents.ts",
-      "bytes": 13566,
-      "sha256": "49ec7e9b676ce1599cce6c5581aa512dd03f6f38d18d2dcdde9fc63b053bd54b"
+      "bytes": 13734,
+      "sha256": "fd1edc8fc47edbdd4f4e62601712f6686fa1bda121683e0965b51fe3a0af2761"
     },
     {
       "path": "src/hooks/family/useFamilyGraph.ts",
@@ -9016,8 +9016,8 @@
     },
     {
       "path": "src/services/calendar/calendarService.ts",
-      "bytes": 1343,
-      "sha256": "4ea92c5255554ee85c93e5602ed89790e44e38a63b5e53dfe73b814fba58c504"
+      "bytes": 2303,
+      "sha256": "17acb0960d94c2faaf68f1355199dd05e19b7217ce8b91d13fb67f33200d0880"
     },
     {
       "path": "src/services/chess/chessSocketService.ts",
@@ -9381,8 +9381,8 @@
     },
     {
       "path": "src/services/moments/momentsService.ts",
-      "bytes": 28741,
-      "sha256": "54af95448656885aa3e0375fccd48d767eb4af024ea67b4dda11dc56f9ea4799"
+      "bytes": 29557,
+      "sha256": "8d486eb07bf9386706586a03d25c6b77151af5cd34a916e0648d6fb23ab46f88"
     },
     {
       "path": "src/services/moments/reactionMutation.cjs",
@@ -9506,13 +9506,13 @@
     },
     {
       "path": "src/services/performance/commentDelivery.cjs",
-      "bytes": 772,
-      "sha256": "be6f004508f54eb0a3391f579b3a5a469ad4f8d7dd1f77a9cbaf0ba93d6da884"
+      "bytes": 1467,
+      "sha256": "3daf340b8622893331cb3f055f9087f99f05d8dad6b0a1c325fcc85e893e59b7"
     },
     {
       "path": "src/services/performance/commentDelivery.d.cts",
-      "bytes": 224,
-      "sha256": "1ce8f0943220ac4de24e98341ae0f8b56dd867c5d906037be3895603e9ad6ec4"
+      "bytes": 714,
+      "sha256": "342c9c64c48d53cea738ace5642351b85edb1baf1834eceb419cf476f8e9f4ab"
     },
     {
       "path": "src/services/performance/commentOutbox.cjs",
@@ -9626,8 +9626,8 @@
     },
     {
       "path": "src/services/realtime/sharedRealtimeRegistry.ts",
-      "bytes": 8637,
-      "sha256": "d528a957833cfd95e706d35e03e8d96c4eda171d2dd645438f0f2efd67b79208"
+      "bytes": 8855,
+      "sha256": "37566c2c64429a731e9c1b807814fdb554401a6b357ce1fdcda186eecfbd1e3c"
     },
     {
       "path": "src/services/realtime/uiSignalStore.ts",
