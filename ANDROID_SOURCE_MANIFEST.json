@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1999,
+  "fileCount": 2001,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 5232,
-      "sha256": "b1ca013ccac989049af99230f9efa9b3765e5b5f0902d8033c4010b564b17aec"
+      "bytes": 14102,
+      "sha256": "390638879131e426f3de8aed8883719240539ccb4c01f14860643322f1179ddd"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -6396,8 +6396,8 @@
     },
     {
       "path": "scripts/tests/performance/unified-cases.json",
-      "bytes": 4552,
-      "sha256": "97830ecaef5ce3d0b08b7e31a5677e624cc98282989411efdc4e520842f4d17a"
+      "bytes": 5864,
+      "sha256": "a5140b89ddf55ad74f7dd43bdb8f0eeebb4f216ca3672170637489149f48d48a"
     },
     {
       "path": "scripts/tests/performance/unified-report.cjs",
@@ -6406,8 +6406,8 @@
     },
     {
       "path": "scripts/tests/performance/unified-report.test.cjs",
-      "bytes": 1335,
-      "sha256": "0913278d914be51dd3d3c7d62e13bbc7a7751c89d9be9e1522afbd93ebf8bce8"
+      "bytes": 1982,
+      "sha256": "05780c86e436271feca41efb4d3b57fe388262602b52c2121f6fc27f63220766"
     },
     {
       "path": "scripts/tests/release/audit-toast-context.cjs",
@@ -7501,8 +7501,8 @@
     },
     {
       "path": "src/app/(home)/(learning)/study-questions.tsx",
-      "bytes": 8990,
-      "sha256": "1e6bf884b5535e53b08bd366bc9f5cfb9d46052acc944ac53bd2c354d9b99f73"
+      "bytes": 9059,
+      "sha256": "cd389fc6e285bb2d3ec24fd1de2439d8128d9164e75a02b0314969004889b69f"
     },
     {
       "path": "src/app/(home)/(music)/home-music.tsx",
@@ -8456,8 +8456,8 @@
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
-      "bytes": 9185,
-      "sha256": "183464665b36097389201f25ed779e2c048af52e47ed99deb5f60fc006ab64ee"
+      "bytes": 10221,
+      "sha256": "f618c17a34a82ca6b5d6d80aed1d38a3659899f9c6e3303d3d345d2504ff3273"
     },
     {
       "path": "src/features/learning/articleCatalogSession.d.cts",
@@ -8556,8 +8556,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/FamilyEditorScreen.tsx",
-      "bytes": 23684,
-      "sha256": "8de3c826d4e93118167ec7d42773cabe2cc778bcf6dd31134d0f816e8b9c4809"
+      "bytes": 24080,
+      "sha256": "6f9fae27bea035dcbb95f26e594c5c79562958e906b906f3e35bbf47e9a85321"
     },
     {
       "path": "src/features/learning/familyDocument/LocalMomentRecovery.tsx",
@@ -8836,8 +8836,8 @@
     },
     {
       "path": "src/features/study/nativeSharingRepository.ts",
-      "bytes": 7872,
-      "sha256": "bdc6f85cdbeaaa3e9257e38753f51d73a95b99db87943644916a9b0eab0f1c9f"
+      "bytes": 8144,
+      "sha256": "566f5e86f7012e40a8b966cd3273154004b92ad03e4667fefd396c58d09d2638"
     },
     {
       "path": "src/features/study/studyFeedback.ts",
@@ -9476,13 +9476,13 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 12746,
-      "sha256": "32e1f94d7b6b8a93066c1f0bc73bb3c4e960c162d1d794e42ada184f486a48c4"
+      "bytes": 12881,
+      "sha256": "18f2034f2ccfdc64646354136aa7cc386ba7373561e17d574a87da34ec69ea5d"
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 6889,
-      "sha256": "fa175bfca540c7e51feb723cd1e4bf9e45bb9b9b581b9c5316dba9451fa8bb64"
+      "bytes": 6942,
+      "sha256": "ea48660229f56bff8d890dd3e9d1473d4811e18e04cf5148d965b5a1aa8b362f"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
@@ -9493,6 +9493,16 @@
       "path": "src/services/performance/bloomTaskScheduler.ts",
       "bytes": 6385,
       "sha256": "deb921afa7745873e5a86306884091d3f80014d552aa4dc8a43bd273dea756af"
+    },
+    {
+      "path": "src/services/performance/c10SyntheticAudit.cjs",
+      "bytes": 4160,
+      "sha256": "ffa427a56e42145f7880968b0c191f5d727c9cab18cec28b337bccc0326301cb"
+    },
+    {
+      "path": "src/services/performance/c10SyntheticAudit.d.cts",
+      "bytes": 176,
+      "sha256": "3d333acadfc11c2c19940da682fe43ba972ebdd14cc5f2dc1c8ea0a83e623b0f"
     },
     {
       "path": "src/services/performance/cachePolicy.cjs",

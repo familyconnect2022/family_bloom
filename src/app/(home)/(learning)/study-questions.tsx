@@ -17,7 +17,6 @@ import { useA3Theme } from '../../../appearance3/useAppearance3';
 import { useA3LegacyStyles } from '../../../appearance3/compatReactiveStyles';
 
 
-const memoized=new Map<string,{items:StudyQuestion[];expires:number;cursor:any;hasMore:boolean}>();
 const QuestionRow=React.memo(function QuestionRow({item,onOpen}:{item:StudyQuestion;onOpen:(id:string)=>void}){
   const __a3Colors = useA3Theme().colors;
   const __a3_s = useA3LegacyStyles(s);
@@ -37,6 +36,7 @@ function LegacyStudyQuestions(){
 
   
  const router=useRouter(),{activeFamilyId}=useAuth();
+ const memoized=useRef<{items:StudyQuestion[];expires:number}|null>(null);
  const [items,setItems]=useState<StudyQuestion[]>([]),[cursor,setCursor]=useState<any>(undefined),[hasMore,setHasMore]=useState(true);
  const [loading,setLoading]=useState(false),[error,setError]=useState(''),[subject,setSubject]=useState('all'),[term,setTerm]=useState('');
  const busyRef=useRef(false),cursorRef=useRef<any>(undefined),moreRef=useRef(true),epoch=useRef(0);
@@ -47,12 +47,12 @@ function LegacyStudyQuestions(){
    const data=await studyRepository.listQuestions(activeFamilyId,reset?undefined:cursorRef.current,STUDY_PAGE_SIZE);
    if(requestEpoch!==epoch.current)return;
    cursorRef.current=data.cursor;moreRef.current=data.hasMore;setCursor(data.cursor);setHasMore(data.hasMore);
-   setItems(prev=>{const next=reset?data.items:[...prev,...data.items.filter(x=>!prev.some(y=>y.id===x.id))];memoized.set(activeFamilyId,{items:next,expires:Date.now()+60_000,cursor:data.cursor,hasMore:data.hasMore});return next});
-  }catch(e){if(requestEpoch===epoch.current)setError(studyErrorMessage(e,'tải câu hỏi').message);}finally{busyRef.current=false;if(requestEpoch===epoch.current)setLoading(false)}
+   setItems(prev=>{const next=reset?data.items:[...prev,...data.items.filter(x=>!prev.some(y=>y.id===x.id))];memoized.current={items:next,expires:Date.now()+60_000};return next});
+  }catch(e){if(requestEpoch===epoch.current)setError(studyErrorMessage(e,'tải câu hỏi').message);}finally{if(requestEpoch===epoch.current){busyRef.current=false;setLoading(false)}}
  },[activeFamilyId]);
  useFocusEffect(useCallback(()=>{
-  epoch.current+=1;const cached=activeFamilyId ? memoized.get(activeFamilyId) : undefined;
-  if(cached?.expires&&cached.expires>Date.now()){setItems(cached.items);}
+  epoch.current+=1;const cached=memoized.current;
+  if(cached?.expires&&cached.expires>Date.now())setItems(cached.items);else setItems([]);
   cursorRef.current=undefined;moreRef.current=true;setCursor(undefined);setHasMore(true);void load(true);
   return()=>{epoch.current+=1;busyRef.current=false};
  },[activeFamilyId,load]));
@@ -72,4 +72,4 @@ function LegacyStudyQuestions(){
 }
 const s=createBloomStyles(() => StyleSheet.create({list:{paddingBottom:60,gap:11},header:{gap:12,marginBottom:4},searchBox:{marginHorizontal:16,flexDirection:'row',gap:9,alignItems:'center',backgroundColor:COLORS.surface,paddingHorizontal:14,borderRadius:17,borderWidth:1,borderColor:COLORS.border,minHeight:49},actions:{marginHorizontal:16},ask:{backgroundColor:COLORS.selectedBackground,minHeight:62,borderRadius:20,flexDirection:'row',justifyContent:'center',alignItems:'center',gap:11},askText:{color:COLORS.white,fontWeight:'900',fontSize:16},subject:{borderRadius:20,borderWidth:1,borderColor:COLORS.border,backgroundColor:COLORS.surface,paddingVertical:9,paddingHorizontal:12},active:{backgroundColor:COLORS.selectedBackground,borderColor:COLORS.border},subjectText:{fontSize:12,fontWeight:'800',color:COLORS.secondaryText},note:{marginHorizontal:16,color:COLORS.secondaryText,fontSize:11},card:{marginHorizontal:16,backgroundColor:COLORS.surface,borderColor:COLORS.border,borderWidth:1,borderRadius:20,padding:17,gap:9},top:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},chip:{backgroundColor:COLORS.surface,borderRadius:13,paddingHorizontal:9,paddingVertical:5},chipText:{fontWeight:'800',color:COLORS.primary,fontSize:11},title:{fontSize:17,fontWeight:'900',color:COLORS.primaryText},preview:{fontSize:13,lineHeight:19,color:COLORS.secondaryText},meta:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},author:{color:COLORS.secondaryText,fontSize:11},footer:{minHeight:50,alignItems:'center',justifyContent:'center',marginTop:8},more:{backgroundColor:COLORS.selectedBackground,borderRadius:14,paddingVertical:13,paddingHorizontal:40},moreText:{color:COLORS.white,fontWeight:'900'},empty:{marginHorizontal:16,textAlign:'center',padding:25,color:COLORS.secondaryText}}));
 
-export default function StudyQuestions(){return supportsSharing?<NativeSharingScreen/>:<LegacyStudyQuestions/>;}
+export default function StudyQuestions(){const {user,activeFamilyId,activeMembership,learningSessionEpoch}=useAuth();return supportsSharing?<NativeSharingScreen/>:<LegacyStudyQuestions key={JSON.stringify([user?.uid,activeFamilyId,learningSessionEpoch,activeMembership?.role])}/>;}

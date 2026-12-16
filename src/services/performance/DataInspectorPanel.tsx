@@ -1,3 +1,4 @@
+import {runC10SyntheticAudit} from './c10SyntheticAudit.cjs';
 import {useEffect,useState,useRef,useSyncExternalStore} from 'react';
 import {View,Pressable,Image,AppState} from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -55,6 +56,7 @@ function ScopedInspector(){
      try{const diagnostic=await work();if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,diagnostic});}
      catch{if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,status:'FAIL',reason:'DIAGNOSTIC_FAILED'});}
     };
+    await stage('c10-core-synthetic',()=>runC10SyntheticAudit({guard}));
     await stage('baseline',()=>runReadOnlyDiagnostics({...common,makeReader:articleImages}));
     await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,compareConcurrency:true,makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
     if(!guard())return;stop();

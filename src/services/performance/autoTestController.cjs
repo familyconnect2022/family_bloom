@@ -59,7 +59,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,steps,returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
-   blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01']
+   blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01','AW-C10-READ','AW-C10-MUTATION','AW-C10-PERFORMANCE']
   }});
  }
  function start({benchmarkStages=[],benchmarkInspector=null}={}){

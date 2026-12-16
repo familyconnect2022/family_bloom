@@ -198,6 +198,64 @@
       "requiredRuntime": [
         "cross-authenticated"
       ]
+    },
+    {
+      "id": "AW-C10-READ",
+      "name": "C10 shared read ownership and scope",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "freshAuthorizedHitZeroRemote",
+        "oneEquivalentInflight",
+        "oneEligibleListener",
+        "staleResultRejected",
+        "scopeCorrect"
+      ],
+      "requiredRuntime": [
+        "web-app",
+        "android-device"
+      ]
+    },
+    {
+      "id": "AW-C10-MUTATION",
+      "name": "C10 authenticated mutation and recovery",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "optimisticPaint",
+        "stableAckProjection",
+        "preciseRollback",
+        "idempotentRetry",
+        "pendingWorkPreserved",
+        "noCrossScopeReplay"
+      ],
+      "requiredRuntime": [
+        "web-app",
+        "android-device"
+      ]
+    },
+    {
+      "id": "AW-C10-PERFORMANCE",
+      "name": "C10 actual before and after baseline",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "acceptance": [
+        "equivalentFixture",
+        "measuredLatency",
+        "measuredPhysicalRequests",
+        "measuredBilledReadsSeparately",
+        "measuredRenderAndMemory"
+      ],
+      "requiredRuntime": [
+        "web-app",
+        "android-device"
+      ]
     }
   ],
   "report": {
