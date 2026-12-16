@@ -7311,13 +7311,13 @@
     },
     {
       "path": "scripts/tests/release/test-web-android-parity.cjs",
-      "bytes": 7012,
-      "sha256": "c7eb669c95b6b86de38775ab915bec46379e16a55345b0a70329cd007c8842ba"
+      "bytes": 7973,
+      "sha256": "339cdd6a2d21b7fe425574a4bbee7238e81e417548bee6d54c3f73e636164d2e"
     },
     {
       "path": "scripts/tests/release/web-android-media-contract.json",
-      "bytes": 390,
-      "sha256": "4743b784c24f2d6853447c182c2f531169378a76aa3b7357cbc27fb482e1f979"
+      "bytes": 625,
+      "sha256": "bdbe68b3938c752ffad9f0bd8d93f2985ee1da1a54e5f9f1502e411e98d26d15"
     },
     {
       "path": "scripts/vendor/typescript/lib/typescript.js",
@@ -8426,8 +8426,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 41824,
-      "sha256": "6eda57678921c2bad85c66a6cb4873e0fee2efea6f02c524b346ce7477a3776e"
+      "bytes": 43049,
+      "sha256": "0b412b3ac00d24178af1e94fd79eb12bd60c146fa43ad74ca9008ea2005d5dd0"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -9281,8 +9281,8 @@
     },
     {
       "path": "src/services/media/adaptive/imageQuality.cjs",
-      "bytes": 2830,
-      "sha256": "81fdbc62d0e9906c001c8c421d276edd08deebf459633370765a6a627ba04d0e"
+      "bytes": 2953,
+      "sha256": "19057200f3225577f115a5e19353ecf93d84def15430ecb7e923177a0a5e3a73"
     },
     {
       "path": "src/services/media/adaptive/imageQuality.d.cts",
@@ -9301,8 +9301,8 @@
     },
     {
       "path": "src/services/media/adaptive/mediaWorkQueue.cjs",
-      "bytes": 841,
-      "sha256": "a5716f051702f3a938acee7a5bfbb7a8ef8d6fa4d374d9f7e32395d64864dc26"
+      "bytes": 993,
+      "sha256": "a7fead09a38f4c243b7a7bcbee555af81b64ef16529f95f2dff077e7d2145647"
     },
     {
       "path": "src/services/media/adaptive/mediaWorkQueue.d.cts",
@@ -10010,6 +10010,6 @@
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
     }
   ],
-  "candidate": "C10-ANDROID-INTEGRATION",
+  "candidate": "C12-ANDROID-SHELF-MEDIA",
   "candidateStatus": "UNVERIFIED"
 }
