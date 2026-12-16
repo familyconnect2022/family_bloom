@@ -4,10 +4,13 @@ import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type TextInput } from 'react-native';
 import { BloomText as Text } from '../../../components/ui/BloomText';
 import { useAuth } from "@/context/AuthContext";
+import {useVerifiedFamilyQueryScope} from "../../../context/FamilyRealtimeContext";
+import {createPollVoteDelivery,type PollVoteView} from "../../../services/performance/pollVoteDelivery.cjs";
+import {isAuthorizationError} from "../../../services/performance/cachePolicy.cjs";
 import { familyService } from "@/services/family/familyService";
 import { FamilyMemberPicker } from "@/components/family/FamilyMemberPicker";
 import { endOfLocalDay, homePollService, isHomePollExpired } from "@/services/home/homePollService";
@@ -36,6 +39,11 @@ const dateText = (value: unknown) => {
 type ExpiryMode = "today" | "tomorrow" | "custom";
 
 export function PollFeaturePanel() {
+  const {activeFamilyId}=useAuth();
+  const scope=useVerifiedFamilyQueryScope(activeFamilyId);
+  return scope?<ScopedPollFeaturePanel key={scope}/>:null;
+}
+function ScopedPollFeaturePanel() {
   const __a3Colors = useA3Theme().colors;
   const __a3_styles = useA3LegacyStyles(styles);
   const { showToast } = useBloomToast();
@@ -57,11 +65,13 @@ export function PollFeaturePanel() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [creating, setCreating] = useState(false);
   const [memberLoadError, setMemberLoadError] = useState(false);
-  const [voteBusyIds, setVoteBusyIds] = useState<string[]>([]);
+  const [voteView,setVoteView]=useState<PollVoteView>({votes:{},busyIds:[]});
+  const [voteDelivery]=useState(()=>createPollVoteDelivery(setVoteView));
+  const voteBusyIds=voteView.busyIds,localVotes=voteView.votes;
+  useLayoutEffect(()=>{setVoteView(voteDelivery.snapshot());return()=>voteDelivery.reset();},[voteDelivery]);
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [localVotes, setLocalVotes] = useState<Record<string, HomePollChoice>>({});
   const [questionInvalid, setQuestionInvalid] = useState(false);
   const [namedResultText, setNamedResultText] = useState<string | null>(null);
   const questionRef = useRef<React.ElementRef<typeof BloomScaledInput>>(null);
@@ -87,35 +97,23 @@ export function PollFeaturePanel() {
   useEffect(() => {
     if (!activeFamilyId || !uid) return;
     setLoading(true);
+    let live=true;
     const unsub = homePollService.watchVisible(
       activeFamilyId,
       uid,
-      rows => { setPolls(rows); setLoading(false); setError(null); },
-      e => { setError(userFacingMessage(e,"Không tải được cuộc bỏ phiếu.")); setLoading(false); },
+      rows => { if(live){setPolls(rows);setLoading(false);setError(null);} },
+      e => { if(!live)return;if(isAuthorizationError(e)){voteDelivery.reset();setVoteView(voteDelivery.snapshot());setPolls([]);setNamedResultText(null);}setError(userFacingMessage(e,"Không tải được cuộc bỏ phiếu."));setLoading(false); },
     );
-    return unsub;
-  }, [activeFamilyId, uid]);
+    return()=>{live=false;unsub();};
+  }, [activeFamilyId, uid,voteDelivery]);
 
   const active = useMemo(() => polls.filter(p => !isHomePollExpired(p)), [polls]);
   const done = useMemo(() => polls.filter(p => isHomePollExpired(p)), [polls]);
 
   useEffect(() => {
-    if (!activeFamilyId || !uid || !active.length) return;
-    let alive = true;
-    Promise.all(active.slice(0, 20).map(async poll => [poll.id, await homePollService.getMyBallot(activeFamilyId, poll.id, uid)] as const))
-      .then(rows => {
-        if (!alive) return;
-        setLocalVotes(current => {
-          const next = { ...current };
-          for (const [pollId, ballot] of rows) {
-            if (ballot) next[pollId] = ballot.choice;
-          }
-          return next;
-        });
-      })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [activeFamilyId, uid, active]);
+    if (!activeFamilyId || !uid) return;
+    voteDelivery.refresh(polls.map(p=>p.id),active.slice(0,20).map(p=>p.id),id=>homePollService.getMyBallotState(activeFamilyId,id,uid));
+  }, [activeFamilyId,uid,polls,active,voteDelivery]);
 
   const expiry = () => expiryMode === "today" ? addDays(0) : expiryMode === "tomorrow" ? addDays(1) : endOfLocalDay(customDate);
 
@@ -171,17 +169,17 @@ export function PollFeaturePanel() {
   }, [activeFamilyId, uid, creating, audience, members, selectedUids, myName, question, description, anonymous, expiryMode, customDate, memberLoadError, showToast]);
 
   const vote = async (poll: HomePoll, choice: HomePollChoice) => {
-    if (!activeFamilyId || !uid || voteBusyIds.includes(poll.id)) return;
-    setVoteBusyIds(current => [...current, poll.id]);
-    setLocalVotes(current => ({ ...current, [poll.id]: choice }));
+    if (!activeFamilyId || !uid) return;
+    const operation=voteDelivery.begin(poll.id,choice);if(!operation)return;
     try {
       await homePollService.vote(activeFamilyId, poll.id, uid, myName, choice);
+      voteDelivery.ack(operation);
     } catch (e) {
-      setLocalVotes(current => { const next = { ...current }; delete next[poll.id]; return next; });
-      const message = e instanceof Error ? e.message : "Không ghi nhận được lựa chọn.";
+      if(!voteDelivery.fail(operation,e))return;
+      const message=userFacingMessage(e,"Chưa xác nhận được lựa chọn. Bloom không tự gửi lại phiếu.");
       setError(message);
-      showToast({type:"error",title:"Chưa ghi nhận phiếu",message,duration:3300});
-    } finally {setVoteBusyIds(current => current.filter(id => id !== poll.id));}
+      showToast({type:"error",title:"Chưa xác nhận phiếu",message,duration:3300});
+    }
   };
 
   const showNamedResults = async (poll: HomePoll) => {
@@ -211,10 +209,10 @@ export function PollFeaturePanel() {
         {!ended && (
           <View style={__a3_styles.voteRow}>
             <Pressable disabled={voteBusyIds.includes(poll.id)} onPress={() => void vote(poll, "agree")} style={[__a3_styles.voteButton, myChoice === "agree" && __a3_styles.voteSelected]}>
-              <Ionicons name="checkmark-circle-outline" size={18} color={__a3Colors.primaryText} /><Text style={__a3_styles.voteLabel}>Đồng ý</Text>
+              <Ionicons name="checkmark-circle-outline" size={18} color={__a3Colors.primaryText} /><Text style={__a3_styles.voteLabel}>{voteBusyIds.includes(poll.id)&&myChoice==="agree"?"Đang gửi…":"Đồng ý"}</Text>
             </Pressable>
             <Pressable disabled={voteBusyIds.includes(poll.id)} onPress={() => void vote(poll, "disagree")} style={[__a3_styles.voteButton, myChoice === "disagree" && __a3_styles.voteSelected]}>
-              <Ionicons name="close-circle-outline" size={18} color={__a3Colors.primaryText} /><Text style={__a3_styles.voteLabel}>Không đồng ý</Text>
+              <Ionicons name="close-circle-outline" size={18} color={__a3Colors.primaryText} /><Text style={__a3_styles.voteLabel}>{voteBusyIds.includes(poll.id)&&myChoice==="disagree"?"Đang gửi…":"Không đồng ý"}</Text>
             </Pressable>
           </View>
         )}

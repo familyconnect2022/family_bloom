@@ -1,3 +1,4 @@
+import {isServerConfirmed} from '../performance/cachePolicy.cjs';
 import {
   deleteDoc,
   doc,
@@ -132,7 +133,7 @@ export const homeKitchenService = {
       doc(getFirestore(), `${preferenceCollection(familyId)}/${uid}`),
       {includeMetadataChanges:!!options.confirmedOnly},
       snap => {
-        if(options.confirmedOnly&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites))return;
+        if(options.confirmedOnly&&!isServerConfirmed(snap.metadata))return;
         onChange(snap.exists() ? (snap.data() as HomeKitchenPreference) : null);
       },
       onError,

@@ -1,3 +1,5 @@
+import {isServerConfirmed} from '../performance/cachePolicy.cjs';
+import {getAuth} from '@react-native-firebase/auth';
 import {
   Timestamp,
   collection,
@@ -186,11 +188,13 @@ export const homePollService = {
       orderBy("createdAt", "desc"),
       limit(60),
     );
+    let closed=false;
     let fallbackUnsubscribe: (() => void) | null = null;
     const optimizedUnsubscribe = onSnapshot(
       optimized,
-      snap => onChange(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>))),
+      snap => {if(!closed&&getAuth().currentUser?.uid===uid)onChange(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>)));},
       error => {
+        if(closed||getAuth().currentUser?.uid!==uid)return;
         if (!isMissingIndexError(error)) {
           onError?.(error);
           return;
@@ -199,13 +203,14 @@ export const homePollService = {
         const fallback = query(ref, where("eligibleUids", "array-contains", uid), limit(60));
         fallbackUnsubscribe = onSnapshot(
           fallback,
-          snap => onChange(sortPollsNewestFirst(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>)))),
-          fallbackError => onError?.(new Error("Không tải được Cùng quyết định. Hãy thử lại sau.")),
+          snap => {if(!closed&&getAuth().currentUser?.uid===uid)onChange(sortPollsNewestFirst(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>))));},
+          fallbackError => {if(!closed&&getAuth().currentUser?.uid===uid)onError?.(Object.assign(new Error("Không tải được Cùng quyết định. Hãy thử lại sau."),{code:(fallbackError as {code?:unknown})?.code}));},
         );
       },
     );
     return () => {
-      optimizedUnsubscribe();
+      if(closed)return;
+      closed=true;optimizedUnsubscribe();
       fallbackUnsubscribe?.();
     };
   },
@@ -217,12 +222,14 @@ export const homePollService = {
     displayName: string,
     choice: HomePollChoice,
   ): Promise<void> {
+    const assertUid=()=>{if(getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');};
+    assertUid();
     const db = getFirestore();
     const pRef = doc(db, pollPath(familyId, pollId));
     const bRef = doc(db, ballotPath(familyId, pollId, uid));
 
     await runTransaction(db, async tx => {
-      const [pollSnap, ballotSnap] = await Promise.all([tx.get(pRef), tx.get(bRef)]);
+      assertUid();const [pollSnap, ballotSnap] = await Promise.all([tx.get(pRef), tx.get(bRef)]);assertUid();
       if (!pollSnap.exists()) throw new Error("Cuộc bỏ phiếu không còn tồn tại.");
       const poll = normalizePoll(pollSnap.id, pollSnap.data() as Record<string, unknown>);
       if (!poll.eligibleUids.includes(uid)) throw new Error("Bạn không thuộc nhóm tham gia cuộc bỏ phiếu này.");
@@ -267,6 +274,13 @@ export const homePollService = {
     const snap = await getDoc(doc(getFirestore(), ballotPath(familyId, pollId, uid)));
     if (!snap.exists()) return null;
     return normalizeBallot(snap.data() as Record<string, unknown>);
+  },
+
+  async getMyBallotState(familyId:string,pollId:string,uid:string):Promise<{choice:HomePollChoice|null;confirmed:boolean}> {
+    if(getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');
+    const snapshot=await getDoc(doc(getFirestore(),ballotPath(familyId,pollId,uid)));
+    if(getAuth().currentUser?.uid!==uid)throw Error('AUTH_CHANGED');
+    return {choice:snapshot.exists()?normalizeBallot(snapshot.data() as Record<string,unknown>).choice:null,confirmed:isServerConfirmed(snapshot.metadata)};
   },
 
   async listNamedBallots(familyId: string, poll: HomePoll): Promise<HomePollBallot[]> {

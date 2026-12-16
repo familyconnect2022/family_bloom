@@ -1,5 +1,5 @@
 'use strict';
-const {isAuthorizationError}=require('./cachePolicy.cjs');
+const {isAuthorizationError,isServerConfirmed}=require('./cachePolicy.cjs');
 // A reserved comment ID proves idempotency only when the stored payload matches.
 function assertCommentReplay(existing,uid,text){
  if(!existing||existing.authorUid!==uid||existing.text!==text)
@@ -18,7 +18,7 @@ function commentQueryParameters(postId,pageSize,includeMetadataChanges,authoriza
 }
 // Local SDK data remains display-only; only explicit server metadata is an ACK.
 function commentSnapshot(rows,metadata){
- return {rows,confirmed:metadata?.fromCache===false&&metadata?.hasPendingWrites===false};
+ return {rows,confirmed:isServerConfirmed(metadata)};
 }
 function deliverCommentSnapshot(snapshot,onData,onConfirmed){
  onData(snapshot.rows);

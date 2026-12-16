@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../../components/ui/BloomText';
 import { useAuth } from "@/context/AuthContext";
+import {useVerifiedFamilyQueryScope} from "../../../context/FamilyRealtimeContext";
 import { homeKitchenService } from "@/services/home/homeKitchenService";
 import {createOptimisticValue} from "../../../services/performance/optimisticValue.cjs";
 import type { BloomRecipe, KitchenPreferenceTag } from "@/types/homeLiving";
@@ -72,8 +73,9 @@ function RecipeDetail({ recipe, onClose }: { recipe: BloomRecipe; onClose: () =>
 
 const tagsEq=(a:readonly string[],b:readonly string[])=>a.length===b.length&&a.every(tag=>b.includes(tag));
 export function KitchenFeaturePanel() {
- const {user,activeFamilyId,learningSessionEpoch}=useAuth();
- return <ScopedKitchenFeaturePanel key={JSON.stringify([user?.uid,activeFamilyId,learningSessionEpoch])}/>;
+ const {activeFamilyId}=useAuth();
+ const scope=useVerifiedFamilyQueryScope(activeFamilyId);
+ return scope?<ScopedKitchenFeaturePanel key={scope}/>:null;
 }
 function ScopedKitchenFeaturePanel() {
   const __a3Colors = useA3Theme().colors;
