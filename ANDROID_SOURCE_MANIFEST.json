@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 1994,
+  "fileCount": 1995,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -5711,8 +5711,8 @@
     },
     {
       "path": "scripts/tests/features/test-sharedRealtimeRegistry.js",
-      "bytes": 7324,
-      "sha256": "7e470614f8f561ab3f3188bc77efa34c5b6f7c1f6ac9f6ce50e598f4a27d42d1"
+      "bytes": 11280,
+      "sha256": "60a12d3dcf8032557a681117d7d44fcce6cd6d119fbc011f1c40821ea17e7a5a"
     },
     {
       "path": "scripts/tests/features/test-tabStartup.js",
@@ -6376,8 +6376,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-warm-cache.test.cjs",
-      "bytes": 5820,
-      "sha256": "a34e1f4f81f66d0f25cea52225fc737d87e44843e12244a74db80abd5bde6e66"
+      "bytes": 12178,
+      "sha256": "55cc11d1d958c9f926efad34caa3f2d10ee4c9308e3d25e26b3eed73e48364d8"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
@@ -8871,8 +8871,8 @@
     },
     {
       "path": "src/hooks/family/useFamilyMembers.ts",
-      "bytes": 7324,
-      "sha256": "92e973578b484242f289d66331f89ec500c5e4e72848e1c0a288d6f91edef836"
+      "bytes": 7564,
+      "sha256": "8f1a6cb07aba512fff78a936a46b9a77dd7520d4e47b8a4a3dfd2b3b64f044e7"
     },
     {
       "path": "src/hooks/family/useFamilyPersonContent.ts",
@@ -9006,8 +9006,8 @@
     },
     {
       "path": "src/services/bootstrap/familyHomeWarmCache.ts",
-      "bytes": 14861,
-      "sha256": "5169a4ff4d2cfa6f2777812ee3c9d57484b42c4876be2672b94ea357abe3f319"
+      "bytes": 17151,
+      "sha256": "be3234b525138d40079f02e6ab6626f7ea11fa4d561e3329fc60672532cccadf"
     },
     {
       "path": "src/services/calendar/calendarIndex.ts",
@@ -9061,13 +9061,18 @@
     },
     {
       "path": "src/services/family/familyJoinService.ts",
-      "bytes": 8465,
-      "sha256": "743466e43c73da40658740d6a57f48066d46055bdaa51738c1ba03d094f7f50d"
+      "bytes": 8591,
+      "sha256": "c08d6da585d7505edf449676a4d900e7e31ff86dbf17ead8e29d82bc54f7fdca"
     },
     {
       "path": "src/services/family/familyService.ts",
       "bytes": 14403,
       "sha256": "71b7590d36d0e14f94c51f5addb5e28f97c84e92c7e35e5dacf7c2d4a00e5c20"
+    },
+    {
+      "path": "src/services/family/memberDirectoryMutation.ts",
+      "bytes": 1013,
+      "sha256": "2f39aa351e94962eff00dc5f9a819be3b019ab2493841d987fcf49dd0141be82"
     },
     {
       "path": "src/services/familyGraph/crossFamilyGraphBridge.ts",
@@ -9606,8 +9611,8 @@
     },
     {
       "path": "src/services/profile/profileService.ts",
-      "bytes": 9937,
-      "sha256": "417ab503c7ce23aaf58aa55c806484e022dc3ee95073e0766a6572648af72d3b"
+      "bytes": 10113,
+      "sha256": "d1f5f875fa0aa565a8de44926d250fc08e4995dd23776112f9d6529ee7c20da2"
     },
     {
       "path": "src/services/push/localNotificationService.ts",
@@ -9621,8 +9626,8 @@
     },
     {
       "path": "src/services/realtime/sharedRealtimeRegistry.ts",
-      "bytes": 7386,
-      "sha256": "c9fde47bc67e0eae72d97696061797849036b824a1d9494d22ba59cd7219d03a"
+      "bytes": 8637,
+      "sha256": "d528a957833cfd95e706d35e03e8d96c4eda171d2dd645438f0f2efd67b79208"
     },
     {
       "path": "src/services/realtime/uiSignalStore.ts",

@@ -65,12 +65,12 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
   useEffect(()=>{
     if(!scopeKey||!user?.uid||!familyId)return;
     const uid=user.uid;
-    return familyHomeWarmCache.subscribeMembers(uid,familyId,items=>{
+    return familyHomeWarmCache.subscribeMembers(uid,familyId,(items,invalidated)=>{
       if(scopeRef.current!==scopeKey||activeUserUidRef.current!==uid||activeFamilyRef.current!==familyId)return;
       liveScopeRef.current=scopeKey;
       setDisplayScope(scopeKey);
       setMembers(items);
-      setLoading(false);
+      setLoading(!!invalidated&&familyHomeWarmCache.isMemberMutationActive(uid,familyId));
     });
   },[scopeKey,user?.uid,familyId]);
 
@@ -80,6 +80,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     setLoading((current) => current || members.length === 0);
     return subscribeSharedRealtime<FamilyMember[]>({
       key:`family.members:${scopeKey}`,listenerName:"family.members",
+      suspended:familyHomeWarmCache.isMemberMutationActive(user!.uid,familyId),
       start:(onData,onError,isCurrent)=>watchMemberOwner(user!.uid,familyId,onData,onError,isCurrent),
       onData:(items) => {
         const requestUid = user?.uid;
@@ -105,6 +106,7 @@ export const useFamilyMembers = (familyId: string | null | undefined, options: O
     setLoading((current) => current || members.length === 0);
     return subscribeSharedRealtime<FamilyMember[]>({
       key:`family.members:${scopeKey}`,listenerName:"family.members",
+      suspended:familyHomeWarmCache.isMemberMutationActive(user!.uid,familyId),
       start:(onData,onError,isCurrent)=>watchMemberOwner(user!.uid,familyId,onData,onError,isCurrent),
       onData:(items) => {
         const requestUid = user?.uid;

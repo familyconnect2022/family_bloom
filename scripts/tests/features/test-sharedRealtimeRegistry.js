@@ -28,7 +28,7 @@ fs.copyFileSync(path.join(root,inspector),path.join(out,inspector));
 const policy='src/services/performance/cachePolicy.cjs';fs.copyFileSync(path.join(root,policy),path.join(out,policy));
 const delivery='src/services/performance/listenerDelivery.cjs';fs.copyFileSync(path.join(root,delivery),path.join(out,delivery));
 
-const { subscribeSharedRealtime, sharedRealtimeRegistryDebug } = require(path.join(out, 'src/services/realtime/sharedRealtimeRegistry.js'));
+const { subscribeSharedRealtime, sharedRealtimeRegistryDebug, setSharedRealtimeSuspendedWhere } = require(path.join(out, 'src/services/realtime/sharedRealtimeRegistry.js'));
 
 let starts = 0;
 let stops = 0;
@@ -142,5 +142,65 @@ let deniedData,deniedError,deniedStops=0;
  const replacement=subscribeSharedRealtime({key:'cache-owner',start:()=>()=>{},onData:()=>{}});
  detachedWrite('old');detachedError();releaseOwner();
  assert.deepEqual(cacheWrites,['current']);replacement();
+
+ // A scoped write suspends replay and the physical transport, not the subscribers.
+ const key='write-scope',same=k=>k===key;
+ let active=0,peak=0,startsDuringWrite=0,stopsDuringWrite=0;
+ const transports=[],aValues=[],bValues=[],lateValues=[];
+ const startWrite=(data,error,isCurrent)=>{
+  startsDuringWrite++;active++;peak=Math.max(peak,active);
+  transports.push({data,error,isCurrent});
+  return ()=>{active--;stopsDuringWrite++;data('during-stop');};
+ };
+ const a=subscribeSharedRealtime({key,start:startWrite,onData:v=>aValues.push(v)});
+ const b=subscribeSharedRealtime({key,start:startWrite,onData:v=>bValues.push(v)});
+ transports[0].data('old');
+ setSharedRealtimeSuspendedWhere(same,true);
+ assert.equal(active,0);assert.equal(stopsDuringWrite,1);assert.equal(transports[0].isCurrent(),false);
+ transports[0].data('late-old');transports[0].error(denial);
+ const late=subscribeSharedRealtime({key,start:startWrite,onData:v=>lateValues.push(v),suspended:true});
+ assert.deepEqual(lateValues,[]);assert.equal(startsDuringWrite,1);
+ setSharedRealtimeSuspendedWhere(same,true);
+ setSharedRealtimeSuspendedWhere(same,false);setSharedRealtimeSuspendedWhere(same,false);
+ assert.equal(active,1);assert.equal(peak,1);assert.equal(startsDuringWrite,2);
+ transports[0].data('after-resume-old');transports[1].data('fresh');
+ assert.deepEqual(aValues,['old','fresh']);assert.deepEqual(bValues,['old','fresh']);assert.deepEqual(lateValues,['fresh']);
+ a();b();late();assert.equal(active,0);assert.equal(stopsDuringWrite,2);
+
+ // First subscriber arrives during a write. No physical start until resume.
+ let freshStarts=0;
+ const initial=subscribeSharedRealtime({key:'initial-paused',suspended:true,start:()=>{freshStarts++;return()=>{};},onData:()=>{}});
+ assert.equal(freshStarts,0);setSharedRealtimeSuspendedWhere(k=>k==='initial-paused',false);assert.equal(freshStarts,1);initial();
+
+ // Permission-denied entries are never restarted by a member write fence.
+ let terminalStarts=0,denyNow;
+ const term=subscribeSharedRealtime({key:'denied-write',start:(_,error)=>{terminalStarts++;denyNow=error;return()=>{};},onData:()=>{}});
+ denyNow(denial);setSharedRealtimeSuspendedWhere(k=>k==='denied-write',true);setSharedRealtimeSuspendedWhere(k=>k==='denied-write',false);
+ assert.equal(terminalStarts,1);term();
+
+ // Reentrant resume inside unsubscribe waits for the old transport to finish.
+ let reentrantActive=0,reentrantPeak=0,reentrantStarts=0;
+ const reentrantKey='reentrant-write',matchReentrant=k=>k===reentrantKey;
+ const unsubscribeReentrant=subscribeSharedRealtime({key:reentrantKey,onData:()=>{},start:()=>{
+  reentrantStarts++;reentrantActive++;reentrantPeak=Math.max(reentrantPeak,reentrantActive);
+  return()=>{if(reentrantStarts===1)setSharedRealtimeSuspendedWhere(matchReentrant,false);reentrantActive--;};
+ }});
+ setSharedRealtimeSuspendedWhere(matchReentrant,true);
+ assert.equal(reentrantStarts,2);assert.equal(reentrantPeak,1);unsubscribeReentrant();assert.equal(reentrantActive,0);
+
+ // Suspend + resume synchronously from the first callback: stop before reopen.
+ let syncActive=0,syncPeak=0,syncStarts=0;
+ const syncKey='synchronous-write',matchSync=k=>k===syncKey;
+ const syncWrite=subscribeSharedRealtime({key:syncKey,start:data=>{
+  syncStarts++;syncActive++;syncPeak=Math.max(syncPeak,syncActive);data(syncStarts===1?'first':'fresh');
+  return()=>{syncActive--;};
+ },onData:v=>{if(v==='first'){setSharedRealtimeSuspendedWhere(matchSync,true);setSharedRealtimeSuspendedWhere(matchSync,false);}}});
+ assert.equal(syncStarts,2);assert.equal(syncPeak,1);syncWrite();
+ assert.equal(syncActive,0);
+
+ // No restart when all subscribers leave during the write.
+ let dormantStarts=0;
+ const dormant=subscribeSharedRealtime({key:'dormant',suspended:true,start:()=>{dormantStarts++;return()=>{};},onData:()=>{}});
+ dormant();setSharedRealtimeSuspendedWhere(k=>k==='dormant',false);assert.equal(dormantStarts,0);
  fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');

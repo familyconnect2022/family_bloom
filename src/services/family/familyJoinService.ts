@@ -7,6 +7,7 @@ import { removeUndefinedDeep } from "../../utils/firestore";
 import { AppError } from "../../types/errors";
 import { familyIntroCharacters, familyIntroDocId } from "../../utils/familyIntroduction";
 import { readJoinRequest, objectData, requiredText } from "../../utils/dataBoundary";
+import { withMemberDirectoryMutation } from "./memberDirectoryMutation";
 
 const nowIso = () => new Date().toISOString();
 
@@ -104,7 +105,7 @@ export const familyJoinService = {
     const membershipRef = doc(db, FIRESTORE_PATHS.userMembership(request.uid, familyId));
     const familyRef = doc(db, FIRESTORE_PATHS.family(familyId));
     const reviewedAt = nowIso();
-    await runTransaction(db, async tx => {
+    await withMemberDirectoryMutation(adminUid,[familyId],()=>runTransaction(db, async tx => {
       const [reqSnap, familySnap, existingMember] = await Promise.all([
         tx.get(requestRef), tx.get(familyRef), tx.get(memberRef),
       ]);
@@ -127,7 +128,7 @@ export const familyJoinService = {
       tx.set(memberRef, member);
       tx.set(membershipRef, membership);
       tx.update(requestRef, { status: "approved", reviewedAt, reviewedByUid: adminUid });
-    });
+    }));
   },
 
   /** Từ chối request nhưng vẫn giữ record để audit và hiển thị trạng thái. */

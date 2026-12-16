@@ -18,6 +18,12 @@ type SharedEntry<T> = {
   listenerName: string;
   physicalStarts: number;
   createdAt: number;
+  start: SharedSubscribeOptions<T>["start"];
+  generation: number;
+  suspended: boolean;
+  running: boolean;
+  starting: boolean;
+  stopping: boolean;
 };
 
 type SharedSubscribeOptions<T> = {
@@ -28,11 +34,84 @@ type SharedSubscribeOptions<T> = {
   onError?: (error: unknown) => void;
   /** Keep the underlying listener alive briefly after the last subscriber leaves. */
   keepAliveMs?: number;
+  /** A new entry may be created while its scoped write is in flight. */
+  suspended?: boolean;
 };
 
 const entries = new Map<string, SharedEntry<unknown>>();
 let subscriberSequence = 1;
 let physicalStartSequence = 0;
+
+const terminal=<T,>(entry:SharedEntry<T>)=>entry.hasError&&isAuthorizationError(entry.lastError);
+function stopEntry<T>(entry:SharedEntry<T>){
+  // Fence queued SDK callbacks before unsubscribe, including synchronous callbacks.
+  entry.generation++;entry.running=false;
+  const stop=entry.stop;entry.stop=undefined;
+  if(stop){entry.stopping=true;mark("listenerStop");try{stopListener(stop);}finally{entry.stopping=false;}}
+}
+function startEntry<T>(key:string,entry:SharedEntry<T>){
+  const ownsEntry=()=>entries.get(key) as SharedEntry<T>|undefined;
+  if(ownsEntry()!==entry||entry.suspended||entry.running||entry.starting||entry.stopping||!entry.subscribers.size||terminal(entry))return;
+  const generation=++entry.generation;
+  entry.starting=true;entry.running=true;
+  const sameTransport=()=>ownsEntry()===entry&&entry.generation===generation&&!entry.suspended;
+  const isCurrent=()=>sameTransport()&&!terminal(entry);
+  const broadcastData=(value:T)=>{
+    if(!isCurrent())return;
+    entry.hasValue=true;entry.lastValue=value;entry.hasError=false;entry.lastError=undefined;
+    for(const [id,subscriber] of [...entry.subscribers]){
+      if(!isCurrent()||!entry.subscribers.has(id))continue;
+      notifyData(subscriber.onData,subscriber.onError,value);
+    }
+  };
+  const broadcastError=(error:unknown)=>{
+    if(!isCurrent())return;
+    const denied=isAuthorizationError(error);
+    if(denied){entry.hasValue=false;entry.lastValue=undefined;}
+    entry.hasError=true;entry.lastError=error;
+    if(denied)stopEntry(entry);
+    // stopEntry deliberately changes the transport generation; still deliver
+    // this terminal denial to the subscribers of the exact current entry.
+    for(const [id,subscriber] of [...entry.subscribers]){
+      if(ownsEntry()!==entry||!entry.subscribers.has(id)||(!denied&&!sameTransport()))continue;
+      notifyError(subscriber.onError,error);
+    }
+  };
+  try{
+    physicalStartSequence++;entry.physicalStarts++;mark("listenerStart");
+    const rawStop=entry.start(broadcastData,broadcastError,isCurrent)??undefined;
+    if(isCurrent())entry.stop=rawStop;
+    else if(rawStop){mark("listenerStop");stopListener(rawStop);}
+  }catch(error){
+    if(isCurrent()){
+      entries.delete(key);entry.running=false;
+      const failed=[...entry.subscribers.values()];entry.subscribers.clear();
+      for(const subscriber of failed)notifyError(subscriber.onError,error);
+    }
+  }finally{
+    entry.starting=false;
+    // A synchronous callback can suspend and resume during start(). Only
+    // reopen after the superseded transport has returned and been stopped.
+    if(ownsEntry()===entry&&entry.generation!==generation&&!entry.suspended&&!terminal(entry))startEntry(key,entry);
+  }
+}
+
+/** Pause only matching query owners without dropping logical subscribers.
+ * Resumption starts one new physical listener; a denied entry stays terminal.
+ */
+export function setSharedRealtimeSuspendedWhere(matches:(key:string)=>boolean,suspended:boolean){
+  for(const [key,entry] of [...entries]){
+    if(!matches(key)||entries.get(key)!==entry||terminal(entry)||entry.suspended===suspended)continue;
+    entry.suspended=suspended;
+    if(suspended){
+      entry.hasValue=false;entry.lastValue=undefined;
+      entry.hasError=false;entry.lastError=undefined;
+      stopEntry(entry);
+      // A synchronous unsubscribe may trigger a reentrant resume.
+      if(!entry.suspended)startEntry(key,entry);
+    }else startEntry(key,entry);
+  }
+}
 
 /**
  * Ref-counted Firestore listener pool for identical bounded queries.
@@ -48,10 +127,10 @@ export function subscribeSharedRealtime<T>({
   onData,
   onError,
   keepAliveMs = 0,
+  suspended = false,
 }: SharedSubscribeOptions<T>): () => void {
   const resolvedName = listenerName?.trim() || key;
   let entry = entries.get(key) as SharedEntry<T> | undefined;
-  const isNewEntry = !entry;
   if (!entry) {
     entry = {
       subscribers: new Map<number, Subscriber<T>>(),
@@ -60,6 +139,7 @@ export function subscribeSharedRealtime<T>({
       listenerName: resolvedName,
       physicalStarts: 0,
       createdAt: Date.now(),
+      start,generation:0,suspended,running:false,starting:false,stopping:false,
     };
     entries.set(key, entry as SharedEntry<unknown>);
   } else if (metroTestLogsEnabled && entry.listenerName !== resolvedName) {
@@ -80,56 +160,7 @@ export function subscribeSharedRealtime<T>({
   if (entry.hasValue) notifyData(onData,onError,entry.lastValue as T);
   if (entries.get(key)===ownedEntry && entry.hasError) notifyError(onError,entry.lastError);
 
-  if (isNewEntry) {
-    const broadcastData = (value: T) => {
-      const current = entries.get(key) as SharedEntry<T> | undefined;
-      if (!current || current !== ownedEntry || (current.hasError&&isAuthorizationError(current.lastError))) return;
-      current.hasValue = true;
-      current.lastValue = value;
-      current.hasError = false;
-      current.lastError = undefined;
-      for(const [id,subscriber] of [...current.subscribers]){
-        if(entries.get(key)!==current||!current.subscribers.has(id)||(current.hasError&&isAuthorizationError(current.lastError)))continue;
-        notifyData(subscriber.onData,subscriber.onError,value);
-      }
-    };
-    const broadcastError = (error: unknown) => {
-      const current = entries.get(key) as SharedEntry<T> | undefined;
-      if (!current || current !== ownedEntry) return;
-      if(current.hasError&&isAuthorizationError(current.lastError))return;
-      const terminal=isAuthorizationError(error);
-      if(terminal){current.hasValue=false;current.lastValue=undefined;}
-      current.hasError = true;
-      current.lastError = error;
-      if(terminal&&current.stop){const stop=current.stop;current.stop=undefined;mark("listenerStop");stopListener(stop);}
-      for(const [id,subscriber] of [...current.subscribers]){
-        if(entries.get(key)!==current||!current.subscribers.has(id))continue;
-        notifyError(subscriber.onError,error);
-      }
-    };
-
-    try {
-      physicalStartSequence += 1;
-      entry.physicalStarts += 1;
-      mark("listenerStart");
-      // A transport adapter must fence side effects (e.g. cache writes), not only delivery.
-      const isCurrent=()=>entries.get(key)===ownedEntry&&!(ownedEntry.hasError&&isAuthorizationError(ownedEntry.lastError));
-      const rawStop = start(broadcastData, broadcastError, isCurrent) ?? undefined;
-      if (entries.get(key) === ownedEntry && !(ownedEntry.hasError&&isAuthorizationError(ownedEntry.lastError))) {
-        ownedEntry.stop = rawStop ?? undefined;
-      } else if (rawStop) {
-        // A synchronous callback may have reset the registry during start().
-        mark("listenerStop");
-        stopListener(rawStop);
-      }
-    } catch (error) {
-      if (entries.get(key) === ownedEntry) entries.delete(key);
-      const failed=[...ownedEntry.subscribers.values()];
-      ownedEntry.subscribers.clear();
-      for(const subscriber of failed)notifyError(subscriber.onError,error);
-      return () => {};
-    }
-  }
+  startEntry(key,ownedEntry);
 
   let closed = false;
   return () => {
@@ -146,8 +177,7 @@ export function subscribeSharedRealtime<T>({
       if (!latest || latest !== current || latest.subscribers.size > 0) return;
       entries.delete(key);
       latest.disposeTimer = undefined;
-      if(latest.stop)mark("listenerStop");
-      stopListener(latest.stop);
+      stopEntry(latest);
     };
 
     if (keepAliveMs > 0) {
@@ -187,8 +217,7 @@ export const resetSharedRealtimeRegistry = () => {
   previous.forEach((entry) => {
     if (entry.disposeTimer) clearTimeout(entry.disposeTimer);
     entry.subscribers.clear();
-    if(entry.stop)mark("listenerStop");
-    stopListener(entry.stop);
+    stopEntry(entry);
   });
 };
 

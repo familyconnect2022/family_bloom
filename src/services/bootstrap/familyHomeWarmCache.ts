@@ -35,12 +35,16 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const pendingReads = new Map<string, {uid:string;promise:Promise<FamilyHomeWarmRecord|null>}>();
 const pendingWrites = new Map<string, {uid:string;promise:Promise<void>}>();
 const clearing = new Map<string, Promise<void>>();
-const memberObservers = new Map<string, Set<(members:FamilyMember[])=>void>>();
+type MemberObserver=(members:FamilyMember[],invalidated?:boolean)=>void;
+const memberObservers = new Map<string, Set<MemberObserver>>();
 const deniedMembers = new Set<string>();
+// A write fence is scoped by account and family; identity prevents old finally
+// blocks from restoring state after clearUser/logout.
+const memberMutations=new Map<string,{count:number}>();
 const recordKey = (uid: string, familyId: string) => `${uid}:${familyId}`;
 const featureKey = (uid: string, familyId: string, feature: CacheFeature) => `${PREFIX}:${uid}:${familyId}:${feature}`;
 const legacyKey = (uid: string, familyId: string) => `${LEGACY_PREFIX}:${uid}:${familyId}`;
-const notifyMembers=(uid:string,familyId:string,members:FamilyMember[])=>{for(const observer of [...(memberObservers.get(recordKey(uid,familyId))??[])]){try{observer(members);}catch{console.warn("[BloomCache] member observer failed");}}};
+const notifyMembers=(uid:string,familyId:string,members:FamilyMember[],invalidated=false)=>{for(const observer of [...(memberObservers.get(recordKey(uid,familyId))??[])]){try{observer(members,invalidated);}catch{console.warn("[BloomCache] member observer failed");}}};
 
 const setBoundedMemoryRecord = (key: string, record: FamilyHomeWarmRecord) => {
   memory.delete(key);
@@ -216,7 +220,7 @@ export const familyHomeWarmCache = {
     return entry.promise;
   },
 
-  subscribeMembers(uid:string,familyId:string,observer:(members:FamilyMember[])=>void){
+  subscribeMembers(uid:string,familyId:string,observer:MemberObserver){
     const key=recordKey(uid,familyId);
     let listeners=memberObservers.get(key);
     if(!listeners){listeners=new Set();memberObservers.set(key,listeners);}
@@ -234,12 +238,51 @@ export const familyHomeWarmCache = {
     if(current)setBoundedMemoryRecord(key,{...current,members:[],featureUpdatedAt:{...current.featureUpdatedAt,members:null}});
     // Keep a tombstone in the feature slot to prevent legacy migration.
     scheduleFeaturePersist(uid,familyId,"members",{members:[]},0,true);
-    notifyMembers(uid,familyId,[]);
+    notifyMembers(uid,familyId,[],true);
+  },
+
+  isMemberMutationActive(uid:string,familyId:string){return memberMutations.has(recordKey(uid,familyId));},
+
+  async withMemberMutation<T>(uid:string,familyIds:readonly string[],work:()=>Promise<T>,onState:(familyId:string,suspended:boolean)=>void):Promise<T>{
+    if(!uid||clearing.has(uid))throw Error("MEMBER_SCOPE_CHANGED");
+    const owned:{familyId:string;key:string;token:{count:number}}[]=[];
+    try{
+      for(const familyId of new Set(familyIds.filter(Boolean))){
+        const key=recordKey(uid,familyId);
+        const prior=memberMutations.get(key);
+        const token=prior??{count:0};
+        token.count++;memberMutations.set(key,token);owned.push({familyId,key,token});
+        if(!prior){
+          // Reject existing listener replay before any invalidation observer runs.
+          onState(familyId,true);
+          this.invalidateMembers(uid,familyId);
+        }
+      }
+      // Wait for the existing serialized tombstone write before submitting
+      // the remote mutation. Local storage is best-effort, not authorization.
+      await Promise.all(owned.map(({familyId})=>pendingWrites.get(featureKey(uid,familyId,"members"))?.promise));
+      if(clearing.has(uid)||owned.some(({key,token})=>memberMutations.get(key)!==token))throw Error("MEMBER_SCOPE_CHANGED");
+      return await work();
+    }finally{
+      for(const {familyId,key,token} of owned){
+        if(memberMutations.get(key)!==token)continue;
+        if(--token.count>0)continue;
+        // Unknown commit/failure is also an invalidation. Only a new server
+        // confirmed listener response may repopulate this member projection.
+        this.invalidateMembers(uid,familyId);
+        memberMutations.delete(key);
+        onState(familyId,false);
+      }
+    }
   },
 
   update(uid: string, familyId: string, patch: FamilyHomeWarmPatch) {
     if (!uid || !familyId || clearing.has(uid)) return;
     const key = recordKey(uid, familyId);
+    if("members" in patch&&memberMutations.has(key)){
+      const {members:_members,...other}=patch;patch=other;
+      if(!Object.keys(patch).length)return;
+    }
     const now = Date.now();
     const prior=touchMemoryRecord(key)??emptyRecord(uid,familyId);
     const featureUpdatedAt={...prior.featureUpdatedAt};
@@ -267,6 +310,7 @@ export const familyHomeWarmCache = {
     const active=clearing.get(uid);if(active)return active;
     [...memory.keys()].filter((key) => key.startsWith(`${uid}:`)).forEach((key) => memory.delete(key));
     for(const key of deniedMembers)if(key.startsWith(`${uid}:`))deniedMembers.delete(key);
+    for(const key of memberMutations.keys())if(key.startsWith(`${uid}:`))memberMutations.delete(key);
     for(const key of memberObservers.keys())if(key.startsWith(`${uid}:`))memberObservers.delete(key);
     for(const [key,entry] of pendingReads)if(entry.uid===uid)pendingReads.delete(key);
     [...timers.entries()].forEach(([key, timer]) => {

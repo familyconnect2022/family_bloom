@@ -6,6 +6,7 @@ import { removeUndefinedDeep } from "../../utils/firestore";
 import { normalizeUserProfile } from "../../utils/profile";
 import { mediaService } from "../media/mediaService";
 import { momentMediaApi } from "../media/momentMediaApi";
+import { withMemberDirectoryMutation } from "../family/memberDirectoryMutation";
 
 const nowIso = () => new Date().toISOString();
 const safe = <T extends Record<string, unknown>>(input: T) => removeUndefinedDeep(input) as Partial<T>;
@@ -177,7 +178,9 @@ export const profileService = {
     }
     // Re-check immediately before commit: the user may have picked/removed
     // another image while Firestore membership documents were being fetched.
-    if (canCommit && !(await canCommit())) throw new AppError("AVATAR_SELECTION_SUPERSEDED", "MEDIA");
-    try { await batch.commit(); } catch (error) { throw new AppError("PROFILE_SAVE_FAILED", "PROFILE", undefined, { cause: error }); }
+    await withMemberDirectoryMutation(uid,memberships.docs.map(m=>m.id),async()=>{
+      if (canCommit && !(await canCommit())) throw new AppError("AVATAR_SELECTION_SUPERSEDED", "MEDIA");
+      try { await batch.commit(); } catch (error) { throw new AppError("PROFILE_SAVE_FAILED", "PROFILE", undefined, { cause: error }); }
+    });
   },
 };
