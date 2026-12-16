@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 26178,
-      "sha256": "d03626f8afec505e5e69d7ca7a9f52c6df3cf693414595853c5d610bf964ad8a"
+      "bytes": 27661,
+      "sha256": "05247dcb5e30d20d4078a2df12c8a05953a14345e655d8664a216715040a2b2b"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -8911,8 +8911,8 @@
     },
     {
       "path": "src/hooks/moments/useFamilyMoments.ts",
-      "bytes": 8501,
-      "sha256": "eb763f20650731d09995ecb7d917d3393fe6778cf446423fb91f0e2bbf0993d3"
+      "bytes": 8611,
+      "sha256": "d9ebcf4dd6052a275937ba55ade1f893c654578b9b811f6c5f378cfd668b69fa"
     },
     {
       "path": "src/hooks/moments/useOnThisDayMemories.ts",
@@ -9371,8 +9371,8 @@
     },
     {
       "path": "src/services/moments/momentEntityCache.ts",
-      "bytes": 2010,
-      "sha256": "974fae20317317bfbe9767eeb7ed8ced388e4f39fd2ac7fc9994e6ff5de11866"
+      "bytes": 1917,
+      "sha256": "6f30c1f34899d55b10873e9e9ea34f229d378e26670d3fc8547e765ba9b68424"
     },
     {
       "path": "src/services/moments/momentUploadToastStore.ts",

@@ -292,10 +292,10 @@ test('C10 native feed keeps live pages after late hydration and ignores paginati
  const service={subscribeLatest:(family,cb)=>{const s={family,cb,closed:false};subscriptions.push(s);return ()=>{s.closed=true;};},listMore:(_family,cursor)=>{const job=deferred();jobs.push({...job,cursor});return job.promise;}};
  const mocks={react:hooks,'../../context/AuthContext':{useAuth:()=>({user:{uid:'u'}})},'../../context/FamilyRealtimeContext':{useFamilyMomentsRealtime:()=>shared,useVerifiedFamilyQueryScope:()=>scope},
  '../../context/TabRuntimeContext':{useTabLiveEffect:(_tab,fn,deps)=>effect(()=>{live=()=>fn({isCurrent:()=>true});stop=live();return ()=>stop?.();},deps)},
- '../../services/bootstrap/familyHomeWarmCache':{familyHomeWarmCache:{update:()=>{}}},'../../services/moments/momentsService':{momentsService:service},'../../services/moments/momentEntityCache':{canonicalizeFamilyMoments:(_f,items)=>items}};
+ '../../services/bootstrap/familyHomeWarmCache':{familyHomeWarmCache:{update:()=>{}}},'../../services/moments/momentsService':{momentsService:service},'../../services/moments/momentEntityCache':loadMomentEntityCache()};
  new Function('require','module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(n=>{assert.ok(mocks[n],n);return mocks[n];},api,api.exports);
  const render=()=>{index=0;return api.exports.useFamilyMoments('f');};
- const page=id=>({items:[{id,createdAt:id}],cursor:id,hasMore:true});
+ const page=id=>({items:[{id,createdAt:id,familyId:'f'}],cursor:id,hasMore:true});
  render();subscriptions[0].cb(page('head'));const view=render();const first=view.loadMore();await view.loadMore();assert.equal(jobs.length,1);
  jobs[0].resolve(page('tail'));await first;shared={familyId:'f',page:page('disk')};render();
  assert.deepEqual(render().moments.map(x=>x.id).sort(),['head','tail']);assert.equal(subscriptions.length,1);
@@ -303,4 +303,24 @@ test('C10 native feed keeps live pages after late hydration and ignores paginati
  stop=live();subscriptions.at(-1).cb(page('head'));assert.deepEqual(render().moments.map(x=>x.id).sort(),['head','tail']);
  const old=subscriptions.at(-1);scope='user-family-admin';shared=null;assert.deepEqual(render().moments,[]);old.cb(page('late'));assert.deepEqual(render().moments,[]);
  subscriptions.at(-1).cb(page('new'));assert.deepEqual(render().moments.map(x=>x.id),['new']);
+});
+
+function loadMomentEntityCache(){
+ const ts=require('typescript'),fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.resolve(__dirname,'../../../src/services/moments/momentEntityCache.ts'),'utf8');
+ const api={exports:{}};
+ new Function('module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(api,api.exports);
+ return api.exports;
+}
+test('C10 Moment identity requires matching content and never crosses the verified feed boundary',()=>{
+ const {createMomentEntityCache}=loadMomentEntityCache();
+ const read=createMomentEntityCache('f'),another=createMomentEntityCache('f');
+ const item={familyId:'f',id:'a',updatedAt:'same',caption:'caption',media:[{id:'one',secureUrl:'old'}],personIds:['p'],reactionCounts:{like:2},commentCount:0,moderationStatus:'visible'};
+ assert.equal(read([item])[0],item);assert.equal(read([structuredClone(item)])[0],item);
+ assert.notEqual(another([structuredClone(item)])[0],item);
+ for(const change of [{media:[{id:'one',secureUrl:'new'}]},{personIds:[]},{commentCount:1},{reactionCounts:{like:3}},{richBody:'changed'}]){
+  const updated={...item,...change};assert.equal(read([updated])[0],updated);assert.equal(read([item])[0],item);
+ }
+ assert.deepEqual(read([{...item,familyId:'other'},{...item,moderationStatus:'hidden'}]),[]);
+ assert.notEqual(read([structuredClone(item)])[0],item);assert.deepEqual(createMomentEntityCache(null)([item]),[]);
 });

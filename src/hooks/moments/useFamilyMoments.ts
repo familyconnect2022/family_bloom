@@ -4,7 +4,7 @@ import { useFamilyMomentsRealtime, useVerifiedFamilyQueryScope } from "../../con
 import { useTabLiveEffect } from "../../context/TabRuntimeContext";
 import { familyHomeWarmCache } from "../../services/bootstrap/familyHomeWarmCache";
 import { momentsService } from "../../services/moments/momentsService";
-import { canonicalizeFamilyMoments } from "../../services/moments/momentEntityCache";
+import { createMomentEntityCache } from "../../services/moments/momentEntityCache";
 import type { MomentPage, MomentPageCursor, MomentPost } from "../../types/moments";
 
 const emptyMoments:MomentPost[]=[];
@@ -18,6 +18,7 @@ const mergeMomentsById = (...groups: MomentPost[][]) => {
 export const useFamilyMoments = (familyId: string | null | undefined) => {
   const { user } = useAuth();
   const verifiedScope=useVerifiedFamilyQueryScope(familyId);
+  const canonicalize=useMemo(()=>createMomentEntityCache(verifiedScope?familyId:null),[verifiedScope,familyId]);
   const [visibleScope,setVisibleScope]=useState<string|null>(null);
   const liveHead=useRef(false);
   const liveTab=useRef(false);
@@ -46,7 +47,7 @@ export const useFamilyMoments = (familyId: string | null | undefined) => {
     if (version !== familyVersionRef.current) return;
     liveHead.current=true;
     setError(null);
-    const canonicalItems = canonicalizeFamilyMoments(currentFamilyId, page.items);
+    const canonicalItems = canonicalize(page.items);
     const nextIds = canonicalItems.map((item) => item.id).join("|");
     const identitiesChanged = !!headIdsRef.current && nextIds !== headIdsRef.current;
     headIdsRef.current = nextIds;
@@ -72,7 +73,8 @@ export const useFamilyMoments = (familyId: string | null | undefined) => {
       void momentsService.listMore(currentFamilyId, page.cursor)
         .then((bridge) => {
           if (version !== familyVersionRef.current || bridgeToken!==bridgeTokenRef.current) return;
-          setTail((current) => mergeMomentsById(canonicalizeFamilyMoments(currentFamilyId, bridge.items), current));
+          const bridgeItems=canonicalize(bridge.items);
+          setTail((current) => mergeMomentsById(current,bridgeItems));
           // The bridge fills a moved boundary and must never reopen an exhausted tail.
         })
         .catch((nextError) => {
@@ -82,7 +84,7 @@ export const useFamilyMoments = (familyId: string | null | undefined) => {
           if (bridgeToken === bridgeTokenRef.current) bridgeRunningRef.current = false;
         });
     }
-  }, [user?.uid]);
+  }, [user?.uid,canonicalize]);
 
   useLayoutEffect(() => {
     ++familyVersionRef.current;
@@ -108,14 +110,14 @@ export const useFamilyMoments = (familyId: string | null | undefined) => {
   useEffect(()=>{
     if(!verifiedScope||!familyId||!sharedMatches||!shared?.page||liveHead.current)return;
     const cached=shared.page;
-    const items=canonicalizeFamilyMoments(familyId,cached.items);
+    const items=canonicalize(cached.items);
     setHead(items);
     setLoading(items.length===0);
     setHasMore(cached.hasMore);
     setError(shared.error??null);
     headCursorRef.current=cached.cursor;
     headIdsRef.current=items.map(item=>item.id).join("|");
-  },[familyId,verifiedScope,sharedMatches,shared?.page,shared?.error]);
+  },[familyId,verifiedScope,sharedMatches,shared?.page,shared?.error,canonicalize]);
 
   useTabLiveEffect("moments", (scope) => {
     if (!familyId||!verifiedScope) return;
@@ -162,7 +164,8 @@ export const useFamilyMoments = (familyId: string | null | undefined) => {
       const page = await momentsService.listMore(requestFamilyId, cursor);
       if (activeFamilyRef.current !== requestFamilyId || familyVersionRef.current !== requestVersion || headIdsRef.current !== requestHeadIds) return;
       tailLoadedRef.current = true;
-      setTail((current) => mergeMomentsById(current, canonicalizeFamilyMoments(requestFamilyId, page.items)));
+      const moreItems=canonicalize(page.items);
+      setTail((current) => mergeMomentsById(current,moreItems));
       tailCursorRef.current = page.cursor;
       setHasMore(page.hasMore);
     } catch (nextError) {
@@ -173,7 +176,7 @@ export const useFamilyMoments = (familyId: string | null | undefined) => {
         setLoadingMore(false);
       }
     }
-  }, [familyId, verifiedScope, hasMore, loadingMore]);
+  }, [familyId, verifiedScope, hasMore, loadingMore,canonicalize]);
 
   const moments = useMemo(() => mergeMomentsById(tail, head), [head, tail]);
   const retry = useCallback(() => {
