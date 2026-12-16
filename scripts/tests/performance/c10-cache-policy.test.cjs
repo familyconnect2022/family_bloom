@@ -229,3 +229,78 @@ test('C10 memory book retains the reserved identity after ambiguous save and rej
  wait=deferred();const pending=service.save(input,()=>active);const rejected=assert.rejects(pending,/AUTH_CHANGED/);active=false;wait.resolve();await rejected;
  assert.equal(writes,2);assert.equal(reads,3);
 });
+
+// Real invitation adapters, synthetic transport. Never create a live invite or match.
+test('C10 board listeners await server ACK, release both directions and fence late callbacks',()=>{
+ const ts=require('typescript'),fs=require('node:fs'),path=require('node:path');
+ const source=fs.readFileSync(path.resolve(__dirname,'../../../src/services/games/firebaseBoardInvitations.ts'),'utf8');
+ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});
+ assert.equal(compiled.diagnostics.length,0);
+ const jobs=[],api={exports:{}},events=[],errors=[];
+ const sdk={getFirestore:()=>({}),collection:(_db,path)=>path,where:field=>field,query:(p,f)=>({p,f}),
+  onSnapshot:(query,...args)=>{const [options,data,fail]=args.length===3?args:[null,...args];const job={query,options,data,fail,stops:0};jobs.push(job);return ()=>{job.stops++;};}};
+ new Function('require','module','exports',compiled.outputText)(name=>{
+  if(name.endsWith('/firestore'))return sdk;
+  if(name==='../lib/firebase')return {webFirebase:()=>({db:{}})};
+  if(name.endsWith('listenerDelivery.cjs'))return require('../../../src/services/performance/listenerDelivery.cjs');
+  throw Error(name);
+ },api,api.exports);
+ const {watchMyFirebaseInvitations,watchInvitationSlots}=api.exports;
+ const close=watchMyFirebaseInvitations('f','u',rows=>events.push(rows),e=>errors.push(e));
+ assert.equal(jobs.length,2);assert.ok(jobs.every(j=>j.options.includeMetadataChanges));
+ const snapshot=(fromCache,hasPendingWrites,familyId='f')=>({metadata:{fromCache,hasPendingWrites},docs:[{id:'i',metadata:{hasPendingWrites},data:()=>({familyId,fromUid:'u',toUid:'v',inviteId:'i',status:'ACCEPTED'})}]});
+ jobs[0].data(snapshot(true,false));jobs[0].data(snapshot(false,true));assert.equal(events.length,0);
+ jobs[0].data(snapshot(false,false));assert.equal(events[0][0].inviteId,'i');
+ jobs[1].data(snapshot(false,false,'other'));assert.equal(events[1].length,1);
+ jobs[1].fail(Error('revoked'));assert.deepEqual(events.at(-1),[]);assert.equal(errors.length,1);
+ close();close();jobs[0].data(snapshot(false,false));jobs[0].fail(Error('late'));
+ assert.equal(events.length,3);assert.equal(errors.length,1);assert.deepEqual(jobs.map(j=>j.stops),[1,1]);
+ const slots=[];const release=watchInvitationSlots('f',rows=>slots.push(rows),e=>errors.push(e));
+ jobs[2].data({docs:[{id:'u',data:()=>({status:'PENDING',holdUntilMs:Date.now()+30000})}]});
+ assert.ok(slots[0].u);release();release();jobs[2].data({docs:[]});jobs[2].fail(Error('late'));
+ assert.equal(jobs[2].stops,1);assert.equal(slots.length,1);assert.equal(errors.length,1);
+});
+
+test('C10 Moment deep links join within scope, exclude hidden posts and retire replaced requests',async()=>{
+ const ts=require('typescript'),fs=require('node:fs'),path=require('node:path');
+ const source=fs.readFileSync(path.resolve(__dirname,'../../../src/services/moments/momentDeepLinkCache.ts'),'utf8');
+ const api={exports:{}};
+ new Function('module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(api,api.exports);
+ const cache=api.exports.momentDeepLinkCache,old=deferred(),fresh=deferred();let calls=0;
+ const row={familyId:'f',id:'m',moderationStatus:'visible'};
+ cache.setScope('f','u1');const a=cache.prefetch('f','m',()=>{calls++;return old.promise;});
+ assert.equal(cache.prefetch('f','m',assert.fail),a);await Promise.resolve();assert.equal(calls,1);
+ cache.setScope('f','u2');const b=cache.prefetch('f','m',()=>fresh.promise);await Promise.resolve();
+ old.resolve(row);assert.equal(await a,null);assert.equal(cache.getPending('f','m'),b);
+ fresh.resolve(row);assert.equal(await b,row);assert.equal(cache.get('f','m'),row);
+ cache.clear('f','m');assert.equal(await cache.prefetch('f','m',async()=>({...row,moderationStatus:'hidden'})),null);
+ assert.equal(await cache.prefetch('f','m',async()=>({...row,familyId:'elsewhere'})),null);
+ const late=deferred();const pending=cache.prefetch('f','m',()=>late.promise);await Promise.resolve();
+ cache.clear('f','m');cache.put('f',row);late.reject(Error('stale'));assert.equal(await pending,null);assert.equal(cache.get('f','m'),row);
+ cache.setScope(null,null);assert.equal(cache.get('f','m'),null);assert.equal(await cache.prefetch('f','m',assert.fail),null);
+});
+
+test('C10 native feed keeps live pages after late hydration and ignores pagination after blur or a role change',async()=>{
+ const ts=require('typescript'),fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.resolve(__dirname,'../../../src/hooks/moments/useFamilyMoments.ts'),'utf8');
+ const api={exports:{}},slots=[],jobs=[],subscriptions=[];
+ let index=0,scope='user-family-member',shared=null,live,stop;
+ const depsChanged=(a,b)=>!a||a.length!==b.length||a.some((v,i)=>!Object.is(v,b[i]));
+ function memo(fn,deps){const i=index++;if(depsChanged(slots[i]?.deps,deps))slots[i]={deps,value:fn()};return slots[i].value;}
+ function effect(fn,deps){const i=index++;if(depsChanged(slots[i]?.deps,deps)){slots[i]?.cleanup?.();slots[i]={deps,cleanup:fn()};}}
+ const hooks={useRef:v=>memo(()=>({current:v}),[]),useState:v=>{const i=index++;slots[i]??={v};return [slots[i].v,x=>{slots[i].v=typeof x==='function'?x(slots[i].v):x;}];},useMemo:memo,useCallback:(fn,deps)=>memo(()=>fn,deps),useLayoutEffect:effect,useEffect:effect};
+ const service={subscribeLatest:(family,cb)=>{const s={family,cb,closed:false};subscriptions.push(s);return ()=>{s.closed=true;};},listMore:(_family,cursor)=>{const job=deferred();jobs.push({...job,cursor});return job.promise;}};
+ const mocks={react:hooks,'../../context/AuthContext':{useAuth:()=>({user:{uid:'u'}})},'../../context/FamilyRealtimeContext':{useFamilyMomentsRealtime:()=>shared,useVerifiedFamilyQueryScope:()=>scope},
+ '../../context/TabRuntimeContext':{useTabLiveEffect:(_tab,fn,deps)=>effect(()=>{live=()=>fn({isCurrent:()=>true});stop=live();return ()=>stop?.();},deps)},
+ '../../services/bootstrap/familyHomeWarmCache':{familyHomeWarmCache:{update:()=>{}}},'../../services/moments/momentsService':{momentsService:service},'../../services/moments/momentEntityCache':{canonicalizeFamilyMoments:(_f,items)=>items}};
+ new Function('require','module','exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(n=>{assert.ok(mocks[n],n);return mocks[n];},api,api.exports);
+ const render=()=>{index=0;return api.exports.useFamilyMoments('f');};
+ const page=id=>({items:[{id,createdAt:id}],cursor:id,hasMore:true});
+ render();subscriptions[0].cb(page('head'));const view=render();const first=view.loadMore();await view.loadMore();assert.equal(jobs.length,1);
+ jobs[0].resolve(page('tail'));await first;shared={familyId:'f',page:page('disk')};render();
+ assert.deepEqual(render().moments.map(x=>x.id).sort(),['head','tail']);assert.equal(subscriptions.length,1);
+ const pending=render().loadMore();assert.equal(jobs[1].cursor,'tail');stop();jobs[1].resolve(page('retired'));await pending;
+ stop=live();subscriptions.at(-1).cb(page('head'));assert.deepEqual(render().moments.map(x=>x.id).sort(),['head','tail']);
+ const old=subscriptions.at(-1);scope='user-family-admin';shared=null;assert.deepEqual(render().moments,[]);old.cb(page('late'));assert.deepEqual(render().moments,[]);
+ subscriptions.at(-1).cb(page('new'));assert.deepEqual(render().moments.map(x=>x.id),['new']);
+});

@@ -8,9 +8,13 @@ type CachedMoment = {
 
 const cache = new Map<string, CachedMoment>();
 const TTL_MS = 60_000;
-const keyFor = (familyId: string, momentId: string) => `${familyId}:${momentId}`;
+let scope: {familyId:string;identity:string}|null=null;
+const keyFor = (familyId: string, momentId: string) => JSON.stringify([familyId,momentId]);
+const matches=(post:MomentPost|null,familyId:string,momentId:string):post is MomentPost=>
+  !!post&&post.id===momentId&&post.familyId===familyId&&post.moderationStatus!=="hidden";
 
 const readValid = (familyId: string, momentId: string) => {
+  if(scope?.familyId!==familyId)return null;
   const key = keyFor(familyId, momentId);
   const entry = cache.get(key);
   if (!entry) return null;
@@ -22,7 +26,13 @@ const readValid = (familyId: string, momentId: string) => {
 };
 
 export const momentDeepLinkCache = {
+  setScope(familyId:string|null,identity:string|null) {
+    if(scope?.familyId===familyId&&scope?.identity===identity)return;
+    cache.clear();
+    scope=familyId&&identity?{familyId,identity}:null;
+  },
   put(familyId: string, post: MomentPost) {
+    if(scope?.familyId!==familyId||!matches(post,familyId,post.id))return;
     cache.set(keyFor(familyId, post.id), { post, expiresAt: Date.now() + TTL_MS });
   },
 
@@ -39,26 +49,26 @@ export const momentDeepLinkCache = {
     momentId: string,
     loader: () => Promise<MomentPost | null>,
   ): Promise<MomentPost | null> {
-    const existing = readValid(familyId, momentId);
-    if (existing?.post) return Promise.resolve(existing.post);
-    if (existing?.promise) return existing.promise;
-
-    const key = keyFor(familyId, momentId);
-    const promise = loader()
-      .then((post) => {
-        if (post) {
-          cache.set(key, { post, expiresAt: Date.now() + TTL_MS });
-        } else {
-          cache.delete(key);
-        }
-        return post;
-      })
-      .catch((error) => {
-        cache.delete(key);
-        throw error;
-      });
-
-    cache.set(key, { promise, expiresAt: Date.now() + TTL_MS });
+    const owner=scope;
+    if(!owner||owner.familyId!==familyId)return Promise.resolve(null);
+    const existing=readValid(familyId,momentId);
+    if(existing?.post)return Promise.resolve(existing.post);
+    if(existing?.promise)return existing.promise;
+    const key=keyFor(familyId,momentId);
+    const entry:CachedMoment={expiresAt:Date.now()+TTL_MS};
+    const current=()=>scope===owner&&readValid(familyId,momentId)===entry;
+    const promise=Promise.resolve().then(()=>current()?loader():null).then(post=>{
+      if(!current())return null;
+      if(!matches(post,familyId,momentId)){cache.delete(key);return null;}
+      cache.set(key,{post,expiresAt:Date.now()+TTL_MS});
+      return post;
+    }).catch(error=>{
+      if(!current())return null;
+      cache.delete(key);
+      throw error;
+    });
+    entry.promise=promise;
+    cache.set(key,entry);
     return promise;
   },
 

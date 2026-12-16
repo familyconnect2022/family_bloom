@@ -28,6 +28,7 @@ import { familyHomeWarmCache } from "../services/bootstrap/familyHomeWarmCache";
 import { localNotificationService } from "../services/push/localNotificationService";
 import { pushTokenService } from "../services/push/pushTokenService";
 import { resetSharedRealtimeRegistry } from "../services/realtime/sharedRealtimeRegistry";
+import {momentDeepLinkCache} from "../services/moments/momentDeepLinkCache";
 import {personReadScope} from "../services/familyGraph/personReadScope.cjs";
 import { ConfirmationResult, User, getAuth } from "@react-native-firebase/auth";
 import { NativeDraftLogoutHost, type NativeDraftLogoutJob } from "../features/learning/familyDocument/NativeDraftLogoutHost";
@@ -941,6 +942,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     personReadScope.setScope(ready?user?.uid:null,ready?activeMembership?.familyId:null,ready?JSON.stringify([learningSessionEpoch,activeMembership?.role]):null);
     return()=>personReadScope.setScope(null,null,null);
   },[user?.uid,activeMembership?.familyId,activeMembership?.role,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus]);
+  useLayoutEffect(()=>{
+    const ready=user?.uid&&activeMembership?.familyId&&learningSessionEpoch&&profileStatus==="ready"&&membershipStatus==="ready"&&(singleSessionStatus==="active"||singleSessionStatus==="off");
+    momentDeepLinkCache.setScope(ready?activeMembership?.familyId??null:null,ready?JSON.stringify([user?.uid,learningSessionEpoch,activeMembership?.role,activeMembership?.joinedAt??null]):null);
+    return()=>momentDeepLinkCache.setScope(null,null);
+  },[user?.uid,activeMembership?.familyId,activeMembership?.role,activeMembership?.joinedAt,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus]);
   useLayoutEffect(()=>{discardInspector();return()=>discardInspector();},[user?.uid,user?.emailVerified,activeMembership?.familyId,learningSessionEpoch,authStatus,profileStatus,membershipStatus,singleSessionStatus]);
   const learningScopeRef = useRef({uid:user?.uid,familyId:activeMembership?.familyId});
   learningScopeRef.current={uid:user?.uid,familyId:activeMembership?.familyId};

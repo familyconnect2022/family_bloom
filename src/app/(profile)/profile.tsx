@@ -7,7 +7,8 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { createRouteReadOwner } from "../../services/performance/routeReadOwner.cjs";
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../components/ui/BloomText';
 import { ScreenContainer } from "../../components/layout/ScreenContainer";
@@ -76,6 +77,12 @@ const parseDate = (value?: string | null) => {
 };
 
 export default function Profile() {
+  const {user,activeMembership,learningSessionEpoch}=useAuth();
+  return <ScopedProfile key={JSON.stringify([user?.uid,activeMembership?.familyId,activeMembership?.role,activeMembership?.joinedAt,learningSessionEpoch])}/>;
+}
+function ScopedProfile() {
+  const saveOwner=useMemo(()=>createRouteReadOwner(),[]);
+  useLayoutEffect(()=>{saveOwner.open();return()=>saveOwner.close();},[saveOwner]);
   const __a3Theme = useA3Theme();
 
   const __a3Colors = __a3Theme.colors;
@@ -251,12 +258,15 @@ export default function Profile() {
       showToast({ type: "warning", message: "Tên của bạn chưa thể để trống nhé 🌸", duration: 2800 });
       return;
     }
+    const ticket=saveOwner.begin();
+    if(!ticket)return;
     setSaving(true);
     try {
       const replacedAvatarAssetId = avatarDirty ? userProfile?.avatarAssetId : null;
       // Save profile fields, then keep editing open until the selected image is confirmed.
       // Removing an avatar also cancels any pending background replacement.
       if (avatarDirty && !avatarUri) await avatarAsyncSync.discard(user.uid);
+      if(!ticket.isCurrent())return;
       await profileService.update(user.uid, {
         ...(avatarDirty && !avatarUri ? { avatarUrl: null, avatarPublicId: null, avatarAssetId: null } : {}),
         displayName: name.trim(),
@@ -270,10 +280,13 @@ export default function Profile() {
         gender,
         bloodType,
         interests,
-      });
+      }, undefined, async()=>ticket.isCurrent());
+      if(!ticket.isCurrent())return;
       if (avatarDirty && avatarUri && avatarUri !== userProfile?.avatarUrl) {
         await avatarAsyncSync.enqueue(user.uid, avatarUri);
+        if(!ticket.isCurrent())return;
         const outcome = await avatarAsyncSync.waitForCompletion(user.uid);
+        if(!ticket.isCurrent())return;
         if (outcome !== "complete") {
           showToast({ type: "warning", title: "Ảnh chưa lưu xong",
             message: outcome === "timeout" ? "Mạng đang chậm. Vui lòng thử lại hoặc giữ ảnh cũ."
@@ -282,6 +295,7 @@ export default function Profile() {
         }
       }
       const verifiedProfile = await refreshProfile();
+      if(!ticket.isCurrent())return;
       if (!verifiedProfile || verifiedProfile.uid !== user.uid) throw new Error("PROFILE_VERIFY_FAILED");
       if (avatarDirty && !avatarUri && replacedAvatarAssetId) {
         void momentMediaApi.requestCleanup([replacedAvatarAssetId]).catch(() => {});
@@ -291,11 +305,12 @@ export default function Profile() {
       showToast({ type: "success", title: "Đã lưu hồ sơ 🌷",
         message: "Thông tin và ảnh đại diện của bạn đã được cập nhật.", duration: 2600 });
     } catch (error) {
+      if(!ticket.isCurrent())return;
       if (typeof __DEV__ !== "undefined" && __DEV__) console.warn("[ProfileUpdate]", error);
       showToast({ type: "error", title: "Chưa lưu được hồ sơ",
         message: "Vui lòng kiểm tra kết nối và thử lại. Nội dung bạn vừa nhập vẫn ở đây.", duration: 4500 });
     } finally {
-      setSaving(false);
+      if(ticket.finish())setSaving(false);
     }
   };
 

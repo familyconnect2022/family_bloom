@@ -1,3 +1,4 @@
+import {notifyData,notifyError,stopListener} from '../performance/listenerDelivery.cjs';
 /** H25: Firebase-only human invitations. No Render connection before acceptance. */
 import {
   collection, doc, getFirestore, onSnapshot, query, runTransaction,
@@ -98,34 +99,71 @@ export function watchMyFirebaseInvitations(familyId: string, uid: string,
   const db = getFirestore();
   const records = new Map<string, BoardInvitation>();
   let active = true;
-  const update = () => { if (active) onChange([...records.values()].sort((a,b) => b.createdAtMs-a.createdAtMs)); };
-  const unsubscribers = (['fromUid', 'toUid'] as const).map(field => onSnapshot(
-    query(collection(db, `${folder(familyId)}/boardInvitations`), where(field, '==', uid)),
-    snap => {
-      // Avoid optimistically displaying a locally-pending uncommitted mutation as server truth.
-      const ids = new Set<string>();
-      snap.docs.forEach(d => {
-        ids.add(d.id);
-        if (!d.metadata.hasPendingWrites) records.set(d.id, d.data() as BoardInvitation);
-      });
-      // Only remove docs previously matched by this side of the query.
-      for (const [id, inv] of records) if (inv[field] === uid && !ids.has(id)) records.delete(id);
-      update();
-    }, error => onError?.(error),
-  ));
-  return () => { active = false; unsubscribers.forEach(fn => fn()); };
+  const stops: Array<()=>void> = [];
+  const close=()=>{
+    if(!active)return;
+    active=false;
+    records.clear();
+    for(const stop of stops.splice(0))stopListener(stop);
+  };
+  const fail=(error:Error)=>{
+    if(!active)return;
+    close();
+    notifyData(onChange,onError,[]);
+    notifyError(onError,error);
+  };
+  // The SDK can acknowledge a local transaction with a metadata-only snapshot.
+  // Never let a still-pending or cached invite initiate a match.
+  for(const field of ['fromUid','toUid'] as const){
+    if(!active)break;
+    try{
+      const stop=onSnapshot(
+        query(collection(db, `${folder(familyId)}/boardInvitations`), where(field, '==', uid)),
+        {includeMetadataChanges:true},
+        snap=>{
+          if(!active||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+          const ids=new Set<string>();
+          for(const d of snap.docs){
+            if(d.metadata.hasPendingWrites)continue;
+            const invite=d.data() as BoardInvitation;
+            if(invite.familyId!==familyId||invite[field]!==uid||invite.inviteId!==d.id)continue;
+            ids.add(d.id);
+            records.set(d.id,invite);
+          }
+          for(const [id,inv] of records)if(inv[field]===uid&&!ids.has(id))records.delete(id);
+          notifyData(onChange,onError,[...records.values()].sort((a,b)=>b.createdAtMs-a.createdAtMs));
+        },fail);
+      if(active)stops.push(stop);else stopListener(stop);
+    }catch(error){fail(error instanceof Error?error:new Error('INVITATION_LISTENER_FAILED'));}
+  }
+  return close;
 }
 
 export type InvitationSlot = {uid:string; inviteId:string; status:string; holdUntilMs:number; gameKind:InvitationKind};
 /** Read one small family-wide availability projection; no game Socket opened. */
 export function watchInvitationSlots(familyId:string,onChange:(slots:Record<string,InvitationSlot>)=>void,
   onError?:(error:Error)=>void) {
-  return onSnapshot(collection(getFirestore(),`${folder(familyId)}/boardInviteSlots`),snap=>{
-    const now=Date.now();const mapped:Record<string,InvitationSlot>={};
-    snap.docs.forEach(s=>{
-      const item=s.data() as InvitationSlot;
-      if(item.status!=='RELEASED' && item.holdUntilMs>now) mapped[s.id]=item;
-    });
-    onChange(mapped);
-  },error=>onError?.(error));
+  let active=true;
+  let stop:(()=>void)|undefined;
+  const close=()=>{if(!active)return;active=false;stopListener(stop);};
+  const fail=(error:Error)=>{
+    if(!active)return;
+    close();
+    notifyData(onChange,onError,{});
+    notifyError(onError,error);
+  };
+  try{
+    stop=onSnapshot(collection(getFirestore(),`${folder(familyId)}/boardInviteSlots`),snap=>{
+      if(!active)return;
+      const now=Date.now();
+      const mapped:Record<string,InvitationSlot>=Object.create(null);
+      for(const s of snap.docs){
+        const item=s.data() as InvitationSlot;
+        if(inviteIsOccupied(item,now))mapped[s.id]=item;
+      }
+      notifyData(onChange,onError,mapped);
+    },fail);
+    if(!active)stopListener(stop);
+  }catch(error){fail(error instanceof Error?error:new Error('SLOT_LISTENER_FAILED'));}
+  return close;
 }

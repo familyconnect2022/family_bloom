@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 18705,
-      "sha256": "80682f1715daf686806cbf35cc51aa5413053a3cf99ce8f61dd31c75fe7fa25b"
+      "bytes": 26178,
+      "sha256": "d03626f8afec505e5e69d7ca7a9f52c6df3cf693414595853c5d610bf964ad8a"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -7621,8 +7621,8 @@
     },
     {
       "path": "src/app/(profile)/profile.tsx",
-      "bytes": 45316,
-      "sha256": "f7df8e11e685be867098cc8ae05daaf8d53a84282fef8104537e232565abbddf"
+      "bytes": 46166,
+      "sha256": "4801acb35b0acd50ba833758d8e2762d72bd9a75642009b2fda60183fdf28d9e"
     },
     {
       "path": "src/app/(profile)/settings.tsx",
@@ -7646,8 +7646,8 @@
     },
     {
       "path": "src/app/(tabs)/moments.tsx",
-      "bytes": 80046,
-      "sha256": "39f9fb5c87593049cd57adeee407a7ce30a6c6ea5ecf8164e4584da5ec80bb09"
+      "bytes": 80486,
+      "sha256": "85db7a39bcbd5557e4ffa0503e367289b5b1bad043dedb0d9b0847cdf0f66833"
     },
     {
       "path": "src/app/(tabs)/planner.tsx",
@@ -8291,8 +8291,8 @@
     },
     {
       "path": "src/context/AuthContext.tsx",
-      "bytes": 54922,
-      "sha256": "da0889814cc6780df2a06c00a21dd31fd0e5035b185ed0a73f4763905896a6db"
+      "bytes": 55633,
+      "sha256": "8cf1cb4b214a8f9d62ce45dc8e22e2341422253f9175791897fdb758da2e4622"
     },
     {
       "path": "src/context/FamilyRealtimeContext.tsx",
@@ -8911,8 +8911,8 @@
     },
     {
       "path": "src/hooks/moments/useFamilyMoments.ts",
-      "bytes": 7005,
-      "sha256": "7e2033b32de2bb5b9974b811a3b13c226ad709557fb0e91fb50ba27588f95910"
+      "bytes": 8501,
+      "sha256": "eb763f20650731d09995ecb7d917d3393fe6778cf446423fb91f0e2bbf0993d3"
     },
     {
       "path": "src/hooks/moments/useOnThisDayMemories.ts",
@@ -9176,8 +9176,8 @@
     },
     {
       "path": "src/services/games/firebaseBoardInvitations.ts",
-      "bytes": 8104,
-      "sha256": "1bd7c4818516715ca863f65506209c208eb7ffcc891e0641a50123aca3139c4f"
+      "bytes": 9316,
+      "sha256": "1c92b8ad644254a22ee586b4614d3c1af3ebea4f13f3a8a5e2622c927cf5e0f4"
     },
     {
       "path": "src/services/games/gameRoomPolicy.ts",
@@ -9366,8 +9366,8 @@
     },
     {
       "path": "src/services/moments/momentDeepLinkCache.ts",
-      "bytes": 1879,
-      "sha256": "ea3bc9da79e3d9a224a92986b4ac4724713740dfbec6148745c7df8f98fd28c8"
+      "bytes": 2718,
+      "sha256": "95c5ad727c3ba8995691e480c011d86c9e4365f9a62cb640291ad4d6e75a5b04"
     },
     {
       "path": "src/services/moments/momentEntityCache.ts",
@@ -9641,8 +9641,8 @@
     },
     {
       "path": "src/services/profile/profileService.ts",
-      "bytes": 10113,
-      "sha256": "d1f5f875fa0aa565a8de44926d250fc08e4995dd23776112f9d6529ee7c20da2"
+      "bytes": 10270,
+      "sha256": "27f7793fc48bca3dd943105d5cd3a8d5aec77a842b5b82d70089334b19de52d2"
     },
     {
       "path": "src/services/push/localNotificationService.ts",

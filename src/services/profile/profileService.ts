@@ -1,3 +1,4 @@
+import { getAuth } from "@react-native-firebase/auth";
 import { collection, doc, getDoc, getDocFromServer, getDocs, getFirestore, writeBatch, setDoc } from "@react-native-firebase/firestore";
 import { FIRESTORE_PATHS } from "../firebase/firestorePaths";
 import { CreateProfileInput, MediaFile, UserProfile, type SmartReminderPreferences, type MediaAsset, type UploadResult } from "../../types";
@@ -103,7 +104,7 @@ export const profileService = {
   },
 
   async updateWithAvatar(uid: string, data: Partial<UserProfile>, avatarFile?: MediaFile, onAvatarStage?: (stage: "preparing" | "uploading" | "confirming" | "saving") => void, options?: { canCommit?: () => Promise<boolean>; onProgress?: (percent: number) => void }): Promise<void> {
-    if (!avatarFile) return this.update(uid, data);
+    if (!avatarFile) return this.update(uid, data, undefined, options?.canCommit);
     const current = await getProfile(uid);
     if (!current) throw new AppError("PROFILE_NOT_FOUND", "PROFILE");
     let uploaded: { asset: MediaAsset; result: UploadResult } | null = null;
@@ -180,6 +181,7 @@ export const profileService = {
     // another image while Firestore membership documents were being fetched.
     await withMemberDirectoryMutation(uid,memberships.docs.map(m=>m.id),async()=>{
       if (canCommit && !(await canCommit())) throw new AppError("AVATAR_SELECTION_SUPERSEDED", "MEDIA");
+      if(getAuth().currentUser?.uid!==uid)throw Error("AUTH_CHANGED");
       try { await batch.commit(); } catch (error) { throw new AppError("PROFILE_SAVE_FAILED", "PROFILE", undefined, { cause: error }); }
     });
   },

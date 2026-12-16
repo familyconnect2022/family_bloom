@@ -43,6 +43,7 @@ import { useFamilyMembers } from "../../hooks/family/useFamilyMembers";
 import { useFamilyPersonDirectory } from "../../hooks/family/useFamilyPersonDirectory";
 import { useFamilyPersonsByIds } from "../../hooks/family/useFamilyPersonsByIds";
 import { momentsService } from "../../services/moments/momentsService";
+import { useVerifiedFamilyQueryScope } from "../../context/FamilyRealtimeContext";
 import { momentDeepLinkCache } from "../../services/moments/momentDeepLinkCache";
 import { mediaService } from "../../services/media/mediaService";
 import { subscribeSharedRealtime } from "../../services/realtime/sharedRealtimeRegistry";
@@ -231,9 +232,11 @@ export default function MomentsScreen() {
   const [moderationVisible, setModerationVisible] = useState(false);
   const [hiddenPosts, setHiddenPosts] = useState<MomentPost[]>([]);
   const [moderationBusyId, setModerationBusyId] = useState<string | null>(null);
-  const [highlightedMoment, setHighlightedMoment] = useState<MomentPost | null>(null);
+  const [highlight,setHighlight]=useState<{owner:string;post:MomentPost}|null>(null);
   const [highlightOpening, setHighlightOpening] = useState(false);
   const highlightFetchRef = useRef(0);
+  const highlightScope=useVerifiedFamilyQueryScope(activeFamilyId);
+  const highlightedMoment=highlight&&highlight.owner===highlightScope?highlight.post:null;
   const visibilityStoreRef = useRef<MomentVisibilityStore | null>(null);
   if (!visibilityStoreRef.current) visibilityStoreRef.current = createMomentVisibilityStore();
   const visibilityStore = visibilityStoreRef.current;
@@ -344,13 +347,23 @@ export default function MomentsScreen() {
 
   feedItemsRef.current = feedItems;
 
+  useEffect(()=>{
+    setHighlight(null);
+    setHighlightOpening(false);
+    ++highlightFetchRef.current;
+    return()=>{++highlightFetchRef.current;};
+  },[activeFamilyId,highlightScope]);
+
   useEffect(() => {
-    if (!highlightMomentId || !activeFamilyId) return;
+    if (!highlightMomentId || !activeFamilyId || !highlightScope) return;
     if (highlightFamilyId && highlightFamilyId !== activeFamilyId) return;
 
     const existingIndex = feedItems.findIndex((item) => item.kind === "post" && item.item.id === highlightMomentId);
     if (existingIndex >= 0) {
+      const scrollId=++highlightFetchRef.current;
+      setHighlightOpening(false);
       requestAnimationFrame(() => {
+        if(scrollId!==highlightFetchRef.current)return;
         listRef.current?.scrollToIndex({ index: existingIndex, animated: true, viewPosition: 0.08 });
       });
       router.setParams({ highlightMomentId: undefined, highlightFamilyId: undefined } as never);
@@ -359,13 +372,14 @@ export default function MomentsScreen() {
 
     const requestId = ++highlightFetchRef.current;
     setHighlightOpening(true);
-    const cachedPost = momentDeepLinkCache.get(activeFamilyId, highlightMomentId);
-    const pendingPost = momentDeepLinkCache.getPending(activeFamilyId, highlightMomentId);
-    const targetPromise = cachedPost ? Promise.resolve(cachedPost) : pendingPost ?? momentsService.getById(activeFamilyId, highlightMomentId);
+    const targetPromise=momentDeepLinkCache.getPending(activeFamilyId,highlightMomentId)
+      ?? momentDeepLinkCache.prefetch(activeFamilyId,highlightMomentId,
+        ()=>momentsService.getById(activeFamilyId, highlightMomentId));
     void targetPromise
       .then((post) => {
-        if (requestId !== highlightFetchRef.current || !post) return;
-        setHighlightedMoment(post);
+        if (requestId !== highlightFetchRef.current)return;
+        if(!post){setHighlightOpening(false);return;}
+        setHighlight({owner:highlightScope,post});
         momentDeepLinkCache.clear(activeFamilyId, highlightMomentId);
         requestAnimationFrame(() => {
           // Pending cards may sit before the injected post; find the exact index after state commit.
@@ -385,13 +399,9 @@ export default function MomentsScreen() {
           router.setParams({ highlightMomentId: undefined, highlightFamilyId: undefined } as never);
         }
       });
-  }, [activeFamilyId, feedItems, highlightFamilyId, highlightMomentId, router]);
+  }, [activeFamilyId, highlightScope, feedItems, highlightFamilyId, highlightMomentId, router]);
 
-  useEffect(() => {
-    setHighlightedMoment(null);
-    setHighlightOpening(false);
-    highlightFetchRef.current += 1;
-  }, [activeFamilyId]);
+
 
 
   useTabLiveEffect("moments", () => {
