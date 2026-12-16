@@ -21,3 +21,33 @@ test('confirmed snapshot requires explicit server and no pending-write metadata'
  for(const metadata of [undefined,null,{}, {fromCache:false},{hasPendingWrites:false},{fromCache:true,hasPendingWrites:false},{fromCache:false,hasPendingWrites:true}])assert.equal(isServerConfirmed(metadata),false);
  assert.equal(isServerConfirmed({fromCache:false,hasPendingWrites:false}),true);
 });
+
+const {createRouteReadOwner}=require('../../../src/services/performance/routeReadOwner.cjs');
+
+// C10 private-route owner: duplicate reads, replacement, late completion, remount.
+test('route read owner blocks duplicate physical reads and releases on completion',()=>{
+ const owner=createRouteReadOwner();assert.equal(owner.begin(),null);owner.open();
+ const first=owner.begin();assert.ok(first);assert.equal(owner.begin(),null);
+ assert.equal(first.isCurrent(),true);assert.equal(first.finish(),true);
+ assert.equal(first.isCurrent(),false);assert.ok(owner.begin());
+});
+test('route read replacement rejects stale payload and stale finally',()=>{
+ const owner=createRouteReadOwner();owner.open();
+ const old=owner.begin(), current=owner.begin(true);
+ assert.equal(old.isCurrent(),false);assert.equal(old.finish(),false);
+ assert.equal(current.isCurrent(),true);assert.equal(owner.begin(),null);
+ assert.equal(current.finish(),true);
+});
+test('private route scope close and strict effect re-open never revive old tickets',()=>{
+ const owner=createRouteReadOwner();owner.open();const old=owner.begin();
+ owner.close();assert.equal(owner.isActive(),false);assert.equal(owner.begin(),null);
+ owner.open();const current=owner.begin();
+ assert.equal(old.isCurrent(),false);assert.equal(old.finish(),false);
+ assert.equal(current.isCurrent(),true);assert.equal(current.finish(),true);
+});
+test('route owners never coalesce or retain private payload across owners',()=>{
+ const a=createRouteReadOwner(),b=createRouteReadOwner();a.open();b.open();
+ const x=a.begin(),y=b.begin();a.close();
+ assert.equal(x.isCurrent(),false);assert.equal(y.isCurrent(),true);
+ y.finish();assert.ok(b.begin());
+});

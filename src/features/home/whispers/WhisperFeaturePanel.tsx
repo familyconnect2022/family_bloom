@@ -4,7 +4,8 @@ import { BloomScaledInput } from '../../../components/ui/BloomScaledInput';
 import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createRouteReadOwner } from "@/services/performance/routeReadOwner.cjs";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
 import { BloomText as Text } from '../../../components/ui/BloomText';
 import { useAuth } from "@/context/AuthContext";
@@ -50,6 +51,10 @@ const displayTime = (iso: string) => {
 };
 
 export function WhisperFeaturePanel() {
+  const {user,activeFamilyId,activeMembership,learningSessionEpoch}=useAuth();
+  return <WhisperScoped key={JSON.stringify([user?.uid,activeFamilyId,activeMembership?.role,learningSessionEpoch])}/>;
+}
+function WhisperScoped() {
   const __a3Colors = useA3Theme().colors;
   const __a3_styles = useA3LegacyStyles(styles);
 
@@ -76,12 +81,19 @@ export function WhisperFeaturePanel() {
   const [messageInvalid, setMessageInvalid] = useState(false);
   const [recipientInvalid, setRecipientInvalid] = useState(false);
   const messageRef = useRef<React.ElementRef<typeof BloomScaledInput>>(null);
+  const [refreshNonce,setRefreshNonce]=useState(0);
+  const mounted=useRef(false);
+  useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;}},[]);
+  const readOwner=useMemo(()=>createRouteReadOwner(),[mode,refreshNonce]);
+  useLayoutEffect(()=>{readOwner.open();return()=>readOwner.close();},[readOwner]);
+  const changeMode=useCallback((next:HomeWhisperFeedMode|"saved")=>{
+    if(next===mode)return;
+    readOwner.close();setItems([]);setSavedItems([]);setCursor(null);setHasMore(false);setLoading(true);setMode(next);
+  },[mode,readOwner]);
 
   useEffect(() => {
     if (!activeFamilyId || !uid) return;
-    // Performance sweep is strictly read-only: never let maintenance cleanup write
-    // to Firestore while automated profiling is moving through production screens.
-    void homeWhisperService.cleanupExpired(activeFamilyId, uid).catch(() => {});
+    // Expiry maintenance is not owned by the read-only screen.
     let alive = true;
     familyService.listMembers(activeFamilyId)
       .then(list => { if (alive) setMembers(list); })
@@ -92,28 +104,31 @@ export function WhisperFeaturePanel() {
   const recipient = useMemo(() => members.find(m => m.uid === recipientUid) ?? null, [members, recipientUid]);
   const currentFilter = useMemo(() => FILTERS.find(filter => filter.key === mode) ?? FILTERS[0], [mode]);
 
-  const load = useCallback(async (append = false) => {
-    if (!activeFamilyId || !uid) return;
+  const load = useCallback(async (append = false, replace = false) => {
+    if (!activeFamilyId || !uid || (append && (!hasMore || mode==="saved"))) return;
+    const ticket=readOwner.begin(replace);if(!ticket)return;
     setLoading(true);
     setError(null);
     try {
       if (mode === "saved") {
         const rows = await homeWhisperService.listSaved(uid);
+        if(!ticket.isCurrent())return;
         setSavedItems(rows);
         setHasMore(false);
         setCursor(null);
       } else {
         const page = await homeWhisperService.fetchPage(activeFamilyId, uid, mode, append ? cursor : null);
+        if(!ticket.isCurrent())return;
         setItems(current => append ? [...current, ...page.items.filter(x => !current.some(c => c.id === x.id))] : page.items);
         setCursor(page.cursor);
         setHasMore(page.hasMore);
       }
     } catch (e) {
-      setError(userFacingMessage(e,"Không tải được Lời thì thầm."));
+      if(ticket.isCurrent())setError(userFacingMessage(e,"Không tải được Lời thì thầm."));
     } finally {
-      setLoading(false);
+      if(ticket.finish())setLoading(false);
     }
-  }, [activeFamilyId, uid, mode, cursor]);
+  }, [activeFamilyId, uid, mode, cursor, hasMore, readOwner]);
 
   useEffect(() => {
     setCursor(null);
@@ -122,7 +137,7 @@ export function WhisperFeaturePanel() {
     void load(false);
     // load intentionally re-runs when mode/family/account changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeFamilyId, uid, mode]);
+  }, [activeFamilyId, uid, mode, refreshNonce]);
 
   const {finishTask,failTask}=useBloomTaskToast();
   const performSend = useCallback(async () => {
@@ -141,18 +156,19 @@ export function WhisperFeaturePanel() {
         message,
         emotion,
       });
+      if(!mounted.current)return;
       finishTask({title:"Đã gửi lời thì thầm"});
       setMessage("");
       setRecipientUid(null);
       setEmotion("heart");
-      setMode(audience === "family" ? "family" : "sent");
-      setCursor(null);
+      const next=audience === "family" ? "family" : "sent";
+      if(readOwner.isActive()&&next!==mode)changeMode(next);else setRefreshNonce(n=>n+1);
     } catch (e) {
       setError(userFacingMessage(e,"Không gửi được Lời thì thầm."));failTask(e,{title:"Chưa gửi được lời thì thầm"});
     } finally {
       setSending(false);
     }
-  }, [activeFamilyId, uid, sending, myName, audience, recipientUid, recipient, members, message, emotion, load, finishTask, failTask]);
+  }, [activeFamilyId, uid, sending, myName, audience, recipientUid, recipient, members, message, emotion, load, finishTask, failTask, readOwner, mode, changeMode]);
 
   const send = useCallback(() => {
     setError(null);
@@ -183,7 +199,7 @@ export function WhisperFeaturePanel() {
       ? { ...x, heartUids: had ? x.heartUids.filter(v => v !== uid) : [...x.heartUids, uid] }
       : x));
     try { await homeWhisperService.toggleHeart(activeFamilyId, item.id, uid); }
-    catch { await load(false); }
+    catch { await load(false,true); }
   };
 
   const saveItem = async (item: HomeWhisper) => {
@@ -266,7 +282,7 @@ export function WhisperFeaturePanel() {
           </View>
           <Pressable
             accessibilityLabel="Lời đã lưu"
-            onPress={() => setMode(mode === "saved" ? "all" : "saved")}
+            onPress={() => changeMode(mode === "saved" ? "all" : "saved")}
             style={[__a3_styles.savedButton, mode === "saved" && __a3_styles.savedButtonActive]}
           >
             <Ionicons name={mode === "saved" ? "bookmark" : "bookmark-outline"} size={19} color={mode === "saved" ? __a3Colors.white : __a3Colors.primary} />
@@ -300,7 +316,7 @@ export function WhisperFeaturePanel() {
             return (
               <Pressable
                 key={filter.key}
-                onPress={() => { setMode(filter.key); setFilterVisible(false); }}
+                onPress={() => { changeMode(filter.key); setFilterVisible(false); }}
                 style={({ pressed }) => [__a3_styles.filterOption, active && __a3_styles.filterOptionActive, pressed && __a3_styles.controlPressed]}
               >
                 <View style={[__a3_styles.filterOptionIcon, active && __a3_styles.filterOptionIconActive]}>
@@ -329,7 +345,7 @@ export function WhisperFeaturePanel() {
                 <View style={__a3_styles.cardCopy}><Text style={__a3_styles.author}>{item.authorName}</Text><Text style={__a3_styles.meta}>{displayTime(item.originalCreatedAt)} · Đã lưu</Text></View>
               </View>
               <Text style={__a3_styles.message}>{item.message}</Text>
-              <Pressable onPress={() => homeWhisperService.removeSaved(uid, item.id).then(() => load(false))} style={__a3_styles.textButton}>
+              <Pressable onPress={() => homeWhisperService.removeSaved(uid, item.id).then(() => load(false,true))} style={__a3_styles.textButton}>
                 <Ionicons name="bookmark" size={16} color={__a3Colors.primary} /><Text style={__a3_styles.textButtonLabel}>Bỏ lưu</Text>
               </Pressable>
             </View>

@@ -5,7 +5,8 @@ import { createBloomStyles } from '../../../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createRouteReadOwner } from "../../../../services/performance/routeReadOwner.cjs";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../../../components/ui/BloomText';
 import { ScreenContainer } from "../../../../components/layout/ScreenContainer";
@@ -41,6 +42,12 @@ const waitedDaysFor = (capsule: HomeTimeCapsule) => {
 };
 
 export default function HomeTimeCapsuleDetailScreen() {
+  const {capsuleId:rawId}=useLocalSearchParams<{capsuleId?:string}>();
+  const capsuleId=typeof rawId==="string"?rawId:"";
+  const {user,activeFamilyId,activeMembership,learningSessionEpoch}=useAuth();
+  return <CapsuleScoped key={JSON.stringify([user?.uid,activeFamilyId,activeMembership?.role,learningSessionEpoch,capsuleId])} capsuleId={capsuleId}/>;
+}
+function CapsuleScoped({capsuleId}:{capsuleId:string}) {
   const __a3Theme = useA3Theme();
 
   const __a3Colors = __a3Theme.colors;
@@ -48,8 +55,6 @@ export default function HomeTimeCapsuleDetailScreen() {
 
   
   const router = useRouter();
-  const { capsuleId: rawId } = useLocalSearchParams<{ capsuleId?: string }>();
-  const capsuleId = typeof rawId === "string" ? rawId : "";
   const { user, userProfile, activeFamilyId } = useAuth();
   const uid = user?.uid ?? "";
   const [capsule, setCapsule] = useState<HomeTimeCapsule | null>(null);
@@ -64,13 +69,18 @@ export default function HomeTimeCapsuleDetailScreen() {
   const lastLoadedAtRef = useRef(0);
   const capsuleRef = useRef<HomeTimeCapsule | null>(null);
   capsuleRef.current = capsule;
+  const readOwner=useMemo(()=>createRouteReadOwner(),[]);
+  useLayoutEffect(()=>{readOwner.open();return()=>readOwner.close();},[readOwner]);
 
   const load = useCallback(async (blocking = true) => {
-    if (!activeFamilyId || !capsuleId || !uid) return;
+    if (!activeFamilyId || !capsuleId || !uid){setCapsule(null);setContent(null);setLoading(false);return;}
+    const ticket=readOwner.begin();if(!ticket)return;
     if (blocking && !capsuleRef.current) setLoading(true);
     try {
       const row = await homeTimeCapsuleService.get(activeFamilyId, capsuleId);
+      if(!ticket.isCurrent())return;
       if (!row) throw new Error("Hộp thời gian không còn tồn tại.");
+      if(row.createdByUid!==uid&&!row.recipientUids.includes(uid))throw new Error("Bạn không có quyền xem Hộp thời gian này.");
       setCapsule(row);
       const open = isTimeCapsuleOpen(row);
       const mine = row.createdByUid === uid;
@@ -80,6 +90,7 @@ export default function HomeTimeCapsuleDetailScreen() {
           mine ? Promise.resolve(null) : homeTimeCapsuleService.getOpen(activeFamilyId, capsuleId, uid).catch(() => null),
           mine && open ? homeTimeCapsuleService.listOpenedByUids(activeFamilyId, capsuleId).catch(() => row.openedByUids ?? []) : Promise.resolve(row.openedByUids ?? []),
         ]);
+        if(!ticket.isCurrent())return;
         setCapsule(mine ? { ...row, openedByUids } : row);
         setContent(body);
         const alreadyOpened = !mine && (!!receipt || (row.openedByUids ?? []).includes(uid));
@@ -95,11 +106,11 @@ export default function HomeTimeCapsuleDetailScreen() {
       lastLoadedAtRef.current = Date.now();
       setError(null);
     } catch (e) {
-      setError(userFacingMessage(e,"Không mở được Hộp thời gian."));
+      if(ticket.isCurrent()){setError(userFacingMessage(e,"Không mở được Hộp thời gian."));setCapsule(null);setContent(null);setOpenedBefore(false);setReplay(false);}
     } finally {
-      setLoading(false);
+      if(ticket.finish())setLoading(false);
     }
-  }, [activeFamilyId, capsuleId, uid]);
+  }, [activeFamilyId, capsuleId, uid, readOwner]);
 
   useEffect(() => { void load(true); }, [load]);
 
