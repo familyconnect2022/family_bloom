@@ -3,7 +3,12 @@
   "policy": "adaptive-v1",
   "modules": {
     "bloomMediaPolicy.cjs": "4733c31691eab7dfa97e8afa2c2e17c0ac7f0ed7b75e834fb743474225f20e74",
-    "imageQuality.cjs": "81fdbc62d0e9906c001c8c421d276edd08deebf459633370765a6a627ba04d0e",
-    "mediaWorkQueue.cjs": "a5716f051702f3a938acee7a5bfbb7a8ef8d6fa4d374d9f7e32395d64864dc26"
+    "imageQuality.cjs": "19057200f3225577f115a5e19353ecf93d84def15430ecb7e923177a0a5e3a73",
+    "mediaWorkQueue.cjs": "a7fead09a38f4c243b7a7bcbee555af81b64ef16529f95f2dff077e7d2145647"
+  },
+  "moduleCommits": {
+    "bloomMediaPolicy.cjs": "46aa97019848ad464d670df3623a7539139702d2",
+    "imageQuality.cjs": "aec2781645cd8695159ec0b6fe798f678340f095",
+    "mediaWorkQueue.cjs": "aec2781645cd8695159ec0b6fe798f678340f095"
   }
 }

@@ -1,5 +1,6 @@
 'use strict';
 
+function createImageQualityEngine(){
 const lum = (pixels, at) => (77 * pixels[at] + 150 * pixels[at + 1] + 29 * pixels[at + 2]) / 256;
 
 function analyzeImage({ data, width, height }, profile) {
@@ -59,4 +60,7 @@ function imageQuality(reference, candidate, protectText) {
    edgeDeviation <= (protectText ? .15 : .30) && colorDeviation <= (protectText ? 3 : 5) };
 }
 
-module.exports={ analyzeImage,imageQuality };
+return {analyzeImage,imageQuality};
+}
+const engine=createImageQualityEngine();
+module.exports={...engine,createImageQualityEngine};

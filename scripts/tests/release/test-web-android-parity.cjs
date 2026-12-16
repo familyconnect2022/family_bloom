@@ -134,3 +134,20 @@ test('signed transfer reuses confirmed images and rejects tickets scoped to anot
   await assert.rejects(invalid.run(), { code: 'INVALID_IMAGE' });
   assert.deepEqual(invalid.calls.map(x => x.action ?? x), ['prepareLocalArticleMediaUpload', 'disposed']);
 });
+
+test('C12 personal covers observe both scroll axes and keep the shared catalog cache',()=>{
+ const source=read('src/features/learning/FamilyArticles.tsx').toString();
+ assert.match(source,/viewport.observe\(cb=>anchor.current\?\.measureInWindow\(cb\),\(\)=>setSeen\(true\)\)/);
+ assert.match(source,/auto=\{needed\}/);
+ assert.equal(source.split('onScroll={shelf.refresh}').length-1,2);
+ const {nearViewport}=require('../../../src/media/articleReaderPolicy.cjs');
+ const root={x:0,y:0,width:360,height:640};
+ const card={x:10,y:60,width:202,height:130};
+ assert.equal(nearViewport(card,root),true);
+ assert.equal(nearViewport({...card,x:410},root),false);
+ assert.equal(nearViewport({...card,y:1200},root),false);
+ const quality=require(media+'imageQuality.cjs');
+ const fresh=quality.createImageQualityEngine();
+ const input=pixels(32,32,()=>[64,64,64,255]);
+ assert.deepEqual(fresh.analyzeImage(input,'document'),quality.analyzeImage(input,'document'));
+});
