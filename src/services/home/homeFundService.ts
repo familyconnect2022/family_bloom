@@ -1,3 +1,4 @@
+import {isServerConfirmed} from '../performance/cachePolicy.cjs';
 import {
   collection,
   doc,
@@ -362,7 +363,8 @@ export const homeFundService = {
   ) {
     return onSnapshot(
       doc(getFirestore(), FIRESTORE_PATHS.familyHomeFundSummary(familyId)),
-      (snap) => onChange(normalizeSummary(familyId, snap.exists() ? snap.data() as Record<string, unknown> : undefined)),
+      { includeMetadataChanges: true },
+      (snap) => { if(isServerConfirmed(snap.metadata))onChange(normalizeSummary(familyId, snap.exists() ? snap.data() as Record<string, unknown> : undefined)); },
       onError,
     );
   },
@@ -374,7 +376,8 @@ export const homeFundService = {
   ) {
     return onSnapshot(
       doc(getFirestore(), FIRESTORE_PATHS.familyHomeFundControl(familyId)),
-      (snap) => onChange(snap.exists() ? normalizeControl(familyId, snap.data() as Record<string, unknown>) : null),
+      { includeMetadataChanges: true },
+      (snap) => { if(isServerConfirmed(snap.metadata))onChange(snap.exists() ? normalizeControl(familyId, snap.data() as Record<string, unknown>) : null); },
       onError,
     );
   },
@@ -389,7 +392,8 @@ export const homeFundService = {
       orderBy("occurredOn", "desc"),
       limit(PAGE_SIZE),
     );
-    return onSnapshot(q, (snap) => {
+    return onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+      if(!isServerConfirmed(snap.metadata))return;
       const items = snap.docs
         .filter((row) => !isLegacyVoided(row.data() as Record<string, unknown>))
         .map((row) => normalizeTransaction(row.id, row.data() as Record<string, unknown>))

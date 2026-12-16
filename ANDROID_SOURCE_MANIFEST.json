@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 3306,
-      "sha256": "85008ac62435d9e894faef0ce705f79da7188a5c712b08b4165260dc1c0096d7"
+      "bytes": 5232,
+      "sha256": "b1ca013ccac989049af99230f9efa9b3765e5b5f0902d8033c4010b564b17aec"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -7336,8 +7336,8 @@
     },
     {
       "path": "src/app/(activity)/(notifications)/notifications.tsx",
-      "bytes": 19771,
-      "sha256": "536fa6732c82ba5d24621ed91d5ff2ad43a84944e9eb649bc8a98805a9e8e290"
+      "bytes": 20563,
+      "sha256": "465bd7a121b730a95755e370f4684dd3ecabb4a7dc3171d071afc5e46648b305"
     },
     {
       "path": "src/app/(activity)/event/[eventId].tsx",
@@ -7436,8 +7436,8 @@
     },
     {
       "path": "src/app/(home)/(fund)/home-fund.tsx",
-      "bytes": 66433,
-      "sha256": "4245c02ad3b114d847d5ad5eda02bf17d106fdb72afa5c8e929b382d57d30466"
+      "bytes": 67972,
+      "sha256": "3922fb6d4307f0dc1b3fca79e651e9809269077daabcf3669246b3519122f2c4"
     },
     {
       "path": "src/app/(home)/(games)/home-chess.tsx",
@@ -9196,8 +9196,8 @@
     },
     {
       "path": "src/services/home/homeFundService.ts",
-      "bytes": 34015,
-      "sha256": "d9ea340c922d294b1a43520a42c4f0ea8e972acaca7b1f034e284b9dd137b3fe"
+      "bytes": 34328,
+      "sha256": "879e551a78e955a89705cfafb513024765d109b133b9eceb041e6f3c7d0c321d"
     },
     {
       "path": "src/services/home/homeGamePolicy.ts",

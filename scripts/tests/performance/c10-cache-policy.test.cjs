@@ -51,3 +51,34 @@ test('route owners never coalesce or retain private payload across owners',()=>{
  assert.equal(x.isCurrent(),false);assert.equal(y.isCurrent(),true);
  y.finish();assert.ok(b.begin());
 });
+
+// C10 notification/fund read ownership: no duplicate overlapping fetch or stale result
+// after route change; the ledger keeps confirmed server authority.
+test('C10 old notification or ledger page cannot populate a replacement scope',async()=>{
+ const owner=createRouteReadOwner();owner.open();const ticket=owner.begin();let resolve;
+ const request=new Promise(r=>{resolve=r;});let painted=false;
+ const read=request.then(()=>{if(ticket.isCurrent())painted=true;return ticket.finish();});
+ assert.equal(owner.begin(),null);owner.close();owner.open();
+ const fresh=owner.begin();resolve('private synthetic result');
+ assert.equal(await read,false);assert.equal(painted,false);
+ assert.equal(fresh.isCurrent(),true);fresh.finish();
+});
+
+test('notification and fund adapters fence scope and read the official ledger',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const source=p=>fs.readFileSync(path.resolve(__dirname,"../../..",p),'utf8');
+ const notifications=source("src/app/(activity)/(notifications)/notifications.tsx"),fund=source("src/app/(home)/(fund)/home-fund.tsx"),service=source("src/services/home/homeFundService.ts");
+ assert.match(notifications,/createRouteReadOwner/);
+ assert.match(notifications,/ticket\.isCurrent\(\)/);
+ assert.match(notifications,/key=\{JSON\.stringify/);
+ assert.match(fund,/pageRevision\.current/);
+ assert.match(fund,/ticket\.isCurrent\(\)/);
+ assert.match(fund,/summaryReady/);
+ assert.equal((service.match(/includeMetadataChanges: true/g)||[]).length,3);
+ assert.equal((service.match(/isServerConfirmed\(snap\.metadata\)/g)||[]).length,3);
+ assert.match(service,/runTransaction/);
+ assert.equal((fund.match(/fetchMonthTotals\(activeFamilyId,monthKey\)/g)||[]).length,1);
+ assert.doesNotMatch(fund,/refreshMonth\(/);
+ assert.doesNotMatch(notifications,/notificationsMemoryCache/);
+ assert.match(notifications,/pages\.every\(p=>p\.activityPage&&p\.reminderPage\)/);
+});

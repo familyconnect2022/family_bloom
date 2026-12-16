@@ -6,7 +6,8 @@ import { createBloomStyles } from '../../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createRouteReadOwner } from "../../../services/performance/routeReadOwner.cjs";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type TextInput, type TextInputProps,  } from 'react-native';
 import { BloomText as Text } from '../../../components/ui/BloomText';
 import { ScreenContainer } from "../../../components/layout/ScreenContainer";
@@ -478,6 +479,11 @@ function FundTeamFlow({ visible, members, currentUid, initialUids, initialTasks,
 }
 
 export default function HomeFundScreen() {
+  const {user,activeFamilyId,activeMembership,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
+  if(!user||!activeFamilyId||!activeMembership||!learningSessionEpoch||profileStatus!=="ready"||membershipStatus!=="ready"||(singleSessionStatus!=="active"&&singleSessionStatus!=="off"))return null;
+  return <HomeFundScoped key={JSON.stringify([user.uid,activeFamilyId,activeMembership.role,activeMembership.joinedAt,learningSessionEpoch])}/>;
+}
+function HomeFundScoped() {
   const __a3Theme = useA3Theme();
 
   const __a3Colors = __a3Theme.colors;
@@ -492,6 +498,11 @@ export default function HomeFundScreen() {
   const uid = user?.uid ?? "";
   const actorName = userProfile?.shortName || userProfile?.displayName || "Người thân";
   const [summary, setSummary] = useState<HomeFundSummary>(EMPTY_SUMMARY);
+  const [summaryReady,setSummaryReady]=useState(false);
+  const [controlReady,setControlReady]=useState(false);
+  const pageOwner=useMemo(()=>createRouteReadOwner(),[]);
+  const pageRevision=useRef(0);
+  useLayoutEffect(()=>{pageOwner.open();return()=>pageOwner.close()},[pageOwner]);
   const [control, setControl] = useState<HomeFundControl | null>(null);
   const [headItems, setHeadItems] = useState<HomeFundTransaction[]>([]);
   const [extraItems, setExtraItems] = useState<HomeFundTransaction[]>([]);
@@ -523,15 +534,9 @@ export default function HomeFundScreen() {
   const effectiveAssistantTasks = control?.assistantTasks ?? {};
   const isPrimary = !!uid && uid === effectivePrimaryUid;
   const isAssistant = !!uid && effectiveAssistantUids.includes(uid);
-  const isFundTeam = isPrimary || isAssistant;
+  const isFundTeam = controlReady&&(isPrimary || isAssistant);
   const primaryMember = memberByUid.get(effectivePrimaryUid) ?? null;
   const pendingTarget = control?.pendingTransferToUid ? memberByUid.get(control.pendingTransferToUid) ?? null : null;
-
-  const refreshMonth = useCallback(async () => {
-    if (!activeFamilyId) return;
-    try { setMonthTotals(await homeFundService.fetchMonthTotals(activeFamilyId, monthKey)); }
-    catch { /* Summary remains usable when the bounded month refresh fails. */ }
-  }, [activeFamilyId, monthKey]);
 
   useEffect(() => {
     if (!activeFamilyId) {
@@ -542,6 +547,8 @@ export default function HomeFundScreen() {
       setLoading(false);
       return;
     }
+    let live=true;
+    setSummaryReady(false);setControlReady(false);
     setLoading(true);
     setError(null);
     setExtraItems([]);
@@ -549,39 +556,47 @@ export default function HomeFundScreen() {
     let settledRows = false;
     let settledControl = false;
     const settle = () => { if (settledSummary && settledRows && settledControl) setLoading(false); };
-    const stopSummary = homeFundService.subscribeSummary(activeFamilyId, (next) => { settledSummary = true; setSummary(next); settle(); }, (e) => { settledSummary = true; setError(userFacingMessage(e,"Không tải được số dư quỹ.")); settle(); });
+    const stopSummary = homeFundService.subscribeSummary(activeFamilyId, (next) => { if(!live)return;settledSummary = true; setSummary(next);setSummaryReady(true); settle(); }, (e) => { if(!live)return;settledSummary = true; setError(userFacingMessage(e,"Không tải được số dư quỹ.")); settle(); });
     const stopRows = homeFundService.subscribeRecent(activeFamilyId, (page) => {
+      if(!live)return;
+      pageRevision.current++;
       settledRows = true;
       setHeadItems(page.items);
       setCursor(page.cursor);
       setHasMore(page.hasMore);
       setExtraItems((current) => current.filter((row) => !page.items.some((head) => head.id === row.id)));
-      void refreshMonth();
       settle();
-    }, (e) => { settledRows = true; setError(userFacingMessage(e,"Không tải được lịch sử quỹ.")); settle(); });
-    const stopControl = homeFundService.subscribeControl(activeFamilyId, (next) => { settledControl = true; setControl(next); settle(); }, (e) => { settledControl = true; setError(userFacingMessage(e,"Không tải được người giữ quỹ.")); settle(); });
-    return () => { stopSummary(); stopRows(); stopControl(); };
-  }, [activeFamilyId, refreshMonth]);
+    }, (e) => { if(!live)return;settledRows = true; setError(userFacingMessage(e,"Không tải được lịch sử quỹ.")); settle(); });
+    const stopControl = homeFundService.subscribeControl(activeFamilyId, (next) => { if(!live)return;settledControl = true; setControl(next);setControlReady(true); settle(); }, (e) => { if(!live)return;settledControl = true; setError(userFacingMessage(e,"Không tải được người giữ quỹ.")); settle(); });
+    return () => { live=false;stopSummary(); stopRows(); stopControl(); };
+  }, [activeFamilyId,uid]);
+
+  useEffect(()=>{
+    if(!activeFamilyId||!summaryReady)return;
+    let live=true;
+    void homeFundService.fetchMonthTotals(activeFamilyId,monthKey).then(next=>{if(live)setMonthTotals(next)}).catch(()=>undefined);
+    return()=>{live=false};
+  },[activeFamilyId,monthKey,summaryReady,summary.lastAuditId,summary.updatedAt]);
 
   useEffect(() => {
-    if (!activeFamilyId || !uid || control || uid !== defaultPrimaryUid) return;
+    if (!activeFamilyId || !uid || !controlReady || control || uid !== defaultPrimaryUid) return;
     void homeFundService.ensureInitialControl(activeFamilyId, uid, actorName).catch((e) => setError(userFacingMessage(e,"Chưa khởi tạo được quyền thủ quỹ.")));
-  }, [activeFamilyId, actorName, control, defaultPrimaryUid, uid]);
+  }, [activeFamilyId, actorName, control,controlReady, defaultPrimaryUid, uid]);
 
   useEffect(() => {
-    if (!activeFamilyId) return;
+    if (!activeFamilyId||!summaryReady) return;
     let live = true;
     setStatsLoading(true);
     void homeFundService.fetchStats(activeFamilyId, statsPeriod).then((next) => { if (live) setStats(next); }).catch((e) => { if (live) setError(userFacingMessage(e,"Không tải được thống kê quỹ.")); }).finally(() => { if (live) setStatsLoading(false); });
     return () => { live = false; };
-  }, [activeFamilyId, statsPeriod, summary.lastAuditId]);
+  }, [activeFamilyId, statsPeriod,summaryReady, summary.lastAuditId,summary.updatedAt]);
 
   useEffect(() => {
-    if (!activeFamilyId) return;
+    if (!activeFamilyId||!summaryReady||!controlReady) return;
     let live = true;
     void homeFundService.fetchAudit(activeFamilyId).then((events) => { if (live) setAuditEvents(events); }).catch(() => undefined);
     return () => { live = false; };
-  }, [activeFamilyId, control?.lastAuditId, summary.lastAuditId]);
+  }, [activeFamilyId,summaryReady,controlReady, control?.lastAuditId, summary.lastAuditId]);
 
   const allItems = useMemo(() => {
     const seen = new Set<string>();
@@ -592,10 +607,10 @@ export default function HomeFundScreen() {
   const displayAuditEvents = auditEvents;
   const displayItems = useMemo(() => filter === "all" ? allItems : allItems.filter((row) => row.type === filter), [allItems, filter]);
   const canManage = useCallback((item: HomeFundTransaction) => {
-    if (homeFundService.isEditLocked(item)) return false;
+    if (!controlReady||homeFundService.isEditLocked(item)) return false;
     if (isPrimary) return true;
     return isAssistant && item.createdByUid === uid;
-  }, [isAssistant, isPrimary, uid]);
+  }, [controlReady,isAssistant, isPrimary, uid]);
 
   const openCreate = () => {
     if (!isFundTeam) {
@@ -608,14 +623,17 @@ export default function HomeFundScreen() {
 
   const loadMore = async () => {
     if (!activeFamilyId || !hasMore || !cursor || loadingMore) return;
+    const ticket=pageOwner.begin();if(!ticket)return;
+    const revision=pageRevision.current;
     setLoadingMore(true);
     try {
       const page = await homeFundService.fetchPage(activeFamilyId, cursor);
+      if(!ticket.isCurrent()||revision!==pageRevision.current)return;
       setExtraItems((current) => [...current, ...page.items.filter((row) => !current.some((old) => old.id === row.id) && !headItems.some((old) => old.id === row.id))]);
       setCursor(page.cursor);
       setHasMore(page.hasMore);
-    } catch (e) { showToast({ type: "error", title: "Chưa tải thêm được", message: e instanceof Error ? e.message : "Hãy thử lại sau." }); }
-    finally { setLoadingMore(false); }
+    } catch (e) { if(ticket.isCurrent())showToast({ type: "error", title: "Chưa tải thêm được", message: e instanceof Error ? e.message : "Hãy thử lại sau." }); }
+    finally { if(ticket.finish())setLoadingMore(false); }
   };
 
   const removeItem = async () => {
@@ -624,7 +642,6 @@ export default function HomeFundScreen() {
     try {
       await homeFundService.remove(activeFamilyId, deleteTarget.id, uid, actorName);
       setDeleteTarget(null);
-      await refreshMonth();
       showToast({ type: "success", title: "Đã xóa khỏi sổ quỹ", message: "Số dư đã được tính lại. Nhật ký vẫn giữ lần xóa này." });
     } catch (e) { showToast({ type: "error", title: "Không xóa được", message: e instanceof Error ? e.message : "Hãy thử lại sau." }); }
     finally { setDeleting(false); }
@@ -747,7 +764,7 @@ export default function HomeFundScreen() {
 
           <BloomCard style={__a3_styles.balanceCard}>
             <View style={__a3_styles.balanceTop}>
-              <View style={__a3_styles.balanceCopy}><Text style={__a3_styles.balanceKicker}>SỐ DƯ QUỸ HIỆN TẠI</Text><Text style={[__a3_styles.balanceValue, displaySummary.balanceVnd < 0 && __a3_styles.balanceNegative]}>{displaySummary.balanceVnd < 0 ? "− " : ""}{money(displaySummary.balanceVnd)}</Text><Text style={__a3_styles.balanceMeta}>{displaySummary.transactionCount.toLocaleString("vi-VN")} khoản đang có · luôn theo nhịp của cả nhà</Text></View>
+              <View style={__a3_styles.balanceCopy}><Text style={__a3_styles.balanceKicker}>SỐ DƯ QUỸ HIỆN TẠI</Text><Text style={[__a3_styles.balanceValue, displaySummary.balanceVnd < 0 && __a3_styles.balanceNegative]}>{summaryReady?`${displaySummary.balanceVnd < 0 ? "− " : ""}${money(displaySummary.balanceVnd)}`:"—"}</Text><Text style={__a3_styles.balanceMeta}>{summaryReady?displaySummary.transactionCount.toLocaleString("vi-VN"):"—"} khoản đang có · luôn theo nhịp của cả nhà</Text></View>
               <View style={__a3_styles.walletIcon}><Ionicons name="wallet" size={27} color={__a3Colors.primary} /></View>
             </View>
             <View style={__a3_styles.summaryRow}>
@@ -804,7 +821,7 @@ export default function HomeFundScreen() {
         </View>
       </ScrollView>
 
-      <FundEditor visible={editorVisible} item={editing} onClose={() => { setEditorVisible(false); setEditing(null); }} onSaved={() => void refreshMonth()} />
+      <FundEditor visible={editorVisible} item={editing} onClose={() => { setEditorVisible(false); setEditing(null); }} onSaved={() => undefined} />
       <HandoverFlow visible={handoverVisible} members={members} currentUid={uid} onClose={() => setHandoverVisible(false)} onSubmit={requestHandover} />
       <FundTeamFlow visible={teamVisible} members={members} currentUid={uid} initialUids={effectiveAssistantUids} initialTasks={effectiveAssistantTasks} onClose={() => setTeamVisible(false)} onSubmit={updateAssistants} />
       <BloomConfirmModal visible={!!deleteTarget} title="Xóa khoản này khỏi quỹ?" message={deleteTarget ? `${deleteTarget.note || CATEGORY_META[deleteTarget.category].label} · ${signedMoney(deleteTarget.type, deleteTarget.amountVnd)}. Bạn chỉ xóa được trong 3 ngày đầu; Nhật ký quỹ vẫn lưu lần xóa này.` : ""} confirmLabel={deleting ? "Đang xóa…" : "Xóa khoản"} cancelLabel="Giữ lại" destructive confirmDisabled={deleting} onCancel={() => { if (!deleting) setDeleteTarget(null); }} onConfirm={() => void removeItem()} />

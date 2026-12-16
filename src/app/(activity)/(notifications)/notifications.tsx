@@ -4,7 +4,9 @@ import { createBloomStyles } from '../../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createRouteReadOwner } from "../../../services/performance/routeReadOwner.cjs";
+import { isCacheFresh } from "../../../services/performance/cachePolicy.cjs";
 import { ActivityIndicator, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../../components/ui/BloomText';
 import { ScreenContainer } from "../../../components/layout/ScreenContainer";
@@ -30,7 +32,6 @@ type ActivitySection = { title: string; data: ActivityGrouped[] };
 type NotificationsCacheEntry = { items: ActivityWithFamily[]; loadedAt: number };
 
 const NOTIFICATIONS_FOCUS_TTL_MS = 30_000;
-const notificationsMemoryCache = new Map<string, NotificationsCacheEntry>();
 
 const dayBucket = (iso: string) => {
   const value = new Date(iso);
@@ -87,6 +88,12 @@ const timeText = (iso: string) => {
 };
 
 export default function Notifications() {
+  const {user, families, userProfile, activeFamilyId, learningSessionEpoch, profileStatus, membershipStatus, singleSessionStatus}=useAuth();
+  if(!user||!learningSessionEpoch||profileStatus!=="ready"||membershipStatus!=="ready"||(singleSessionStatus!=="active"&&singleSessionStatus!=="off"))return null;
+  const signature=families.map(m=>[m.familyId,m.role,m.joinedAt,m.familyName]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  return <NotificationsScoped key={JSON.stringify([user.uid,learningSessionEpoch,activeFamilyId,signature,userProfile?.smartReminderPreferences??{}])}/>;
+}
+function NotificationsScoped() {
   const __a3Theme = useA3Theme();
 
   const __a3Colors = __a3Theme.colors;
@@ -96,16 +103,14 @@ export default function Notifications() {
   const router = useRouter();
   const { user, userProfile, families, activeFamilyId, switchFamily } = useAuth();
   const { showToast } = useBloomToast();
-  const cacheKey = useMemo(() => {
-    if (!user) return "guest";
-    const familySignature = families.map((item) => `${item.familyId}:${item.role ?? ""}`).sort().join("|");
-    return `${user.uid}:${familySignature}:${JSON.stringify(userProfile?.smartReminderPreferences ?? {})}`;
-  }, [families, user, userProfile?.smartReminderPreferences]);
-  const initialCache = notificationsMemoryCache.get(cacheKey);
-  const [items, setItems] = useState<ActivityWithFamily[]>(() => initialCache?.items ?? []);
+  // Retain a bounded projection only in this authorized mounted route, never in a global map.
+  const cacheRef=useRef<NotificationsCacheEntry|null>(null);
+  const readOwner=useMemo(()=>createRouteReadOwner(),[]);
+  useLayoutEffect(()=>{readOwner.open();return()=>{readOwner.close();cacheRef.current=null}},[readOwner]);
+  const [items, setItems] = useState<ActivityWithFamily[]>([]);
   const itemsRef = useRef(items);
   itemsRef.current = items;
-  const [loading, setLoading] = useState(!initialCache);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openingStage, setOpeningStage] = useState<string | null>(null);
@@ -117,13 +122,14 @@ export default function Notifications() {
       setLoading(false);
       return;
     }
-    const cached = notificationsMemoryCache.get(cacheKey);
-    const cacheFresh = !!cached && Date.now() - cached.loadedAt < NOTIFICATIONS_FOCUS_TTL_MS;
+    const cached = cacheRef.current;
+    const cacheFresh = !!cached && isCacheFresh(cached.loadedAt,Date.now(),NOTIFICATIONS_FOCUS_TTL_MS);
     if (!options.force && cacheFresh) {
       if (!itemsRef.current.length && cached.items.length) setItems(cached.items);
       setLoading(false);
       return;
     }
+    const ticket=readOwner.begin();if(!ticket)return;
     if (options.blocking !== false && itemsRef.current.length === 0) setLoading(true);
     setLoadError(false);
     try {
@@ -143,6 +149,7 @@ export default function Notifications() {
           reminderPage: reminderResult.status === "fulfilled" ? reminderResult.value : null,
         };
       }));
+      if(!ticket.isCurrent())return;
       const successfulPages = pages.filter((item) => item.activityPage || item.reminderPage);
       const merged = successfulPages
         .flatMap(({ membership, activityPage, reminderPage }) => [
@@ -162,29 +169,30 @@ export default function Notifications() {
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, 120);
       setItems(merged);
-      notificationsMemoryCache.set(cacheKey, { items: merged, loadedAt: Date.now() });
+      cacheRef.current=pages.every(p=>p.activityPage&&p.reminderPage)?{items:merged,loadedAt:Date.now()}:null;
       setLoadError(successfulPages.length === 0 && families.length > 0);
       // Opening Chuyện trong nhà means both persisted activity and smart reminders
       // currently visible to the user are considered seen.
+      if(!ticket.isCurrent())return;
       await Promise.all(successfulPages.flatMap(({ membership, activityPage, reminderPage }) => [
         activityPage ? activityService.markAllSeen(membership.familyId, user.uid).catch(() => undefined) : Promise.resolve(undefined),
         reminderPage ? smartReminderService.markAllSeen(membership.familyId, user.uid).catch(() => undefined) : Promise.resolve(undefined),
       ]));
     } catch {
-      setLoadError(true);
+      if(ticket.isCurrent()){cacheRef.current=null;setLoadError(true);}
     } finally {
-      setLoading(false);
+      if(ticket.finish())setLoading(false);
     }
-  }, [cacheKey, families, user, userProfile?.smartReminderPreferences]);
+  }, [families, user, userProfile?.smartReminderPreferences,readOwner]);
 
   // P2.5 Back != Refresh: a short detail round-trip reuses the in-memory
   // projection. Only a stale/changed notification view revalidates, and when
   // cached rows exist that refresh is silent rather than a full-screen loader.
   useFocusEffect(useCallback(() => {
-    const cached = notificationsMemoryCache.get(cacheKey);
-    const stale = !cached || Date.now() - cached.loadedAt >= NOTIFICATIONS_FOCUS_TTL_MS;
+    const cached = cacheRef.current;
+    const stale = !cached || !isCacheFresh(cached.loadedAt,Date.now(),NOTIFICATIONS_FOCUS_TTL_MS);
     if (stale) void load({ blocking: itemsRef.current.length === 0 });
-  }, [cacheKey, load]));
+  }, [load]));
 
   const sections = useMemo(() => buildActivitySections(items), [items]);
 
