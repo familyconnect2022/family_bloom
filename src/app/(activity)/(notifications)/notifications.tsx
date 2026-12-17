@@ -1,3 +1,5 @@
+import {autoTestController} from '../../../services/performance/autoTestController.cjs';
+import {useAuditScreen} from '../../../services/performance/useAuditScreen';
 import { getBloomStatusBarStyle } from "../../../constants/theme";
 import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../../theme/createBloomStyles';
@@ -112,12 +114,14 @@ function NotificationsScoped() {
   itemsRef.current = items;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  useAuditScreen('notifications',loading?'loading':loadError?'error':'ready');
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openingStage, setOpeningStage] = useState<string | null>(null);
 
 
   const load = useCallback(async (options: { force?: boolean; blocking?: boolean } = {}) => {
     if(!readOwner.isActive())return;
+    const auditRead=autoTestController.snapshot().running;
     if (!user) {
       setItems([]);
       setLoading(false);
@@ -170,11 +174,12 @@ function NotificationsScoped() {
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, 120);
       setItems(merged);
-      cacheRef.current=pages.every(p=>p.activityPage&&p.reminderPage)?{items:merged,loadedAt:Date.now()}:null;
+      cacheRef.current=!auditRead&&pages.every(p=>p.activityPage&&p.reminderPage)?{items:merged,loadedAt:Date.now()}:null;
       setLoadError(successfulPages.length === 0 && families.length > 0);
       // Opening Chuyện trong nhà means both persisted activity and smart reminders
       // currently visible to the user are considered seen.
       if(!ticket.isCurrent())return;
+      if(auditRead||autoTestController.snapshot().running)return;
       await Promise.all(successfulPages.flatMap(({ membership, activityPage, reminderPage }) => [
         activityPage ? activityService.markAllSeen(membership.familyId, user.uid).catch(() => undefined) : Promise.resolve(undefined),
         reminderPage ? smartReminderService.markAllSeen(membership.familyId, user.uid).catch(() => undefined) : Promise.resolve(undefined),

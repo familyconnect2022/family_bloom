@@ -23,7 +23,6 @@ import { COLORS, getBloomMotionLevel } from "../../constants/theme";
 import { getBloomResolvedMode, getBloomSelection } from "../../theme/runtime";
 import { getBloomDockColors } from "../../theme/palette";
 import {
-  TAB_RESTORE_DELAY_MS,
   TabRuntimeProvider,
   useTabRuntimeController,
   type MainTabId,
@@ -239,7 +238,7 @@ function PersistentBloomTabBarHost() {
     const safeIndex = Math.max(0, Math.min(4, index));
     beginUiCriticalWindow(TAB_UI_CRITICAL_WINDOW_MS);
     void Haptics.selectionAsync().catch(() => undefined);
-    tabRuntime.beginInteraction(Math.max(TAB_UI_CRITICAL_WINDOW_MS, TAB_LIFECYCLE_SETTLE_MS + TAB_RESTORE_DELAY_MS));
+    tabRuntime.beginInteraction(TAB_UI_CRITICAL_WINDOW_MS);
     requestedIndexRef.current = safeIndex;
     // Navigation commits right away: no timing / timeout before scene change.
     const outcome = persistentTabBarController.press(safeIndex);
@@ -434,7 +433,8 @@ function TabNavigatorControllerBridge({ state, navigation }: TabBridgeProps) {
     restoreTimerRef.current = setTimeout(() => {
       restoreTimerRef.current = null;
       if (!mountedRef.current) return;
-      tabRuntime.restoreFocus(tabId);
+      // The dock has already waited for the pill. Only defer the remainder.
+      tabRuntime.restoreFocus(tabId, Math.max(0, TAB_UI_CRITICAL_WINDOW_MS - TAB_LIFECYCLE_SETTLE_MS));
     }, TAB_LIFECYCLE_SETTLE_MS);
 
     return () => {

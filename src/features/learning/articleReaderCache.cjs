@@ -11,6 +11,18 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
  const scheduler=createMediaScheduler({limit,live});
  const conversion={calls:0,totalMs:0,maxMs:0,fastCalls:0};
  const convert=value=>{const now=()=>globalThis.performance?.now?.()??Date.now(),start=now();const src=toDataUrl(value),ms=Math.max(0,now()-start);conversion.calls++;conversion.totalMs+=ms;conversion.maxMs=Math.max(conversion.maxMs,ms);if(typeof value.data.toBase64==='function')conversion.fastCalls++;return src;};
+ // Coalesce simultaneous display requests only until the next microtask.
+ // No URL is stored in the binary cache or retained across reader lifetimes.
+ function display(assetId,value,turn){
+  const promise=Promise.resolve().then(()=>{
+   if(!live(turn))throw fail();
+   return convert(value);
+  });
+  flights.set(assetId,promise);
+  const clear=()=>{if(flights.get(assetId)===promise)flights.delete(assetId);};
+  void promise.then(clear,clear);
+  return promise;
+ }
  function load(assetId,retry=false,priority=0){
   const turn=generation;
   if(!live(turn))return Promise.reject(fail());
@@ -19,9 +31,9 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   if(pending){if(priority===1)scheduler.promote(turn,assetId);mark('imageCacheReuse');return pending;}
   if(retry){images.delete(assetId);warm?.drop(assetId);mark('imageRetry');}
   const hit=images.get(assetId);
-  if(hit){mark('imageCacheReuse');return Promise.resolve(convert(hit.value));}
+  if(hit){mark('imageCacheReuse');return display(assetId,hit.value,turn);}
   const reused=warm?.getBinary(assetId);
-  if(reused){images.put(assetId,reused,reused.data.byteLength);mark('imageCacheReuse');return Promise.resolve(convert(reused));}
+  if(reused){images.put(assetId,reused,reused.data.byteLength);mark('imageCacheReuse');return display(assetId,reused,turn);}
   mark('imageCacheMiss');
   const promise=scheduler.schedule(turn,assetId,priority,async()=>{
    const r=await request({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true});

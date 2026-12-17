@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2011,
+  "fileCount": 2013,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 36711,
-      "sha256": "2f3deb559fe5938754a5b6f07a70335fd0d84754bcd1761eec5a1e4902a093a5"
+      "bytes": 39489,
+      "sha256": "89abe94774d29b65b41dd4757f75177f3f4845bee7239cd8aba16775dfa35897"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -7336,8 +7336,8 @@
     },
     {
       "path": "src/app/(activity)/(notifications)/notifications.tsx",
-      "bytes": 20695,
-      "sha256": "54b6e3e18606b956aaecccc4d2ff1c94e8216ca94095102d783ea0148a23eeab"
+      "bytes": 21077,
+      "sha256": "6743ec61451d9b220ed15f8e62b18b4d21233e1ff41c8c654fd5914b6653ab43"
     },
     {
       "path": "src/app/(activity)/event/[eventId].tsx",
@@ -7481,8 +7481,8 @@
     },
     {
       "path": "src/app/(home)/(learning)/learning-library.tsx",
-      "bytes": 7894,
-      "sha256": "613435d029d3c1c7b96e2f5ffbe1150e8752f7c3326411f487aa8d734bf50b43"
+      "bytes": 8037,
+      "sha256": "4de0350a72b6177f8625baa8337b87381a2372490c5054fadffe7dce3286ba75"
     },
     {
       "path": "src/app/(home)/(learning)/learning-settings.tsx",
@@ -7631,8 +7631,8 @@
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
-      "bytes": 22816,
-      "sha256": "412365d95ff525e1ed6beea1e82433733577170f6f958a4bf1390a0d816ef850"
+      "bytes": 22877,
+      "sha256": "ae3ce5d7d0be4cc07c064d7f1e9bc18a58929b3c06a540c10afca44f2db2a876"
     },
     {
       "path": "src/app/(tabs)/family.tsx",
@@ -8316,8 +8316,8 @@
     },
     {
       "path": "src/context/TabRuntimeContext.tsx",
-      "bytes": 18149,
-      "sha256": "b06049663539ecf7382df5a198eaee4e6c8d61e0991d66730d338adde01541c3"
+      "bytes": 18300,
+      "sha256": "5e0cc16e167aaebe66d94e8ba178e7685c7eb97bad3e2ee964023e4539cb9384"
     },
     {
       "path": "src/context/TabStartupContext.tsx",
@@ -8401,8 +8401,8 @@
     },
     {
       "path": "src/features/learning/ArticleCatalogGarden.tsx",
-      "bytes": 16870,
-      "sha256": "09ed6ced22f83cd7e8ceda57df844036643954b1cc327800c2eecfe33a0d653e"
+      "bytes": 17035,
+      "sha256": "ac265e3ce014a149ee9fe6b89d7194e6d64a8430b9daf136182d6de8443b59ca"
     },
     {
       "path": "src/features/learning/ArticleConfirmationDialog.tsx",
@@ -8426,8 +8426,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 43049,
-      "sha256": "0b412b3ac00d24178af1e94fd79eb12bd60c146fa43ad74ca9008ea2005d5dd0"
+      "bytes": 43233,
+      "sha256": "3a17f4a3c534901b531e46b5fc0d20d8ce46e38fabdab0ff61ee83bf08f56735"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -8511,8 +8511,8 @@
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 2867,
-      "sha256": "a6cefb933a98e7349998fed3feb44631b13243635926d2be1b2cf97555fe7e31"
+      "bytes": 3326,
+      "sha256": "741b090933d77f9e9485294ad6e8f1719496927b6bf8623e348053869bf19c41"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",
@@ -8981,8 +8981,8 @@
     },
     {
       "path": "src/services/activity/smartReminderService.ts",
-      "bytes": 11060,
-      "sha256": "d5f899542108cfdaca4a3781647fd52f1fdd4782858b8b6d1bb669a4f9f5e3b9"
+      "bytes": 11137,
+      "sha256": "69b16410d496eaf918d575fab6a19de0e0013bfb3343be9be18d6e3d2e409a8e"
     },
     {
       "path": "src/services/auth/androidSingleSession.ts",
@@ -9471,23 +9471,28 @@
     },
     {
       "path": "src/services/performance/AutoTestRoot.tsx",
-      "bytes": 3077,
-      "sha256": "4d004646cb297227504aab185ba46af92ae831b64be51d36ecbd28418f36d8d2"
+      "bytes": 3215,
+      "sha256": "2b0cc2f3860b97ddf799142ec3538925694daa3023f09ea860c64d52b4c0e0e3"
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 13270,
-      "sha256": "9338aca1620f9bcc3c522b14f5414990066b999d66652c1b078f1190632d8c20"
+      "bytes": 14296,
+      "sha256": "c9eab791b8293304c92dffc17ce07013c0954fa6989908e7292034ac70fafca3"
+    },
+    {
+      "path": "src/services/performance/auditParity.cjs",
+      "bytes": 1155,
+      "sha256": "f8bc886729fa921f44645468efec9d751a929781d509834847270ff16c009e3c"
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 8921,
-      "sha256": "80203e20d44e4df044ce585b974c170fe97297f980c62fbb6bbbcf0d99197576"
+      "bytes": 11601,
+      "sha256": "93cc17bf92aeaf9e7589de323d55fcca5236484bd488fc4c59199446d0948300"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 1485,
-      "sha256": "49f990b56cefe2fd74d9b813e84093d75c24c3183c1dc3d26f2a5cb3f491defe"
+      "bytes": 1583,
+      "sha256": "eb0dbe774bd7d016375e6297ec378b26f0bef9c9ba5477014ca2d2006538e835"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9683,6 +9688,11 @@
       "path": "src/services/performance/uiFrameBudget.ts",
       "bytes": 3550,
       "sha256": "b211812eb844204eaddcc2038a4937481666b04b2e5d0244b1282c9c45ca8b47"
+    },
+    {
+      "path": "src/services/performance/useAuditScreen.ts",
+      "bytes": 819,
+      "sha256": "97286a28757c3a5c1cd63d88bdab3a4ee547dd5420da69e6a545b2133db4bb0b"
     },
     {
       "path": "src/services/presentation/bloomSurfaceStackStore.ts",

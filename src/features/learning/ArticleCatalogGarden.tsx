@@ -1,3 +1,4 @@
+import {useAuditScreen} from '../../services/performance/useAuditScreen';
 import {GardenCategorySelect} from './GardenCategorySelect';
 import {BloomLoading} from '../../components/ui/BloomLoading';
 import {BLOOM_UI,WEB_SPACE,WEB_TYPE,WEB_LINE} from '../../theme/bloomUiTokens';
@@ -41,6 +42,7 @@ function FeedPanel({uid,familyId,scope,colors,request,active,onRead,validate,gar
  const [query,setQuery]=useState(feed?.query??''),[category,setCategory]=useState(gardenCategory(feed?.category??'all'));
  const [criteria,setCriteria]=useState(()=>({category:gardenCategory(feed?.category??'all'),q:normalize(feed?.query??'')}));
  const [page,setPage]=useState<Page|null>(()=>feed?cachedPage(feed,criteria.category,criteria.q,familyOnly):null),[loading,setLoading]=useState(false),[error,setError]=useState(false);
+ useAuditScreen('garden',error?'error':page?'ready':'loading',!!active&&scope==='family');
  const [refresh,setRefresh]=useState(0);const flight=useRef(false),turn=useRef(0),scrolled=useRef(false),list=useRef<FlatList<Readable>>(null);
  const watch=useMemo(()=>watchFor(familyId,scope),[familyId,scope]);
  const criteriaKey=JSON.stringify([criteria.category,criteria.q]),shownKey=useRef(criteriaKey);

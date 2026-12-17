@@ -21,6 +21,7 @@ export type SurfaceMemoryPressure = "normal" | "moderate" | "high";
 // Compatibility constants retained for existing gates/callers. P2 no longer
 // applies one fixed warm grace to every surface; cost profiles decide it.
 export const TAB_WARM_GRACE_MS = 420;
+// For stack returns and resume, where no tab handoff has run.
 export const TAB_RESTORE_DELAY_MS = 210;
 export const TAB_HANDOFF_FREEZE_MS = 176;
 
@@ -130,7 +131,7 @@ class TabRuntimeStore {
     if (this.focusedTab) this.focus(this.focusedTab);
   };
 
-  focus = (tabId: MainTabId) => {
+  focus = (tabId: MainTabId, restoreDelay = TAB_RESTORE_DELAY_MS) => {
     const currentAtFocus = this.getSnapshot(tabId);
     const wasFrozenOutgoing = this.handoffTimers.has(tabId);
     this.clearHandoffTimer(tabId);
@@ -152,7 +153,7 @@ class TabRuntimeStore {
     // Rapid tap-back: if this surface was deliberately kept ACTIVE through the
     // outgoing visual handoff, reclaim it without forcing ACTIVE -> RESTORING -> ACTIVE.
     if (wasFrozenOutgoing && this.appActive && currentAtFocus.state === "active") return;
-    this.activateCandidate(tabId);
+    this.activateCandidate(tabId, restoreDelay);
   };
 
   blur = (tabId: MainTabId) => {
@@ -227,7 +228,7 @@ class TabRuntimeStore {
     MAIN_TAB_IDS.forEach((tabId) => this.subscribers.get(tabId)?.clear());
   };
 
-  private activateCandidate(tabId: MainTabId) {
+  private activateCandidate(tabId: MainTabId, delay = TAB_RESTORE_DELAY_MS) {
     this.clearHandoffTimer(tabId);
     this.clearWarmTimer(tabId);
     this.warmRecency.delete(tabId);
@@ -236,16 +237,16 @@ class TabRuntimeStore {
       return;
     }
     this.transition(tabId, "restoring", { focused: true, incrementEpoch: false });
-    this.scheduleRestore(tabId);
+    this.scheduleRestore(tabId, delay);
   }
 
-  private scheduleRestore(tabId: MainTabId) {
+  private scheduleRestore(tabId: MainTabId, delay: number) {
     this.clearRestoreTimer(tabId);
     this.restoreTimers.set(tabId, setTimeout(() => {
       this.restoreTimers.delete(tabId);
       if (!this.appActive || this.focusedTab !== tabId) return;
       this.transition(tabId, "active", { focused: true, incrementEpoch: false });
-    }, TAB_RESTORE_DELAY_MS));
+    }, delay));
   }
 
   private scheduleMoveToWarm(tabId: MainTabId) {

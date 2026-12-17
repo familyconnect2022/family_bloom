@@ -1,3 +1,4 @@
+import {useAuditScreen} from '../../../services/performance/useAuditScreen';
 import { BloomScaledInput } from '../../../components/ui/BloomScaledInput';
 import { getBloomStatusBarStyle } from "../../../constants/theme";
 import { useBloomThemeRevision } from '../../../theme/BloomThemeProvider';
@@ -27,6 +28,7 @@ function LearningCatalog({initialSubject}:{initialSubject?:string}){
   
  const router=useRouter();const [items,setItems]=useState<PublishedBloomLesson[]>([]);const [cursor,setCursor]=useState<any>(null);
  const [more,setMore]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState('');
+ useAuditScreen('learning',error?'error':busy?'loading':'ready');
  const [catalogOpen,setCatalogOpen]=useState(true);
  const [subject,setSubject]=useState(initialSubject&&subjects[initialSubject]?initialSubject:'all'),[grade,setGrade]=useState(0),[search,setSearch]=useState('');
  const fetchPage=useCallback(async(reset=false)=>{

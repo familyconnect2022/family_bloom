@@ -464,3 +464,46 @@ test('new scope can read while previous transport is stalled',async()=>{
  assert.equal(ran,true);
  assert.equal(await fresh,123);
 });
+
+test('C17 path timing excludes live delay, unobserved paths and non-tab routes',()=>{
+ const {auditParity}=require('../../../src/services/performance/auditParity.cjs');
+ const steps=Array.from({length:25},(_,i)=>({tab:'home',status:'MEASURED',durationMs:500,routeAckMs:i+1}));
+ steps.push({tab:'garden',status:'MEASURED',routeAckMs:9000,readiness:{state:'static',focusEffectMs:1}});
+ const m=auditParity(steps);
+ assert.deepEqual([m.routeLatency.samples,m.routeLatency.p50Ms,m.routeLatency.p95Ms],[25,13,24]);
+ assert.equal(m.readiness.static,1);
+ assert.equal(m.extraRoutes[0].status,'UNMEASURED');
+ delete steps[0].routeAckMs;
+ assert.equal(auditParity(steps).routeLatency.excluded,1);
+});
+test('C17 extended native audit separates path and live, samples three more screens and returns',async()=>{
+ const {createAutoTestController,auditRoutes}=require('../../../src/services/performance/autoTestController.cjs');
+ const {tabReadiness}=require('../../../src/services/performance/tabReadiness.cjs');
+ let now=0;
+ const c=createAutoTestController({clock:()=>now,sleep:async n=>{now+=n;}});
+ const origin={id:'inspector',href:'/origin',path:'/origin'};
+ const routes=['moments','planner','family','play','home'].map(id=>({id,path:'/'+id,href:'/'+id}));
+ const ctx={extended:true,platform:'android',scope:'private-scope',origin,routes,path:origin.path,foreground:()=>true,
+  startTrace:()=>'trace',finishTrace:()=>null,navigate:async(href,guard,pathSeen)=>{
+   const t=[origin,...routes,...auditRoutes].find(x=>x.href===href);
+   now+=80;ctx.path=t.path;pathSeen();now+=180;
+   const id=c.sampleId(),token=tabReadiness.commit(id,t.id,'ready',true);
+   if(token)tabReadiness.frame(id,t.id,token);
+  }};
+ c.configure(ctx);
+ const done=new Promise(resolve=>c.subscribe(()=>{if(!c.snapshot().running)resolve();}));
+ assert(c.start({benchmarkStages:[{}]}));await done;
+ const r=c.snapshot().report;
+ assert.equal(r.navigation.returned,true);assert.equal(r.navigation.steps.length,28);
+ assert.equal(r.navigation.tabLatency.samples,25);assert.equal(r.navigation.tabLatency.p50Ms,260);
+ assert.equal(r.auditParity.routeLatency.p50Ms,80);assert.equal(r.readinessSummary.ready,28);
+ assert(!JSON.stringify(r).includes(ctx.scope));
+});
+test('C17 warm binary hits share conversion within a flight and respect close',async()=>{
+ const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');
+ const id='a'.repeat(64),warm={valid:()=>true,getBinary:()=>({format:'png',data:Uint8Array.of(1)})};
+ const load=createArticleReaderCache(()=>assert.fail(),id,1,{warm});
+ const a=load(id);assert.equal(a,load(id));await a;
+ assert.equal(load.conversionStats().calls,1);
+ const pending=load(id);load.close();await assert.rejects(pending,/READER_SCOPE_CHANGED/);
+});

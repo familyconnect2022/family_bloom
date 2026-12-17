@@ -195,9 +195,12 @@ export const smartReminderService = {
     if (!familyId || !uid) return { items: [], lastSeenAt: null, unreadBadgeCount: 0 };
     const preferences = cleanPreferences(preferencesInput);
     const now = options?.now ?? new Date();
-    const [events, lastSeenAt] = await Promise.all([
+    const [events, lastSeenAt, memories] = await Promise.all([
       loadEventWindow(familyId, now, options?.force === true),
       lastSeenFor(familyId, uid),
+      options?.includeDiscovery && preferences.onThisDay
+        ? loadOnThisDay(familyId, now, options.force === true).catch(() => [])
+        : Promise.resolve([]),
     ]);
 
     const eventReminders = groupIfNeeded(
@@ -213,7 +216,6 @@ export const smartReminderService = {
 
     const discovery: FamilyActivity[] = [];
     if (options?.includeDiscovery && preferences.onThisDay) {
-      const memories = await loadOnThisDay(familyId, now, options?.force === true).catch(() => []);
       const first = memories[0];
       if (first) {
         const yearsAgo = Math.max(1, now.getFullYear() - new Date(first.createdAt).getFullYear());

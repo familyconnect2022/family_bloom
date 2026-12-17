@@ -5,7 +5,7 @@ import {useAuth} from '../../context/AuthContext';
 import {isVerifiedDeveloperAccount} from '../../constants/performanceTest';
 import {readListenerSnapshot} from '../realtime/sharedRealtimeRegistry';
 import {start,stop,discard,summary,report} from './dataInspector.cjs';
-import {autoTestController,navigateNativeTab,type NativeDock} from './autoTestController.cjs';
+import {auditRoutes,autoTestController,navigateNativeTab,type NativeDock} from './autoTestController.cjs';
 
 const origin={id:'inspector',path:'/developer-tools',href:'/(internal)/developer-tools'};
 // Start with an explicit non-index route so entering an already mounted tab
@@ -32,12 +32,13 @@ export function AutoTestRoot({enabled}:{enabled:boolean}){
  const scope=enabled&&authStatus==='signed-in'&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off')&&isVerifiedDeveloperAccount(user)&&user?.uid&&activeFamilyId&&learningSessionEpoch?JSON.stringify([user.uid,activeFamilyId,learningSessionEpoch]):null;
  useLayoutEffect(()=>{
   current.current={path,inTabs};
-  autoTestController.configure({scope,platform:'android',path,origin,routes,evidence:'native-focused-committed-tab-and-live-lifecycle',foreground:()=>AppState.currentState==='active',
-   navigate:async(href,guard)=>{
+  autoTestController.configure({extended:true,scope,platform:'android',path,origin,routes,evidence:'native-focused-committed-tab-and-live-lifecycle',foreground:()=>AppState.currentState==='active',
+   navigate:async(href,guard,pathSeen)=>{
+    if(auditRoutes.some(r=>r.href===href)){if(guard())router.navigate(href as never);return;}
     if(href===origin.href){if(guard())router.navigate(href as never);return;}
     const target=routes.find(r=>r.href===href);
     if(!target)throw Error('UNEXPECTED_ROUTE');
-    await navigateNativeTab({target,origin,routes,readRoute:()=>current.current,readDock:()=>nativeDock,openRoute:value=>router.navigate(value as never),guard});
+    await navigateNativeTab({pathSeen,target,origin,routes,readRoute:()=>current.current,readDock:()=>nativeDock,openRoute:value=>router.navigate(value as never),guard});
    },
    readListenerSnapshot,
    startTrace:()=>start('android','G1-T02')?summary()?.runId??null:null,

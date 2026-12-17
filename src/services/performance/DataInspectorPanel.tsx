@@ -33,6 +33,8 @@ function ScopedInspector(){
  const {user,activeFamilyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const eligible=isVerifiedDeveloperAccount(user)&&!!activeFamilyId&&!!learningSessionEpoch&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off');
  const nav=useSyncExternalStore(autoTestController.subscribe,autoTestController.snapshot,autoTestController.snapshot);
+ const result=nav.report as null|{auditParity?:{routeLatency:{samples:number;p50Ms:number|null;p95Ms:number|null};readiness:{observed:number;error:number}};navigation:{plannedSteps:number;steps:{tab:string;status:string;readiness?:{state?:string}}[];tabLatency:{p50Ms:number|null}}};
+ const summary17=result?.auditParity;
  const live=useRef(true),locked=useRef(false),owner=useRef<string|null>(null);
  const [automatic,setAutomatic]=useState<{diagnostic:DiagnosticResult;inspector:ReturnType<typeof report>;platform:'android';imageProbe:'native-image-on-load'}|null>(null),[autoBusy,setAutoBusy]=useState(false),[step,setStep]=useState('');
  useEffect(()=>{live.current=true;return()=>{live.current=false;if(owner.current&&summary()?.runId===owner.current)stop();};},[]);
@@ -84,13 +86,19 @@ function ScopedInspector(){
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
- <Text style={{color:colors.secondaryText}}>Một lượt đo baseline, Binary Reader 2/3 Cold/Warm và tự chuyển 5 tab trong 5 vòng. Không cần ADB. Xác nhận route, không thay thế test chạm hay render thật.</Text>
+ <Text style={{color:colors.secondaryText}}>C17 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
  {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}
  {button('Chỉ kiểm thử chuyển tab',()=>{if(!autoTestController.start())setNotice('Chưa thể bắt đầu chuyển tab.');},!eligible||autoBusy||nav.running||!!state?.running)}
  {nav.running&&button('Dừng chuyển tab',()=>autoTestController.cancel())}
+ {eligible&&result&&summary17&&<View>
+  <Text>Đường dẫn {summary17.routeLatency.samples}/25 · p50 {summary17.routeLatency.p50Ms??'—'} ms · p95 {summary17.routeLatency.p95Ms??'—'} ms</Text>
+  <Text>Tab hoạt động p50 {result.navigation.tabLatency.p50Ms??'—'} ms</Text>
+  {result.navigation.plannedSteps===28&&<Text>Ghi nhận trạng thái {summary17.readiness.observed}/28 · Báo lỗi {summary17.readiness.error}</Text>}
+  {result.navigation.steps.slice(25).map(s=><Text key={s.tab}>{s.tab==='learning'?'Góc học tập':s.tab==='garden'?'Vườn tri thức':'Thông báo'} · {s.readiness?.state??s.status}</Text>)}
+ </View>}
  {nav.report!==null&&eligible&&button('Sao chép JSON Auto Test 2.0',()=>{void Clipboard.setStringAsync(JSON.stringify(nav.report,null,2)).then(()=>setNotice('Đã sao chép JSON.'),()=>setNotice('Không thể sao chép JSON.'));})}
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Benchmark riêng G2</Text>
- <Text style={{color:colors.secondaryText}}>Đọc bài, tải tối đa 3 ảnh, mở lại 5 lần, danh sách bản nháp. Không sửa hay xóa dữ liệu. G2.5 đo cùng bài với giới hạn 2 và 3, cache cô lập; một lượt cố định 2 rồi 3, chưa đo toàn giao diện.</Text>
+ <Text style={{color:colors.secondaryText}}>Đọc bài, tải tối đa 3 ảnh, mở lại 5 lần, danh sách bản nháp. Không sửa hay xóa dữ liệu. G2.5 đo cùng bài với giới hạn 2 và 3, cache cô lập; thứ tự thay đổi theo lượt, chưa đo toàn giao diện.</Text>
  {button(autoBusy?'Đang kiểm thử: '+step:'G2.5 · Binary Reader 2/3 Cold/Warm',()=>void runAutomatic(true),!eligible||autoBusy||nav.running||!!state?.running)}
  {button('G1 · Chạy baseline độc lập',()=>void runAutomatic(false),!eligible||autoBusy||nav.running||!!state?.running)}
  {!!probeImages.length&&<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{flexDirection:'row',gap:WEB_SPACE.xs}}>{probeImages.map(v=><Image key={v.id} source={{uri:v.uri}} resizeMode="contain" style={{width:BLOOM_UI.button.standard,height:BLOOM_UI.button.standard}} onLoad={e=>{const s=e.nativeEvent.source;pending.current.get(v.id)?.finish(!!s&&s.width>0&&s.height>0);}} onError={()=>pending.current.get(v.id)?.finish(false)}/>)}</View>}

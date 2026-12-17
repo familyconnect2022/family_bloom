@@ -1,3 +1,4 @@
+import {useAuditScreen} from '../../services/performance/useAuditScreen';
 import {ArticleViewportContext,createArticleViewport,useArticleViewport} from './articleViewport';
 import {PublishedArticleGraph} from './PublishedArticleGraph';
 import {GardenCategorySelect} from './GardenCategorySelect';
@@ -117,6 +118,7 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
  const [feeds,setFeeds]=useState<Record<FeedKey,FeedState>>(()=>({family:emptyFeed(),community:emptyFeed()}));
  const feedRef=useRef(feeds);const paging=useRef<Record<FeedKey,boolean>>({family:false,community:false});const scrolled=useRef<Record<FeedKey,boolean>>({family:false,community:false});
  const patchFeed=(key:FeedKey,patch:(f:FeedState)=>FeedState)=>{const next={...feedRef.current,[key]:patch(feedRef.current[key])};feedRef.current=next;setFeeds(next);};
+ useAuditScreen('garden',feeds.family.status==='idle'?'loading':feeds.family.status,garden&&!catalogEnabled);
  const [deletion,setDeletion]=useState<Article|null>(null);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[reader,setReader]=useState<{article:ReadableArticle;envelope:Envelope;community:boolean;warm?:WarmReaderHandle}|null>(null),[confirmation,setConfirmation]=useState<Article|null>(null),[community,setCommunity]=useState(!mineOnly&&!familyOnly&&(garden||initialCommunity)),[tab,setTab]=useState(initialTab),[personalQuery,setPersonalQuery]=useState('');
  useEffect(()=>{const t=setTimeout(()=>setPersonalQuery(normalize(feeds.family.search)),450);return()=>clearTimeout(t);},[feeds.family.search]);
