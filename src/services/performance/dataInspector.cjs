@@ -43,7 +43,7 @@ const serverPhases=Object.freeze(['firebaseVerify','membershipInitial','membersh
 const serverCounters=Object.freeze(['documentGetAttempts','queryGetAttempts','queryDocsReturned']);
 const articleReadActions=['readArticle','readCommunityArticle'];
 const mediaReadActions=['readArticleMedia','readCommunityArticleMedia','readArticleMediaBatch'];
-const optionalBatchCounters=['batchGetAttempts','batchDocsRequested'];
+const optionalBatchCounters=['sharedVerify','sharedMembership','sharedArticle','sharedHeader','firstRuntimeRead','batchGetAttempts','batchDocsRequested'];
 const boundedInt=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
 function parseServerTiming(raw,action){
  if(typeof raw!=='string'||raw.length>4096)return null;

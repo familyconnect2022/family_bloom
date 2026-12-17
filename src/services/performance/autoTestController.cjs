@@ -166,7 +166,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   const status=failure?(['BACKGROUND','CANCELLED','SCOPE_CHANGED'].includes(failure)?'BLOCKED':'FAIL'):returned&&steps.length===run.plan.length?'MEASURED':'FAIL';
   emit({running:false,completed:steps.filter(s=>s.status==='MEASURED').length,total:run.plan.length,step:null,report:{
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
-   reportVersion:'2.2.6',runMode:run.extended?'production-audit':'suite',runId:run.id,
+   reportVersion:'2.2.7',runMode:run.extended?'production-audit':'suite',runId:run.id,
    startedAt:run.startedAt,finishedAt:new Date().toISOString(),runStatus:status==='MEASURED'&&(!run.extended||(readerUI?.status==='MEASURED'&&steps.every(s=>s.readiness?.status==='MEASURED'&&s.readiness.state!=='error')&&!run.benchmarkStages.some(s=>s.status==='FAIL'||s.diagnostic?.cases?.some(c=>c.status==='FAIL'))))?'COMPLETE':'PARTIAL',
    ...(run.extended?{auditVersion:'1.1',runtimeObservation,requestLifecycle:{atReturn:atReturnPending,afterSettle,atStop:trace?.counts?trace.counts.apiAttempt-trace.counts.apiCompleted-trace.counts.apiFailed:null,semantics:'instrumented API only'},readerUI:readerUI??{status:'BLOCKED',reason:'GARDEN_NOT_MEASURED'},readinessSummary:auditParity(steps).readiness}:{}),
    ...(listenerLifecycle?{listenerLifecycle}:{}),

@@ -34,16 +34,16 @@ async function runNativeReader(sample,fixture,guard,{sleep=ms=>new Promise(r=>se
    }
    result.openMs=elapsed();result.pictures=probe.pictures;result.initialDecoded=probe.decoded.size;
    if(!probe.pictures||probe.pictures>20)throw Error('PICTURE_LIMIT');
-   let y=0;
+   let y=0;const scrollStart=elapsed();let scrollEnd=scrollStart;
    while(true){
     check();
     if(!probe.scroll)throw Error('READER_AUDIT_INTERRUPTED');
     const end=Math.max(0,probe.content-probe.height);
     if(y>=end&&probe.decoded.size===probe.pictures)break;
-    if(y<end){y=Math.min(end,y+Math.max(1,Math.floor(probe.height*.7)));probe.scroll(y);}
+    if(y<end){y=Math.min(end,y+Math.max(1,Math.floor(probe.height*.7)));probe.scroll(y);scrollEnd=elapsed();}
     await sleep(180);
    }
-   result.allDecodedMs=elapsed();result.status='MEASURED';
+   result.allDecodedMs=elapsed();result.scrollCommandsMs=scrollEnd-scrollStart;result.afterLastCommandMs=result.allDecodedMs-scrollEnd;result.status='MEASURED';
   }catch(e){
    reason=['READER_AUDIT_INTERRUPTED','READER_AUDIT_TIMEOUT','READER_LOAD_FAILED','PICTURE_LIMIT'].includes(e?.message)?e.message:'READER_AUDIT_ERROR';
   }finally{

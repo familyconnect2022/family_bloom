@@ -24,7 +24,23 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   void promise.then(clear,clear);
   return promise;
  }
- const readMedia=warm?.pairReads?require('./articlePairReader.cjs').createPairReader(request,live,warm.sizeOf):request;
+ const paired=warm?.pairReads?require('./articlePairReader.cjs').createPairReader(request,live,warm.sizeOf):request;
+ const queue={samples:0,totalMs:0,maxMs:0,retries:0,recovered:0};
+ async function readMedia(body,turn,retry){
+  const send=warm?.independentLeading&&warm.isLeading(body.assetId)?request:paired;
+  try{return await send(body,turn,retry);}
+  catch(error){
+   // Retry a transient transport failure once, only while the family reader is live.
+   if(!warm?.pairReads||retry||!live(turn)||body._clientArticleSignal?.aborted||
+      !['NETWORK_ERROR','REQUEST_TIMEOUT'].includes(error?.code)||error?.httpStatus>=400)throw error;
+   await new Promise(resolve=>setTimeout(resolve,200));
+   if(!live(turn)||body._clientArticleSignal?.aborted)throw fail();
+   queue.retries++;mark('imageRetry');
+   const value=await request(body);
+   if(!live(turn))throw fail();
+   queue.recovered++;return value;
+  }
+ }
  function load(assetId,retry=false,priority=0){
   const turn=generation;
   if(!live(turn))return Promise.reject(fail());
@@ -39,7 +55,10 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   const reused=warm?.getBinary(assetId);
   if(reused){images.put(assetId,reused,reused.data.byteLength);mark('imageCacheReuse');return display(assetId,reused,turn);}
   mark('imageCacheMiss');
+  const queuedAt=clock();
   const promise=scheduler.schedule(turn,assetId,priority,async()=>{
+   const wait=Math.max(0,Math.round(clock()-queuedAt));
+   queue.samples++;queue.totalMs+=wait;queue.maxMs=Math.max(queue.maxMs,wait);
    const r=await readMedia({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true},turn,retry);
    if(!live(turn))throw fail();
    const value=responseImage(r);if(!value)throw Error('INVALID_IMAGE');
@@ -58,7 +77,7 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
  load.activate=()=>{closed=false;scheduler.drain();};
  load.close=()=>{if(closed)return;closed=true;generation++;images.clear();flights.clear();scheduler.cancel();};
  load.conversionStats=()=>({...conversion});
- load.stats=()=>({...images.stats(),...scheduler.stats()});
+ load.stats=()=>({queueTiming:{...queue},...images.stats(),...scheduler.stats()});
  return load;
 }
 module.exports={createArticleReaderCache,dataInfo};

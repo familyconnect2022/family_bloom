@@ -9,7 +9,8 @@ function createWarmPolicy({store,scope,article,mediaIds,metadata,valid,warmValid
  if(Array.isArray(metadata)&&metadata.length<=21){for(const m of metadata){if(!m||!allowed.has(m.assetId)||!Number.isSafeInteger(m.bytes)||m.bytes<1||m.bytes>MAX_IMAGE_BYTES||!validFormat(format(m.format))||proof.has(m.assetId)){proof.clear();break;}proof.set(m.assetId,m);}if(proof.size!==allowed.size)proof.clear();}
  const counts={hit:0,expired:0,notRetained:0,missingProof:0,metadataMismatch:0,scopeInvalid:0,admissionSkipped:0};
  const leading=new Set(mediaIds.slice(0,3));
- return {valid,isLeading:id=>leading.has(id),sizeOf:id=>warmValid()?proof.get(id)?.bytes??null:null,get(id){
+ // Leading demand runs independently. Keep pairing available for subsequent small images.
+ return {valid,independentLeading:true,isLeading:id=>leading.has(id),sizeOf:id=>warmValid()?proof.get(id)?.bytes??null:null,get(id){
   if(!warmValid()||!allowed.has(id)){counts.scopeInvalid++;return undefined;}
   const m=proof.get(id);if(!m){counts.missingProof++;return undefined;}
   const k=key(scope,article,id),found=store.inspect(k);
