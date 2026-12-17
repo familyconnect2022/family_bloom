@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {isServerConfirmed} from '../performance/cachePolicy.cjs';
 import {
   deleteDoc,
@@ -129,15 +130,17 @@ export const homeKitchenService = {
     onError?: (error: unknown) => void,
     options: {confirmedOnly?:boolean} = {},
   ) {
-    return onSnapshot(
-      doc(getFirestore(), `${preferenceCollection(familyId)}/${uid}`),
-      {includeMetadataChanges:!!options.confirmedOnly},
-      snap => {
-        if(options.confirmedOnly&&!isServerConfirmed(snap.metadata))return;
-        onChange(snap.exists() ? (snap.data() as HomeKitchenPreference) : null);
-      },
-      onError,
-    );
+    return watchModule(familyId, "kitchen-preferences", [uid, !!options.confirmedOnly], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        doc(getFirestore(), `${preferenceCollection(familyId)}/${uid}`),
+        {includeMetadataChanges:!!options.confirmedOnly},
+        snap => {
+          if(options.confirmedOnly&&!isServerConfirmed(snap.metadata))return;
+          onChange(snap.exists() ? (snap.data() as HomeKitchenPreference) : null);
+        },
+        onError,
+      );
+    }, uid);
   },
 
   dailyMenu(

@@ -352,3 +352,40 @@ test('C10 native Moment server read cannot confirm a pending write or cache-only
  }
  metadata={fromCache:false,hasPendingWrites:false};assert.equal(await api.exports.momentsService.getByIdFromServer('f','m'),null);assert.equal(reads,4);
 });
+
+test('native offline pilot exercises retry and precise rollback without live writes',async()=>{
+ const {runOfflinePilot}=require('../../../src/services/performance/offlinePilot.cjs');
+ const result=await runOfflinePilot(()=>true);
+ assert.equal(result.cases[0].status,'PASS');
+ await assert.rejects(runOfflinePilot(()=>false),/SCOPE_CHANGED/);
+});
+test('display projections share pending reads and cannot repopulate after invalidation',async()=>{
+ const fs=require('node:fs'),ts=require('typescript'),api={};
+ const source=fs.readFileSync(require.resolve('../../../src/services/performance/displayRead.ts'),'utf8');
+ new Function('exports','require',ts.transpile(source,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}))(api,()=>({isCacheFresh}));
+ const cache=api.displayRead(60000);
+ let finish;
+ const load=()=>new Promise(resolve=>{finish=resolve;});
+ const old=cache.read('a',load);
+ assert.equal(old,cache.read('a',load));
+ const epoch=cache.epoch();
+ cache.clear();
+ await cache.read('a',async()=>2);
+ finish(1);await old;cache.put('a',3,epoch);
+ assert.equal(await cache.read('a',async()=>4),2);
+ const late=cache.read('a',load,true);
+ await cache.read('a',async()=>5,true);
+ finish(6);await late;
+ assert.equal(await cache.read('a',async()=>7),5);
+ cache.clear('a');
+ await assert.rejects(cache.read('a',async()=>{throw Error('offline');}));
+ assert.equal(await cache.read('a',async()=>8),8);
+});
+test('native frame samples ignore stale focus and stale renders',()=>{
+ const r=require('../../../src/services/performance/tabReadiness.cjs').createTabReadiness();
+ const a=r.commit('1','home','loading',false),b=r.commit('1','home','ready',true);
+ r.frame('1','home',a);r.clear('1','home',a);
+ assert.equal(r.read('1','home').frameOpportunity,false);
+ r.frame('1','home',b);assert.equal(r.read('1','home').frameOpportunity,true);
+ assert.equal(r.read('2','home'),null);
+});

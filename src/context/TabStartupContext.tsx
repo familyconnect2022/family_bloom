@@ -1,3 +1,7 @@
+import {useSyncExternalStore} from 'react';
+import {useTabLiveState} from './TabRuntimeContext';
+import {autoTestController} from '../services/performance/autoTestController.cjs';
+import {tabReadiness} from '../services/performance/tabReadiness.cjs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { familyBloomSessionDiagnostics as diagnostic } from "../diagnostics/sessionDiagnostics";
 
@@ -91,7 +95,21 @@ export function TabStartupProvider({
 }
 
 export const useTabStartup = () => useContext(Context);
-export function useTabStartupTask(task: Task, ready = true) {
+export function useTabStartupTask(task: Task, ready = true, dataReady?:boolean) {
+  const live = useTabLiveState(task);
+  const sample = useSyncExternalStore(autoTestController.subscribe, autoTestController.sampleId);
+  const observed = dataReady ?? (task === 'moments' || task === 'planner' ? ready : undefined);
+  useEffect(() => {
+    if (!sample || !live || autoTestController.snapshot().step?.tab !== task) return;
+    const state = observed === undefined ? 'static' : observed ? 'ready' : 'loading';
+    const token = tabReadiness.commit(sample,task,state,observed);
+    if (token === null) return;
+    const frame = requestAnimationFrame(() => tabReadiness.frame(sample,task,token));
+    return () => {
+      cancelAnimationFrame(frame);
+      tabReadiness.clear(sample,task,token);
+    };
+  }, [sample,live,task,observed]);
   const { report } = useTabStartup();
   useEffect(() => { report(task, ready); }, [report, task, ready]);
 }

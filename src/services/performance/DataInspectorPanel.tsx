@@ -1,3 +1,4 @@
+import {runOfflinePilot} from './offlinePilot.cjs';
 import {runC10SyntheticAudit} from './c10SyntheticAudit.cjs';
 import {useEffect,useState,useRef,useSyncExternalStore} from 'react';
 import {View,Pressable,Image,AppState} from 'react-native';
@@ -61,6 +62,7 @@ function ScopedInspector(){
      catch{if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,status:'FAIL',reason:'DIAGNOSTIC_FAILED'});}
     };
     await stage('c10-core-synthetic',()=>runC10SyntheticAudit({guard}));
+    await stage('c11-offline-synthetic',()=>runOfflinePilot(guard));
     await stage('baseline',()=>runReadOnlyDiagnostics({...common,makeReader:articleImages}));
     await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
     if(!guard())return;stop();

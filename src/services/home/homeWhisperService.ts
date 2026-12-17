@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {
   Timestamp,
   collection,
@@ -317,16 +318,18 @@ export const homeWhisperService = {
     onChange: (items: HomeWhisper[]) => void,
     onError?: (error: unknown) => void,
   ) {
-    const q = buildFeedQuery(familyId, uid, mode, PAGE_SIZE, null);
-    return onSnapshot(
-      q,
-      snap => onChange(
-        snap.docs
-          .map(d => normalizeWhisper(d.id, d.data() as Record<string, unknown>))
-          .filter(isNotExpired),
-      ),
-      onError,
-    );
+    return watchModule(familyId, "whisper-head", [uid, mode, PAGE_SIZE], (items: HomeWhisper[]) => onChange(items.filter(isNotExpired)), onError, (onChange, onError) => {
+      const q = buildFeedQuery(familyId, uid, mode, PAGE_SIZE, null);
+      return onSnapshot(
+        q,
+        snap => onChange(
+          snap.docs
+            .map(d => normalizeWhisper(d.id, d.data() as Record<string, unknown>))
+            .filter(isNotExpired),
+        ),
+        onError,
+      );
+    }, uid);
   },
 
   async toggleHeart(familyId: string, whisperId: string, uid: string): Promise<void> {

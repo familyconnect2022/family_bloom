@@ -4,8 +4,7 @@ import { createKeyedSignalStore } from "../realtime/uiSignalStore";
 import type { UserFamilyMembership, UserProfile } from "../../types";
 
 const signal = createKeyedSignalStore(0, 60);
-const inFlight = new Map<string, Promise<number>>();
-const refreshGeneration = new Map<string, number>();
+const inFlight = new Map<string, {scope:string; request:Promise<number>}>();
 
 const keyFor = (uid: string) => `activity-badge:${uid}`;
 
@@ -13,7 +12,7 @@ export const activityBadgeSignalStore = {
   keyFor,
   get(uid: string) { return signal.get(keyFor(uid)); },
   subscribe(uid: string, subscriber: () => void) { return signal.subscribe(keyFor(uid), subscriber); },
-  set(uid: string, count: number, immediate = false) { signal.set(keyFor(uid), Math.max(0, count), { immediate }); },
+  set(uid: string, count: number, immediate = false) { inFlight.delete(keyFor(uid)); signal.set(keyFor(uid), Math.max(0, count), { immediate }); },
 
   refresh(
     uid: string,
@@ -22,11 +21,9 @@ export const activityBadgeSignalStore = {
     options?: { force?: boolean },
   ) {
     const key = keyFor(uid);
+    const scope = JSON.stringify([families.map(f=>[f.familyId,f.role,f.joinedAt]).sort(),preferences]);
     const existing = inFlight.get(key);
-    if (existing && !options?.force) return existing;
-    const generation = (refreshGeneration.get(key) ?? 0) + 1;
-    refreshGeneration.set(key, generation);
-
+    if (existing?.scope === scope && !options?.force) return existing.request;
     const request = Promise.all(
       families.map(async (membership) => {
         const [activityCount, reminderCount] = await Promise.all([
@@ -37,22 +34,22 @@ export const activityBadgeSignalStore = {
       }),
     ).then((counts) => {
       const count = counts.reduce((total, value) => total + value, 0);
-      if (refreshGeneration.get(key) === generation) signal.set(key, count);
+      if (inFlight.get(key)?.request === request) signal.set(key, count);
       return count;
     }).finally(() => {
-      if (inFlight.get(key) === request) inFlight.delete(key);
+      if (inFlight.get(key)?.request === request) inFlight.delete(key);
     });
 
-    inFlight.set(key, request);
+    inFlight.set(key, {scope,request});
     return request;
   },
 
   invalidate(uid?: string) {
     if (!uid) {
-      signal.clear(); inFlight.clear(); refreshGeneration.clear(); return;
+      inFlight.clear(); signal.clear(); activityService.invalidateBadgeCache(); smartReminderService.invalidate(); return;
     }
     const key = keyFor(uid);
-    refreshGeneration.set(key, (refreshGeneration.get(key) ?? 0) + 1);
+    signal.clear(key);
     inFlight.delete(key);
   },
 };

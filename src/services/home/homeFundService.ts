@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {isServerConfirmed} from '../performance/cachePolicy.cjs';
 import {
   collection,
@@ -361,12 +362,14 @@ export const homeFundService = {
     onChange: (summary: HomeFundSummary) => void,
     onError?: (error: unknown) => void,
   ) {
-    return onSnapshot(
-      doc(getFirestore(), FIRESTORE_PATHS.familyHomeFundSummary(familyId)),
-      { includeMetadataChanges: true },
-      (snap) => { if(isServerConfirmed(snap.metadata))onChange(normalizeSummary(familyId, snap.exists() ? snap.data() as Record<string, unknown> : undefined)); },
-      onError,
-    );
+    return watchModule(familyId, "fund-summary", [], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        doc(getFirestore(), FIRESTORE_PATHS.familyHomeFundSummary(familyId)),
+        { includeMetadataChanges: true },
+        (snap) => { if(isServerConfirmed(snap.metadata))onChange(normalizeSummary(familyId, snap.exists() ? snap.data() as Record<string, unknown> : undefined)); },
+        onError,
+      );
+    });
   },
 
   subscribeControl(
@@ -374,12 +377,14 @@ export const homeFundService = {
     onChange: (control: HomeFundControl | null) => void,
     onError?: (error: unknown) => void,
   ) {
-    return onSnapshot(
-      doc(getFirestore(), FIRESTORE_PATHS.familyHomeFundControl(familyId)),
-      { includeMetadataChanges: true },
-      (snap) => { if(isServerConfirmed(snap.metadata))onChange(snap.exists() ? normalizeControl(familyId, snap.data() as Record<string, unknown>) : null); },
-      onError,
-    );
+    return watchModule(familyId, "fund-control", [], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        doc(getFirestore(), FIRESTORE_PATHS.familyHomeFundControl(familyId)),
+        { includeMetadataChanges: true },
+        (snap) => { if(isServerConfirmed(snap.metadata))onChange(snap.exists() ? normalizeControl(familyId, snap.data() as Record<string, unknown>) : null); },
+        onError,
+      );
+    });
   },
 
   subscribeRecent(
@@ -387,23 +392,25 @@ export const homeFundService = {
     onChange: (page: HomeFundPage) => void,
     onError?: (error: unknown) => void,
   ) {
-    const q = query(
-      collection(getFirestore(), FIRESTORE_PATHS.familyHomeFundTransactions(familyId)),
-      orderBy("occurredOn", "desc"),
-      limit(PAGE_SIZE),
-    );
-    return onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
-      if(!isServerConfirmed(snap.metadata))return;
-      const items = snap.docs
-        .filter((row) => !isLegacyVoided(row.data() as Record<string, unknown>))
-        .map((row) => normalizeTransaction(row.id, row.data() as Record<string, unknown>))
-        .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt.localeCompare(a.createdAt));
-      onChange({
-        items,
-        cursor: snap.docs.length === PAGE_SIZE ? snap.docs[snap.docs.length - 1] : null,
-        hasMore: snap.docs.length === PAGE_SIZE,
-      });
-    }, onError);
+    return watchModule(familyId, "fund-recent", [PAGE_SIZE], onChange, onError, (onChange, onError) => {
+      const q = query(
+        collection(getFirestore(), FIRESTORE_PATHS.familyHomeFundTransactions(familyId)),
+        orderBy("occurredOn", "desc"),
+        limit(PAGE_SIZE),
+      );
+      return onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+        if(!isServerConfirmed(snap.metadata))return;
+        const items = snap.docs
+          .filter((row) => !isLegacyVoided(row.data() as Record<string, unknown>))
+          .map((row) => normalizeTransaction(row.id, row.data() as Record<string, unknown>))
+          .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt.localeCompare(a.createdAt));
+        onChange({
+          items,
+          cursor: snap.docs.length === PAGE_SIZE ? snap.docs[snap.docs.length - 1] : null,
+          hasMore: snap.docs.length === PAGE_SIZE,
+        });
+      }, onError);
+    });
   },
 
   async ensureInitialControl(familyId: string, actorUid: string, actorName: string): Promise<void> {

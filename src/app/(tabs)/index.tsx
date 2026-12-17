@@ -416,7 +416,6 @@ export default function HomeScreen() {
   const __a3_styles = useA3LegacyStyles(styles);
 
   
-  useTabStartupTask("home");
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
   const [familySwitcherVisible, setFamilySwitcherVisible] = useState(false);
@@ -444,6 +443,7 @@ export default function HomeScreen() {
     eventsLoading,
     momentsLoading,
   } = useFamilyDashboard(activeFamilyId);
+  useTabStartupTask("home", true, !onThisDayLoading && !membersLoading && !eventsLoading && !momentsLoading);
 
   const summaryEvents = eventsLoading && !upcomingEvents.length
     ? "–"

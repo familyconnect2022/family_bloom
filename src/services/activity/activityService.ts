@@ -1,3 +1,4 @@
+import {displayRead} from '../performance/displayRead';
 import {
   collection,
   doc,
@@ -86,9 +87,8 @@ const resolveLinkedUidForPerson = async (familyId: string, personId: string): Pr
 
 
 type BadgeSummary = { count: number; updatedAt: string | null };
-type BadgeCacheEntry = { count: number; expiresAt: number };
-const badgeCache = new Map<string, BadgeCacheEntry>();
 const BADGE_CACHE_TTL_MS = 12_000;
+const badgeCache = displayRead<number>(BADGE_CACHE_TTL_MS);
 const badgeCacheKey = (familyId: string, uid: string) => `${familyId}:${uid}`;
 
 const normalizeBadgeSummary = (raw: Record<string, unknown> | undefined): BadgeSummary => ({
@@ -416,25 +416,23 @@ export const activityService = {
   async unreadBadgeCount(familyId: string, uid: string, options?: { force?: boolean }): Promise<number> {
     if (!familyId || !uid) return 0;
     const key = badgeCacheKey(familyId, uid);
-    const cached = badgeCache.get(key);
-    if (!options?.force && cached && cached.expiresAt > Date.now()) return cached.count;
-
-    const db = getFirestore();
-    const [memberSnapshot, familySummary, targetSummary] = await Promise.all([
-      getDoc(doc(db, FIRESTORE_PATHS.familyMember(familyId, uid))),
-      readBadgeSummary(FIRESTORE_PATHS.familyActivityBadgeSummary(familyId)),
-      readBadgeSummary(FIRESTORE_PATHS.memberActivityBadgeSummary(familyId, uid)),
-    ]);
-    const memberRaw = memberSnapshot.exists() ? memberSnapshot.data() as Record<string, unknown> : {};
-    const seenFamilyCount = typeof memberRaw.activityFamilySeenCount === "number" ? Math.max(0, Math.floor(memberRaw.activityFamilySeenCount)) : 0;
-    const seenTargetCount = typeof memberRaw.activityTargetSeenCount === "number" ? Math.max(0, Math.floor(memberRaw.activityTargetSeenCount)) : 0;
-    const selfAuthoredCount = typeof memberRaw.activitySelfAuthoredBadgeCount === "number" ? Math.max(0, Math.floor(memberRaw.activitySelfAuthoredBadgeCount)) : 0;
-    const seenSelfAuthoredCount = typeof memberRaw.activitySelfAuthoredSeenCount === "number" ? Math.max(0, Math.floor(memberRaw.activitySelfAuthoredSeenCount)) : 0;
-    const selfAuthoredUnread = Math.max(0, selfAuthoredCount - seenSelfAuthoredCount);
-    const familyUnread = Math.max(0, familySummary.count - seenFamilyCount - selfAuthoredUnread);
-    const count = familyUnread + Math.max(0, targetSummary.count - seenTargetCount);
-    badgeCache.set(key, { count, expiresAt: Date.now() + BADGE_CACHE_TTL_MS });
-    return count;
+    return badgeCache.read(key, async () => {
+      const db = getFirestore();
+      const [memberSnapshot, familySummary, targetSummary] = await Promise.all([
+        getDoc(doc(db, FIRESTORE_PATHS.familyMember(familyId, uid))),
+        readBadgeSummary(FIRESTORE_PATHS.familyActivityBadgeSummary(familyId)),
+        readBadgeSummary(FIRESTORE_PATHS.memberActivityBadgeSummary(familyId, uid)),
+      ]);
+      const memberRaw = memberSnapshot.exists() ? memberSnapshot.data() as Record<string, unknown> : {};
+      const seenFamilyCount = typeof memberRaw.activityFamilySeenCount === "number" ? Math.max(0, Math.floor(memberRaw.activityFamilySeenCount)) : 0;
+      const seenTargetCount = typeof memberRaw.activityTargetSeenCount === "number" ? Math.max(0, Math.floor(memberRaw.activityTargetSeenCount)) : 0;
+      const selfAuthoredCount = typeof memberRaw.activitySelfAuthoredBadgeCount === "number" ? Math.max(0, Math.floor(memberRaw.activitySelfAuthoredBadgeCount)) : 0;
+      const seenSelfAuthoredCount = typeof memberRaw.activitySelfAuthoredSeenCount === "number" ? Math.max(0, Math.floor(memberRaw.activitySelfAuthoredSeenCount)) : 0;
+      const selfAuthoredUnread = Math.max(0, selfAuthoredCount - seenSelfAuthoredCount);
+      const familyUnread = Math.max(0, familySummary.count - seenFamilyCount - selfAuthoredUnread);
+      const count = familyUnread + Math.max(0, targetSummary.count - seenTargetCount);
+      return count;
+    }, options?.force);
   },
 
   invalidateBadgeCache(familyId?: string, uid?: string) {
@@ -446,6 +444,7 @@ export const activityService = {
   },
 
   async markAllSeen(familyId: string, uid: string): Promise<string> {
+    const epoch = badgeCache.epoch();
     const timestamp = nowIso();
     const db = getFirestore();
     const memberRef = doc(db, FIRESTORE_PATHS.familyMember(familyId, uid));
@@ -464,7 +463,7 @@ export const activityService = {
       activityTargetSeenCount: targetSummary.count,
       activitySelfAuthoredSeenCount: selfAuthoredCount,
     });
-    badgeCache.set(badgeCacheKey(familyId, uid), { count: 0, expiresAt: Date.now() + BADGE_CACHE_TTL_MS });
+    badgeCache.put(badgeCacheKey(familyId, uid), 0, epoch);
     return timestamp;
   },
 };

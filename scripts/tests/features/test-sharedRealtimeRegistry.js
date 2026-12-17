@@ -244,5 +244,27 @@ let deniedData,deniedError,deniedStops=0;
  leave();assert.deepStrictEqual(readListenerSnapshot(),{active:1,subscribers:0,idle:1,suspended:0});
  sharedRealtimeRegistryDebug.clearForTests();
  assert.deepStrictEqual(readListenerSnapshot(),{active:0,subscribers:0,idle:0,suspended:0});
+{
+ const registry={subscribeSharedRealtime};
+ const auth={currentUser:{uid:'u'}}, received=[], errors=[], streams=[];
+ const source=fs.readFileSync(path.join(root, 'src/services/performance/moduleWatch.ts'),'utf8');
+ const adapter={};
+ const js=ts.transpile(source,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020});
+ new Function('exports','require',js)(adapter,id=>id.includes('firebase')?{webFirebase:()=>({auth}),getAuth:()=>auth}:registry);
+ const attach=(flag,uid='u')=>adapter.watchModule('family','kitchen-preferences',[uid,flag],
+   v=>received.push(v),err=>errors.push(err.code),(next,fail)=>{
+     const stream={next,fail,stops:0}; streams.push(stream); return ()=>stream.stops++;
+   },uid);
+ const a=attach(true), b=attach(true), c=attach(false);
+ assert.equal(streams.length,2);
+ streams[0].next(1); a(); a(); streams[0].next(2);
+ assert.deepEqual(received,[1,1,2]); assert.equal(streams[0].stops,0);
+ b(); c(); streams[0].next(3);
+ assert.deepEqual(streams.map(s=>s.stops),[1,1]);
+ const d=attach(true);assert.equal(streams.length,3);
+ auth.currentUser.uid='other';streams[2].next(4);attach(true)();
+ assert.deepEqual(received,[1,1,2]);assert.deepEqual(errors,['unauthenticated']);
+ d();assert.equal(streams[2].stops,1);
+}
  fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');

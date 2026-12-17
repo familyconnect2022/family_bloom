@@ -1,3 +1,4 @@
+import {watchModule} from '../../performance/moduleWatch';
 import {
   collection,
   deleteDoc,
@@ -238,8 +239,10 @@ export const homeMusicService = {
   },
 
   watchFamilySongs(familyId: string, onChange: (items: HomeMusicFamilySong[]) => void, onError?: (error: unknown) => void) {
-    const q = query(collection(getFirestore(), familySongsCollection(familyId)), orderBy("sharedAt", "desc"), limit(200));
-    return onSnapshot(q, snap => onChange(snap.docs.map(d => d.data() as HomeMusicFamilySong)), onError);
+    return watchModule(familyId, "family-songs", [200], onChange, onError, (onChange, onError) => {
+      const q = query(collection(getFirestore(), familySongsCollection(familyId)), orderBy("sharedAt", "desc"), limit(200));
+      return onSnapshot(q, snap => onChange(snap.docs.map(d => d.data() as HomeMusicFamilySong)), onError);
+    });
   },
 
   async addToFamily(familyId: string, uid: string, displayName: string, track: HomeMusicTrack) {

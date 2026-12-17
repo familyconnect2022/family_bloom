@@ -1,3 +1,4 @@
+import {displayRead} from '../performance/displayRead';
 import { doc, getDoc, getFirestore, updateDoc } from "@react-native-firebase/firestore";
 import type { FamilyActivity, FamilyActivityImportance, FamilyEvent, SmartReminderPreferences } from "../../types";
 import { DEFAULT_SMART_REMINDER_PREFERENCES } from "../../types";
@@ -12,16 +13,13 @@ export type SmartReminderPage = {
   unreadBadgeCount: number;
 };
 
-type EventWindowCache = { expiresAt: number; items: FamilyEvent[] };
-type MemoryCache = { expiresAt: number; items: Awaited<ReturnType<typeof momentsService.listOnThisDay>> };
-type SeenCache = { expiresAt: number; lastSeenAt: string | null };
 
 const EVENT_CACHE_TTL_MS = 5 * 60 * 1000;
+const eventWindowCache = displayRead<FamilyEvent[]>(EVENT_CACHE_TTL_MS);
 const MEMORY_CACHE_TTL_MS = 20 * 60 * 1000;
+const memoryCache = displayRead<Awaited<ReturnType<typeof momentsService.listOnThisDay>>>(MEMORY_CACHE_TTL_MS);
 const SEEN_CACHE_TTL_MS = 30 * 1000;
-const eventWindowCache = new Map<string, EventWindowCache>();
-const memoryCache = new Map<string, MemoryCache>();
-const seenCache = new Map<string, SeenCache>();
+const seenCache = displayRead<string | null>(SEEN_CACHE_TTL_MS);
 
 const cleanPreferences = (value?: Partial<SmartReminderPreferences> | null): SmartReminderPreferences => ({
   birthdays: typeof value?.birthdays === "boolean" ? value.birthdays : DEFAULT_SMART_REMINDER_PREFERENCES.birthdays,
@@ -156,39 +154,35 @@ const groupIfNeeded = (items: FamilyActivity[], familyId: string, uid: string, n
 
 const loadEventWindow = async (familyId: string, now: Date, force = false) => {
   const key = `${familyId}:${toDateKey(now)}`;
-  const cached = eventWindowCache.get(key);
-  if (!force && cached && cached.expiresAt > Date.now()) return cached.items;
-  const start = startOfDay(now);
-  const end = endOfDay(addDays(now, 1));
-  const items = await eventService.listReminderWindow(familyId, start, end);
-  eventWindowCache.set(key, { items, expiresAt: Date.now() + EVENT_CACHE_TTL_MS });
-  return items;
+  return eventWindowCache.read(key, async () => {
+    const start = startOfDay(now);
+    const end = endOfDay(addDays(now, 1));
+    const items = await eventService.listReminderWindow(familyId, start, end);
+    return items;
+  }, force);
 };
 
 const loadOnThisDay = async (familyId: string, now: Date, force = false) => {
   const key = `${familyId}:${toDateKey(now)}`;
-  const cached = memoryCache.get(key);
-  if (!force && cached && cached.expiresAt > Date.now()) return cached.items;
-  const items = await momentsService.listOnThisDay(familyId, now, 6, 8);
-  memoryCache.set(key, { items, expiresAt: Date.now() + MEMORY_CACHE_TTL_MS });
-  return items;
+  return memoryCache.read(key, async () => {
+    const items = await momentsService.listOnThisDay(familyId, now, 6, 8);
+    return items;
+  }, force);
 };
 
 const lastSeenFor = async (familyId: string, uid: string) => {
   const key = `${familyId}:${uid}`;
-  const cached = seenCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) return cached.lastSeenAt;
-  const snapshot = await getDoc(doc(getFirestore(), FIRESTORE_PATHS.familyMember(familyId, uid)));
-  if (!snapshot.exists()) {
-    seenCache.set(key, { lastSeenAt: null, expiresAt: Date.now() + SEEN_CACHE_TTL_MS });
-    return null;
-  }
-  const raw = snapshot.data() as Record<string, unknown>;
-  const lastSeenAt = typeof raw.smartReminderLastSeenAt === "string" && raw.smartReminderLastSeenAt.trim()
-    ? raw.smartReminderLastSeenAt.trim()
-    : null;
-  seenCache.set(key, { lastSeenAt, expiresAt: Date.now() + SEEN_CACHE_TTL_MS });
-  return lastSeenAt;
+  return seenCache.read(key, async () => {
+    const snapshot = await getDoc(doc(getFirestore(), FIRESTORE_PATHS.familyMember(familyId, uid)));
+    if (!snapshot.exists()) {
+      return null;
+    }
+    const raw = snapshot.data() as Record<string, unknown>;
+    const lastSeenAt = typeof raw.smartReminderLastSeenAt === "string" && raw.smartReminderLastSeenAt.trim()
+      ? raw.smartReminderLastSeenAt.trim()
+      : null;
+    return lastSeenAt;
+  }, false);
 };
 
 export const smartReminderService = {
@@ -257,11 +251,12 @@ export const smartReminderService = {
   },
 
   async markAllSeen(familyId: string, uid: string) {
+    const epoch = seenCache.epoch();
     const timestamp = new Date().toISOString();
     await updateDoc(doc(getFirestore(), FIRESTORE_PATHS.familyMember(familyId, uid)), {
       smartReminderLastSeenAt: timestamp,
     });
-    seenCache.set(`${familyId}:${uid}`, { lastSeenAt: timestamp, expiresAt: Date.now() + SEEN_CACHE_TTL_MS });
+    seenCache.put(`${familyId}:${uid}`, timestamp, epoch);
     return timestamp;
   },
 
@@ -272,7 +267,9 @@ export const smartReminderService = {
       seenCache.clear();
       return;
     }
-    for (const key of Array.from(eventWindowCache.keys())) if (key.startsWith(`${familyId}:`)) eventWindowCache.delete(key);
-    for (const key of Array.from(memoryCache.keys())) if (key.startsWith(`${familyId}:`)) memoryCache.delete(key);
+    const prefix = familyId + ":";
+    eventWindowCache.clear(prefix);
+    memoryCache.clear(prefix);
+    seenCache.clear(prefix);
   },
 };

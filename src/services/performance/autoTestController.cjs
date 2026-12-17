@@ -3,6 +3,8 @@
 // of any inspector screen, and never stores account/family identifiers in a report.
 // AW-T02 has five tabs over five cycles. Additional audit routes have a
 // different workload and must not affect the tab latency distribution.
+const {tabReadiness}=require('./tabReadiness.cjs');
+let sampleSequence=0;
 function tabLatency(steps){
  const tabs=steps.slice(0,25);
  function summarize(rows){
@@ -57,8 +59,12 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   try{
    for(let cycle=1;cycle<=5;cycle++)for(const target of run.routes){
     check(run);
+    run.sampleId=String(++sampleSequence);
     emit({...state,step:{cycle,tab:target.id}});
-    try{const durationMs=await go(run,target);steps.push({cycle,tab:target.id,status:'MEASURED',durationMs});emit({...state,completed:steps.length});}
+    try{const durationMs=await go(run,target);
+     const sample=tabReadiness.read(run.sampleId,target.id);
+     const readiness=sample?{state:sample.state,frameOpportunity:sample.frameOpportunity,criticalReady:sample.criticalReady}:undefined;
+     steps.push({cycle,tab:target.id,status:'MEASURED',durationMs,...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
     catch(e){const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
    }
   }catch(e){failure=!valid(run)?reason(run):navigationErrors.includes(e?.message)?e.message:'NAVIGATION_ERROR';}
@@ -103,7 +109,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   return true;
  }
  function cancel(){if(active)active.cancelled=true;}
- return {configure,disconnect,snapshot,subscribe,start,cancel};
+ return {configure,disconnect,snapshot,subscribe,start,cancel,sampleId:()=>active?.sampleId??null};
 }
 
 // Native-only adapter. Wait for a focused native navigator, a committed tab

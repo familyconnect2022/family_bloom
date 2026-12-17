@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {
   collection,
   doc,
@@ -359,22 +360,28 @@ export const homeGameService = {
   },
 
   watchVisible(familyId: string, uid: string, onChange: (items: HomeGameSession[]) => void, onError?: (error: unknown) => void) {
-    const q = query(collection(getFirestore(), sessionsPath(familyId)), where("participantUids", "array-contains", uid), limit(SESSION_LIMIT));
-    return onSnapshot(q, snap => {
-      const rows = snap.docs.map(row => normalizeSession(row.id, row.data())).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-      onChange(rows);
-    }, onError);
+    return watchModule(familyId, "game-visible", [uid, SESSION_LIMIT], onChange, onError, (onChange, onError) => {
+      const q = query(collection(getFirestore(), sessionsPath(familyId)), where("participantUids", "array-contains", uid), limit(SESSION_LIMIT));
+      return onSnapshot(q, snap => {
+        const rows = snap.docs.map(row => normalizeSession(row.id, row.data())).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        onChange(rows);
+      }, onError);
+    }, uid);
   },
 
   watchSession(familyId: string, sessionId: string, onChange: (item: HomeGameSession | null) => void, onError?: (error: unknown) => void) {
-    return onSnapshot(doc(getFirestore(), sessionPath(familyId, sessionId)), snap => {
-      onChange(snap.exists() ? normalizeSession(snap.id, snap.data()) : null);
-    }, onError);
+    return watchModule(familyId, "game-session", [sessionId], onChange, onError, (onChange, onError) => {
+      return onSnapshot(doc(getFirestore(), sessionPath(familyId, sessionId)), snap => {
+        onChange(snap.exists() ? normalizeSession(snap.id, snap.data()) : null);
+      }, onError);
+    });
   },
 
   watchPublicResponses(familyId: string, sessionId: string, onChange: (items: HomeGameResponse[]) => void, onError?: (error: unknown) => void) {
-    const q = query(collection(getFirestore(), `${sessionPath(familyId, sessionId)}/responses`), where("public", "==", true), limit(60));
-    return onSnapshot(q, snap => onChange(snap.docs.map(row => normalizeResponse(row.data(), row.id))), onError);
+    return watchModule(familyId, "game-responses", [sessionId, 60], onChange, onError, (onChange, onError) => {
+      const q = query(collection(getFirestore(), `${sessionPath(familyId, sessionId)}/responses`), where("public", "==", true), limit(60));
+      return onSnapshot(q, snap => onChange(snap.docs.map(row => normalizeResponse(row.data(), row.id))), onError);
+    });
   },
 
   async getMyResponse(familyId: string, sessionId: string, uid: string): Promise<HomeGameResponse | null> {

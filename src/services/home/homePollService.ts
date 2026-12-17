@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {isServerConfirmed} from '../performance/cachePolicy.cjs';
 import {getAuth} from '@react-native-firebase/auth';
 import {
@@ -178,41 +179,43 @@ export const homePollService = {
     onChange: (polls: HomePoll[]) => void,
     onError?: (error: unknown) => void,
   ) {
-    // eligibleUids is a frozen snapshot at create time. The optimized query uses a composite
-    // index. If that index is newly deployed and still building, temporarily fall back to a
-    // bounded array-contains query and sort the <=60 documents on-device.
-    const ref = collection(getFirestore(), pollsCollection(familyId));
-    const optimized = query(
-      ref,
-      where("eligibleUids", "array-contains", uid),
-      orderBy("createdAt", "desc"),
-      limit(60),
-    );
-    let closed=false;
-    let fallbackUnsubscribe: (() => void) | null = null;
-    const optimizedUnsubscribe = onSnapshot(
-      optimized,
-      snap => {if(!closed&&getAuth().currentUser?.uid===uid)onChange(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>)));},
-      error => {
-        if(closed||getAuth().currentUser?.uid!==uid)return;
-        if (!isMissingIndexError(error)) {
-          onError?.(error);
-          return;
-        }
-        if (fallbackUnsubscribe) return;
-        const fallback = query(ref, where("eligibleUids", "array-contains", uid), limit(60));
-        fallbackUnsubscribe = onSnapshot(
-          fallback,
-          snap => {if(!closed&&getAuth().currentUser?.uid===uid)onChange(sortPollsNewestFirst(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>))));},
-          fallbackError => {if(!closed&&getAuth().currentUser?.uid===uid)onError?.(Object.assign(new Error("Không tải được Cùng quyết định. Hãy thử lại sau."),{code:(fallbackError as {code?:unknown})?.code}));},
-        );
-      },
-    );
-    return () => {
-      if(closed)return;
-      closed=true;optimizedUnsubscribe();
-      fallbackUnsubscribe?.();
-    };
+    return watchModule(familyId, "poll-visible", [uid, 60], onChange, onError, (onChange, onError) => {
+      // eligibleUids is a frozen snapshot at create time. The optimized query uses a composite
+      // index. If that index is newly deployed and still building, temporarily fall back to a
+      // bounded array-contains query and sort the <=60 documents on-device.
+      const ref = collection(getFirestore(), pollsCollection(familyId));
+      const optimized = query(
+        ref,
+        where("eligibleUids", "array-contains", uid),
+        orderBy("createdAt", "desc"),
+        limit(60),
+      );
+      let closed=false;
+      let fallbackUnsubscribe: (() => void) | null = null;
+      const optimizedUnsubscribe = onSnapshot(
+        optimized,
+        snap => {if(!closed&&getAuth().currentUser?.uid===uid)onChange(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>)));},
+        error => {
+          if(closed||getAuth().currentUser?.uid!==uid)return;
+          if (!isMissingIndexError(error)) {
+            onError?.(error);
+            return;
+          }
+          if (fallbackUnsubscribe) return;
+          const fallback = query(ref, where("eligibleUids", "array-contains", uid), limit(60));
+          fallbackUnsubscribe = onSnapshot(
+            fallback,
+            snap => {if(!closed&&getAuth().currentUser?.uid===uid)onChange(sortPollsNewestFirst(snap.docs.map(d => normalizePoll(d.id, d.data() as Record<string, unknown>))));},
+            fallbackError => {if(!closed&&getAuth().currentUser?.uid===uid)onError?.(Object.assign(new Error("Không tải được Cùng quyết định. Hãy thử lại sau."),{code:(fallbackError as {code?:unknown})?.code}));},
+          );
+        },
+      );
+      return () => {
+        if(closed)return;
+        closed=true;optimizedUnsubscribe();
+        fallbackUnsubscribe?.();
+      };
+    }, uid);
   },
 
   async vote(
