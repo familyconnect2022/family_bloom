@@ -48,7 +48,9 @@ async function request(user: User, action: 'claim'|'check'|'release', token?: st
   const controller = new AbortController();
   let response: Response;
   try {
-    const idToken = await withSessionDeadline(forceRefresh?user.getIdToken(true):user.getIdToken(), 12000);
+    const idToken = forceRefresh
+      ? await withSessionDeadline(user.getIdToken(true), 12000)
+      : await withSessionDeadline(user.getIdToken(), 12000);
     response = await withSessionDeadline(fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}`,
