@@ -1,3 +1,4 @@
+import {reading} from '../../services/performance/reading.cjs';
 import {registerGarden,type ReaderProbe} from '../../services/performance/nativeReaderAudit.cjs';
 import {autoTestController} from '../../services/performance/autoTestController.cjs';
 import {nativeArticleRequest} from './familyDocument/draftRequest';
@@ -43,13 +44,14 @@ type Envelope={title:string;contentJson:Node;mediaIds:string[]};
 const labels:Record<string,string>={EDITOR_DRAFTS_DISABLED:'Tính năng đăng bài tạm thời chưa sẵn sàng. Bản nháp của bạn vẫn được giữ.',REVISION_CONFLICT:'Bản nháp đã thay đổi. Hãy đồng bộ và tải lại trước khi đăng.',ARTICLE_REVISION_CONFLICT:'Bài viết đã thay đổi. Hãy tải lại.',ARTICLE_CHANGED:'Bài viết đã thay đổi hoặc đã thu hồi.',ARTICLE_TITLE_AND_BODY_REQUIRED:'Cần có tiêu đề và nội dung trước khi đăng.',ARTICLE_DOCUMENT_LIMIT:'Nội dung bài viết quá dài. Hãy chia thành nhiều bài nhỏ.',ARTICLE_IMAGE_LIMIT:'Mỗi bài hỗ trợ tối đa 20 ảnh.',ARTICLE_UNSUPPORTED_NODE:'Bài viết quá phức tạp hoặc có khối chưa hỗ trợ.',ARTICLE_INVALID_COVER:'Ảnh đại diện không còn trong bài viết. Hãy chọn ảnh khác.',ARTICLE_INVALID_FORMULA:'Công thức chưa hợp lệ.',ARTICLE_INVALID_LINK:'Liên kết chưa hợp lệ.',NOT_FAMILY_MEMBER:'Bạn không còn quyền truy cập nhà này.'};
 function errorText(e:unknown){const code=(e as {code?:string})?.code;return code&&labels[code]||'Chưa hoàn tất thao tác. Hãy kiểm tra kết nối rồi tải lại. Bản nháp không bị xóa.';}
 function checkedEnvelope(e:any):Envelope{if(!e||typeof e.title!=='string'||e.contentJson?.type!=='doc'||!Array.isArray(e.mediaIds)||e.mediaIds.length>21||e.mediaIds.some((x:unknown)=>!hex(x)))throw Error('INVALID_ARTICLE');let count=0;const visit=(n:Node,depth:number)=>{if(!n||typeof n.type!=='string'||depth>64||++count>5000||n.content!==undefined&&!Array.isArray(n.content))throw Error('INVALID_ARTICLE');n.content?.forEach(c=>visit(c,depth+1));};visit(e.contentJson,0);return e;}
-type PictureProps={asset:Record<string,any>;load:ReturnType<typeof articleImages>;open:()=>void;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number};
+type PictureProps={ordinal:number;asset:Record<string,any>;load:ReturnType<typeof articleImages>;open:()=>void;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number};
 const ReaderAuditContext=React.createContext<ReaderProbe|null>(null);
-function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
+function Picture({ordinal,asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
  const [src,setSrc]=useState(''),[error,setError]=useState(false);
  const probe=React.useContext(ReaderAuditContext);
  const turn=useRef(0),anchor=useRef<View>(null),lock=useRef<number|null>(null),stopDemand=useRef<(()=>void)|null>(null);
  const viewport=useArticleViewport();
+ useEffect(()=>viewport?reading.owner(load)?.watch(ordinal,notify=>viewport.watch(cb=>anchor.current?.measureInWindow(cb),notify)):undefined,[load,ordinal,viewport]);
  const read=useCallback(async(retry=false)=>{
   const generation=turn.current;
   if(lock.current===generation)return;lock.current=generation;
@@ -62,7 +64,7 @@ function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
  },[load,asset.mediaId,probe,viewport]);
  useEffect(()=>{turn.current++;lock.current=null;setSrc('');setError(false);stopDemand.current=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),()=>void read()):null;if(!viewport)void read();return()=>{turn.current++;lock.current=null;stopDemand.current?.();stopDemand.current=null;};},[read,viewport]);
  return <View ref={anchor} collapsable={false} onLayout={viewport?.refresh} style={{marginVertical:groupHeight?0:8,alignSelf:imageAlignment(asset),width:`${groupHeight&&fit==='cover'?100:clamp(asset.width,20,100,70)}%`}}><View style={{gap:5}}>
-  {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onDecoded={probe?()=>probe.decoded.add(anchor):undefined} onError={()=>{if(probe)probe.failed=true;setSrc('');setError(true);}}/></Pressable>
+  {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onDecoded={()=>{probe?.decoded.add(anchor);reading.owner(load)?.loaded(ordinal);}} onError={()=>{if(probe)probe.failed=true;setSrc('');setError(true);}}/></Pressable>
    :error?<Pressable accessibilityRole="button" onPress={()=>void read(true)} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,justifyContent:'center'}}><Text style={{color:colors.primary,textAlign:'center'}}>Chưa tải được ảnh · Thử lại</Text></Pressable>
    :<Pressable accessibilityRole="button" onPress={()=>void read()} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,alignItems:'center',justifyContent:'center',gap:8}}><ActivityIndicator color={colors.primary}/><Text style={{color:colors.secondaryText,textAlign:'center'}}>Ảnh sẽ tự tải…</Text></Pressable>}
   {!!asset.caption&&<Text style={{color:colors.secondaryText,textAlign:'center'}}>{String(asset.caption)}</Text>}
@@ -91,6 +93,7 @@ function ArticleBody({envelope,article,request,colors,renderFormula,warm}:{envel
  const viewer=useRef<ImageViewerHandle>(null);
  const {photos,indexByAsset}=useMemo(()=>articlePhotos(envelope.contentJson),[envelope]);
  const load=useMemo(()=>articleImages(request,article.articleId,article.articleRevision,warm),[request,article.articleId,article.articleRevision,warm]);
+ React.useLayoutEffect(()=>reading.mount(load,article,photos),[load,article,photos]);
  const queueProbe=React.useContext(ReaderAuditContext);
  useEffect(()=>{
   load.activate();
@@ -98,8 +101,8 @@ function ArticleBody({envelope,article,request,colors,renderFormula,warm}:{envel
   return()=>{if(queueProbe)delete queueProbe.queueTiming;load.close();};
  },[load,queueProbe]);
  const picture=(asset:Record<string,any>,key:number,groupHeight?:number,fit?:'cover'|'contain',radius?:number)=>
-  <Picture key={key} asset={asset} load={load} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius}
-   open={()=>{const index=indexByAsset.get(asset);if(index!==undefined)viewer.current?.open(index);}}/>;
+  <Picture ordinal={indexByAsset.get(asset)??-1} key={key} asset={asset} load={load} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius}
+   open={()=>{const index=indexByAsset.get(asset);if(index!==undefined){reading.owner(load)?.viewer(index);viewer.current?.open(index);}}}/>;
  const {scale}=useA3Typography(),{fontScale:systemScale}=useWindowDimensions(),unit=16*1.15*scale/100*Math.max(1,systemScale);
  const text=(n:Node,i:number):React.ReactNode=>{if(n.type==='hardBreak')return '\n';if(n.type==='bloomFormula')return <Text key={i} style={{fontFamily:'monospace',color:colors.primary}}>{String(n.attrs?.value?.tex||'')}</Text>;if(n.type==='text'){const marks=Array.isArray(n.marks)?n.marks.filter(m=>m&&typeof m.type==='string'):[],kinds=new Set(marks.map(m=>m.type)),custom=marks.find(m=>m.type==='textStyle')?.attrs??{},highlight=marks.find(m=>m.type==='highlight')?.attrs?.color;const safeColor=(v:unknown)=>typeof v==='string'&&/^#[0-9a-f]{3,8}$/i.test(v)?v:undefined;const script=kinds.has('superscript')||kinds.has('subscript');const fontSize=script?11:undefined;const style:TextStyle={fontWeight:kinds.has('bold')?'700':undefined,fontStyle:kinds.has('italic')?'italic':undefined,textDecorationLine:kinds.has('underline')?'underline':kinds.has('strike')?'line-through':undefined,fontFamily:kinds.has('code')?'monospace':undefined,color:kinds.has('link')?colors.primary:safeColor(custom.color),backgroundColor:safeColor(highlight)||safeColor(custom.backgroundColor),fontSize};return <Text key={i} style={[style,script?{lineHeight:14,textAlignVertical:kinds.has('superscript')?'top':'bottom'}:undefined]}>{typeof n.text==='string'?n.text:''}</Text>;}return <Text key={i}>{n.content?.map(text)}</Text>;};
  const openLink=(value:unknown)=>{if(typeof value!=='string'||value.length>2048)return;try{const u=new URL(value);if(!['https:','http:'].includes(u.protocol)||u.username||u.password||!u.hostname.includes('.'))return;void Linking.openURL(u.href).catch(()=>{});}catch{}};
@@ -138,7 +141,7 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
  const communityRequest=useCallback<Request>(body=>request({...body,action:body.action==='readArticleMedia'?'readCommunityArticleMedia':body.action==='readArticle'?'readCommunityArticle':body.action}),[request]);
  const run=async(work:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setMessage('');try{await work();}catch(e){if(alive.current){const msg=errorText(e);setMessage(msg);showToast({type:'error',title:'Chưa thực hiện được',message:msg});}}finally{lock.current=false;if(alive.current)setBusy(false);}};
  const list=async(next:string|null=null,scope=community)=>{const key=feedKey(scope);if(paging.current[key])return;const current=turn.current;paging.current[key]=true;if(!next)scrolled.current[key]=false;patchFeed(key,f=>({...f,status:'loading'}));try{const r=await request({action:scope?'listCommunityArticles':'listArticles',limit:15,...(mineOnly&&!scope?{mineOnly:true}:{}),...(next?{cursor:next}:{})});if(!Array.isArray(r.articles)||r.articles.length>(scope?20:30)||!r.articles.every(scope?validCommunityArticle:validArticle)||r.cursor!==null&&(!hex(r.cursor)||r.cursor===next))throw Error('INVALID_ARTICLE_LIST');if(alive.current&&current===turn.current)patchFeed(key,f=>{const rows=new Map((next?f.articles:[]).map(a=>[a.articleId,a]));for(const a of r.articles as ReadableArticle[])rows.set(a.articleId,a);return {...f,articles:[...rows.values()],cursor:r.cursor,status:'ready'};});}catch(e){if(alive.current&&current===turn.current)patchFeed(key,f=>({...f,status:'error'}));throw e;}finally{paging.current[key]=false;}};
- const read=async(a:{articleId:string;articleRevision:number},scope:boolean)=>{try{const feed=getCatalogFeed(uid,familyId,scope?'community':'family'),wantsWarm=hasWarmReaderBytes(feed,a);const r=await (scope?communityRequest:request)({action:'readArticle',articleId:a.articleId,expectedArticleRevision:a.articleRevision,...(wantsWarm?{includeMediaMetadata:true}:{})});if(!(scope?validCommunityArticle(r.article):validArticle(r.article)&&r.article.visible)||r.article.articleId!==a.articleId||r.article.articleRevision!==a.articleRevision)throw Error('INVALID_ARTICLE');const envelope=checkedEnvelope(r.envelope);if(alive.current){setReader({article:r.article,envelope,community:scope,warm:createWarmReaderHandle(feed,r.article,envelope,wantsWarm?r.mediaMetadata:undefined)});void rememberNativeRecent(uid,familyId,r.article,scope);}}catch(e){if(['ARTICLE_CHANGED','ARTICLE_NOT_FOUND','NOT_FAMILY_MEMBER'].includes(String((e as {code?:string})?.code)))void forgetNativeRecent(uid,familyId,a.articleId);throw e;}};
+ const read=async(a:{articleId:string;articleRevision:number},scope:boolean)=>{try{if(!scope)reading.begin(a);const feed=getCatalogFeed(uid,familyId,scope?'community':'family'),wantsWarm=hasWarmReaderBytes(feed,a);const r=await (scope?communityRequest:request)({action:'readArticle',articleId:a.articleId,expectedArticleRevision:a.articleRevision,...(wantsWarm?{includeMediaMetadata:true}:{})});if(!(scope?validCommunityArticle(r.article):validArticle(r.article)&&r.article.visible)||r.article.articleId!==a.articleId||r.article.articleRevision!==a.articleRevision)throw Error('INVALID_ARTICLE');const envelope=checkedEnvelope(r.envelope);if(alive.current){setReader({article:r.article,envelope,community:scope,warm:createWarmReaderHandle(feed,r.article,envelope,wantsWarm?r.mediaMetadata:undefined)});void rememberNativeRecent(uid,familyId,r.article,scope);}}catch(e){if(['ARTICLE_CHANGED','ARTICLE_NOT_FOUND','NOT_FAMILY_MEMBER'].includes(String((e as {code?:string})?.code)))void forgetNativeRecent(uid,familyId,a.articleId);throw e;}};
  useEffect(()=>{alive.current=true;void run(async()=>{if(initialArticle){try{await read(initialArticle,initialCommunity);}catch(e){if(alive.current)setMessage(errorText(e));}}if(!catalogEnabled)await list();});return()=>{alive.current=false;turn.current++;};},[]);
  const changeScope=(v:boolean)=>{if(community===v||reader)return;setCommunity(v);if(feedRef.current[feedKey(v)].status==='idle')void list(null,v).catch(()=>{});};
  const deleteForever=()=>void run(async()=>{
@@ -172,6 +175,7 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
      return response;
     };
     const feed=getCatalogFeed(uid,familyId,'family'),wantsWarm=hasWarmReaderBytes(feed,fixture);
+    reading.begin(fixture,true);
     const r=await auditRequest({action:'readArticle',articleId:fixture.articleId,expectedArticleRevision:fixture.articleRevision,...(wantsWarm?{includeMediaMetadata:true}:{})});
     if(!valid()||!alive.current||!validArticle(r.article)||!r.article.visible||r.article.articleId!==fixture.articleId||r.article.articleRevision!==fixture.articleRevision)throw Error('INVALID_ARTICLE');
     const envelope=checkedEnvelope(r.envelope);

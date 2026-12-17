@@ -1,4 +1,5 @@
 'use strict';
+const {reading}=require('./reading.cjs');
 // Real authenticated family reader with an isolated RAM cache; no production mutations.
 const {selectBenchmarkArticle,runBoundedDemand}=require('../../media/articleReaderPolicy.cjs');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -13,8 +14,8 @@ async function runIntelligentReaderBenchmark({onFixture,request,validArticle,pho
   const r=await read({action:'readArticle',articleId:a.articleId,expectedArticleRevision:a.articleRevision,...(warm?{includeMediaMetadata:true}:{})}),e=r.envelope;
   if(!validArticle(r.article)||!r.article.visible||r.article.articleId!==a.articleId||r.article.articleRevision!==a.articleRevision||!e||typeof e.title!=='string'||e.contentJson?.type!=='doc'||!Array.isArray(e.mediaIds)||e.mediaIds.length>21||!e.mediaIds.every(hex))throw Error('INVALID_ARTICLE');
   let count=0;const visit=(n,d)=>{if(!n||typeof n.type!=='string'||d>64||++count>5000||n.content!==undefined&&!Array.isArray(n.content))throw Error('INVALID_ARTICLE');n.content?.forEach(c=>visit(c,d+1));};visit(e.contentJson,0);
-  const ids=[...new Set(photos(e.contentJson).map(p=>p.mediaId))];if(ids.length>20||ids.some(x=>!hex(x)||!e.mediaIds.includes(x)))throw Error('INVALID_ARTICLE');
-  return {article:r.article,envelope:e,ids,metadata:r.mediaMetadata};
+  const pictures=photos(e.contentJson),ids=[...new Set(pictures.map(p=>p.mediaId))];if(ids.length>20||ids.some(x=>!hex(x)||!e.mediaIds.includes(x)))throw Error('INVALID_ARTICLE');
+  return {article:r.article,envelope:e,ids,pictureCount:pictures.length,metadata:r.mediaMetadata};
  };
  try{
   check();
@@ -22,7 +23,7 @@ async function runIntelligentReaderBenchmark({onFixture,request,validArticle,pho
   else{
    progress(id+' selection');const selection=clock(),list=await read({action:'listArticles',limit:15,includeMediaCountHint:true});
    if(!Array.isArray(list.articles)||list.articles.length>30||!list.articles.every(validArticle))throw Error('INVALID_LIST');
-   const {chosen,inspected,selectionPolicy}=await selectBenchmarkArticle(list.articles.filter(a=>a.visible).slice(0,15),open,20);
+   const {chosen,inspected,selectionPolicy}=reading.requested()?await reading.select(list.articles.filter(a=>a.visible).slice(0,15),open):await selectBenchmarkArticle(list.articles.filter(a=>a.visible).slice(0,15),open,20);
    metrics={inspected,selectionPolicy,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated compact binary RAM cache; simulated demand; native Image onLoad'};
    if(!chosen?.ids.length)record('BLOCKED','NO_IMAGE_FIXTURE');
    else{

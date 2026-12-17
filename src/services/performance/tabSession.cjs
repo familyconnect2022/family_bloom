@@ -1,4 +1,5 @@
 'use strict';
+const {reading}=require('./reading.cjs');
 // Only the five primary destinations are reportable. Never retain URLs, user IDs
 // or document contents in samples. Scope is an in-memory equality fence only.
 const tabs=['home','moments','planner','family','play'];
@@ -23,6 +24,7 @@ function createTabSession(clock=now){
   const id=setTimeout(finish,ms);waiters.add(finish);
  });}
  function bind(next,device){
+  reading.bind(next);
   if(next!==scope||device!==platform){
    clearTimeout(expiry);scope=next;platform=device;cursor=record=saved=null;notify();wake();
   }
@@ -33,10 +35,11 @@ function createTabSession(clock=now){
   expiry=setTimeout(()=>stop('TIME_LIMIT'),300000);notify();return true;
  }
  function stop(reason='USER'){
+  if(reason==='BACKGROUND')reading.stop(reason);
   if(!record)return;
   clearTimeout(expiry);
   const rows=record.rows;
-  saved={kind:'bloom-manual-tabs',version:'C23',platform,startedAt:record.startedAt,finishedAt:new Date().toISOString(),
+  saved={kind:'bloom-manual-tabs',version:'C24',platform,startedAt:record.startedAt,finishedAt:new Date().toISOString(),
    reason,summary:summarize(rows),steps:rows,semantics:'Tab selection to committed path, focus effect, frame opportunity and reported state. No physical paint measurement. Null means unobserved. Snapshot arrival is relative to selection, not query duration.'};
   record=cursor=null;notify();
  }
@@ -68,7 +71,7 @@ function createTabSession(clock=now){
  function select(tab){return !!dock&&tabs.includes(tab)&&dock(tab);}
  function comparison(steps){
   const rows=steps.slice(0,25).map(s=>s.eventTiming).filter(Boolean);
-  return {version:'C23',automatic:summarize(rows),switchesOnly:summarize(rows.slice(1)),manual:saved,
+  return {version:'C24',automatic:summarize(rows),switchesOnly:summarize(rows.slice(1)),manual:saved,
    semantics:'First automatic entry includes opening tabs. Compare repeated switches separately. Missing events remain null.'};
  }
  return {observing:()=>!!cursor,bind,start,stop,begin,event,route,wait,attach,select,comparison,

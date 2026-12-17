@@ -1,4 +1,5 @@
 'use strict';
+const {reading}=require('./reading.cjs');
 const {tabSession}=require('./tabSession.cjs');
 const {runNativeReader}=require('./nativeReaderAudit.cjs');
 const {auditParity}=require('./auditParity.cjs');
@@ -169,11 +170,12 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   const status=failure?(['BACKGROUND','CANCELLED','SCOPE_CHANGED'].includes(failure)?'BLOCKED':'FAIL'):returned&&steps.length===run.plan.length?'MEASURED':'FAIL';
   emit({running:false,completed:steps.filter(s=>s.status==='MEASURED').length,total:run.plan.length,step:null,report:{
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
-   reportVersion:'2.2.9',runMode:run.extended?'production-audit':'suite',runId:run.id,
-   startedAt:run.startedAt,finishedAt:new Date().toISOString(),runStatus:status==='MEASURED'&&(!run.extended||(readerUI?.status==='MEASURED'&&steps.every(s=>s.readiness?.status==='MEASURED'&&s.readiness.state!=='error')&&!run.benchmarkStages.some(s=>s.status==='FAIL'||s.diagnostic?.cases?.some(c=>c.status==='FAIL'))))?'COMPLETE':'PARTIAL',
+   reportVersion:'2.2.10',runMode:run.extended?'production-audit':'suite',runId:run.id,
+   startedAt:run.startedAt,finishedAt:new Date().toISOString(),runStatus:status==='MEASURED'&&(!run.extended||(readerUI?.status==='MEASURED'&&steps.every(s=>s.readiness?.status==='MEASURED'&&s.readiness.state!=='error')&&!run.benchmarkStages.some(s=>s.status==='FAIL'||s.diagnostic?.cases?.some(c=>c.status==='FAIL'))))&&(!(run.extended)||!reading.requested()||reading.report()?.automatic.length===2)?'COMPLETE':'PARTIAL',
    ...(run.extended?{auditVersion:'1.1',runtimeObservation,requestLifecycle:{atReturn:atReturnPending,afterSettle,atStop:trace?.counts?trace.counts.apiAttempt-trace.counts.apiCompleted-trace.counts.apiFailed:null,semantics:'instrumented API only'},readerUI:readerUI??{status:'BLOCKED',reason:'GARDEN_NOT_MEASURED'},readinessSummary:auditParity(steps).readiness}:{}),
    ...(listenerLifecycle?{listenerLifecycle}:{}),
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
+   ...(run.extended&&reading.requested()?{readingExperience:reading.report()}:{}),
    auditParity:auditParity(steps),tabComparison:tabSession.comparison(steps),
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,plannedSteps:run.plan.length,steps,tabLatency:tabLatency(steps),returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},

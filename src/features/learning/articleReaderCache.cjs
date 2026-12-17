@@ -1,4 +1,5 @@
 'use strict';
+const {reading}=require('../../services/performance/reading.cjs');
 const {createMediaScheduler}=require('../../media/articleReaderPolicy.cjs');
 const {createBoundedMemoryStore}=require('../../media/scopedMemoryCache.cjs');
 const validId=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -54,9 +55,9 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   if(pending){if(priority>0)scheduler.promote(turn,assetId,priority);mark('imageCacheReuse');return pending;}
   if(retry){images.delete(assetId);warm?.drop(assetId);mark('imageRetry');}
   const hit=images.get(assetId);
-  if(hit){mark('imageCacheReuse');return display(assetId,hit.value,turn);}
+  if(hit){reading.owner(load)?.hit();mark('imageCacheReuse');return display(assetId,hit.value,turn);}
   const reused=warm?.getBinary(assetId);
-  if(reused){images.put(assetId,reused,reused.data.byteLength);mark('imageCacheReuse');return display(assetId,reused,turn);}
+  if(reused){reading.owner(load)?.hit();images.put(assetId,reused,reused.data.byteLength);mark('imageCacheReuse');return display(assetId,reused,turn);}
   mark('imageCacheMiss');
   const queuedAt=clock();
   const promise=scheduler.schedule(turn,assetId,priority,async({visible,advanced})=>{
@@ -64,10 +65,11 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
    if(advanced)queue.advanced++;
    if(visible){queue.visibleStarts++;queue.visibleWaitMs+=wait;queue.visibleMaxMs=Math.max(queue.visibleMaxMs,wait);}
    queue.samples++;queue.totalMs+=wait;queue.maxMs=Math.max(queue.maxMs,wait);
+   reading.owner(load)?.fetch();
    const r=await readMedia({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true},turn,retry);
    if(!live(turn))throw fail();
    const value=responseImage(r);if(!value)throw Error('INVALID_IMAGE');
-   images.put(assetId,value,value.data.byteLength);warm?.put(assetId,value);
+   reading.owner(load)?.bytes(assetId,value.data.byteLength);images.put(assetId,value,value.data.byteLength);warm?.put(assetId,value);
    // A validated JSON fallback already contains the display representation.
    // Keep binary as the cache authority and avoid encoding it a second time.
    if(!r.imageBytes&&typeof r.dataUrl==='string'){

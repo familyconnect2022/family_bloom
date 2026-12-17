@@ -1,4 +1,5 @@
 'use strict';
+const {reading}=require('./reading.cjs');
 // Mounted Garden owns the view. Only a numeric sample token crosses the
 // registration boundary. The selected article never enters the report.
 let slot;
@@ -34,6 +35,15 @@ async function runNativeReader(sample,fixture,guard,{sleep=ms=>new Promise(r=>se
    }
    result.openMs=elapsed();result.pictures=probe.pictures;result.initialDecoded=probe.decoded.size;
    if(!probe.pictures||probe.pictures>20)throw Error('PICTURE_LIMIT');
+   if(reading.requested()){
+    await sleep(2000);check();result.stationaryLoaded=probe.decoded.size;
+    for(const step of [.65,1.3,2,Infinity,0]){
+     check();if(!probe.scroll)throw Error('READER_AUDIT_INTERRUPTED');
+     probe.scroll(Math.min(Math.max(0,probe.content-probe.height),step*probe.height));
+     await sleep(step===Infinity?500:700);
+    }
+    check();result.afterJumpAndReturn=probe.decoded.size;
+   }
    let y=0;const scrollStart=elapsed();let scrollEnd=scrollStart;
    while(true){
     check();

@@ -1,6 +1,7 @@
 import {runMomentFeedAudit} from './momentFeedAudit.cjs';
 import {benchmarkMomentPage} from '../moments/momentsService';
 import {cloudinaryImageThumbnail} from '../../components/media/MediaViewerProvider';
+import {reading} from './reading.cjs';
 import {tabSession} from './tabSession.cjs';
 import {runOfflinePilot} from './offlinePilot.cjs';
 import {runC10SyntheticAudit} from './c10SyntheticAudit.cjs';
@@ -36,6 +37,8 @@ export function DataInspectorPanel(){
 function ScopedInspector(){
  const {user,activeFamilyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const eligible=isVerifiedDeveloperAccount(user)&&!!activeFamilyId&&!!learningSessionEpoch&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off');
+ const readingState=useSyncExternalStore(reading.subscribe,reading.snapshot,reading.snapshot);
+ const [readMode,readCount]=readingState.split(':');
  const manualMode=useSyncExternalStore(tabSession.subscribe,tabSession.snapshot,tabSession.snapshot);
  const manual=eligible?tabSession.report():null;
  const beginManual=()=>{
@@ -61,6 +64,7 @@ function ScopedInspector(){
  useEffect(()=>()=>{for(const entry of [...pending.current.values()])entry.finish(false);},[]);
  const runAutomatic=async(intelligent=false,suite=false)=>{
   if(!eligible||!user?.uid||!activeFamilyId||locked.current||autoTestController.snapshot().running||summary()?.running)return;
+  if(suite)reading.prepare();
   locked.current=true;setAutoBusy(true);setAutomatic(null);setNotice('');
   try{
    const suiteStartedAt=new Date().toISOString();
@@ -115,6 +119,13 @@ function ScopedInspector(){
  const exportJson=async()=>{const value=report();if(!value||busy)return;setBusy(true);try{const access=await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();if(!access.granted)return;if(report()?.runId!==value.runId)return;const uri=await FileSystem.StorageAccessFramework.createFileAsync(access.directoryUri,'Bloom_Inspector_'+value.runId,'application/json');if(report()?.runId!==value.runId)return;await FileSystem.writeAsStringAsync(uri,JSON.stringify(value,null,2));setNotice('Đã xuất báo cáo JSON.');}catch{setNotice('Chưa xuất được. Có thể sao chép JSON.');}finally{setBusy(false);}};
  const copyJson=async()=>{const value=report();if(!value)return;try{await Clipboard.setStringAsync(JSON.stringify(value,null,2));setNotice('Đã sao chép JSON.');}catch{setNotice('Chưa sao chép được.');}};
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
+ if(eligible&&readMode==='recording')return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
+ <Text>Đang đo trải nghiệm đọc · BLOOM TEST C24</Text>
+ <Text>Mở bài 18 ảnh trong Nhà mình, đọc bình thường, thoát bài rồi quay lại đây. Tự dừng sau 10 phút hoặc khi vào nền.</Text>
+ <Text>Đã ghi {readCount} lượt đọc.</Text>
+ {button('Kết thúc và chạy Auto Test',()=>{reading.stop();void runAutomatic(false,true)},!Number(readCount)||!eligible||autoBusy||nav.running||!!state?.running)}
+ {button('Chỉ kết thúc đo',()=>{reading.stop()},false)}
+ </View></BloomCard>;
  if(eligible&&manualMode==='running')return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Đang đo thao tác chuyển tab</Text><Text>Quay lại thanh tab và bấm chuyển như bình thường. Sau đó trở lại đây để kết thúc. Tự dừng khi ứng dụng vào nền hoặc sau 5 phút. Chỉ lưu trong bộ nhớ.</Text>
  {button('Kết thúc và chạy Auto Test',()=>{tabSession.stop();void runAutomatic(false,true);})}
@@ -122,9 +133,18 @@ function ScopedInspector(){
  </View></BloomCard>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
- <Text style={{color:colors.secondaryText}}>C23 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
+ <Text style={{color:colors.secondaryText}}>C24 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
  <Text>Đo khi tự bấm tab. Kết thúc và chạy Auto Test để gộp kết quả vào một JSON.</Text>
- {button('Bắt đầu đo thao tác của tôi',beginManual,!eligible||autoBusy||nav.running||!!state?.running)}
+ {eligible&&!nav.running&&!autoBusy&&reading.requested()&&reading.report()?.manual.map((r,i)=><Text key={'manual'+i}>Tự đọc {i+1} · Mở {r.openMs} ms · Ảnh đầu {r.firstImageMs??'—'} ms · Sẵn sàng khi cuộn tới {r.readyAtEntry}/{r.visible}</Text>)}
+ {eligible&&!nav.running&&!autoBusy&&reading.requested()&&reading.report()?.automatic.map((r,i)=><Text key={'auto'+i}>Tự động {i+1} · Mở {r.openMs} ms · Ảnh đầu {r.firstImageMs??'—'} ms · Sẵn sàng khi cuộn tới {r.readyAtEntry}/{r.visible}</Text>)}
+ <Text>C24 · BLOOM TEST C24 · 18 ảnh</Text>
+ <Text>Đọc tự nhiên rồi quay lại đây để so với Auto Test trong một JSON. Chỉ lưu số liệu trong phiên.</Text>
+ {button('Bắt đầu đo trải nghiệm đọc',()=>{reading.start()},!eligible||autoBusy||nav.running||!!state?.running)}
+ {readMode==='empty'&&<Text>Chưa ghi được bài. Kiểm tra tên, số ảnh và phạm vi Nhà mình.</Text>}
+ {readMode==='saved'&&<Text>Đã ghi {readCount} lượt. Auto Test sẽ kiểm tra cùng phiên bản bài.</Text>}
+ {readMode==='idle'&&button('Chỉ chạy Auto Test bài C24',()=>{reading.start(true);void runAutomatic(false,true)},!eligible||autoBusy||nav.running||!!state?.running)}
+ {reading.requested()&&button('Bỏ ghim và xóa lượt đọc trong bộ đo',()=>{reading.reset()},!eligible||autoBusy||nav.running||!!state?.running)}
+  {button('Bắt đầu đo thao tác của tôi',beginManual,!eligible||autoBusy||nav.running||!!state?.running)}
  {manual&&<Text>Đã ghi {manual.summary.attempted} lượt · Xác nhận {manual.summary.route.samples} · P50 {manual.summary.route.p50Ms??'—'} ms · P95 {manual.summary.route.p95Ms??'—'} ms</Text>}
  {manual&&comparison?.manual===manual&&<Text>Auto Test · P95 chuyển tab sau lượt vào đầu tiên {comparison?.switchesOnly?.route?.p95Ms??'—'} ms</Text>}
  {manual&&button('Sao chép JSON thao tác',()=>{void Clipboard.setStringAsync(JSON.stringify(manual,null,2)).then(()=>setNotice('Đã sao chép JSON.')).catch(()=>setNotice('Chưa sao chép được.'));})}
