@@ -29,6 +29,24 @@ function tabLatency(steps){
 function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Date.now(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),timeoutMs=8000,settleMs=350}={}){
  let ctx=null,active=null,state={running:false,report:null,completed:0,total:25,step:null};
  const listeners=new Set();
+ const observes=(sample,tab)=>active?.extended&&active.sampleId===sample&&state.step?.tab===tab&&valid(active);
+ function commitScreen(sample,tab){
+  if(!observes(sample,tab))return;
+  active.commits.set(tab,(active.commits.get(tab)??0)+1);
+ }
+ function beginImage(){
+  const run=active,sample=run?.sampleId;
+  if(!observes(sample,'moments'))return;
+  const t=clock();run.images.started++;
+  let done=false;
+  return ok=>{
+   if(done||run!==active||!observes(sample,'moments'))return;
+   done=true;
+   if(ok){run.images.loaded++;run.images.totalMs+=Math.max(0,Math.round(clock()-t));}
+   else run.images.errors++;
+  };
+ }
+ const pending=()=>ctx?.readPending?.()??null;
  const emit=next=>{state=next;for(const f of [...listeners])f();};
  const empty=()=>({running:false,report:null,completed:0,total:25,step:null});
  const snapshot=()=>state;
@@ -100,7 +118,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   if(valid(run)&&failure!=='UNEXPECTED_ROUTE'&&[run.origin.path,...run.plan.map(t=>t.target.path)].includes(ctx.path)){
    try{await go(run,run.origin,false);returned=true;}catch{if(!failure)failure='RETURN_TIMEOUT';}
   }
-  let listenerLifecycle;
+  let listenerLifecycle;const atReturnPending=pending();
   if(returned&&valid(run)&&ctx.readListenerSnapshot){
    try{
     const atReturn=ctx.readListenerSnapshot();
@@ -117,13 +135,22 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   }
   if(active!==run)return;
   try{trace=traceEnd(run,false);}catch{if(!failure)failure='TRACE_ERROR';}
+  const afterSettle=pending();
+  const images=run.images;
+  const lists=steps.filter(s=>s.tab==='moments'&&s.readiness?.state==='ready').map(s=>s.readiness.dataStateMs).filter(Number.isFinite);
+  const runtimeObservation={
+   screenCommits:{status:run.commits.size?'MEASURED':'UNMEASURED',coverage:'focused screen effects only, excludes children and paint',groups:[...run.commits].map(([module,commits])=>({module,commits}))},
+   moments:{coverage:'live feed readiness and mounted preview callbacks during focused samples, including retained data',
+    cases:[{id:'MOMENT-LIVE-LIST',status:lists.length?'MEASURED':'UNMEASURED',readyMs:lists},
+     {id:'MOMENT-LIVE-IMAGES',status:images.errors||images.started>images.loaded?'PARTIAL':images.loaded?'MEASURED':'UNMEASURED',...images,meanMs:images.loaded?Math.round(images.totalMs/images.loaded):null}]}
+  };
   active=null;
   const status=failure?(['BACKGROUND','CANCELLED','SCOPE_CHANGED'].includes(failure)?'BLOCKED':'FAIL'):returned&&steps.length===run.plan.length?'MEASURED':'FAIL';
   emit({running:false,completed:steps.filter(s=>s.status==='MEASURED').length,total:run.plan.length,step:null,report:{
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
    reportVersion:'2.2.6',runMode:run.extended?'production-audit':'suite',runId:run.id,
-   startedAt:run.startedAt,finishedAt:new Date().toISOString(),runStatus:status==='MEASURED'?'COMPLETE':'PARTIAL',
-   ...(run.extended?{auditVersion:'1.1',readerUI:readerUI??{status:'BLOCKED',reason:'GARDEN_NOT_MEASURED'},readinessSummary:auditParity(steps).readiness}:{}),
+   startedAt:run.startedAt,finishedAt:new Date().toISOString(),runStatus:status==='MEASURED'&&(!run.extended||(readerUI?.status==='MEASURED'&&steps.every(s=>s.readiness?.status==='MEASURED'&&s.readiness.state!=='error')&&!run.benchmarkStages.some(s=>s.status==='FAIL'||s.diagnostic?.cases?.some(c=>c.status==='FAIL'))))?'COMPLETE':'PARTIAL',
+   ...(run.extended?{auditVersion:'1.1',runtimeObservation,requestLifecycle:{atReturn:atReturnPending,afterSettle,atStop:trace?.counts?trace.counts.apiAttempt-trace.counts.apiCompleted-trace.counts.apiFailed:null,semantics:'instrumented API only'},readerUI:readerUI??{status:'BLOCKED',reason:'GARDEN_NOT_MEASURED'},readinessSummary:auditParity(steps).readiness}:{}),
    ...(listenerLifecycle?{listenerLifecycle}:{}),
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
    auditParity:auditParity(steps),
@@ -132,19 +159,19 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01','AW-C10-READ','AW-C10-MUTATION','AW-C10-PERFORMANCE']
   }});
  }
- function start({fixture,benchmarkStages=[],benchmarkInspector=null}={}){
+ function start({suiteStartedAt,fixture,benchmarkStages=[],benchmarkInspector=null}={}){
   if(active||!ctx?.scope||!ctx.foreground()||ctx.path!==ctx.origin.path||ctx.routes.length!==5)return false;
   const trace=ctx.startTrace();if(!trace)return false;
   const plan=Array.from({length:5},(_,i)=>ctx.routes.map(target=>({cycle:i+1,target:{...target}}))).flat();
   const extended=!!ctx.extended&&benchmarkStages.length>0;
   if(extended)for(const target of auditRoutes)plan.push({cycle:1,target});
-  const run={fixture,plan,extended,id:trace,startedAt:new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
+  const run={commits:new Map(),images:{started:0,loaded:0,errors:0,totalMs:0},fixture,plan,extended,id:trace,startedAt:suiteStartedAt??new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
   active=run;emit({running:true,report:null,completed:0,total:plan.length,step:null});
   void execute(run);
   return true;
  }
  function cancel(){if(active)active.cancelled=true;}
- return {configure,disconnect,snapshot,subscribe,start,cancel,sampleId:()=>active?.sampleId??null};
+ return {configure,disconnect,snapshot,subscribe,start,cancel,commitScreen,beginImage,sampleId:()=>active?.sampleId??null};
 }
 
 // Native-only adapter. Wait for a focused native navigator, a committed tab

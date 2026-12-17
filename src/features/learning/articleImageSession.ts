@@ -27,5 +27,5 @@ export function articlePhotos(root:ContentNode){
 
 /** Each reader mounts a new session when its article revision or access scope changes. */
 export function articleImages(request:Request,articleId:string,articleRevision:number,warm?:WarmReaderHandle){
- return createArticleReaderCache(request,articleId,articleRevision,{mark,warm});
+ return createArticleReaderCache(request,articleId,articleRevision,{mark,warm,limit:3});
 }

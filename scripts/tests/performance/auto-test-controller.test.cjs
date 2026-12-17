@@ -105,3 +105,27 @@ test('C14 native audit distinguishes idle entries at return from settled entries
  assert.equal(r.status,'MEASURED');assert.equal(r.atReturn.idle,3);
  assert.equal(r.afterSettle.active,0);assert.equal(r.settleMs,2000);
 });
+
+test('C18 reuses verified leading previews, invalidates on mutation and checks proof again',async()=>{
+ const c=require('../../../src/features/learning/articleCatalogSession.cjs');
+ const {createArticleReaderCache}=require('../../../src/features/learning/articleReaderCache.cjs');
+ const id='1'.repeat(64),a={articleId:'a'.repeat(64),articleRevision:1,coverMediaId:null},e={mediaIds:[id]};
+ const proof=[{assetId:id,bytes:3,format:'png'}];let calls=0;
+ c.setArticleCatalogScope('u','f','t');
+ try{
+  const feed=c.getCatalogFeed('u','f','family');
+  const open=async m=>{
+   const warm=c.createWarmReaderHandle(feed,a,e,m);
+   const load=createArticleReaderCache(async()=>{calls++;return {dataUrl:'data:image/png;base64,AAAA'};},a.articleId,1,{warm,limit:3});
+   assert.equal(await load(id),'data:image/png;base64,AAAA');load.close();return load.conversionStats().calls;
+  };
+  assert.equal(await open(),1);assert.equal(await open(proof),0);assert.equal(calls,1);
+  assert.equal(await open([]),1);assert.equal(calls,2);
+  c.invalidateArticleCatalog();assert.equal(await open(proof),1);assert.equal(calls,3);
+ }finally{c.setArticleCatalogScope(null,null);}
+});
+test('C18 server samples are bounded and never export raw moment documents',async()=>{
+ const {runMomentFeedAudit}=require('../../../src/services/performance/momentFeedAudit.cjs');
+ const d=await runMomentFeedAudit({guard:()=>true,read:async()=>({pageCount:1,familyVisibleCount:1,fetchMs:1,totalMs:1,normalizeMs:0,fromCache:false,private:'sensitive'})});
+ assert.equal(d.cases[0].metrics.samples.length,3);assert(!JSON.stringify(d).includes('sensitive'));
+});

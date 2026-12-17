@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2015,
+  "fileCount": 2018,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 8839,
-      "sha256": "d69a5709a0e01ca742dcf99041be153ef05353310af16b364495625dbdaa6a84"
+      "bytes": 10459,
+      "sha256": "7d45b5b9a0c3441b0f24e2aa53d06e97867a73dcd1a2f7dc738df0ed23c3f479"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -7951,8 +7951,8 @@
     },
     {
       "path": "src/components/moments/MomentCard.tsx",
-      "bytes": 62779,
-      "sha256": "7cf2e6b0da813e9155ce28c2110b2d6cd8e0a3e7d0f6df95f83707a96c313add"
+      "bytes": 63123,
+      "sha256": "a07efa83099bf19bc9beea8ef9b34f1398ce154dfb32f133979c3c55a5528ad6"
     },
     {
       "path": "src/components/moments/MomentFamilyMultiPicker.tsx",
@@ -8321,8 +8321,8 @@
     },
     {
       "path": "src/context/TabStartupContext.tsx",
-      "bytes": 4433,
-      "sha256": "f46eb70f846c500fe16730db715be1d54628f68f3ea663cd3f6b1b93bebd878c"
+      "bytes": 4515,
+      "sha256": "50b50b65bd13e0a57aeb2a4c876a3ff44e2b08a476494cb2e1d529d872b24e8f"
     },
     {
       "path": "src/data/games/homeGameQuestionBank.ts",
@@ -8436,8 +8436,8 @@
     },
     {
       "path": "src/features/learning/LearningHub.tsx",
-      "bytes": 9923,
-      "sha256": "010dba967608e5da32908bcafe87d5c03b24f4e08d0bc6a7eb92c161d1bb0d17"
+      "bytes": 10265,
+      "sha256": "e62d8e63df20e24b62280aefe17afcd7c19ebde5ec8e257d1d3cf5e605164d53"
     },
     {
       "path": "src/features/learning/LessonRichView.tsx",
@@ -8456,8 +8456,8 @@
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
-      "bytes": 10221,
-      "sha256": "f618c17a34a82ca6b5d6d80aed1d38a3659899f9c6e3303d3d345d2504ff3273"
+      "bytes": 11036,
+      "sha256": "1557676a4b211e608e6c10cc779ec702424654bcbca1a8c55ed3cb2f7f276bcf"
     },
     {
       "path": "src/features/learning/articleCatalogSession.d.cts",
@@ -8501,8 +8501,8 @@
     },
     {
       "path": "src/features/learning/articleImageSession.ts",
-      "bytes": 1599,
-      "sha256": "538c8a21b59baec7eec8592589d18097960665387850d0cf82b422ef7f4210d8"
+      "bytes": 1607,
+      "sha256": "90acb3e0912291f3bcc031cade2f6b63b901fa8f42379663092eedab82a05c4e"
     },
     {
       "path": "src/features/learning/articleMediaQueue.ts",
@@ -8511,8 +8511,8 @@
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 3326,
-      "sha256": "741b090933d77f9e9485294ad6e8f1719496927b6bf8623e348053869bf19c41"
+      "bytes": 3425,
+      "sha256": "bcaf808e4a5e5d201d464fc2ac5c077921b2beec4da184a39996514fdfa48af4"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",
@@ -9381,8 +9381,8 @@
     },
     {
       "path": "src/services/moments/momentsService.ts",
-      "bytes": 30213,
-      "sha256": "7185f7bdf2c4d9403298d6d32359d63abd3f251c618773c20c5995f84ac31b85"
+      "bytes": 31104,
+      "sha256": "dd42c55476d990c03b7a68ec66e9ec481edcc330e077a688f2f733f7cea5173d"
     },
     {
       "path": "src/services/moments/reactionMutation.cjs",
@@ -9471,13 +9471,13 @@
     },
     {
       "path": "src/services/performance/AutoTestRoot.tsx",
-      "bytes": 3215,
-      "sha256": "2b0cc2f3860b97ddf799142ec3538925694daa3023f09ea860c64d52b4c0e0e3"
+      "bytes": 3364,
+      "sha256": "a5a5d50006b252ccaaba6fef1b65584cb306d500ee620454de36db4338b9eefd"
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 14611,
-      "sha256": "2c4eed68deb1cf352043d53189a27ea7866df6d2050f87a2977e4480a1912bee"
+      "bytes": 16376,
+      "sha256": "2ec17a1abebba5ac0de6b483a11dd0ae9a9640cc9f98087c7734f08ff88eac34"
     },
     {
       "path": "src/services/performance/auditParity.cjs",
@@ -9486,13 +9486,13 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 12155,
-      "sha256": "f5b5c85056adf195b590f530af607e6a6fc100137ab597edec3496bb70a1eb79"
+      "bytes": 14268,
+      "sha256": "6c0485c6fe10a56e8b2ccadb60b5747097c4db9407462cb1aca5fdff630a5594"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 1640,
-      "sha256": "fb30447b89c972e22582c655d03b8af0a22685f53d749464ffe54b088b63db76"
+      "bytes": 1784,
+      "sha256": "b86e3ad8630a7dffe48c56a6b33934c53adabda4361ebf71403739c5e47df15c"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9610,6 +9610,16 @@
       "sha256": "500880f367cafe6379695638dfe942ab6157b4bff7aa361a011558205aa55eff"
     },
     {
+      "path": "src/services/performance/momentFeedAudit.cjs",
+      "bytes": 1573,
+      "sha256": "82a3ad7f71c19f3a83b0adebb0b1d103cb7924a0af2e13cd3ff41612e07029b3"
+    },
+    {
+      "path": "src/services/performance/momentFeedAudit.d.cts",
+      "bytes": 211,
+      "sha256": "0ac4588a00ec4b7d6a23042ee0d6bd96f1ddc1e1b1b569e0ef1b99de8b629aaa"
+    },
+    {
       "path": "src/services/performance/nativeReaderAudit.cjs",
       "bytes": 2914,
       "sha256": "987d64a2b1f45771605c41a5575e304150f08bc50e3d8cc3dec258a65e4c18f6"
@@ -9695,14 +9705,19 @@
       "sha256": "61d7d3d92b1b7930bfa36e55fddc00788ace4c231dad8e9bfe9331734cc838bb"
     },
     {
+      "path": "src/services/performance/transportAudit.cjs",
+      "bytes": 2238,
+      "sha256": "b5de49cc599974b29984a75a73b40e6600ba0d5f53122eba6d26cd52ef25f922"
+    },
+    {
       "path": "src/services/performance/uiFrameBudget.ts",
       "bytes": 3550,
       "sha256": "b211812eb844204eaddcc2038a4937481666b04b2e5d0244b1282c9c45ca8b47"
     },
     {
       "path": "src/services/performance/useAuditScreen.ts",
-      "bytes": 819,
-      "sha256": "97286a28757c3a5c1cd63d88bdab3a4ee547dd5420da69e6a545b2133db4bb0b"
+      "bytes": 907,
+      "sha256": "ca099d2c1a085e11b28fd3bdb3afba15b7f894117de125fc79305c585b011852"
     },
     {
       "path": "src/services/presentation/bloomSurfaceStackStore.ts",
@@ -9726,8 +9741,8 @@
     },
     {
       "path": "src/services/realtime/sharedRealtimeRegistry.ts",
-      "bytes": 9279,
-      "sha256": "223c77be315b8505d7537801aad2894446d9a54b9f55a8126c8b973fbdbf5514"
+      "bytes": 9793,
+      "sha256": "8c2ba2edcaeaeae8c49ec04c45fbf2e83063524206f7aceaa4ca3d90a94abf4e"
     },
     {
       "path": "src/services/realtime/uiSignalStore.ts",

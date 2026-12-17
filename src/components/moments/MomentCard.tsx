@@ -7,6 +7,7 @@ import { createBloomStyles } from '../../theme/createBloomStyles';
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import {autoTestController} from "../../services/performance/autoTestController.cjs";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, View, type TextInput,  } from 'react-native';
 import { BLOOM_CARD_TITLE_SIZE, BLOOM_CARD_TITLE_LINE_HEIGHT } from "../ui/BloomCardTypography";
@@ -69,6 +70,7 @@ function MediaTile({ media, style, remaining, onPress }: { media: MomentMedia; s
 
   
   
+  const measurement=useRef<((ok:boolean)=>void)|undefined>(undefined);
   const source = media.type === "video"
     ? (media.thumbnailUrl || cloudinaryVideoThumbnail(media.secureUrl))
     : cloudinaryImageThumbnail(media.thumbnailUrl || media.secureUrl);
@@ -77,6 +79,9 @@ function MediaTile({ media, style, remaining, onPress }: { media: MomentMedia; s
       {source ? (
         <Image
           source={{ uri: source }}
+          onLoadStart={()=>{measurement.current=autoTestController.beginImage();}}
+          onLoad={()=>measurement.current?.(true)}
+          onError={()=>measurement.current?.(false)}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           cachePolicy="memory-disk"

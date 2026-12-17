@@ -8,8 +8,8 @@ let current=null;
 function setArticleCatalogScope(uid,fid,epoch=''){
  const key=uid&&fid?JSON.stringify([uid,fid,epoch]):'';
  if(current?.key===key)return;
- if(current){current.alive=false;for(const s of Object.values(current.feeds)){s.stop?.();s.listeners.clear();s.pages.clear();s.flights.clear();}current.covers.clear();current.coverFlights.clear();current.readerBytes.clear();}
- current=key?{key,uid,fid,alive:true,feeds:{},covers:new Map(),coverFlights:new Map(),readerBytes:createBoundedMemoryStore({maxEntries:48,maxBytes:24*1024*1024,ttlMs:60000})}:null;
+ if(current){current.alive=false;for(const s of Object.values(current.feeds)){s.stop?.();s.listeners.clear();s.pages.clear();s.flights.clear();}current.covers.clear();current.coverFlights.clear();current.readerBytes.clear();current.display.clear();}
+ current=key?{key,uid,fid,alive:true,feeds:{},display:createBoundedMemoryStore({maxEntries:4,maxBytes:6*1024*1024,ttlMs:60000}),covers:new Map(),coverFlights:new Map(),readerBytes:createBoundedMemoryStore({maxEntries:48,maxBytes:24*1024*1024,ttlMs:60000})}:null;
 }
 function getCatalogFeed(uid,fid,scope){
  if(!current||!current.alive||current.uid!==uid||current.fid!==fid)return null;
@@ -19,7 +19,7 @@ function getCatalogFeed(uid,fid,scope){
 const live=f=>f.session.alive&&current===f.session;
 const emit=f=>{if(live(f))for(const fn of f.listeners)fn();};
 function validStats(s){return !!s&&s.version===1&&Number.isSafeInteger(s.revision)&&s.revision>=0&&s.counts&&typeof s.counts==='object'&&Number.isSafeInteger(s.counts.all)&&s.counts.all>=0&&Object.values(s.counts).every(n=>Number.isSafeInteger(n)&&n>=0);}
-function acceptStats(f,s){if(!live(f)||!validStats(s))return false;if(f.stats&&s.revision<f.stats.revision)return false;if(f.stats&&f.stats.revision===s.revision){if(Object.keys({...f.stats.counts,...s.counts}).some(k=>f.stats.counts[k]!==s.counts[k])){f.statsError=true;emit(f);return false;}return true;}if(f.stats){f.generation++;f.pages.clear();f.flights.clear();for(const k of f.session.coverFlights.keys())if(JSON.parse(k)[0]===f.scope)f.session.coverFlights.delete(k);for(const k of f.session.readerBytes.keys())if(JSON.parse(k)[0]===f.scope)f.session.readerBytes.delete(k);}f.stats=s;emit(f);return true;}
+function acceptStats(f,s){if(!live(f)||!validStats(s))return false;if(f.stats&&s.revision<f.stats.revision)return false;if(f.stats&&f.stats.revision===s.revision){if(Object.keys({...f.stats.counts,...s.counts}).some(k=>f.stats.counts[k]!==s.counts[k])){f.statsError=true;emit(f);return false;}return true;}if(f.stats){f.session.display.clear();f.generation++;f.pages.clear();f.flights.clear();for(const k of f.session.coverFlights.keys())if(JSON.parse(k)[0]===f.scope)f.session.coverFlights.delete(k);for(const k of f.session.readerBytes.keys())if(JSON.parse(k)[0]===f.scope)f.session.readerBytes.delete(k);}f.stats=s;emit(f);return true;}
 function subscribeStats(f,fn){f.listeners.add(fn);return()=>f.listeners.delete(fn);}
 // A replaced listener and its fallback request never own the new watch's state.
 function startStats(f,request,watch){if(!live(f)||f.watching)return;f.watching=true;
@@ -58,16 +58,27 @@ function peekCatalogCover(f,a){return live(f)?f.session.covers.get(coverKey(f,a)
 function forgetCatalogCover(f,a){if(live(f)){const k=coverKey(f,a);f.session.covers.delete(k);f.session.coverFlights.delete(k);}}
 async function loadCatalogCover(f,a,request){if(!live(f))throw Error('CATALOG_SCOPE_CHANGED');if(!a.coverMediaId)return null;const k=coverKey(f,a),s=f.session,hit=s.covers.get(k);if(hit)return hit;const pending=s.coverFlights.get(k);if(pending)return pending;
  const check=()=>{if(!live(f)||s.coverFlights.get(k)!==job)throw Error('CATALOG_SCOPE_CHANGED');};
- const job=Promise.resolve().then(()=>{check();return request({action:f.scope==='community'?'readCommunityArticleMedia':'readArticleMedia',articleId:a.articleId,expectedArticleRevision:a.articleRevision,assetId:a.coverMediaId});}).then(r=>{check();const src=r.dataUrl;if(typeof src!=='string'||src.length>2800000||!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(src))throw Error('INVALID_IMAGE');s.covers.set(k,src);let size=[...s.covers.values()].reduce((n,v)=>n+v.length,0);while(s.covers.size>48||size>12000000){const first=s.covers.keys().next().value;size-=s.covers.get(first).length;s.covers.delete(first);}return src;}).finally(()=>{if(s.coverFlights.get(k)===job)s.coverFlights.delete(k);});s.coverFlights.set(k,job);return job;
+ const job=Promise.resolve().then(()=>{check();return request({action:f.scope==='community'?'readCommunityArticleMedia':'readArticleMedia',articleId:a.articleId,expectedArticleRevision:a.articleRevision,assetId:a.coverMediaId,...(f.scope==="family"?{_clientArticleBinary:true}:{})});}).then(r=>{check();const src=validBinary(r.imageBytes)?toDataUrl(r.imageBytes):r.dataUrl;if(typeof src!=='string'||src.length>2800000||!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(src))throw Error('INVALID_IMAGE');s.covers.set(k,src);let size=[...s.covers.values()].reduce((n,v)=>n+v.length,0);while(s.covers.size>48||size>12000000){const first=s.covers.keys().next().value;size-=s.covers.get(first).length;s.covers.delete(first);}return src;}).finally(()=>{if(s.coverFlights.get(k)===job)s.coverFlights.delete(k);});s.coverFlights.set(k,job);return job;
 }
-function invalidateArticleCatalog(){if(!current)return;current.readerBytes.clear();current.covers.clear();current.coverFlights.clear();for(const f of Object.values(current.feeds)){f.generation++;f.pages.clear();f.flights.clear();emit(f);}}
+function invalidateArticleCatalog(){if(!current)return;current.readerBytes.clear();current.display.clear();current.covers.clear();current.coverFlights.clear();for(const f of Object.values(current.feeds)){f.generation++;f.pages.clear();f.flights.clear();emit(f);}}
 const readerKey=(scope,a,id)=>JSON.stringify([scope,a.articleId,a.articleRevision,id]);
 function hasWarmReaderBytes(f,a){if(!f||!live(f))return false;for(const k of f.session.readerBytes.keys()){const v=JSON.parse(k);if(v[0]===f.scope&&v[1]===a.articleId&&v[2]===a.articleRevision&&f.session.readerBytes.peek(k))return true;}return false;}
 function createWarmReaderHandle(f,a,envelope,metadata,isolated){
  if(!f||!live(f))return undefined;
  const generation=f.generation,store=isolated??f.session.readerBytes,valid=()=>live(f),warmValid=()=>valid()&&f.generation===generation;
  const h=createWarmPolicy({store,scope:f.scope,article:a,mediaIds:envelope.mediaIds,metadata,valid,warmValid,describe:v=>validBinary(v)?{bytes:v.data.byteLength,format:v.format}:null});
- return {...h,getBinary:h.get,get(id){const v=h.get(id);return v?toDataUrl(v):undefined;},put(id,value){const v=validBinary(value)?value:fromDataUrl(value);if(v)h.put(id,v);}};
+ // Only retain the leading viewport. Identity must match bytes already
+ // authorized by the reader. Never serve a URL from an asset ID alone.
+ const leading=new Set(envelope.mediaIds.slice(0,3));
+ function render(id,value,convert){
+  if(isolated||!warmValid()||!leading.has(id))return convert(value);
+  const cache=f.session.display,k=readerKey(f.scope,a,id),hit=cache.get(k);
+  if(hit?.value.binary===value)return hit.value.uri;
+  const uri=convert(value);
+  cache.put(k,{binary:value,uri},value.data.byteLength+uri.length*2);
+  return uri;
+ }
+ return {...h,render,getBinary:h.get,get(id){const v=h.get(id);return v?toDataUrl(v):undefined;},put(id,value){const v=validBinary(value)?value:fromDataUrl(value);if(v)h.put(id,v);}};
 }
 function createWarmReaderProbe(f){
  if(!f||!live(f))return null;

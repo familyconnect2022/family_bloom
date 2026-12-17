@@ -12,11 +12,12 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
  const conversion={calls:0,totalMs:0,maxMs:0,fastCalls:0};
  const convert=value=>{const now=()=>globalThis.performance?.now?.()??Date.now(),start=now();const src=toDataUrl(value),ms=Math.max(0,now()-start);conversion.calls++;conversion.totalMs+=ms;conversion.maxMs=Math.max(conversion.maxMs,ms);if(typeof value.data.toBase64==='function')conversion.fastCalls++;return src;};
  // Coalesce simultaneous display requests only until the next microtask.
- // No URL is stored in the binary cache or retained across reader lifetimes.
+ // The session may reuse a bounded preview only after a verified binary hit.
+ const render=(id,value)=>warm?.render?warm.render(id,value,convert):convert(value);
  function display(assetId,value,turn){
   const promise=Promise.resolve().then(()=>{
    if(!live(turn))throw fail();
-   return convert(value);
+   return render(assetId,value);
   });
   flights.set(assetId,promise);
   const clear=()=>{if(flights.get(assetId)===promise)flights.delete(assetId);};
@@ -39,7 +40,7 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
    const r=await request({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true});
    if(!live(turn))throw fail();
    const value=responseImage(r);if(!value)throw Error('INVALID_IMAGE');
-   images.put(assetId,value,value.data.byteLength);warm?.put(assetId,value);return convert(value);
+   images.put(assetId,value,value.data.byteLength);warm?.put(assetId,value);return render(assetId,value);
   });
   flights.set(assetId,promise);
   const clear=()=>{if(flights.get(assetId)===promise)flights.delete(assetId);};void promise.then(clear,clear);return promise;

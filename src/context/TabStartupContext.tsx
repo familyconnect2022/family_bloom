@@ -98,6 +98,7 @@ export const useTabStartup = () => useContext(Context);
 export function useTabStartupTask(task: Task, ready = true, dataReady?:boolean) {
   const live = useTabLiveState(task);
   const sample = useSyncExternalStore(autoTestController.subscribe, autoTestController.sampleId);
+  useEffect(()=>{if(sample&&live)autoTestController.commitScreen(sample,task);});
   const observed = dataReady ?? (task === 'moments' || task === 'planner' ? ready : undefined);
   useEffect(() => {
     if (!sample || !live || autoTestController.snapshot().step?.tab !== task) return;

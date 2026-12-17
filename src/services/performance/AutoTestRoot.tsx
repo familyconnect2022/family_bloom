@@ -40,7 +40,8 @@ export function AutoTestRoot({enabled}:{enabled:boolean}){
     if(!target)throw Error('UNEXPECTED_ROUTE');
     await navigateNativeTab({pathSeen,target,origin,routes,readRoute:()=>current.current,readDock:()=>nativeDock,openRoute:value=>router.navigate(value as never),guard});
    },
-   readListenerSnapshot,
+   readListenerSnapshot:()=>readListenerSnapshot(true),
+   readPending:()=>{const c=summary()?.counts;return c?(c.apiAttempt??0)-(c.apiCompleted??0)-(c.apiFailed??0):null;},
    startTrace:()=>start('android','G1-T02')?summary()?.runId??null:null,
    finishTrace:(id,drop)=>{if(summary()?.runId!==id)return null;if(drop){discard();return null;}stop();return report();}
   });

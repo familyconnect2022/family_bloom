@@ -193,9 +193,12 @@ export function subscribeSharedRealtime<T>({
 }
 
 // Diagnostics export aggregate counts only, never keys, payloads or user IDs.
-export function readListenerSnapshot(){
+export function readListenerSnapshot(detail=false){
+  const ownership:Array<{kind:string;subscribers:number;running:boolean}>=[];
+  const kinds=new Set(['home.whispers.inbox','home.time_capsules.recipient','home.time_capsules.created','family.graph.snapshot','home.moments.latest','event-yearly','moment-comments','moments.moderation_hidden','planner.moderation_hidden']);
   let active=0,subscribers=0,idle=0,suspended=0;
   for(const entry of entries.values()){
+    if(detail)ownership.push({kind:kinds.has(entry.listenerName)?entry.listenerName:'other',subscribers:entry.subscribers.size,running:!!entry.running});
     subscribers+=entry.subscribers.size;
     if(entry.suspended)suspended++;
     if(entry.running){
@@ -203,7 +206,7 @@ export function readListenerSnapshot(){
       if(!entry.subscribers.size)idle++;
     }
   }
-  return {active,subscribers,idle,suspended};
+  return {active,subscribers,idle,suspended,...(detail?{ownership}:{})};
 }
 
 export type SharedRealtimeRegistryRow = {

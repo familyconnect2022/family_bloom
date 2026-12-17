@@ -1,3 +1,4 @@
+import {useAuditScreen} from '../../services/performance/useAuditScreen';
 import React,{useCallback,useMemo,useState} from 'react';
 import {ActivityIndicator,Image,Pressable,ScrollView,View} from 'react-native';
 import {StatusBar} from 'expo-status-bar';
@@ -29,12 +30,16 @@ function ScopedHub() {
     ? nativeArticleRequest(uid,activeFamilyId) : null, [uid,activeFamilyId,memberFamilyId]);
   const [recent,setRecent] = useState<RecentArticle[]>(() =>
     uid && activeFamilyId ? getRecentRows(uid,activeFamilyId) : []);
+  const [recentState,setRecentState]=useState<'loading'|'ready'|'error'|'static'>('loading');
+  useAuditScreen('learning',recentState);
   useFocusEffect(useCallback(() => {
+    setRecentState(uid && activeFamilyId?'loading':'static');
     let live = true;
     if (uid && activeFamilyId) {
       void readNativeRecent(uid,activeFamilyId).then(rows => {
         if (live) setRecent(previous => retainRecentRows(uid,activeFamilyId,previous,rows));
-      }).catch(() => undefined);
+            if(live)setRecentState('ready');
+      }).catch(() => {if(live)setRecentState('error');});
     }
     return () => {live = false;};
   },[uid,activeFamilyId]));

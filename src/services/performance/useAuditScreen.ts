@@ -5,6 +5,7 @@ import {tabReadiness,type ReadinessState} from './tabReadiness.cjs';
 
 export function useAuditScreen(tab:'learning'|'garden'|'notifications',state:ReadinessState,enabled=true){
  const sample=useSyncExternalStore(autoTestController.subscribe,autoTestController.sampleId);
+ useFocusEffect(()=>{if(enabled&&sample)autoTestController.commitScreen(sample,tab);});
  useFocusEffect(useCallback(()=>{
   if(!enabled||!sample||autoTestController.snapshot().step?.tab!==tab)return;
   const token=tabReadiness.commit(sample,tab,state);

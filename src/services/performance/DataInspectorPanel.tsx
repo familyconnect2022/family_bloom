@@ -1,3 +1,6 @@
+import {runMomentFeedAudit} from './momentFeedAudit.cjs';
+import {benchmarkMomentPage} from '../moments/momentsService';
+import {cloudinaryImageThumbnail} from '../../components/media/MediaViewerProvider';
 import {runOfflinePilot} from './offlinePilot.cjs';
 import {runC10SyntheticAudit} from './c10SyntheticAudit.cjs';
 import {useEffect,useState,useRef,useSyncExternalStore} from 'react';
@@ -52,6 +55,7 @@ function ScopedInspector(){
   if(!eligible||!user?.uid||!activeFamilyId||locked.current||autoTestController.snapshot().running||summary()?.running)return;
   locked.current=true;setAutoBusy(true);setAutomatic(null);setNotice('');
   try{
+   const suiteStartedAt=new Date().toISOString();
    if(!start('android','G1-T05A'))throw Error('RECORDER_BUSY');
    const id=summary()?.runId;if(!id)throw Error('RECORDER_MISSING');owner.current=id;
    const guard=()=>live.current&&AppState.currentState==='active'&&summary()?.runId===id&&summary()?.running===true;
@@ -67,9 +71,27 @@ function ScopedInspector(){
     await stage('c10-core-synthetic',()=>runC10SyntheticAudit({guard}));
     await stage('c11-offline-synthetic',()=>runOfflinePilot(guard));
     await stage('baseline',()=>runReadOnlyDiagnostics({...common,makeReader:articleImages}));
+    const momentPage=()=>benchmarkMomentPage(activeFamilyId,user.uid);
+    await stage('moments-preview',async()=>{
+     setStep('G2-MOMENT-LIST');
+     const {rows,timing}=await momentPage();
+     if(!guard())throw Error('SCOPE_CHANGED');
+     const urls=[...new Set(rows.flatMap(row=>row.media.filter(m=>m.type==='image').map(m=>m.thumbnailUrl||m.secureUrl))
+      .filter(url=>url.startsWith('https://res.cloudinary.com/')&&url.includes('/image/upload/')))].slice(0,2);
+     setStep('G2-MOMENT-IMAGES');
+     const start=performance.now();
+     const probes=await Promise.allSettled(urls.map(url=>decode(cloudinaryImageThumbnail(url))));
+     if(!guard())throw Error('SCOPE_CHANGED');
+     const loaded=probes.filter(p=>p.status==='fulfilled').length;
+     return {kind:'bloom-read-only-diagnostic',schemaVersion:1,mode:'live-read-only',limits:{momentPage:18,images:2},cases:[
+      {id:'G2-MOMENT-LIST',status:'MEASURED',durationMs:timing.totalMs,metrics:{...timing,imageCount:urls.length}},
+      {id:'G2-MOMENT-IMAGES',status:!urls.length?'BLOCKED':loaded===urls.length?'MEASURED':'FAIL',durationMs:urls.length?Math.round(performance.now()-start):null,metrics:{imageCount:urls.length,loaded,semantics:'native thumbnail onLoad, cache possible'},...(!urls.length?{reason:'NO_IMAGE_FIXTURE'}:{})}
+     ],unmeasured:['paint','wireBytes','billedReads']};
+    });
+    await stage('moments-feed-audit',()=>runMomentFeedAudit({guard,progress:setStep,read:async()=>(await momentPage()).timing}));
     await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,onFixture:value=>{fixture=value;},compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
     if(!guard())return;stop();
-    if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:report(),fixture}))throw Error('NAVIGATION_NOT_READY');
+    if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:report(),fixture,suiteStartedAt}))throw Error('NAVIGATION_NOT_READY');
     return;
    }
    const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});

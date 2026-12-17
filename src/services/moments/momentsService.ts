@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocFromServer,
   getDocs,
+  getDocsFromServer,
   getFirestore,
   limit,
   onSnapshot,
@@ -126,6 +127,18 @@ const validatePersonIds = async (familyId: string, values: string[] | undefined)
   if (ids.some((id) => !valid.has(id))) throw new AppError("PERSON_NOT_FOUND", "PERSON");
   return ids;
 };
+
+// Developer audit only. Same latest-page query, no new listener.
+export async function benchmarkMomentPage(familyId:string,uid:string){
+  if(!uid||getAuth().currentUser?.uid!==uid)throw Error("AUTH_CHANGED");
+  const start=performance.now();
+  const snap=await getDocsFromServer(query(collection(getFirestore(),FIRESTORE_PATHS.moments(familyId)),orderBy("createdAt","desc"),limit(18)));
+  if(getAuth().currentUser?.uid!==uid)throw Error("AUTH_CHANGED");
+  const fetched=performance.now();
+  const rows=pageFromSnapshot(snap,familyId,18).items.filter(p=>p.moderationStatus==="visible"&&p.timelineAudience==="family");
+  const end=performance.now();
+  return {rows,timing:{fetchMs:Math.round(fetched-start),normalizeMs:Math.round(end-fetched),totalMs:Math.round(end-start),pageCount:snap.docs.length,familyVisibleCount:rows.length,fromCache:snap.metadata.fromCache}};
+}
 
 export const momentsService = {
   reserveId(familyId: string) {
