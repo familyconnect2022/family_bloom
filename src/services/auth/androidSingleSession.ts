@@ -43,12 +43,12 @@ function withSessionDeadline<T>(job: Promise<T>, ms: number): Promise<T> {
   });
   return Promise.race([job, timedOut]).finally(() => { if (timer) clearTimeout(timer); });
 }
-async function request(user: User, action: 'claim'|'check'|'release', token?: string): Promise<{state: AndroidSessionCheck; token?: string}> {
+async function request(user: User, action: 'claim'|'check'|'release', token?: string, forceRefresh=false): Promise<{state: AndroidSessionCheck; token?: string}> {
   const url = endpoint();
   const controller = new AbortController();
   let response: Response;
   try {
-    const idToken = await withSessionDeadline(user.getIdToken(), 12000);
+    const idToken = await withSessionDeadline(forceRefresh?user.getIdToken(true):user.getIdToken(), 12000);
     response = await withSessionDeadline(fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}`,
@@ -62,6 +62,7 @@ async function request(user: User, action: 'claim'|'check'|'release', token?: st
   }
   let body: any;
   try { body = await withSessionDeadline(response.json(), 6000); } catch { body = null; }
+  if(response.status===401 && action==='check' && !forceRefresh)return request(user,action,token,true);
   if (response.status === 409 && body?.state === 'replaced') return { state: 'replaced' };
   if (!response.ok || !body || typeof body !== 'object') {
     if (response.status === 401) {
@@ -103,10 +104,18 @@ export async function activateAndroidSession(user: User): Promise<AndroidLease |
   }
   return lease;
 }
+const checkOwners=new WeakMap<User,Map<string,Promise<AndroidSessionCheck>>>();
 export async function checkAndroidSession(user: User, lease: AndroidLease): Promise<AndroidSessionCheck> {
   if (user.uid !== lease.uid) return 'replaced';
-  const result = await request(user, 'check', lease.token);
-  return result.state;
+  const checks=checkOwners.get(user)??new Map<string,Promise<AndroidSessionCheck>>();
+  const existing=checks.get(lease.token);
+  if(existing)return existing;
+  checkOwners.set(user,checks);
+  const work=request(user,'check',lease.token).then(result=>
+    checkOwners.get(user)===checks ? result.state : 'replaced' as const
+  ).finally(()=>{if(checks.get(lease.token)===work)checks.delete(lease.token);});
+  checks.set(lease.token,work);
+  return work;
 }
 export async function forgetAndroidLease(lease: AndroidLease): Promise<void> {
   try { if (await AsyncStorage.getItem(prefix + lease.uid) === lease.token)
@@ -114,6 +123,7 @@ export async function forgetAndroidLease(lease: AndroidLease): Promise<void> {
 }
 export async function releaseAndroidSession(user: User, lease: AndroidLease | null): Promise<void> {
   if (!lease) return;
+  checkOwners.delete(user);
   // B's active lease must not be released by A's stale token.
   try { await request(user, 'release', lease.token); } catch { /* logout must still work offline */ }
   await forgetAndroidLease(lease);

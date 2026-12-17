@@ -45,6 +45,13 @@ class XiangqiSocketService {
     if (this.lastOutgoingInvite?.inviteId === inviteId) this.lastOutgoingInvite = null;
   }
   private socket: Socket | null = null;
+  private ownerUid: string | null = null;
+  private epoch = 0;
+  private cancelConnect?: () => void;
+  private detachReconnect?: () => void;
+  private isCurrent(epoch:number) {
+    return this.epoch===epoch && !!this.ownerUid && getAuth().currentUser?.uid===this.ownerUid;
+  }
   private connectPromise: Promise<Socket> | null = null;
   private listeners: { [K in keyof ListenerMap]: Set<ListenerMap[K]> } = {
     state: new Set(),
@@ -73,20 +80,25 @@ class XiangqiSocketService {
   }
 
   async connect() {
+    const uid=getAuth().currentUser?.uid;
+    if(this.ownerUid && this.ownerUid!==uid)this.disconnect();
+    if(!uid)throw new Error("XIANGQI_UNAUTHORIZED");
+    this.ownerUid=uid;
     if (this.socket?.connected) return this.socket;
     if (this.connectPromise) return this.connectPromise;
-    const task = this.connectInternal();
+    const task = this.connectInternal(this.epoch);
     this.connectPromise = task;
     try { return await task; }
     finally { if (this.connectPromise === task) this.connectPromise = null; }
   }
 
-  private async connectInternal(): Promise<Socket> {
+  private async connectInternal(epoch:number): Promise<Socket> {
     if (!ENV.chessSocketUrl) throw new Error("XIANGQI_SOCKET_URL_MISSING");
     const currentUser = getAuth().currentUser;
     if (!currentUser) throw new Error("XIANGQI_UNAUTHORIZED");
     const token = await currentUser.getIdToken(false);
 
+    if(!this.isCurrent(epoch))throw Error("BOARD_SCOPE_CHANGED");
     if (!this.socket) {
       this.socket = io(ENV.chessSocketUrl, {
         autoConnect: false,
@@ -100,14 +112,28 @@ class XiangqiSocketService {
         ackTimeout: 12_000,
       });
       this.bindCoreListeners(this.socket);
-      this.socket.io.on("reconnect_attempt", async () => {
-        const user = getAuth().currentUser;
-        if (user && this.socket) this.socket.auth = { token: await user.getIdToken(false) };
-      });
-      this.socket.on("connect_error", async (error) => {
-        if (!String(error?.message ?? error).includes("UNAUTHORIZED")) return;
-        const user = getAuth().currentUser;
-        if (user && this.socket) this.socket.auth = { token: await user.getIdToken(true) };
+      const transport=this.socket;
+      let refresh=0;
+      const updateAuth=async(force:boolean)=>{
+        const user=getAuth().currentUser;
+        if(!user||!this.isCurrent(epoch)||this.socket!==transport){
+          if(this.socket===transport)this.disconnect();
+          return;
+        }
+        const ticket=++refresh;
+        try{
+          const fresh=await user.getIdToken(force);
+          if(this.isCurrent(epoch)&&this.socket===transport&&ticket===refresh)transport.auth={token:fresh};
+        }catch{
+          // Never reuse a failed refresh to authorize a new socket.
+          if(this.socket===transport&&ticket===refresh)transport.auth={};
+        }
+      };
+      const reconnect=()=>{void updateAuth(false);};
+      transport.io.on("reconnect_attempt",reconnect);
+      this.detachReconnect=()=>{transport.io.off("reconnect_attempt",reconnect);};
+      transport.on("connect_error",error=>{
+        if(String(error?.message??error).includes("UNAUTHORIZED"))void updateAuth(true);
       });
     } else {
       this.socket.auth = { token };
@@ -132,8 +158,17 @@ class XiangqiSocketService {
         socket.off("connect", onConnect);
         reject(new Error("XIANGQI_CONNECT_TIMEOUT"));
       }, 70_000);
+      this.cancelConnect=()=>{
+        if(settled)return;
+        settled=true;
+        clearTimeout(timer);
+        socket.off("connect",onConnect);
+        reject(Error("BOARD_SCOPE_CHANGED"));
+      };
       socket.once("connect", onConnect);
     });
+    if(!this.isCurrent(epoch)||this.socket!==socket)throw Error("BOARD_SCOPE_CHANGED");
+    this.cancelConnect=undefined;
     return socket;
   }
 
@@ -219,9 +254,16 @@ class XiangqiSocketService {
   isConnected() { return !!this.socket?.connected; }
 
   disconnect() {
+    this.epoch++;
+    this.ownerUid=null;
+    this.cancelConnect?.();
+    this.cancelConnect=undefined;
+    this.detachReconnect?.();
+    this.detachReconnect=undefined;
     this.lastOutgoingInvite = null;
     this.connectPromise = null;
     this.socket?.disconnect();
+    this.socket?.removeAllListeners();
     this.socket = null;
   }
 }

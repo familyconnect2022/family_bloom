@@ -54,7 +54,7 @@ test('Android single-session TypeScript strict/noImplicitAny and TS5107-safe Bun
     '  export default AsyncStorage;',
     '}',
     "declare module '@react-native-firebase/auth' {",
-    '  export interface User { uid:string; getIdToken():Promise<string> }',
+    '  export interface User { uid:string; getIdToken(forceRefresh?:boolean):Promise<string> }',
     '}',
   ].join('\n');
   const opts={strict:true,noImplicitAny:true,noEmit:true,skipLibCheck:true,types:[],
@@ -103,6 +103,7 @@ for (const interop of [false,true]) test(`Android A -> B -> A, restore and offli
   try {
     process.env.EXPO_PUBLIC_SINGLE_SESSION_ENABLED='1';
     process.env.EXPO_PUBLIC_SINGLE_SESSION_API_URL='https://preview.example/api/session';
+    let checks=0,unauthorized=0;
     const docs=new Map();let connected=true;let claims=0;
     global.fetch=async (_url,options)=>{
       assert.equal(options.headers['X-FamilyBloom-Client'],'android');
@@ -110,6 +111,10 @@ for (const interop of [false,true]) test(`Android A -> B -> A, restore and offli
       if(!connected)throw new Error('offline');
       const {action,token}=JSON.parse(options.body);
       const uid=options.headers.Authorization.slice('Bearer user:'.length);
+      if(action==='check'){
+        checks++;
+        if(unauthorized>0){unauthorized--;return {ok:false,status:401,json:async()=>({})};}
+      }
       const previous=docs.get(uid);
       if(action==='claim'){
         const value=String.fromCharCode(65+(claims++%26))+'X'.repeat(42);
@@ -128,6 +133,15 @@ for (const interop of [false,true]) test(`Android A -> B -> A, restore and offli
     await assert.rejects(a.activateAndroidSession(u),e=>e.reason==='reauth','old install must sign in again');
     a.markAndroidLoginIntent();const aLease=await a.activateAndroidSession(u);
     assert.equal((await a.checkAndroidSession(u,aLease)),'active');
+    const before=checks;
+    const refreshes=[];
+    const viewer={uid:u.uid,getIdToken:async force=>{refreshes.push(!!force);return u.getIdToken();}};
+    unauthorized=1;
+    assert.deepEqual(await Promise.all([a.checkAndroidSession(viewer,aLease),a.checkAndroidSession(viewer,aLease)]),['active','active']);
+    assert.equal(checks-before,2);assert.deepEqual(refreshes,[false,true]);
+    unauthorized=2;
+    await assert.rejects(a.checkAndroidSession(viewer,aLease),e=>e.reason==='reauth');
+    assert.equal(checks-before,4);
     b.markAndroidLoginIntent();const bLease=await b.activateAndroidSession(u);
     assert.notEqual(aLease.token,bLease.token);
     assert.equal((await a.checkAndroidSession(u,aLease)),'replaced');

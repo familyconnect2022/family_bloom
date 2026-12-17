@@ -1,3 +1,4 @@
+import {displayQueue} from '../services/performance/displayQueue.cjs';
 import {activityBadgeSignalStore} from "../services/activity/activityBadgeSignalStore";
 import { familyBloomSessionDiagnostics as diagnostic } from "../diagnostics/sessionDiagnostics";
 import { metroTestLogsEnabled } from "../diagnostics/metroLogging";
@@ -933,7 +934,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const badgeMemberships = JSON.stringify(families.map(f=>[f.familyId,f.role,f.joinedAt]).sort());
   // Hash the lease locally; the WebView never sees the credential or ID token.
   const learningSessionEpoch = user ? sha256(JSON.stringify(['learning-native-v1',user.uid,sessionLeaseRef.current?.token ?? user.metadata?.lastSignInTime ?? String(authEpochRef.current)])).slice(0,32) : null;
-  useLayoutEffect(()=>()=>activityBadgeSignalStore.invalidate(),
+  useLayoutEffect(()=>()=>{displayQueue.reset();activityBadgeSignalStore.invalidate();},
     [badgeMemberships,user?.uid,activeMembership?.familyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus]);
   useLayoutEffect(() => {
     const ready=profileStatus==="ready"&&membershipStatus==="ready";

@@ -389,3 +389,78 @@ test('native frame samples ignore stale focus and stale renders',()=>{
  r.frame('1','home',b);assert.equal(r.read('1','home').frameOpportunity,true);
  assert.equal(r.read('2','home'),null);
 });
+
+test('priority display queue joins only live identical reads and fences scope reset',async()=>{
+ const {createDisplayQueue}=require('../../../src/services/performance/displayQueue.cjs');
+ const q=createDisplayQueue(()=>1);
+ const log=[];let resolve;
+ const active=q.read(['a'],()=>new Promise(done=>{resolve=done;}));
+ assert.equal(active,q.read(['a'],async()=>0));
+ const low=q.read(['b'],async()=>log.push('b'),3);
+ const high=q.read(['c'],async()=>log.push('c'),0);
+ await Promise.resolve();resolve(1);await Promise.all([active,low,high]);
+ assert.deepEqual(log,['c','b']);
+ const stale=q.read(['same'],()=>new Promise(done=>{resolve=done;}));
+ await Promise.resolve();
+ const waiting=q.read(['queued'],async()=>log.push('stale'));
+ q.reset();resolve(1);
+ await Promise.all([stale,waiting].map(task=>assert.rejects(task,/SCOPE_CHANGED/)));
+ assert.equal(await q.read(['same'],async()=>2),2);
+ assert.deepEqual(log,['c','b']);
+});
+test('duplicate offline sends share a dispatch and reject conflicting payloads',async()=>{
+ const {dispatchCommentIntent}=require('../../../src/services/performance/commentOutbox.cjs');
+ const item={id:'same-comment-01',text:'sample',createdAt:3};let sent=0,removed=0;
+ const box={stage:async()=>{},settle:async()=>{removed++;}};
+ const run=row=>dispatchCommentIntent(box,row,async()=>{sent++;},()=>true);
+ const a=run(item),b=run({...item});
+ await assert.rejects(run({...item,text:'other'}),/OUTBOX_ID_CONFLICT/);
+ assert.equal((await a).status,'acked');assert.equal((await b).status,'acked');
+ assert.equal(sent,1);assert.equal(removed,1);
+});
+
+for(const kind of ['chess','xiangqi'])test(kind+' cancels late tokens and detaches socket reconnects',async()=>{
+ const fs=require('node:fs'),ts=require('typescript'),api={},Emitter=require('node:events');
+ const path=require('node:path').resolve(__dirname,'../../../src/services',kind,kind+'SocketService.ts');
+ const js=ts.transpile(fs.readFileSync(path,'utf8'),{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020});
+ let finish,socket,count=0;
+ const auth={currentUser:{uid:'a',getIdToken:()=>new Promise(done=>{finish=done;})}};
+ const events=new Proxy({},{get:(_,key)=>key});
+ const io=()=>{
+  count++;socket=new Emitter();socket.io=new Emitter();socket.onAny=()=>{};socket.offAny=()=>{};
+  socket.connect=()=>{socket.connected=true;};socket.disconnect=()=>{socket.connected=false;};
+  return socket;
+ };
+ new Function('exports','require',js)(api,()=>({getAuth:()=>auth,io,CHESS_EVENTS:events,XIANGQI_EVENTS:events,ENV:{chessSocketUrl:'https://fixture.invalid'}}));
+ const service=api[kind+'SocketService'];
+ const late=service.connect();service.disconnect();finish('late');
+ await assert.rejects(late,/SCOPE_CHANGED/);assert.equal(count,0);
+ const a=service.connect(),b=service.connect();finish('current');await Promise.all([a,b]);
+ assert.equal(count,1);const first=socket;first.io.emit('reconnect_attempt');
+ service.disconnect();finish('old');await Promise.resolve();
+ assert.equal(first.io.listenerCount('reconnect_attempt'),0);assert.equal(first.auth,undefined);
+});
+test('binary media coalesces simultaneous token acquisition only',async()=>{
+ const fs=require('node:fs'),ts=require('typescript'),api={};
+ const src=fs.readFileSync(require.resolve('../../../src/features/learning/familyDocument/draftRequest.ts'),'utf8');
+ const js=ts.transpile(src,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020});
+ let calls=0;
+ const user={uid:'u',getIdToken:async()=>{calls++;return 'fixture';}};
+ new Function('exports','require',js)(api,()=>({getAuth:()=>({currentUser:user}),ENV:{momentMediaApiUrl:'https://fixture.invalid'}}));
+ const run=()=>api.nativeDraftRequest('u','f',{action:'readArticleMedia',_clientArticleBinary:true},{aborted:true});
+ await Promise.all([run(),run(),run()].map(p=>assert.rejects(p,/DRAFT_REQUEST_ABORTED/)));
+ assert.equal(calls,1);await assert.rejects(run(),/DRAFT_REQUEST_ABORTED/);assert.equal(calls,2);
+});
+
+test('new scope can read while previous transport is stalled',async()=>{
+ const q=require('../../../src/services/performance/displayQueue.cjs').createDisplayQueue(()=>1);
+ const old=q.read(['same'],()=>new Promise(()=>{}));
+ await Promise.resolve();
+ q.reset();
+ await assert.rejects(old,/DISPLAY_SCOPE_CHANGED/);
+ let ran=false;
+ const fresh=q.read(['same'],()=>{ran=true;return 123;});
+ await Promise.resolve();
+ assert.equal(ran,true);
+ assert.equal(await fresh,123);
+});

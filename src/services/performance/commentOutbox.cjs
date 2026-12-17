@@ -65,7 +65,23 @@ function createCommentOutbox(store,{uid,familyId,postId}){
 }
 // The journal must be durable before any remote dispatch. A failed cleanup
 // after an ACK is not a failed server write. Replaying the same ID remains safe.
+const delivering=new WeakMap();
 async function dispatchCommentIntent(outbox,intent,send,isCurrent){
+ const row=normalize(intent);
+ let pending=delivering.get(outbox);
+ if(!pending){pending=new Map();delivering.set(outbox,pending);}
+ const active=pending.get(row.id);
+ if(active){
+  if(!same(active.row,row))fail('OUTBOX_ID_CONFLICT');
+  return active.work;
+ }
+ const work=deliver(outbox,row,send,isCurrent).finally(()=>{
+  if(pending.get(row.id)?.work===work)pending.delete(row.id);
+ });
+ pending.set(row.id,{row,work});
+ return work;
+}
+async function deliver(outbox,intent,send,isCurrent){
  await outbox.stage(intent);
  if(!isCurrent())return {status:'deferred'};
  await send();

@@ -46,6 +46,13 @@ const summarizeError = (error: unknown): ErrorSummary => {
 
 class ChessSocketService {
   private socket: Socket | null = null;
+  private ownerUid: string | null = null;
+  private epoch = 0;
+  private cancelConnect?: () => void;
+  private detachReconnect?: () => void;
+  private isCurrent(epoch:number) {
+    return this.epoch===epoch && !!this.ownerUid && getAuth().currentUser?.uid===this.ownerUid;
+  }
   private connectPromise: Promise<Socket> | null = null;
   private protocolListeners = new Map<string, Set<(payload: unknown) => void>>();
   private listeners: { [K in keyof ListenerMap]: Set<ListenerMap[K]> } = {
@@ -83,13 +90,17 @@ class ChessSocketService {
   }
 
   async connect() {
+    const uid=getAuth().currentUser?.uid;
+    if(this.ownerUid && this.ownerUid!==uid)this.disconnect();
+    if(!uid)throw new Error("CHESS_UNAUTHORIZED");
+    this.ownerUid=uid;
     if (this.socket?.connected) {
       debug("connect:reuse", { socketId: this.socket.id });
       return this.socket;
     }
     if (this.connectPromise) return this.connectPromise;
 
-    const task = this.connectInternal();
+    const task = this.connectInternal(this.epoch);
     this.connectPromise = task;
     try {
       return await task;
@@ -98,7 +109,7 @@ class ChessSocketService {
     }
   }
 
-  private async connectInternal(): Promise<Socket> {
+  private async connectInternal(epoch:number): Promise<Socket> {
     if (!ENV.chessSocketUrl) {
       debugWarn("connect blocked: EXPO_PUBLIC_CHESS_SOCKET_URL is empty");
       throw new Error("CHESS_SOCKET_URL_MISSING");
@@ -121,6 +132,7 @@ class ChessSocketService {
       throw error;
     }
 
+    if(!this.isCurrent(epoch))throw Error("BOARD_SCOPE_CHANGED");
     if (!this.socket) {
       debug("connect:create socket", { transports: ["websocket", "polling"] });
       this.socket = io(ENV.chessSocketUrl, {
@@ -135,31 +147,28 @@ class ChessSocketService {
         ackTimeout: 12_000,
       });
       this.bindCoreListeners(this.socket);
-      this.socket.io.on("reconnect_attempt", async (attempt) => {
-        debug("socket:reconnect_attempt", { attempt });
-        try {
-          const user = getAuth().currentUser;
-          if (user && this.socket) this.socket.auth = { token: await user.getIdToken(false) };
-        } catch (error) {
-          debugWarn("socket:reconnect token refresh failed", summarizeError(error));
+      const transport=this.socket;
+      let refresh=0;
+      const updateAuth=async(force:boolean)=>{
+        const user=getAuth().currentUser;
+        if(!user||!this.isCurrent(epoch)||this.socket!==transport){
+          if(this.socket===transport)this.disconnect();
+          return;
         }
-      });
-      this.socket.io.on("reconnect_error", (error) => debugWarn("socket:reconnect_error", summarizeError(error)));
-      this.socket.io.on("reconnect_failed", () => debugWarn("socket:reconnect_failed"));
-      this.socket.on("connect_error", async (error) => {
-        const summary = summarizeError(error);
-        debugWarn("socket:connect_error", summary);
-        if (!summary.message.includes("CHESS_UNAUTHORIZED")) return;
-        try {
-          const user = getAuth().currentUser;
-          if (user && this.socket) {
-            const refreshed = await user.getIdToken(true);
-            this.socket.auth = { token: refreshed };
-            debug("socket:forced Firebase token refresh ready", { uid: user.uid });
-          }
-        } catch (refreshError) {
-          debugWarn("socket:forced token refresh failed", summarizeError(refreshError));
+        const ticket=++refresh;
+        try{
+          const fresh=await user.getIdToken(force);
+          if(this.isCurrent(epoch)&&this.socket===transport&&ticket===refresh)transport.auth={token:fresh};
+        }catch{
+          // Never reuse a failed refresh to authorize a new socket.
+          if(this.socket===transport&&ticket===refresh)transport.auth={};
         }
+      };
+      const reconnect=()=>{void updateAuth(false);};
+      transport.io.on("reconnect_attempt",reconnect);
+      this.detachReconnect=()=>{transport.io.off("reconnect_attempt",reconnect);};
+      transport.on("connect_error",error=>{
+        if(String(error?.message??error).includes("UNAUTHORIZED"))void updateAuth(true);
       });
     } else {
       this.socket.auth = { token };
@@ -190,16 +199,33 @@ class ChessSocketService {
         debugWarn("connect:timeout", { elapsedMs: Date.now() - startedAt });
         reject(new Error("CHESS_CONNECT_TIMEOUT"));
       }, 70_000);
+      this.cancelConnect=()=>{
+        if(settled)return;
+        settled=true;
+        clearTimeout(timer);
+        socket.off("connect",onConnect);
+        reject(Error("BOARD_SCOPE_CHANGED"));
+      };
       socket.once("connect", onConnect);
     });
+    if(!this.isCurrent(epoch)||this.socket!==socket)throw Error("BOARD_SCOPE_CHANGED");
+    this.cancelConnect=undefined;
     return socket;
   }
 
   disconnect() {
+    this.epoch++;
+    this.ownerUid=null;
+    this.cancelConnect?.();
+    this.cancelConnect=undefined;
+    this.detachReconnect?.();
+    this.detachReconnect=undefined;
     this.connectPromise = null;
     if (!this.socket) return;
     debug("disconnect", { socketId: this.socket.id, connected: this.socket.connected });
     this.socket.disconnect();
+    this.socket?.offAny();
+    this.socket?.removeAllListeners();
     this.socket = null;
   }
 

@@ -4,6 +4,18 @@ import {beginApiAttempt} from '../../../services/performance/dataInspector.cjs';
 import {getAuth} from '@react-native-firebase/auth';
 import {ENV} from '../../../config/env';
 const actions=new Set(['listArticles','listCommunityArticles','searchArticles','searchCommunityArticles','getArticleStats','readCommunityArticle','readCommunityArticleMedia','getLearningPenName','setLearningPenName','uploadLocalArticleMedia','prepareLocalArticleMediaUpload','confirmLocalArticleMediaUpload','publishLocalArticle','localArticleStatus','articleCoverOptions','articleStatus','publishArticle','readArticle','readArticleMedia','withdrawArticle','deleteArticle','list','get','acquire','renew','release','stage','commit','read','uploadMedia','readMedia','listTrash','remove','restoreTrash','listFormDrafts','getFormDraft','saveFormDraft','trashFormDraft','restoreFormDraft','stageFormImage','readFormImage','saveFormImages','stageFormMedia','readFormMedia','saveFormMedia','prepareDirectFormVideo','confirmDirectFormVideo','countSharingAnswers','stageSharingImage','publishSharingEntry','readSharingImage']);
+// Only concurrent binary reads by this Firebase user share acquisition.
+const mediaTokens=new WeakMap<object,Promise<string>>();
+function acquireToken(user:{getIdToken:()=>Promise<string>},share:boolean){
+ if(!share)return user.getIdToken();
+ const active=mediaTokens.get(user);
+ if(active)return active;
+ const pending=user.getIdToken();
+ mediaTokens.set(user,pending);
+ const release=()=>{if(mediaTokens.get(user)===pending)mediaTokens.delete(user);};
+ void pending.then(release,release);
+ return pending;
+}
 export async function nativeDraftRequest(uid:string,familyId:string,body:Record<string,unknown>,signal:AbortSignal,options?:{performanceTrace?:boolean}){
  const user=getAuth().currentUser,base=ENV.momentMediaApiUrl.trim().replace(/\/+$/,'');
  if(!user||user.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
@@ -13,7 +25,7 @@ export async function nativeDraftRequest(uid:string,familyId:string,body:Record<
  const binary=media&&_clientArticleBinary===true;
  const performanceTrace=(media||body.action==='readArticle'||body.action==='readCommunityArticle')&&options?.performanceTrace===true&&user.emailVerified===true;
  const authStarted=Date.now();
- let authTimer:ReturnType<typeof setTimeout>|undefined;const token=await Promise.race([user.getIdToken(),new Promise<never>((_,reject)=>{authTimer=setTimeout(()=>reject(Object.assign(Error('AUTH_TIMEOUT'),{code:'AUTH_TIMEOUT'})),15000);})]).finally(()=>{if(authTimer)clearTimeout(authTimer);});if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
+ let authTimer:ReturnType<typeof setTimeout>|undefined;const pendingToken=acquireToken(user,binary);const token=await Promise.race([pendingToken,new Promise<never>((_,reject)=>{authTimer=setTimeout(()=>{if(mediaTokens.get(user)===pendingToken)mediaTokens.delete(user);reject(Object.assign(Error('AUTH_TIMEOUT'),{code:'AUTH_TIMEOUT'}));},15000);})]).finally(()=>{if(authTimer)clearTimeout(authTimer);});if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
  const authMs=Math.max(0,Date.now()-authStarted),trace=beginApiAttempt(body.action,'gateway');
  try{
  const payload=JSON.stringify({...wireBody,familyId,...(binary?{responseFormat:'binary'}:{}),...(performanceTrace?{performanceTrace:true}:{})});

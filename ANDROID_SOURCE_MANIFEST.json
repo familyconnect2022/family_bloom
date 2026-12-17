@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2009,
+  "fileCount": 2011,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 32289,
-      "sha256": "2aa55887c626fe88c7793495ae7adc2bd9106f10bc9c4011dc498ed3c92fbcfc"
+      "bytes": 36711,
+      "sha256": "2f3deb559fe5938754a5b6f07a70335fd0d84754bcd1761eec5a1e4902a093a5"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -6971,8 +6971,8 @@
     },
     {
       "path": "scripts/tests/release/test-r16r8-native-session.cjs",
-      "bytes": 9513,
-      "sha256": "9129ada2a6273737631e5f86742edf2fc9f501e675bda479666a1927904f9e57"
+      "bytes": 10241,
+      "sha256": "26e2bc77638149c18b04742d026e1c99faa62927ceaa9b92dea682e65e42abb3"
     },
     {
       "path": "scripts/tests/release/test-r16r8-session-ts-config.cjs",
@@ -7621,8 +7621,8 @@
     },
     {
       "path": "src/app/(profile)/profile.tsx",
-      "bytes": 46166,
-      "sha256": "4801acb35b0acd50ba833758d8e2762d72bd9a75642009b2fda60183fdf28d9e"
+      "bytes": 47098,
+      "sha256": "033cd5b595a4c908f01feb7823fbb74ed023d6ab5a42df988ea67bb4b926d61e"
     },
     {
       "path": "src/app/(profile)/settings.tsx",
@@ -8291,8 +8291,8 @@
     },
     {
       "path": "src/context/AuthContext.tsx",
-      "bytes": 56019,
-      "sha256": "8f5f6ffc522ea889eb10f6027093efb35dfa4948af2317ab06cdb5dbfa32a162"
+      "bytes": 56114,
+      "sha256": "55d8f41ca7728f1309e55759587c677bc4e9e7ec1097e767677bca59bf219fc9"
     },
     {
       "path": "src/context/FamilyRealtimeContext.tsx",
@@ -8596,8 +8596,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 5147,
-      "sha256": "b3e41483fbaec0adc6569faf8fa65a8e3b0a4a69ac23592cf536519b63a216e5"
+      "bytes": 5766,
+      "sha256": "7690b8e98a9d4f0e8e2fa4e04ca534f043b498f87468c6553bbdd14f11ebef7e"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -8966,8 +8966,8 @@
     },
     {
       "path": "src/services/activity/activityBadgeSignalStore.ts",
-      "bytes": 2273,
-      "sha256": "88213a4b8c87c558f511ce8bc228a928a1e89810bf6ab53a9b4ac742425cdec8"
+      "bytes": 2561,
+      "sha256": "de60602e5d8a651db1b1c117ff61079c4aa6a107be6b22d9749dda3de9109f24"
     },
     {
       "path": "src/services/activity/activityService.ts",
@@ -8986,8 +8986,8 @@
     },
     {
       "path": "src/services/auth/androidSingleSession.ts",
-      "bytes": 6515,
-      "sha256": "ce8bbecfd369e5644a3f9fa2671e18710adbc74a99b607e303dffe3af7dba98e"
+      "bytes": 7152,
+      "sha256": "d12bff9e6a7fd3ac9a26c9f1a737fab2fdff08ce0ca07e1eb908722d04862cd7"
     },
     {
       "path": "src/services/auth/authService.ts",
@@ -9021,8 +9021,8 @@
     },
     {
       "path": "src/services/chess/chessSocketService.ts",
-      "bytes": 13686,
-      "sha256": "b111262341644c4b4d2c5c2f8a4b8cec2abf30e36221d1d243b216f3c9ae4bb5"
+      "bytes": 14522,
+      "sha256": "eb97977df157d7806839dd1f58db71122fd2eff72b187df5c36feec10f57ee2c"
     },
     {
       "path": "src/services/cloud/cloudFeatureService.ts",
@@ -9526,8 +9526,8 @@
     },
     {
       "path": "src/services/performance/commentOutbox.cjs",
-      "bytes": 3484,
-      "sha256": "cc840d8d1243f339b999275446d53d3926c02d03cfe03b95fda8c440509114f7"
+      "bytes": 4007,
+      "sha256": "96efff2c6016f6b0ed63bb875fb71f0197c6ccaa16ec4a44a2d494ff4f8bb02e"
     },
     {
       "path": "src/services/performance/commentOutbox.d.cts",
@@ -9548,6 +9548,16 @@
       "path": "src/services/performance/dataInspector.d.cts",
       "bytes": 1740,
       "sha256": "aa9c599d4b69cc4fe74a9cd33f318b9309569bdd052d5901cfbf7f0630023270"
+    },
+    {
+      "path": "src/services/performance/displayQueue.cjs",
+      "bytes": 2120,
+      "sha256": "a281025d35643cdd9a4e896015aa01af419a71a3c28dd74576dc45c67c7e16cc"
+    },
+    {
+      "path": "src/services/performance/displayQueue.d.cts",
+      "bytes": 234,
+      "sha256": "08601fb9295741005df4749b2e5a4291a9fe5def40f8e40c0de2e65aad86616d"
     },
     {
       "path": "src/services/performance/displayRead.ts",
@@ -9711,8 +9721,8 @@
     },
     {
       "path": "src/services/xiangqi/xiangqiSocketService.ts",
-      "bytes": 9598,
-      "sha256": "3e81018623073965fe1b08a6378526fe81322d0655c10fd62cd380923b728460"
+      "bytes": 11205,
+      "sha256": "429434676691959339e60fdd5e4081381ec0f3db280ac94cedaf5f2f2362bac8"
     },
     {
       "path": "src/theme/BloomAppearanceAccountBridge.tsx",

@@ -1,3 +1,4 @@
+import {displayQueue} from '../performance/displayQueue.cjs';
 import { activityService } from "./activityService";
 import { smartReminderService } from "./smartReminderService";
 import { createKeyedSignalStore } from "../realtime/uiSignalStore";
@@ -25,12 +26,17 @@ export const activityBadgeSignalStore = {
     const existing = inFlight.get(key);
     if (existing?.scope === scope && !options?.force) return existing.request;
     const request = Promise.all(
-      families.map(async (membership) => {
+      families.map((membership) => {
+        const read = async () => {
         const [activityCount, reminderCount] = await Promise.all([
           activityService.unreadBadgeCount(membership.familyId, uid, { force: options?.force }).catch(() => 0),
           smartReminderService.unreadBadgeCount(membership.familyId, uid, preferences).catch(() => 0),
         ]);
         return activityCount + reminderCount;
+        };
+        return options?.force ? read() : displayQueue.read(
+          ['activity',uid,membership.familyId,membership.role,membership.joinedAt,preferences],read,2
+        ).catch(()=>0);
       }),
     ).then((counts) => {
       const count = counts.reduce((total, value) => total + value, 0);

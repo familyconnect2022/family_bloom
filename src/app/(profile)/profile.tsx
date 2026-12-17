@@ -1,3 +1,4 @@
+import {displayQueue} from '../../services/performance/displayQueue.cjs';
 import { getBloomStatusBarStyle } from "../../constants/theme";
 import { useBloomThemeRevision } from '../../theme/BloomThemeProvider';
 import { createBloomStyles } from '../../theme/createBloomStyles';
@@ -7,7 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRouteReadOwner } from "../../services/performance/routeReadOwner.cjs";
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { BloomText as Text } from '../../components/ui/BloomText';
@@ -97,6 +98,12 @@ function ScopedProfile() {
   const initials = (userProfile?.displayName || "F").trim().slice(0, 1).toUpperCase();
   const activeFamilyId = userProfile?.activeFamilyId ?? membership?.familyId ?? null;
 
+  const inviteEpoch=useRef(0);
+  useLayoutEffect(()=>{
+    inviteEpoch.current++;
+    setInviteFamily(null);setEditIntro(false);setIntroDraft("");setInviteBusy(false);
+    return()=>{inviteEpoch.current++;};
+  },[activeFamilyId,user?.uid,membership?.role]);
   const [inviteFamily, setInviteFamily] = useState<Family | null>(null);
   const [inviteBusy, setInviteBusy] = useState(false);
   const [editIntro, setEditIntro] = useState(false);
@@ -106,8 +113,10 @@ function ScopedProfile() {
   useEffect(() => {
     let active = true;
     setInviteFamily(null);
-    if (activeFamilyId) void familyService.getFamily(activeFamilyId)
+    if (activeFamilyId && user?.uid) void displayQueue.read(['profile-house',user.uid,activeFamilyId,membership?.role],
+      ()=>familyService.getFamily(activeFamilyId),0)
       .then(async value => {
+        if(!active)return;
         // Legacy families get a unique generated invitation name on first admin visit.
         // This never changes the old familyCode, ID, membership or pending requests.
         if (value && !value.introName && user?.uid && (membership?.role === 'admin' || membership?.role === 'owner' || value.ownerId === user.uid)) {
@@ -123,15 +132,20 @@ function ScopedProfile() {
   }, [activeFamilyId, membership?.role, user?.uid, showToast]);
   const createInviteCode = async () => {
     if (!activeFamilyId || inviteBusy) return;
+    const epoch=inviteEpoch.current;
     setInviteBusy(true);
     try {
       await familyService.ensureFamilyCode(activeFamilyId);
-      setInviteFamily(await familyService.getFamily(activeFamilyId));
-    } catch (error) { showToast({ ...parseAppError(error) }); }
-    finally { setInviteBusy(false); }
+      if(epoch!==inviteEpoch.current)return;
+      const latest=await familyService.getFamily(activeFamilyId);
+      if(epoch!==inviteEpoch.current)return;
+      setInviteFamily(latest);
+    } catch (error) { if(epoch===inviteEpoch.current)showToast({ ...parseAppError(error) }); }
+    finally { if(epoch===inviteEpoch.current)setInviteBusy(false); }
   };
   const saveIntroductionName = async () => {
     if (!activeFamilyId || !user?.uid || inviteBusy || !canEditIntro || introDraft.trim().normalize('NFC') === inviteFamily?.introName) return;
+    const epoch=inviteEpoch.current;
     setInviteBusy(true);
     try {
       const accepted = await confirm({
@@ -139,13 +153,16 @@ function ScopedProfile() {
         message: "Mỗi gia đình chỉ được đổi tên giới thiệu một lần duy nhất. Hãy chọn cẩn thận. Mã nhà cũ vẫn dùng được.",
         icon: "information-circle-outline", cancelLabel: "Chọn lại", confirmLabel: "Xác nhận đổi tên",
       });
-      if (!accepted) return;
+      if (!accepted||epoch!==inviteEpoch.current) return;
       await familyService.updateFamilyIntroName(activeFamilyId, user.uid, introDraft);
-      setInviteFamily(await familyService.getFamily(activeFamilyId));
+      if(epoch!==inviteEpoch.current)return;
+      const latest=await familyService.getFamily(activeFamilyId);
+      if(epoch!==inviteEpoch.current)return;
+      setInviteFamily(latest);
       setEditIntro(false);
       showToast({ type: "success", title: "Đã cập nhật tên giới thiệu 🌸", message: "Người thân có thể dùng tên mới để xin vào nhà." });
-    } catch (error) { showToast({ type: "warning", title: "Chưa đổi được tên", message: error instanceof Error ? error.message : "Vui lòng thử lại." }); }
-    finally { setInviteBusy(false); }
+    } catch (error) { if(epoch===inviteEpoch.current)showToast({ type: "warning", title: "Chưa đổi được tên", message: error instanceof Error ? error.message : "Vui lòng thử lại." }); }
+    finally { if(epoch===inviteEpoch.current)setInviteBusy(false); }
   };
   const copyIntroductionName = async () => {
     const value = inviteFamily?.introName || inviteFamily?.familyCode;
