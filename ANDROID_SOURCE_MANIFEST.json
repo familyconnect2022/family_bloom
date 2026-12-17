@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2022,
+  "fileCount": 2023,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6341,13 +6341,13 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 10459,
-      "sha256": "7d45b5b9a0c3441b0f24e2aa53d06e97867a73dcd1a2f7dc738df0ed23c3f479"
+      "bytes": 10474,
+      "sha256": "8c0a8fc5215f709bf507089629750bb819ceaf29b979b4bc2f3b871bd972550f"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 40918,
-      "sha256": "cd1428ae8ca9b8a8809d49824dff0ee71ac72cc5db60a13a697829c794e9650d"
+      "bytes": 41297,
+      "sha256": "61ddbf7b368b11bacef0ba8805cacf07f13f85045a39e68da70994924dd7cfa8"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -6383,6 +6383,11 @@
       "path": "scripts/tests/performance/c19.test.cjs",
       "bytes": 6133,
       "sha256": "ab4ca067e1778710a0b7e8dc947f42987d8dd8d924115a835da3e575c33659e5"
+    },
+    {
+      "path": "scripts/tests/performance/c20.test.cjs",
+      "bytes": 2226,
+      "sha256": "de3b12cb85d9841b7dcf156f7da1b102a0e0355e596152f45ff0cd826f0dfd01"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
@@ -8516,13 +8521,13 @@
     },
     {
       "path": "src/features/learning/articlePairReader.cjs",
-      "bytes": 1772,
-      "sha256": "679790c55b396b6ab604208e1baf3512fbcad651a77997675450e468ef0d489c"
+      "bytes": 2273,
+      "sha256": "42b70d06e07f5ab11df8fdf956d53597207b30b6bde5d304efcef52aef7524cc"
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 3546,
-      "sha256": "f7225c99b9d3445024b8573c9002f5e886f137075b17129c71ec25e5ec4f61a2"
+      "bytes": 4010,
+      "sha256": "e88e395f48c1854b606edddb35f8aca4d29e079c5d32974d80d64fd3fca9bd37"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",
@@ -8946,8 +8951,8 @@
     },
     {
       "path": "src/media/articleReaderPolicy.cjs",
-      "bytes": 5136,
-      "sha256": "fdb5d4c8d3f5593c39460c9c1a08933381e5bc57659d3b03b38b52e636e09e80"
+      "bytes": 5266,
+      "sha256": "1d3eb4c3474114f0e58e1623a690cfb1949e6cdff17b37a9f1a666bba6ce02d8"
     },
     {
       "path": "src/media/articleReaderPolicy.d.cts",
@@ -9506,8 +9511,8 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 14443,
-      "sha256": "3f638b70374163c3c63d9fa0c8f2a0cc95f220384414113297ea66f6a51f783c"
+      "bytes": 15424,
+      "sha256": "93002386d47a39b926cbd97993a46b69e708b21d0c9e97fe7927ff39204093d4"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
@@ -9596,8 +9601,8 @@
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.cjs",
-      "bytes": 8959,
-      "sha256": "a8054dbd15e45a9fcc219ad28bbc3d98dffbc139d36d9fa20fcc0d40c6a3a4c2"
+      "bytes": 9152,
+      "sha256": "7363ed098f0f7d01dac9f9097660b8fa0e9ef411465919ac5898d538e14e38e1"
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.d.cts",

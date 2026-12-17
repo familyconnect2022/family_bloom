@@ -96,14 +96,30 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  async function execute(run){
   const steps=[];let readerUI,failure=null,returned=false,trace=null;
   try{
+   // These are registry totals at route boundaries. Never export keys,
+   // user IDs or raw snapshots, or infer leaks from retained subscribers.
+   const sampleRegistry=()=>{
+    try{
+     const s=ctx.readListenerSnapshot?.();
+     const count=n=>Number.isSafeInteger(n)&&n>=0?n:null;
+     const graph=s?.ownership?.filter(row=>row.kind==='family.graph.snapshot');
+     const graphRunning=ctx.platform==='android'&&Array.isArray(graph)?graph.filter(row=>row.running).length:null;
+     return {active:count(s?.active),subscribers:count(s?.subscribers),idle:count(s?.idle),graphRunning};
+    }catch{return null;}
+   };
+   let familyVisit=null;
    for(const {cycle,target} of run.plan){
     check(run);
     run.sampleId=String(++sampleSequence);
+    const enteringFamily=run.extended&&target.id==='family';
+    const before=enteringFamily?sampleRegistry():null;
     emit({...state,step:{cycle,tab:target.id}});
     try{const {durationMs,routeAckMs,liveReadyMs,readiness:timed}=await go(run,target);
      const sample=tabReadiness.read(run.sampleId,target.id);
      const readiness=timed??(!run.extended&&sample?{state:sample.state,frameOpportunity:sample.frameOpportunity,criticalReady:sample.criticalReady}:undefined);
-     steps.push({cycle,tab:target.id,status:'MEASURED',durationMs,routeAckMs,liveReadyMs,...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
+     if(familyVisit){familyVisit.nextRoute=sampleRegistry();familyVisit=null;}
+     if(enteringFamily)familyVisit={before,onFamily:sampleRegistry(),nextRoute:null};
+     steps.push({cycle,tab:target.id,status:'MEASURED',...(familyVisit?{registryAtFamilyVisit:familyVisit}:{}),durationMs,routeAckMs,liveReadyMs,...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
     catch(e){const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
     if(run.extended&&target.id==='garden'){
      const guard=()=>valid(run)&&ctx.path===target.path;

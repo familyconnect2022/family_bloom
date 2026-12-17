@@ -35,7 +35,10 @@ async function runIntelligentReaderBenchmark({onFixture,request,validArticle,pho
      const requested=new Set(),handle=probe.handle(v.article,v.envelope,v.metadata);let binaryResponses=0,jsonResponses=0;
      const load=makeReader(async body=>{fence();if(body.action!=='readArticleMedia'||body.articleId!==v.article.articleId||body.expectedArticleRevision!==v.article.articleRevision||!v.ids.includes(body.assetId))throw Error('READ_ONLY');mediaRequests++;if(requested.has(body.assetId))duplicateRequests++;requested.add(body.assetId);const r=await read(body);if(r.imageBytes?.data instanceof Uint8Array)binaryResponses++;else if(typeof r.dataUrl==='string')jsonResponses++;return r;},v.article.articleId,v.article.articleRevision,handle,limit);
      let duplicateShared=false;const acquireTimes=[],decodeTimes=[];
-     const image=async assetId=>{fence();let src;try{const t=clock();src=await load(assetId);acquireTimes.push(elapsed(t));fence();readCount++;}catch{fence();return null;}try{const t=clock();await decode(src);decodeTimes.push(elapsed(t));fence();probeCount++;if(firstDecodedMs===null)firstDecodedMs=elapsed(start);if(assetId===v.ids[0])priorityDecodedMs=elapsed(start);}catch{fence();}return src;};
+    const leadingDecodedMs=v.ids.slice(0,3).map(()=>null);
+    const image=async assetId=>{fence();let src;try{const t=clock();src=await load(assetId);acquireTimes.push(elapsed(t));fence();readCount++;}catch{fence();return null;}try{const t=clock();await decode(src);decodeTimes.push(elapsed(t));fence();probeCount++;if(firstDecodedMs===null)firstDecodedMs=elapsed(start);const position=v.ids.indexOf(assetId);
+     if(position>=0&&position<3)leadingDecodedMs[position]=elapsed(start);
+     if(position===0)priorityDecodedMs=leadingDecodedMs[0];}catch{fence();}return src;};
      try{
       const first=v.ids.slice(0,3),jobs=first.map(image),duplicate=load(first[0],false,1);
       const outcomes=await Promise.allSettled([...jobs,duplicate]);fence();
@@ -43,7 +46,7 @@ async function runIntelligentReaderBenchmark({onFixture,request,validArticle,pho
       const initialMediaRequests=mediaRequests,initialReadyMs=elapsed(start);
       // Bounded native decode work as well as network work.
       await runBoundedDemand(v.ids.slice(3),limit,image);fence();
-      const result={demandLimit:limit,articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,endToEndMs:elapsed(start),phaseTiming:{acquireMs:acquireTimes,decodeProbeMs:decodeTimes,nativeConversion:load.conversionStats?.()??null,semantics:'per-image elapsed; overlaps across tasks; native probe includes mount and onLoad'},mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,binaryResponses,jsonResponses,cache:probe.stats(),cacheDiagnostics:handle.diagnostics(),reader:load.stats()};
+      const result={demandLimit:limit,articleMs,initialReadyMs,firstDecodedMs,priorityDecodedMs,leadingDecodedMs,endToEndMs:elapsed(start),phaseTiming:{acquireMs:acquireTimes,decodeProbeMs:decodeTimes,nativeConversion:load.conversionStats?.()??null,semantics:'per-image elapsed; overlaps across tasks; native probe includes mount and onLoad'},mediaRequests,totalApiCalls:mediaRequests+1,initialMediaRequests,duplicateRequests,duplicateShared,readCount,probeCount,binaryResponses,jsonResponses,cache:probe.stats(),cacheDiagnostics:handle.diagnostics(),reader:load.stats()};
       load.close();return {...result,afterCloseReader:load.stats()};
      }finally{load.close();}
     };

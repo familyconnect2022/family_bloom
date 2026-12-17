@@ -116,7 +116,7 @@ test('C18 reuses verified leading previews, invalidates on mutation and checks p
   const feed=c.getCatalogFeed('u','f','family');
   const open=async m=>{
    const warm=c.createWarmReaderHandle(feed,a,e,m);
-   const load=createArticleReaderCache(async()=>{calls++;return {dataUrl:'data:image/png;base64,AAAA'};},a.articleId,1,{warm,limit:3});
+   const load=createArticleReaderCache(async()=>{calls++;return {imageBytes:{format:'png',data:Uint8Array.of(0,0,0)}};},a.articleId,1,{warm,limit:3});
    assert.equal(await load(id),'data:image/png;base64,AAAA');load.close();return load.conversionStats().calls;
   };
   assert.equal(await open(),1);assert.equal(await open(proof),0);assert.equal(calls,1);

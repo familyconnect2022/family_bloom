@@ -483,7 +483,7 @@ test('C17 extended native audit separates path and live, samples three more scre
  const c=createAutoTestController({clock:()=>now,sleep:async n=>{now+=n;}});
  const origin={id:'inspector',href:'/origin',path:'/origin'};
  const routes=['moments','planner','family','play','home'].map(id=>({id,path:'/'+id,href:'/'+id}));
- const ctx={extended:true,platform:'android',scope:'private-scope',origin,routes,path:origin.path,foreground:()=>true,
+ const ctx={extended:true,platform:'android',scope:'private-scope',readListenerSnapshot:()=>({active:1,subscribers:1,idle:0,ownership:[{kind:'family.graph.snapshot',running:ctx.path==='/family'}]}),origin,routes,path:origin.path,foreground:()=>true,
   startTrace:()=>'trace',finishTrace:()=>null,navigate:async(href,guard,pathSeen)=>{
    const t=[origin,...routes,...auditRoutes].find(x=>x.href===href);
    now+=80;ctx.path=t.path;pathSeen();now+=180;
@@ -495,6 +495,9 @@ test('C17 extended native audit separates path and live, samples three more scre
  assert(c.start({benchmarkStages:[{}]}));await done;
  const r=c.snapshot().report;
  assert.equal(r.navigation.returned,true);assert.equal(r.navigation.steps.length,28);
+ const visits=r.navigation.steps.filter(s=>s.registryAtFamilyVisit);
+ assert.equal(visits.length,5);
+ for(const {registryAtFamilyVisit:v} of visits)assert.deepEqual([v.before.graphRunning,v.onFamily.graphRunning,v.nextRoute.graphRunning],[0,1,0]);
  assert.equal(r.navigation.tabLatency.samples,25);assert.equal(r.navigation.tabLatency.p50Ms,260);
  assert.equal(r.auditParity.routeLatency.p50Ms,80);assert.equal(r.readinessSummary.ready,28);
  assert(!JSON.stringify(r).includes(ctx.scope));

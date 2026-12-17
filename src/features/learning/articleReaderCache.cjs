@@ -24,11 +24,13 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   void promise.then(clear,clear);
   return promise;
  }
- const readMedia=warm?.pairReads?require('./articlePairReader.cjs').createPairReader(request,live):request;
+ const readMedia=warm?.pairReads?require('./articlePairReader.cjs').createPairReader(request,live,warm.sizeOf):request;
  function load(assetId,retry=false,priority=0){
   const turn=generation;
   if(!live(turn))return Promise.reject(fail());
   if(!validId(assetId))return Promise.reject(Error('INVALID_IMAGE'));
+  // Promote only demand already admitted by viewport or explicit tap.
+  if(warm?.pairReads&&warm.isLeading?.(assetId))priority=1;
   const pending=flights.get(assetId);
   if(pending){if(priority===1)scheduler.promote(turn,assetId);mark('imageCacheReuse');return pending;}
   if(retry){images.delete(assetId);warm?.drop(assetId);mark('imageRetry');}
@@ -41,7 +43,14 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
    const r=await readMedia({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true},turn,retry);
    if(!live(turn))throw fail();
    const value=responseImage(r);if(!value)throw Error('INVALID_IMAGE');
-   images.put(assetId,value,value.data.byteLength);warm?.put(assetId,value);return render(assetId,value);
+   images.put(assetId,value,value.data.byteLength);warm?.put(assetId,value);
+   // A validated JSON fallback already contains the display representation.
+   // Keep binary as the cache authority and avoid encoding it a second time.
+   if(!r.imageBytes&&typeof r.dataUrl==='string'){
+    const original=()=>r.dataUrl;
+    return warm?.render?warm.render(assetId,value,original):original();
+   }
+   return render(assetId,value);
   });
   flights.set(assetId,promise);
   const clear=()=>{if(flights.get(assetId)===promise)flights.delete(assetId);};void promise.then(clear,clear);return promise;

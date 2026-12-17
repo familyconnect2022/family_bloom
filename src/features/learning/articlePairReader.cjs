@@ -1,7 +1,7 @@
 'use strict';
 // One instance per reader. Only combine demand already admitted by the scheduler.
 // Leading image and manual retries never wait behind another image.
-function createPairReader(request,live){
+function createPairReader(request,live,sizeOf=()=>null){
  let pending=null,first=true,enabled=true;
  return function read(body,turn,retry){
   if(first||retry||!enabled){first=false;return request(body);}
@@ -31,6 +31,15 @@ function createPairReader(request,live){
  async function dispatch(a,b){
   try{
    check(a);check(b);
+   const left=sizeOf(a.body.assetId),right=sizeOf(b.body.assetId);
+   // The gateway accepts at most 3 MiB per pair. Hints only affect
+   // grouping, never permission or response validation.
+   if(a.body.articleId!==b.body.articleId||
+      a.body.expectedArticleRevision!==b.body.expectedArticleRevision||
+      a.body.assetId===b.body.assetId||
+      (Number.isSafeInteger(left)&&Number.isSafeInteger(right)&&left+right>3*1024*1024)){
+    void single(a);void single(b);return;
+   }
    const {assetId,...rest}=a.body;
    const assetIds=[assetId,b.body.assetId];
    const result=await request({...rest,action:'readArticleMediaBatch',assetIds});
