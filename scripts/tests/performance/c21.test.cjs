@@ -32,3 +32,15 @@ test('C21 reports measured sharing separately from legacy samples',()=>{
  assert.equal(group.gatewaySharing.samples,1);assert.equal(group.gatewaySharing.sharedVerify,1);assert.equal(group.firebaseVerify.medianMs,48);
  assert.equal(transportAudit([event]).groups[0].gatewaySharing,null);
 });
+
+test('C21 cold reader without size proof uses single reads and coalesces duplicate demand',async()=>{
+ const mediaIds=Array.from({length:18},(_,i)=>i.toString(16).padStart(64,'0'));
+ const policy=createWarmPolicy({article:{},mediaIds,valid:()=>true,warmValid:()=>false});
+ const warm={...policy,pairReads:true,getBinary:policy.get};
+ const starts=[];
+ const cache=createArticleReaderCache(async b=>{
+  starts.push(b.assetId);return {dataUrl:'data:image/png;base64,AAAA'};
+ },ids[5],1,{warm,preferBlob:true,limit:3});
+ await Promise.all([...mediaIds,mediaIds[0]].map(id=>cache(id)));
+ assert.deepEqual(starts,mediaIds);cache.close();
+});

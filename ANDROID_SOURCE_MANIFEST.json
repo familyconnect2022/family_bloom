@@ -6391,8 +6391,8 @@
     },
     {
       "path": "scripts/tests/performance/c21.test.cjs",
-      "bytes": 2345,
-      "sha256": "7e7c72a17c26bf5124521b4b554a89eaddd74eaefa8629ebafa2060d5052cf39"
+      "bytes": 2983,
+      "sha256": "842e53c0af86b6b96de652cf70f0e54f36dfc53029678ddc03596164f34fa557"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
@@ -8531,8 +8531,8 @@
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 4986,
-      "sha256": "cec7bde629c2d6609bf56f647b38f0237f54b5c3e999e172de70eac31f8e56f8"
+      "bytes": 5121,
+      "sha256": "2b38aa1ce5ddc9445581dcebf76dde3b1eaa9fd226a3153aec5da50c7d713050"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",

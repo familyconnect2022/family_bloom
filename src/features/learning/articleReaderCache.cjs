@@ -27,7 +27,9 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
  const paired=warm?.pairReads?require('./articlePairReader.cjs').createPairReader(request,live,warm.sizeOf):request;
  const queue={samples:0,totalMs:0,maxMs:0,retries:0,recovered:0};
  async function readMedia(body,turn,retry){
-  const send=warm?.independentLeading&&warm.isLeading(body.assetId)?request:paired;
+  // Only pair later misses with verified size hints. A cold reader has no proof yet.
+  const solo=warm?.independentLeading&&(warm.isLeading(body.assetId)||!warm.sizeOf(body.assetId));
+  const send=solo?request:paired;
   try{return await send(body,turn,retry);}
   catch(error){
    // Retry a transient transport failure once, only while the family reader is live.
