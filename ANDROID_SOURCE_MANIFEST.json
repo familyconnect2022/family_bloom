@@ -5711,8 +5711,8 @@
     },
     {
       "path": "scripts/tests/features/test-sharedRealtimeRegistry.js",
-      "bytes": 16327,
-      "sha256": "07bd55bb0fab20f17384e97c8e9f1a57b3c16a90d7a2a8611742c1245f210b54"
+      "bytes": 17765,
+      "sha256": "da04051f684688c08f6d557cb3e45837e387c413b87f8147c36ada07e9ea6046"
     },
     {
       "path": "scripts/tests/features/test-tabStartup.js",
@@ -9056,13 +9056,13 @@
     },
     {
       "path": "src/services/event/eventService.ts",
-      "bytes": 26656,
-      "sha256": "fcd1424db331c72509ca586dc8004aaea892250ac27f0b8bbbaec9c252573cc0"
+      "bytes": 26985,
+      "sha256": "5c5ed3528c5696643ba5b22741cdb882db7c7d111aded910d9495d19cced715e"
     },
     {
       "path": "src/services/family/familyJoinService.ts",
-      "bytes": 8591,
-      "sha256": "c08d6da585d7505edf449676a4d900e7e31ff86dbf17ead8e29d82bc54f7fdca"
+      "bytes": 8892,
+      "sha256": "9587736cdb8ce7c718bc38b7b8140d67cffc849d52f9fd2d73e1aa4a359e92df"
     },
     {
       "path": "src/services/family/familyService.ts",
@@ -9121,13 +9121,13 @@
     },
     {
       "path": "src/services/familyGraph/familyPersonContentService.ts",
-      "bytes": 12773,
-      "sha256": "85046374ce0ba99e7a5f0699689d14153f5b31eb22cbce47e502fbcaded73586"
+      "bytes": 13514,
+      "sha256": "03387eac12e260b4e8387e65fedc32c974e35518efe1fe0c8f761811fe1fee32"
     },
     {
       "path": "src/services/familyGraph/graphProposalService.ts",
-      "bytes": 8208,
-      "sha256": "ea0e3138db191e6c5ed0b053ae8ae22db02a47df78d7bc11bfbc19c70b3149c1"
+      "bytes": 8390,
+      "sha256": "f91eff18c05da30866e7702c0f8b511f6e5091e36b9b23ffd0d0aea2d5a8404e"
     },
     {
       "path": "src/services/familyGraph/personReadScope.cjs",
@@ -9236,8 +9236,8 @@
     },
     {
       "path": "src/services/home/music/homeMusicService.ts",
-      "bytes": 11581,
-      "sha256": "0676229c7acdf7ef39d63132c4971691030320db650cbbba5ecdac9f4becf779"
+      "bytes": 11704,
+      "sha256": "0bff37d3c97a6fb8fd3a125a800781670b9eb55984a9b60fbe69466fe8bda381"
     },
     {
       "path": "src/services/home/music/musicProvider.ts",
@@ -9381,8 +9381,8 @@
     },
     {
       "path": "src/services/moments/momentsService.ts",
-      "bytes": 29710,
-      "sha256": "cbc3a023e229dabd178e814a81984e88ab31704ae62deb4878be40f18bfe9091"
+      "bytes": 30213,
+      "sha256": "7185f7bdf2c4d9403298d6d32359d63abd3f251c618773c20c5995f84ac31b85"
     },
     {
       "path": "src/services/moments/reactionMutation.cjs",

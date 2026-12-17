@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {
   collection, doc, getDoc, getDocs, getFirestore, onSnapshot, limit, query, runTransaction, where,
 } from "@react-native-firebase/firestore";
@@ -78,20 +79,24 @@ export const familyJoinService = {
     onChange: (request: FamilyJoinRequest | null) => void,
     onError?: (error: unknown) => void,
   ) {
-    return onSnapshot(
-      doc(getFirestore(), FIRESTORE_PATHS.familyJoinRequest(familyId, uid)),
-      snap => onChange(snap.exists() ? readJoinRequest(snap.data(), familyId, uid) : null),
-      onError,
-    );
+    return watchModule(familyId, "family-my-request", [uid], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        doc(getFirestore(), FIRESTORE_PATHS.familyJoinRequest(familyId, uid)),
+        snap => onChange(snap.exists() ? readJoinRequest(snap.data(), familyId, uid) : null),
+        onError,
+      );
+    }, uid);
   },
 
   /** Lắng nghe các yêu cầu pending; chỉ màn hình admin mới gọi hàm này. */
   watchPending(familyId: string, onChange: (items: FamilyJoinRequest[]) => void, onError?: (error: unknown) => void) {
-    const q = query(
-      collection(getFirestore(), FIRESTORE_PATHS.familyJoinRequests(familyId)),
-      where("status", "==", "pending"),
-    );
-    return onSnapshot(q, snap => onChange(snap.docs.map(d => readJoinRequest(d.data(), familyId, d.id)).filter((r): r is FamilyJoinRequest => r !== null && r.status === "pending")), onError);
+    return watchModule(familyId, "family-pending", [], onChange, onError, (onChange, onError) => {
+      const q = query(
+        collection(getFirestore(), FIRESTORE_PATHS.familyJoinRequests(familyId)),
+        where("status", "==", "pending"),
+      );
+      return onSnapshot(q, snap => onChange(snap.docs.map(d => readJoinRequest(d.data(), familyId, d.id)).filter((r): r is FamilyJoinRequest => r !== null && r.status === "pending")), onError);
+    });
   },
 
   /**

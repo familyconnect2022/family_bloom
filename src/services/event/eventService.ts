@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {
   collection,
   deleteDoc,
@@ -231,11 +232,13 @@ export const eventService = {
     onChange: (event: FamilyEvent | null) => void,
     onError?: (error: unknown) => void,
   ) {
-    return onSnapshot(
-      doc(getFirestore(), FIRESTORE_PATHS.familyEvent(familyId, eventId)),
-      (snapshot) => onChange(snapshot.exists() && readIso(snapshot.data()?.dateISO) ? normalizeFamilyEvent(snapshot.data() as Record<string, unknown>, eventId, familyId) : null),
-      onError,
-    );
+    return watchModule(familyId, "event-detail", [eventId], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        doc(getFirestore(), FIRESTORE_PATHS.familyEvent(familyId, eventId)),
+        (snapshot) => onChange(snapshot.exists() && readIso(snapshot.data()?.dateISO) ? normalizeFamilyEvent(snapshot.data() as Record<string, unknown>, eventId, familyId) : null),
+        onError,
+      );
+    });
   },
 
   subscribeForPerson(
@@ -245,20 +248,22 @@ export const eventService = {
     onError?: (error: unknown) => void,
     pageSize = 40,
   ) {
-    return onSnapshot(
-      query(
-        collection(getFirestore(), FIRESTORE_PATHS.familyEvents(familyId)),
-        where("personIds", "array-contains", personId),
-        limit(pageSize),
-      ),
-      (snapshot) => onChange(
-        snapshot.docs
-          .map((item) => normalizeFamilyEvent(item.data() as Record<string, unknown>, item.id, familyId)).filter((event) => !!event.dateISO)
-          .filter((item) => item.moderationStatus !== "hidden")
-          .sort((a, b) => a.dateISO.localeCompare(b.dateISO)),
-      ),
-      onError,
-    );
+    return watchModule(familyId, "event-person", [personId, pageSize], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        query(
+          collection(getFirestore(), FIRESTORE_PATHS.familyEvents(familyId)),
+          where("personIds", "array-contains", personId),
+          limit(pageSize),
+        ),
+        (snapshot) => onChange(
+          snapshot.docs
+            .map((item) => normalizeFamilyEvent(item.data() as Record<string, unknown>, item.id, familyId)).filter((event) => !!event.dateISO)
+            .filter((item) => item.moderationStatus !== "hidden")
+            .sort((a, b) => a.dateISO.localeCompare(b.dateISO)),
+        ),
+        onError,
+      );
+    });
   },
 
   /** Legacy-compatible one-shot list. Avoid using this for feeds; it intentionally remains for service compatibility. */

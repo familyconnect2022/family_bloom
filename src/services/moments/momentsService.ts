@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {
   collection,
   endAt,
@@ -274,20 +275,22 @@ export const momentsService = {
     onError?: (error: unknown) => void,
     pageSize = 24,
   ) {
-    return onSnapshot(
-      query(
-        collection(getFirestore(), FIRESTORE_PATHS.moments(familyId)),
-        where("personIds", "array-contains", personId),
-        limit(pageSize),
-      ),
-      (snapshot) => onChange(
-        snapshot.docs
-          .map((item) => normalizeMomentPost(item.data() as Record<string, unknown>, item.id, familyId))
-          .filter((item) => item.moderationStatus !== "hidden")
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      ),
-      onError,
-    );
+    return watchModule(familyId, "moment-person", [personId, pageSize], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        query(
+          collection(getFirestore(), FIRESTORE_PATHS.moments(familyId)),
+          where("personIds", "array-contains", personId),
+          limit(pageSize),
+        ),
+        (snapshot) => onChange(
+          snapshot.docs
+            .map((item) => normalizeMomentPost(item.data() as Record<string, unknown>, item.id, familyId))
+            .filter((item) => item.moderationStatus !== "hidden")
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        ),
+        onError,
+      );
+    });
   },
 
 
@@ -298,20 +301,22 @@ export const momentsService = {
     onError?: (error: unknown) => void,
     pageSize = 60,
   ) {
-    return onSnapshot(
-      query(
-        collection(getFirestore(), FIRESTORE_PATHS.moments(familyId)),
-        where("timelineAudience", "==", "family"),
-        limit(pageSize),
-      ),
-      (snapshot) => onChange(
-        snapshot.docs
-          .map((item) => normalizeMomentPost(item.data() as Record<string, unknown>, item.id, familyId))
-          .filter((item) => item.moderationStatus !== "hidden")
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      ),
-      onError,
-    );
+    return watchModule(familyId, "moment-family", [pageSize], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        query(
+          collection(getFirestore(), FIRESTORE_PATHS.moments(familyId)),
+          where("timelineAudience", "==", "family"),
+          limit(pageSize),
+        ),
+        (snapshot) => onChange(
+          snapshot.docs
+            .map((item) => normalizeMomentPost(item.data() as Record<string, unknown>, item.id, familyId))
+            .filter((item) => item.moderationStatus !== "hidden")
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        ),
+        onError,
+      );
+    });
   },
 
   subscribeAuthoredTimeline(
@@ -321,20 +326,22 @@ export const momentsService = {
     onError?: (error: unknown) => void,
     pageSize = 24,
   ) {
-    return onSnapshot(
-      query(
-        collection(getFirestore(), FIRESTORE_PATHS.moments(familyId)),
-        where("authorUid", "==", authorUid),
-        limit(pageSize),
-      ),
-      (snapshot) => onChange(
-        snapshot.docs
-          .map((item) => normalizeMomentPost(item.data() as Record<string, unknown>, item.id, familyId))
-          .filter((item) => item.moderationStatus !== "hidden" && item.timelineAudience === "self" && item.personIds.length === 0)
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      ),
-      onError,
-    );
+    return watchModule(familyId, "moment-author", [authorUid, pageSize], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        query(
+          collection(getFirestore(), FIRESTORE_PATHS.moments(familyId)),
+          where("authorUid", "==", authorUid),
+          limit(pageSize),
+        ),
+        (snapshot) => onChange(
+          snapshot.docs
+            .map((item) => normalizeMomentPost(item.data() as Record<string, unknown>, item.id, familyId))
+            .filter((item) => item.moderationStatus !== "hidden" && item.timelineAudience === "self" && item.personIds.length === 0)
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        ),
+        onError,
+      );
+    });
   },
 
   /**

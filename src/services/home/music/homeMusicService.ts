@@ -227,8 +227,10 @@ export const homeMusicService = {
   },
 
   watchFavorites(uid: string, onChange: (items: HomeMusicFavorite[]) => void, onError?: (error: unknown) => void) {
-    const q = query(collection(getFirestore(), favoriteCollection(uid)), orderBy("createdAt", "desc"), limit(200));
-    return onSnapshot(q, snap => onChange(snap.docs.map(d => d.data() as HomeMusicFavorite)), onError);
+    return watchModule(uid, "personal-favorites", [uid, 200], onChange, onError, (onChange, onError) => {
+      const q = query(collection(getFirestore(), favoriteCollection(uid)), orderBy("createdAt", "desc"), limit(200));
+      return onSnapshot(q, snap => onChange(snap.docs.map(d => d.data() as HomeMusicFavorite)), onError);
+    }, uid);
   },
 
   async toggleFavorite(uid: string, track: HomeMusicTrack, shouldFavorite: boolean) {

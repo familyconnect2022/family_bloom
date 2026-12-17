@@ -265,6 +265,32 @@ let deniedData,deniedError,deniedStops=0;
  auth.currentUser.uid='other';streams[2].next(4);attach(true)();
  assert.deepEqual(received,[1,1,2]);assert.deepEqual(errors,['unauthenticated']);
  d();assert.equal(streams[2].stops,1);
+ auth.currentUser.uid='u';
+ const service={},channels=[];
+ let failSecond=false;
+ const sdk={getFirestore:()=>null,collection:(_,name)=>name,query:name=>name,orderBy:()=>{},where:()=>{},limit:()=>{},
+   onSnapshot(name,next){
+     if(failSecond&&name==='assets')throw Error('setup failed');
+     const entry={name,next,closed:0};channels.push(entry);return ()=>entry.closed++;
+   }};
+ const albumSource=fs.readFileSync(path.join(root,'src/services/familyGraph/familyPersonContentService.ts'),'utf8');
+ new Function('exports','require',ts.transpile(albumSource,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}))(service,id=>{
+   if(id.endsWith('/moduleWatch'))return adapter;
+   if(id.endsWith('/firestorePaths'))return {FIRESTORE_PATHS:{familyPersonAlbum:()=> 'refs',mediaAssets:()=> 'assets'}};
+   return sdk;
+ });
+ const watch=service.familyPersonContentService.watchAlbum;
+ let calls=0;
+ const first=watch('family','p',()=>calls++),second=watch('family','p',()=>calls++);
+ assert.deepEqual(channels.map(x=>x.name),['refs','assets']);
+ channels[0].next({docs:[]});assert.equal(calls,2);
+ first();channels[1].next({docs:[]});assert.equal(calls,3);
+ second();channels[0].next({docs:[]});assert.equal(calls,3);
+ assert.deepEqual(channels.map(x=>x.closed),[1,1]);
+ failSecond=true;
+ let failure=null;
+ watch('family','q',()=>{},e=>failure=e.message)();
+ assert.equal(failure,'setup failed');assert.equal(channels[2].closed,1);
 }
  fs.rmSync(out,{recursive:true,force:true});
 console.log('Shared realtime registry runtime tests: PASS');

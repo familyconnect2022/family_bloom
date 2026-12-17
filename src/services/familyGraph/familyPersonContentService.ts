@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {
   collection,
   deleteDoc,
@@ -115,26 +116,28 @@ export const familyPersonContentService = {
   ) {
     const familyId = cleanId(familyIdInput);
     const personId = cleanId(personIdInput);
-    return onSnapshot(
-      query(
-        collection(getFirestore(), FIRESTORE_PATHS.familyPersonTimeline(familyId, personId)),
-        orderBy("date", "asc"),
-        limit(TIMELINE_LIMIT),
-      ),
-      (snapshot) => {
-        try {
-          onChange(snapshot.docs.map((item) => normalizeTimelineEntry(
-            item.data() as Record<string, unknown>,
-            item.id,
-            familyId,
-            personId,
-          )));
-        } catch (error) {
-          onError?.(error);
-        }
-      },
-      onError,
-    );
+    return watchModule(familyId, "person-timeline", [personId, TIMELINE_LIMIT], onChange, onError, (onChange, onError) => {
+      return onSnapshot(
+        query(
+          collection(getFirestore(), FIRESTORE_PATHS.familyPersonTimeline(familyId, personId)),
+          orderBy("date", "asc"),
+          limit(TIMELINE_LIMIT),
+        ),
+        (snapshot) => {
+          try {
+            onChange(snapshot.docs.map((item) => normalizeTimelineEntry(
+              item.data() as Record<string, unknown>,
+              item.id,
+              familyId,
+              personId,
+            )));
+          } catch (error) {
+            onError?.(error);
+          }
+        },
+        onError,
+      );
+    });
   },
 
   watchAlbum(
@@ -145,90 +148,98 @@ export const familyPersonContentService = {
   ) {
     const familyId = cleanId(familyIdInput);
     const personId = cleanId(personIdInput);
-    let closed = false;
-    let refs: FamilyPersonAlbumRef[] = [];
-    let assets = new Map<string, MediaAsset>();
+    return watchModule(familyId, "person-album", [personId, ALBUM_LIMIT, ALBUM_LIMIT * 2], onChange, onError, (onChange, onError) => {
+      let closed = false;
+      let refs: FamilyPersonAlbumRef[] = [];
+      let assets = new Map<string, MediaAsset>();
 
-    const emit = () => {
-      if (closed) return;
-      const resolved = refs
-        .map((albumRef): FamilyPersonAlbumMedia | null => {
-          const asset = assets.get(albumRef.mediaAssetId);
-          if (!asset) return null;
-          if (
-            asset.familyId !== familyId
-            || asset.entityType !== "person"
-            || asset.entityId !== personId
-            || asset.purpose !== "album"
-            || !["uploaded", "attached"].includes(asset.status)
-            || !asset.secureUrl
-          ) return null;
-          return {
-            ...albumRef,
-            type: asset.type,
-            secureUrl: asset.secureUrl,
-            thumbnailUrl: asset.thumbnailUrl ?? null,
-          };
-        })
-        .filter((item): item is FamilyPersonAlbumMedia => !!item)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      onChange(resolved);
-    };
+      const emit = () => {
+        if (closed) return;
+        const resolved = refs
+          .map((albumRef): FamilyPersonAlbumMedia | null => {
+            const asset = assets.get(albumRef.mediaAssetId);
+            if (!asset) return null;
+            if (
+              asset.familyId !== familyId
+              || asset.entityType !== "person"
+              || asset.entityId !== personId
+              || asset.purpose !== "album"
+              || !["uploaded", "attached"].includes(asset.status)
+              || !asset.secureUrl
+            ) return null;
+            return {
+              ...albumRef,
+              type: asset.type,
+              secureUrl: asset.secureUrl,
+              thumbnailUrl: asset.thumbnailUrl ?? null,
+            };
+          })
+          .filter((item): item is FamilyPersonAlbumMedia => !!item)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        onChange(resolved);
+      };
 
-    // Keep one bounded listener for album refs and one bounded listener for the
-    // Person's media lifecycle records. This removes the previous getDoc race
-    // where an album ref could arrive before media_assets changed to attached.
-    const unsubscribeRefs = onSnapshot(
-      query(
-        collection(getFirestore(), FIRESTORE_PATHS.familyPersonAlbum(familyId, personId)),
-        orderBy("createdAt", "desc"),
-        limit(ALBUM_LIMIT),
-      ),
-      (snapshot) => {
-        refs = snapshot.docs.map((item) => normalizeAlbumRef(
-          item.data() as Record<string, unknown>,
-          item.id,
-          familyId,
-          personId,
-        ));
-        emit();
-      },
-      onError,
-    );
+      // Keep one bounded listener for album refs and one bounded listener for the
+      // Person's media lifecycle records. This removes the previous getDoc race
+      // where an album ref could arrive before media_assets changed to attached.
+      const unsubscribeRefs = onSnapshot(
+        query(
+          collection(getFirestore(), FIRESTORE_PATHS.familyPersonAlbum(familyId, personId)),
+          orderBy("createdAt", "desc"),
+          limit(ALBUM_LIMIT),
+        ),
+        (snapshot) => {
+          refs = snapshot.docs.map((item) => normalizeAlbumRef(
+            item.data() as Record<string, unknown>,
+            item.id,
+            familyId,
+            personId,
+          ));
+          emit();
+        },
+        onError,
+      );
 
-    const unsubscribeAssets = onSnapshot(
-      query(
-        collection(getFirestore(), FIRESTORE_PATHS.mediaAssets()),
-        // Firestore rules are not filters. Constrain the global media collection
-        // by family as well as entity so the query can be authorized safely.
-        where("familyId", "==", familyId),
-        where("entityId", "==", personId),
-        limit(ALBUM_LIMIT * 2),
-      ),
-      (snapshot) => {
-        const next = new Map<string, MediaAsset>();
-        snapshot.docs.forEach((item) => {
-          const asset = item.data() as MediaAsset;
-          if (
-            asset.familyId === familyId
-            && asset.entityType === "person"
-            && asset.entityId === personId
-            && asset.purpose === "album"
-          ) next.set(item.id, { ...asset, id: asset.id || item.id });
-        });
-        assets = next;
-        emit();
-      },
-      onError,
-    );
-
-    return () => {
-      closed = true;
-      refs = [];
-      assets.clear();
-      unsubscribeRefs();
-      unsubscribeAssets();
-    };
+      let unsubscribeAssets: () => void;
+      try {
+        unsubscribeAssets = onSnapshot(
+          query(
+            collection(getFirestore(), FIRESTORE_PATHS.mediaAssets()),
+            // Firestore rules are not filters. Constrain the global media collection
+            // by family as well as entity so the query can be authorized safely.
+            where("familyId", "==", familyId),
+            where("entityId", "==", personId),
+            limit(ALBUM_LIMIT * 2),
+          ),
+          (snapshot) => {
+            const next = new Map<string, MediaAsset>();
+            snapshot.docs.forEach((item) => {
+              const asset = item.data() as MediaAsset;
+              if (
+                asset.familyId === familyId
+                && asset.entityType === "person"
+                && asset.entityId === personId
+                && asset.purpose === "album"
+              ) next.set(item.id, { ...asset, id: asset.id || item.id });
+            });
+            assets = next;
+            emit();
+          },
+          onError,
+        );
+      } catch (error) {
+        closed = true;
+        unsubscribeRefs();
+        throw error;
+      }
+      return () => {
+        closed = true;
+        refs = [];
+        assets.clear();
+        unsubscribeRefs();
+        unsubscribeAssets();
+      };
+    });
   },
 
   async createTimelineEntry(

@@ -1,3 +1,4 @@
+import {watchModule} from '../performance/moduleWatch';
 import {personReadScope} from "./personReadScope.cjs";
 import { postFamilyGraphMutation } from "./familyGraphCloudGateway";
 import { getAuth } from "@react-native-firebase/auth";
@@ -21,9 +22,11 @@ export const graphProposalService = {
     return onSnapshot(query(collection(getFirestore(), FIRESTORE_PATHS.familyGraphProposals(safeId(familyId))), where("status", "==", "pending"), limit(1)), snapshot => onChange(!snapshot.empty), onError);
   },
   watch(familyId: string, pending: boolean, onChange: (items: GraphProposal[]) => void, onError: (error: unknown) => void) {
-    const ref = collection(getFirestore(), FIRESTORE_PATHS.familyGraphProposals(safeId(familyId)));
-    const q = pending ? query(ref, where("status", "==", "pending"), limit(100)) : query(ref, orderBy("createdAt", "desc"), limit(100));
-    return onSnapshot(q, snap => onChange(snap.docs.map(d => d.data() as GraphProposal).sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))), onError);
+    return watchModule(familyId, "graph-proposals", [pending, 100], onChange, onError, (onChange, onError) => {
+      const ref = collection(getFirestore(), FIRESTORE_PATHS.familyGraphProposals(safeId(familyId)));
+      const q = pending ? query(ref, where("status", "==", "pending"), limit(100)) : query(ref, orderBy("createdAt", "desc"), limit(100));
+      return onSnapshot(q, snap => onChange(snap.docs.map(d => d.data() as GraphProposal).sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))), onError);
+    });
   },
   async submit(familyId: string, entity: ProposalEntity, action: ProposalAction, targetId: string | null, input: Record<string, unknown>, reason: string, expectedUpdatedAt?: string) {
     const uid=userId(), db=getFirestore(), now=new Date().toISOString();
