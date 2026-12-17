@@ -26,14 +26,18 @@ function toDataUrl(value){
  if(!validBinary(value))throw Error('INVALID_IMAGE');
  const b=value.data;if(typeof b.toBase64==='function')return 'data:image/'+value.format+';base64,'+b.toBase64();
  const parts=[],block=new Array(4096);
- let i=0,j=0;
- for(;i+2<b.length;i+=3){
-  const n=(b[i]<<16)|(b[i+1]<<8)|b[i+2];
-  block[j++]=codes[n>>>18];block[j++]=codes[(n>>>12)&63];
-  block[j++]=codes[(n>>>6)&63];block[j++]=codes[n&63];
-  if(j===block.length){parts.push(String.fromCharCode.apply(null,block));j=0;}
+ let i=0;
+ const stop=b.length-b.length%3;
+ while(i<stop){
+  const end=Math.min(stop,i+3072);
+  let j=0;
+  for(;i<end;i+=3){
+   const n=(b[i]<<16)|(b[i+1]<<8)|b[i+2];
+   block[j++]=codes[n>>>18];block[j++]=codes[(n>>>12)&63];
+   block[j++]=codes[(n>>>6)&63];block[j++]=codes[n&63];
+  }
+  parts.push(String.fromCharCode.apply(null,j===block.length?block:block.slice(0,j)));
  }
- if(j)parts.push(String.fromCharCode.apply(null,block.slice(0,j)));
  if(i<b.length){
   const n=(b[i]<<16)|((b[i+1]??0)<<8);
   parts.push(alphabet[n>>>18]+alphabet[(n>>>12)&63]+(i+1<b.length?alphabet[(n>>>6)&63]:'=')+'=');

@@ -70,7 +70,8 @@ function MediaTile({ media, style, remaining, onPress }: { media: MomentMedia; s
 
   
   
-  const measurement=useRef<((ok:boolean)=>void)|undefined>(undefined);
+  const measurement=useRef<((ok:boolean|null)=>void)|undefined>(undefined);
+  useEffect(()=>()=>{measurement.current?.(null);},[]);
   const source = media.type === "video"
     ? (media.thumbnailUrl || cloudinaryVideoThumbnail(media.secureUrl))
     : cloudinaryImageThumbnail(media.thumbnailUrl || media.secureUrl);
@@ -79,7 +80,7 @@ function MediaTile({ media, style, remaining, onPress }: { media: MomentMedia; s
       {source ? (
         <Image
           source={{ uri: source }}
-          onLoadStart={()=>{measurement.current=autoTestController.beginImage();}}
+          onLoadStart={()=>{measurement.current?.(null);measurement.current=autoTestController.beginImage();}}
           onLoad={()=>measurement.current?.(true)}
           onError={()=>measurement.current?.(false)}
           style={StyleSheet.absoluteFill}

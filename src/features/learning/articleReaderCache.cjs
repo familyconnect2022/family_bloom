@@ -24,6 +24,7 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   void promise.then(clear,clear);
   return promise;
  }
+ const readMedia=warm?.pairReads?require('./articlePairReader.cjs').createPairReader(request,live):request;
  function load(assetId,retry=false,priority=0){
   const turn=generation;
   if(!live(turn))return Promise.reject(fail());
@@ -37,7 +38,7 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   if(reused){images.put(assetId,reused,reused.data.byteLength);mark('imageCacheReuse');return display(assetId,reused,turn);}
   mark('imageCacheMiss');
   const promise=scheduler.schedule(turn,assetId,priority,async()=>{
-   const r=await request({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true});
+   const r=await readMedia({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true},turn,retry);
    if(!live(turn))throw fail();
    const value=responseImage(r);if(!value)throw Error('INVALID_IMAGE');
    images.put(assetId,value,value.data.byteLength);warm?.put(assetId,value);return render(assetId,value);

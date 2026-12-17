@@ -301,7 +301,7 @@ export default function MomentsScreen() {
   }, [directoryPersonById, requestedPersonId, router]);
 
   useEffect(() => {
-    setHiddenPosts([]);
+    setHiddenPosts(old=>old.length?[]:old);
     setModerationVisible(false);
   }, [activeFamilyId, canModerate]);
 
@@ -311,7 +311,7 @@ export default function MomentsScreen() {
       key: `moments.moderation_hidden:${activeFamilyId}`,
       listenerName: "moments.moderation_hidden",
       start: (onData, onError) => momentsService.subscribeHiddenForModeration(activeFamilyId, onData, onError),
-      onData: (items) => { if (scope.isCurrent()) setHiddenPosts(items); },
+      onData: (items) => { if (scope.isCurrent()) setHiddenPosts(old=>!old.length&&!items.length?old:items); },
       onError: () => { if (scope.isCurrent()) setHiddenPosts([]); },
     });
   }, [activeFamilyId, canModerate]);

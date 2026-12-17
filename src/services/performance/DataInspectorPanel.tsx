@@ -109,7 +109,7 @@ function ScopedInspector(){
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
- <Text style={{color:colors.secondaryText}}>C17 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
+ <Text style={{color:colors.secondaryText}}>C19 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
  {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}
  {button('Chỉ kiểm thử chuyển tab',()=>{if(!autoTestController.start())setNotice('Chưa thể bắt đầu chuyển tab.');},!eligible||autoBusy||nav.running||!!state?.running)}
  {nav.running&&button('Dừng chuyển tab',()=>autoTestController.cancel())}

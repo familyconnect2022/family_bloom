@@ -10,7 +10,7 @@ const guidedCases=Object.freeze([
  {id:'G1-T07',title:'4. Bản nháp và đồng bộ',hint:'Tạo, lưu, đồng bộ, mở lại, sửa và đồng bộ lần nữa. Nếu lỗi, giữ dữ liệu và xuất báo cáo.'},
  {id:'G1-T02',title:'5. Chuyển tab (Android)',hint:'Chuyển qua các tab chính 5 vòng rồi trở về công cụ.'}
 ].map(Object.freeze));
-const apiActions=new Set(['listArticles','listCommunityArticles','searchArticles','searchCommunityArticles','getArticleStats','readCommunityArticle','readCommunityArticleMedia','getLearningPenName','setLearningPenName','uploadLocalArticleMedia','prepareLocalArticleMediaUpload','confirmLocalArticleMediaUpload','publishLocalArticle','localArticleStatus','articleCoverOptions','articleStatus','publishArticle','readArticle','readArticleMedia','withdrawArticle','deleteArticle','list','get','acquire','renew','release','stage','commit','read','uploadMedia','readMedia','listTrash','remove','restoreTrash','listFormDrafts','getFormDraft','saveFormDraft','trashFormDraft','restoreFormDraft','stageFormImage','readFormImage','saveFormImages','stageFormMedia','readFormMedia','saveFormMedia','prepareDirectFormVideo','confirmDirectFormVideo','countSharingAnswers','stageSharingImage','publishSharingEntry','readSharingImage']);
+const apiActions=new Set(['listArticles','listCommunityArticles','searchArticles','searchCommunityArticles','getArticleStats','readCommunityArticle','readCommunityArticleMedia','getLearningPenName','setLearningPenName','uploadLocalArticleMedia','prepareLocalArticleMediaUpload','confirmLocalArticleMediaUpload','publishLocalArticle','localArticleStatus','articleCoverOptions','articleStatus','publishArticle','readArticle','readArticleMedia','readArticleMediaBatch','withdrawArticle','deleteArticle','list','get','acquire','renew','release','stage','commit','read','uploadMedia','readMedia','listTrash','remove','restoreTrash','listFormDrafts','getFormDraft','saveFormDraft','trashFormDraft','restoreFormDraft','stageFormImage','readFormImage','saveFormImages','stageFormMedia','readFormMedia','saveFormMedia','prepareDirectFormVideo','confirmDirectFormVideo','countSharingAnswers','stageSharingImage','publishSharingEntry','readSharingImage']);
 for(const a of ['resolveLocalArticleMedia','prepareLocalArticleMediaBatch','confirmLocalArticleMediaBatch'])apiActions.add(a);
 const safeErrors=new Set(['AUTH_CHANGED','AUTH_TIMEOUT','INVALID_TOKEN','AUTH_REQUIRED','NETWORK_ERROR','REQUEST_TIMEOUT','INVALID_RESPONSE','INVALID_IMAGE','PAYLOAD_TOO_LARGE','SYNC_HTTP_ERROR','INVALID_DRAFT_REQUEST','MEDIA_NOT_CONFIGURED']);
 const retryReasons=new Set(['auth-refresh','upload-route-fallback']);
@@ -52,10 +52,11 @@ function parseServerTiming(raw,action){
   if(x?.v!==1||!boundedInt(x.totalMs,120000)||!x.phases||typeof x.phases!=='object'||Array.isArray(x.phases)||!x.counts||typeof x.counts!=='object'||Array.isArray(x.counts))return null;
   const phases={},counts={};
   for(const k of serverPhases){if(!Object.prototype.hasOwnProperty.call(x.phases,k))continue;const p=x.phases[k];if(!p||!boundedInt(p.calls,100)||p.calls<1||!boundedInt(p.ms,120000))return null;phases[k]={calls:p.calls,ms:p.ms};}
-  const required=['firebaseVerify','membershipInitial','membershipFinal','articleGet','service',...(articleReadActions.includes(action)?['revisionRead']:['revisionVerify','assetMetadataGet','cloudinaryDownload','integrityCheck'])];
+  const required=['firebaseVerify','membershipInitial','membershipFinal','articleGet','service',...(articleReadActions.includes(action)?['revisionRead']:['revisionVerify',action==='readArticleMediaBatch'?'articleMediaMetadataBatch':'assetMetadataGet','cloudinaryDownload','integrityCheck'])];
   for(const k of required)if(!phases[k])return null;
   for(const k of serverCounters){const v=x.counts[k];if(!boundedInt(v,10000))return null;counts[k]=v;}
   for(const k of optionalBatchCounters){if(Object.prototype.hasOwnProperty.call(x.counts,k)){if(!boundedInt(x.counts[k],10000))return null;counts[k]=x.counts[k];}}
+  if(action==='readArticleMediaBatch'&&(!(counts.batchGetAttempts>=1)||![2,3].includes(counts.batchDocsRequested)||phases.cloudinaryDownload.calls!==counts.batchDocsRequested))return null;
   return {v:1,totalMs:x.totalMs,phases,counts};
  }catch{return null;}
 }

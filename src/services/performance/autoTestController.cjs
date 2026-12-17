@@ -40,7 +40,8 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   const t=clock();run.images.started++;
   let done=false;
   return ok=>{
-   if(done||run!==active||!observes(sample,'moments'))return;
+   if(done||run!==active)return;
+   if(ok===null||!observes(sample,'moments')){done=true;run.images.interrupted++;return;}
    done=true;
    if(ok){run.images.loaded++;run.images.totalMs+=Math.max(0,Math.round(clock()-t));}
    else run.images.errors++;
@@ -136,7 +137,8 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   if(active!==run)return;
   try{trace=traceEnd(run,false);}catch{if(!failure)failure='TRACE_ERROR';}
   const afterSettle=pending();
-  const images=run.images;
+  const images={...run.images};
+  images.unresolved=Math.max(0,images.started-images.loaded-images.errors-images.interrupted);
   const lists=steps.filter(s=>s.tab==='moments'&&s.readiness?.state==='ready').map(s=>s.readiness.dataStateMs).filter(Number.isFinite);
   const runtimeObservation={
    screenCommits:{status:run.commits.size?'MEASURED':'UNMEASURED',coverage:'focused screen effects only, excludes children and paint',groups:[...run.commits].map(([module,commits])=>({module,commits}))},
@@ -165,7 +167,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   const plan=Array.from({length:5},(_,i)=>ctx.routes.map(target=>({cycle:i+1,target:{...target}}))).flat();
   const extended=!!ctx.extended&&benchmarkStages.length>0;
   if(extended)for(const target of auditRoutes)plan.push({cycle:1,target});
-  const run={commits:new Map(),images:{started:0,loaded:0,errors:0,totalMs:0},fixture,plan,extended,id:trace,startedAt:suiteStartedAt??new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
+  const run={commits:new Map(),images:{started:0,loaded:0,errors:0,interrupted:0,totalMs:0},fixture,plan,extended,id:trace,startedAt:suiteStartedAt??new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
   active=run;emit({running:true,report:null,completed:0,total:plan.length,step:null});
   void execute(run);
   return true;

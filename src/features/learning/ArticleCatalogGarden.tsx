@@ -47,6 +47,12 @@ function FeedPanel({uid,familyId,scope,colors,request,active,onRead,validate,gar
  const watch=useMemo(()=>watchFor(familyId,scope),[familyId,scope]);
  const criteriaKey=JSON.stringify([criteria.category,criteria.q]),shownKey=useRef(criteriaKey);
  useEffect(()=>{const f=getCatalogFeed(uid,familyId,scope);if(!f)return;setFeed(f);const update=()=>{setStats(f.stats);setStatsError(f.statsError);setGeneration(f.generation);};update();const stop=subscribeStats(f,update);if(!familyOnly)startStats(f,request,watch);return stop;},[uid,familyId,scope,request,watch,familyOnly]);
+ // Start the visible family page while statistics bootstrap. The ordinary
+ // page loader joins its flight and remains the only publisher to the UI.
+ useEffect(()=>{
+  if(!active||familyOnly||scope!=='family'||!feed||feed!==getCatalogFeed(uid,familyId,scope)||feed.stats||feed.statsError||criteria.q||criteria.category!=='all')return;
+  void loadCatalogPage(feed,'all','',request,a=>validate(a,false)).catch(()=>{});
+ },[active,familyOnly,scope,feed,uid,familyId,criteria.category,criteria.q,request,validate]);
  useEffect(()=>{if(feed){feed.query=query;feed.category=category;}if(criteria.category!==category){setCriteria(old=>({...old,category}));return;}const t=setTimeout(()=>setCriteria(old=>{const q=normalize(query);return old.category===category&&old.q===q?old:{category,q};}),DEBOUNCE_MS);return()=>clearTimeout(t);},[query,category,feed,criteria.category]);
  const feedEmpty=familyOnly?!!page&&!page.rows.length&&!page.cursor&&criteria.category==='all'&&!criteria.q&&!loading&&!error:!!stats&&!statsError&&stats.counts.all===0;
  const hasFeedContent=familyOnly||!!stats&&!statsError&&stats.counts.all>0;

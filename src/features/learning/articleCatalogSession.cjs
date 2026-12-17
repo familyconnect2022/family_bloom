@@ -78,7 +78,7 @@ function createWarmReaderHandle(f,a,envelope,metadata,isolated){
   cache.put(k,{binary:value,uri},value.data.byteLength+uri.length*2);
   return uri;
  }
- return {...h,render,getBinary:h.get,get(id){const v=h.get(id);return v?toDataUrl(v):undefined;},put(id,value){const v=validBinary(value)?value:fromDataUrl(value);if(v)h.put(id,v);}};
+ return {...h,pairReads:!isolated&&f.scope==='family',render,getBinary:h.get,get(id){const v=h.get(id);return v?toDataUrl(v):undefined;},put(id,value){const v=validBinary(value)?value:fromDataUrl(value);if(v)h.put(id,v);}};
 }
 function createWarmReaderProbe(f){
  if(!f||!live(f))return null;

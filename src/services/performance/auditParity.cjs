@@ -7,7 +7,7 @@ function auditParity(steps) {
   .map(s=>s.routeAckMs).sort((a,b)=>a-b);
  const rank=p=>values.length?values[Math.ceil(values.length*p/100)-1]:null;
  const measured=steps.filter(s=>s.status==='MEASURED');
- return {version:'C17',routeLatency:{method:'nearest-rank',measurement:'observed path only, including initial entry; excludes screen paint',
+ return {version:'C19',timingToleranceMs:200,routeLatency:{method:'nearest-rank',measurement:'observed path only, including initial entry; excludes screen paint',
   planned:25,attempted:tabs.length,samples:values.length,excluded:tabs.length-values.length,p50Ms:rank(50),p95Ms:rank(95)},
   readiness:{observed:measured.filter(s=>s.readiness?.focusEffectMs!=null).length,
    ...Object.fromEntries(['ready','cached','static','loading','error'].map(state=>[state,measured.filter(s=>s.readiness?.state===state).length]))},

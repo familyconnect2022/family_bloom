@@ -528,3 +528,5 @@ test('C17 UI timeout invalidates late responses and never starts second pass',as
  const r=await runNativeReader('s',{},()=>true,{clock:()=>t,sleep:async ms=>{t+=ms;},timeout:400});
  assert.deepEqual([valid(),closed,r.status,r.reason],[false,1,'PARTIAL','READER_AUDIT_TIMEOUT']);off();
 });
+
+require('./c19.test.cjs');

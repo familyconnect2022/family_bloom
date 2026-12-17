@@ -159,7 +159,7 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
    async open(fixture,probe,valid){
     const base=nativeArticleRequest(uid,familyId,{performanceTrace:true});
     const auditRequest:Request=async body=>{
-     if(!valid()||!['readArticle','readArticleMedia'].includes(String(body.action)))throw Error('READER_AUDIT_INTERRUPTED');
+     if(!valid()||!['readArticle','readArticleMedia','readArticleMediaBatch'].includes(String(body.action)))throw Error('READER_AUDIT_INTERRUPTED');
      const response=await base(body);
      if(!valid())throw Error('READER_AUDIT_INTERRUPTED');
      return response;

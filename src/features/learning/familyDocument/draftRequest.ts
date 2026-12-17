@@ -3,7 +3,7 @@ import {readNativeBinaryImage} from '../../../media/nativeArticleBinary.cjs';
 import {beginApiAttempt} from '../../../services/performance/dataInspector.cjs';
 import {getAuth} from '@react-native-firebase/auth';
 import {ENV} from '../../../config/env';
-const actions=new Set(['listArticles','listCommunityArticles','searchArticles','searchCommunityArticles','getArticleStats','readCommunityArticle','readCommunityArticleMedia','getLearningPenName','setLearningPenName','uploadLocalArticleMedia','prepareLocalArticleMediaUpload','confirmLocalArticleMediaUpload','publishLocalArticle','localArticleStatus','articleCoverOptions','articleStatus','publishArticle','readArticle','readArticleMedia','withdrawArticle','deleteArticle','list','get','acquire','renew','release','stage','commit','read','uploadMedia','readMedia','listTrash','remove','restoreTrash','listFormDrafts','getFormDraft','saveFormDraft','trashFormDraft','restoreFormDraft','stageFormImage','readFormImage','saveFormImages','stageFormMedia','readFormMedia','saveFormMedia','prepareDirectFormVideo','confirmDirectFormVideo','countSharingAnswers','stageSharingImage','publishSharingEntry','readSharingImage']);
+const actions=new Set(['listArticles','listCommunityArticles','searchArticles','searchCommunityArticles','getArticleStats','readCommunityArticle','readCommunityArticleMedia','getLearningPenName','setLearningPenName','uploadLocalArticleMedia','prepareLocalArticleMediaUpload','confirmLocalArticleMediaUpload','publishLocalArticle','localArticleStatus','articleCoverOptions','articleStatus','publishArticle','readArticle','readArticleMedia','readArticleMediaBatch','withdrawArticle','deleteArticle','list','get','acquire','renew','release','stage','commit','read','uploadMedia','readMedia','listTrash','remove','restoreTrash','listFormDrafts','getFormDraft','saveFormDraft','trashFormDraft','restoreFormDraft','stageFormImage','readFormImage','saveFormImages','stageFormMedia','readFormMedia','saveFormMedia','prepareDirectFormVideo','confirmDirectFormVideo','countSharingAnswers','stageSharingImage','publishSharingEntry','readSharingImage']);
 // Only concurrent binary reads by this Firebase user share acquisition.
 const mediaTokens=new WeakMap<object,Promise<string>>();
 function acquireToken(user:{getIdToken:()=>Promise<string>},share:boolean){
@@ -21,19 +21,28 @@ export async function nativeDraftRequest(uid:string,familyId:string,body:Record<
  if(!user||user.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
  if(!/^https:\/\/[^/?#]+$/.test(base)||!actions.has(String(body.action)))throw Object.assign(Error('INVALID_DRAFT_REQUEST'),{code:'INVALID_DRAFT_REQUEST'});
  const {_clientArticleBinary,...wireBody}=body;
- const media=body.action==='readArticleMedia'||body.action==='readCommunityArticleMedia';
+ const batch=body.action==='readArticleMediaBatch';
+ const media=batch||body.action==='readArticleMedia'||body.action==='readCommunityArticleMedia';
  const binary=media&&_clientArticleBinary===true;
  const performanceTrace=(media||body.action==='readArticle'||body.action==='readCommunityArticle')&&options?.performanceTrace===true&&user.emailVerified===true;
  const authStarted=Date.now();
  let authTimer:ReturnType<typeof setTimeout>|undefined;const pendingToken=acquireToken(user,binary);const token=await Promise.race([pendingToken,new Promise<never>((_,reject)=>{authTimer=setTimeout(()=>{if(mediaTokens.get(user)===pendingToken)mediaTokens.delete(user);reject(Object.assign(Error('AUTH_TIMEOUT'),{code:'AUTH_TIMEOUT'}));},15000);})]).finally(()=>{if(authTimer)clearTimeout(authTimer);});if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
  const authMs=Math.max(0,Date.now()-authStarted),trace=beginApiAttempt(body.action,'gateway');
  try{
- const payload=JSON.stringify({...wireBody,familyId,...(binary?{responseFormat:'binary'}:{}),...(performanceTrace?{performanceTrace:true}:{})});
+ const payload=JSON.stringify({...wireBody,familyId,...(binary?{responseFormat:batch?'binary-batch-v1':'binary'}:{}),...(performanceTrace?{performanceTrace:true}:{})});
  const init={method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:payload,signal};
  const response=await (binary?expoFetch(base+'/api/editor/draft',init):fetch(base+'/api/editor/draft',init)).catch(()=>{throw Object.assign(Error(signal.aborted?'REQUEST_TIMEOUT':'NETWORK_ERROR'),{code:signal.aborted?'REQUEST_TIMEOUT':'NETWORK_ERROR'});});
  trace?.response(response.status);
  if(performanceTrace&&response.ok)trace?.serverTiming(response.headers.get('x-bloom-perf'));
  const bodyStarted=Date.now(),type=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+ if(batch&&response.ok){
+  if(!binary||type!=='application/vnd.bloom.image-batch.v1')throw Error('INVALID_IMAGE_BATCH');
+  const {readArticleBatch}=require('../../../media/nativeBatch.cjs');
+  const {value,size}=await readArticleBatch(response,body.assetIds);
+  if(getAuth().currentUser?.uid!==uid||signal.aborted)throw Error('READER_SCOPE_CHANGED');
+  trace?.mediaTransport('binary',authMs,Math.max(0,Date.now()-bodyStarted),undefined,size);
+  trace?.finish(true);return value;
+ }
  if(binary&&response.ok&&type?.startsWith('image/')){
   const imageBytes=await readNativeBinaryImage(response);
   if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
