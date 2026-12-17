@@ -1,6 +1,7 @@
 import {useSyncExternalStore} from 'react';
 import {useTabLiveState} from './TabRuntimeContext';
 import {autoTestController} from '../services/performance/autoTestController.cjs';
+import {tabSession} from '../services/performance/tabSession.cjs';
 import {tabReadiness} from '../services/performance/tabReadiness.cjs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { familyBloomSessionDiagnostics as diagnostic } from "../diagnostics/sessionDiagnostics";
@@ -101,11 +102,18 @@ export function useTabStartupTask(task: Task, ready = true, dataReady?:boolean) 
   useEffect(()=>{if(sample&&live)autoTestController.commitScreen(sample,task);});
   const observed = dataReady ?? (task === 'moments' || task === 'planner' ? ready : undefined);
   useEffect(() => {
+    if(live && (sample || tabSession.active())){
+      tabSession.event(task,'effectMs',observed===undefined?'static':observed?'ready':'loading');
+      if(!sample){
+        const id=requestAnimationFrame(()=>tabSession.event(task,'frameMs'));
+        return ()=>cancelAnimationFrame(id);
+      }
+    }
     if (!sample || !live || autoTestController.snapshot().step?.tab !== task) return;
     const state = observed === undefined ? 'static' : observed ? 'ready' : 'loading';
     const token = tabReadiness.commit(sample,task,state,observed);
     if (token === null) return;
-    const frame = requestAnimationFrame(() => tabReadiness.frame(sample,task,token));
+    const frame = requestAnimationFrame(() => {tabReadiness.frame(sample,task,token);tabSession.event(task,'frameMs');});
     return () => {
       cancelAnimationFrame(frame);
       tabReadiness.clear(sample,task,token);

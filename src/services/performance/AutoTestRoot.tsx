@@ -1,3 +1,4 @@
+import {tabSession} from './tabSession.cjs';
 import {useEffect,useLayoutEffect,useRef} from 'react';
 import {AppState} from 'react-native';
 import {usePathname,useRouter,useSegments} from 'expo-router';
@@ -32,6 +33,8 @@ export function AutoTestRoot({enabled}:{enabled:boolean}){
  const scope=enabled&&authStatus==='signed-in'&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off')&&isVerifiedDeveloperAccount(user)&&user?.uid&&activeFamilyId&&learningSessionEpoch?JSON.stringify([user.uid,activeFamilyId,learningSessionEpoch]):null;
  useLayoutEffect(()=>{
   current.current={path,inTabs};
+  tabSession.bind(scope,'android');
+  tabSession.route(routes.find(r=>r.path===path)?.id??null);
   autoTestController.configure({extended:true,scope,platform:'android',path,origin,routes,evidence:'native-focused-committed-tab-and-live-lifecycle',foreground:()=>AppState.currentState==='active',
    navigate:async(href,guard,pathSeen)=>{
     if(auditRoutes.some(r=>r.href===href)){if(guard())router.navigate(href as never);return;}
@@ -47,8 +50,8 @@ export function AutoTestRoot({enabled}:{enabled:boolean}){
   });
  },[scope,path,router,inTabs]);
  useEffect(()=>{
-  const subscription=AppState.addEventListener('change',state=>{if(state!=='active')autoTestController.cancel();});
-  return ()=>{subscription.remove();autoTestController.disconnect();};
+  const subscription=AppState.addEventListener('change',state=>{if(state!=='active'){tabSession.stop('BACKGROUND');autoTestController.cancel();}});
+  return ()=>{subscription.remove();tabSession.bind(null,"android");autoTestController.disconnect();};
  },[]);
  return null;
 }

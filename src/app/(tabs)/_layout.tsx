@@ -1,3 +1,4 @@
+import {tabSession} from '../../services/performance/tabSession.cjs';
 import { registerNativeAutoTestDock } from "../../services/performance/AutoTestRoot";
 import { BLOOM_UI, WEB_SPACE, WEB_WEIGHT } from '../../theme/bloomUiTokens';
 import { useBloomThemeRevision, useBloomColorsRevision, useBloomMotionRevision , useBloomTypographyRevision} from '../../theme/BloomThemeProvider';
@@ -151,6 +152,7 @@ class PersistentTabBarController {
       return { prevented: false, committedIndex: state.index, navigated: false };
     }
 
+    tabSession.begin(runtimeTabIdForRoute(route.name),'manual');
     navigation.navigate(route.name);
     return { prevented: false, committedIndex: state.index, navigated: true };
   }

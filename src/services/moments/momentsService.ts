@@ -1,3 +1,4 @@
+import {tabSession} from '../performance/tabSession.cjs';
 import {watchModule} from '../performance/moduleWatch';
 import {
   collection,
@@ -374,7 +375,10 @@ export const momentsService = {
     );
     return onSnapshot(
       q,
-      (snapshot) => onChange(pageFromSnapshot(snapshot, familyId, pageSize)),
+      (snapshot) => {
+        if(typeof snapshot.metadata?.fromCache==='boolean')tabSession.snapshotEvent(snapshot.metadata.fromCache);
+        onChange(pageFromSnapshot(snapshot, familyId, pageSize));
+      },
       onError,
     );
   },

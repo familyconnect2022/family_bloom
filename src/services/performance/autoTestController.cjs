@@ -1,4 +1,5 @@
 'use strict';
+const {tabSession}=require('./tabSession.cjs');
 const {runNativeReader}=require('./nativeReaderAudit.cjs');
 const {auditParity}=require('./auditParity.cjs');
 // Developer-only, in-memory navigation driver. It owns the run independently
@@ -76,7 +77,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    if(ctx.path===target.path)break;
    if(ctx.path!==before)throw Error('UNEXPECTED_ROUTE');
    if(clock()-started>=timeoutMs)throw Error('ROUTE_TIMEOUT');
-   await sleep(75);
+   await (tabSession.observing()?tabSession.wait(75):sleep(75));
   }
   const durationMs=Math.max(0,Math.round(clock()-started));
   pathSeen();
@@ -86,7 +87,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    const deadline=clock()+4000;
    while(true){check(run);if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');const sample=tabReadiness.read(run.sampleId,target.id);
     if(sample){last=sample.state;const ms=Math.max(0,Math.round(clock()-started));if(focusEffectMs===null)focusEffectMs=ms;if(sample.frameOpportunity&&frameOpportunityMs===null)frameOpportunityMs=ms;if(sample.criticalReady===true&&criticalReadyMs===null)criticalReadyMs=ms;if(sample.state!=='loading'&&dataStateMs===null)dataStateMs=ms;if(frameOpportunityMs!==null&&dataStateMs!==null)break;}
-    if(clock()>=deadline)break;await sleep(75);
+    if(clock()>=deadline)break;await (tabSession.observing()?tabSession.wait(75):sleep(75));
    }
    readiness={status:focusEffectMs===null?'UNMEASURED':dataStateMs===null||frameOpportunityMs===null?'PARTIAL':'MEASURED',focusEffectMs,frameOpportunityMs,dataStateMs,...(target.id==='home'?{criticalReadyMs}:{}),state:last,frameOpportunity:frameOpportunityMs!==null,criticalReady:criticalReadyMs!==null,semantics:'observed focused screen effect and reported data state; may reuse retained data; frame opportunity is not screen paint'};
   }
@@ -114,13 +115,15 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
     const enteringFamily=run.extended&&target.id==='family';
     const before=enteringFamily?sampleRegistry():null;
     emit({...state,step:{cycle,tab:target.id}});
+    const eventTiming=tabSession.begin(target.id,'auto');
     try{const {durationMs,routeAckMs,liveReadyMs,readiness:timed}=await go(run,target);
      const sample=tabReadiness.read(run.sampleId,target.id);
      const readiness=timed??(!run.extended&&sample?{state:sample.state,frameOpportunity:sample.frameOpportunity,criticalReady:sample.criticalReady}:undefined);
      if(familyVisit){familyVisit.nextRoute=sampleRegistry();familyVisit=null;}
      if(enteringFamily)familyVisit={before,onFamily:sampleRegistry(),nextRoute:null};
-     steps.push({cycle,tab:target.id,status:'MEASURED',...(familyVisit?{registryAtFamilyVisit:familyVisit}:{}),durationMs,routeAckMs,liveReadyMs,...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
-    catch(e){const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
+     tabSession.finishAuto();
+     steps.push({cycle,tab:target.id,status:'MEASURED',...(eventTiming?{eventTiming}:{}),...(familyVisit?{registryAtFamilyVisit:familyVisit}:{}),durationMs,routeAckMs:eventTiming?.routeMs??routeAckMs,liveReadyMs,...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
+    catch(e){tabSession.finishAuto();const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
     if(run.extended&&target.id==='garden'){
      const guard=()=>valid(run)&&ctx.path===target.path;
      const state=steps[steps.length-1].readiness?.state;
@@ -166,12 +169,12 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   const status=failure?(['BACKGROUND','CANCELLED','SCOPE_CHANGED'].includes(failure)?'BLOCKED':'FAIL'):returned&&steps.length===run.plan.length?'MEASURED':'FAIL';
   emit({running:false,completed:steps.filter(s=>s.status==='MEASURED').length,total:run.plan.length,step:null,report:{
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
-   reportVersion:'2.2.7',runMode:run.extended?'production-audit':'suite',runId:run.id,
+   reportVersion:'2.2.8',runMode:run.extended?'production-audit':'suite',runId:run.id,
    startedAt:run.startedAt,finishedAt:new Date().toISOString(),runStatus:status==='MEASURED'&&(!run.extended||(readerUI?.status==='MEASURED'&&steps.every(s=>s.readiness?.status==='MEASURED'&&s.readiness.state!=='error')&&!run.benchmarkStages.some(s=>s.status==='FAIL'||s.diagnostic?.cases?.some(c=>c.status==='FAIL'))))?'COMPLETE':'PARTIAL',
    ...(run.extended?{auditVersion:'1.1',runtimeObservation,requestLifecycle:{atReturn:atReturnPending,afterSettle,atStop:trace?.counts?trace.counts.apiAttempt-trace.counts.apiCompleted-trace.counts.apiFailed:null,semantics:'instrumented API only'},readerUI:readerUI??{status:'BLOCKED',reason:'GARDEN_NOT_MEASURED'},readinessSummary:auditParity(steps).readiness}:{}),
    ...(listenerLifecycle?{listenerLifecycle}:{}),
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
-   auditParity:auditParity(steps),
+   auditParity:auditParity(steps),tabComparison:tabSession.comparison(steps),
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,plannedSteps:run.plan.length,steps,tabLatency:tabLatency(steps),returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
    blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01','AW-C10-READ','AW-C10-MUTATION','AW-C10-PERFORMANCE']
@@ -201,7 +204,7 @@ async function navigateNativeTab({pathSeen,target,origin,routes,readRoute,readDo
  const check=()=>{if(!guard())throw Error('NATIVE_DRIVER_ABORTED');};
  const known=path=>routes.find(r=>r.path===path);
  const wait=async(predicate,timeoutCode)=>{
-  while(true){check();const value=predicate();if(value)return value;if(clock()-started>=timeoutMs)throw Error(timeoutCode);await sleep(75);}
+  while(true){check();const value=predicate();if(value)return value;if(clock()-started>=timeoutMs)throw Error(timeoutCode);await (tabSession.observing()?tabSession.wait(75):sleep(75));}
  };
  const readCurrent=()=>{
   const route=readRoute();

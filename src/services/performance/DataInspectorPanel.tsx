@@ -1,6 +1,7 @@
 import {runMomentFeedAudit} from './momentFeedAudit.cjs';
 import {benchmarkMomentPage} from '../moments/momentsService';
 import {cloudinaryImageThumbnail} from '../../components/media/MediaViewerProvider';
+import {tabSession} from './tabSession.cjs';
 import {runOfflinePilot} from './offlinePilot.cjs';
 import {runC10SyntheticAudit} from './c10SyntheticAudit.cjs';
 import {useEffect,useState,useRef,useSyncExternalStore} from 'react';
@@ -35,9 +36,16 @@ export function DataInspectorPanel(){
 function ScopedInspector(){
  const {user,activeFamilyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const eligible=isVerifiedDeveloperAccount(user)&&!!activeFamilyId&&!!learningSessionEpoch&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off');
+ const manualMode=useSyncExternalStore(tabSession.subscribe,tabSession.snapshot,tabSession.snapshot);
+ const manual=eligible?tabSession.report():null;
+ const beginManual=()=>{
+  if(!eligible||locked.current||autoTestController.snapshot().running||summary()?.running)return;
+  if(!tabSession.start())setNotice('Phiên đo chưa sẵn sàng.');
+ };
  const nav=useSyncExternalStore(autoTestController.subscribe,autoTestController.snapshot,autoTestController.snapshot);
  const result=nav.report as null|{readerUI?:{status:string};auditParity?:{routeLatency:{samples:number;p50Ms:number|null;p95Ms:number|null};readiness:{observed:number;error:number}};navigation:{plannedSteps:number;steps:{tab:string;status:string;readiness?:{state?:string}}[];tabLatency:{p50Ms:number|null}}};
  const summary17=result?.auditParity;
+ const comparison=(nav.report as {tabComparison?:{manual?:unknown;switchesOnly?:{route?:{p95Ms?:number|null}}}}|null)?.tabComparison;
  const live=useRef(true),locked=useRef(false),owner=useRef<string|null>(null);
  const [automatic,setAutomatic]=useState<{diagnostic:DiagnosticResult;inspector:ReturnType<typeof report>;platform:'android';imageProbe:'native-image-on-load'}|null>(null),[autoBusy,setAutoBusy]=useState(false),[step,setStep]=useState('');
  useEffect(()=>{live.current=true;return()=>{live.current=false;if(owner.current&&summary()?.runId===owner.current)stop();};},[]);
@@ -107,9 +115,19 @@ function ScopedInspector(){
  const exportJson=async()=>{const value=report();if(!value||busy)return;setBusy(true);try{const access=await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();if(!access.granted)return;if(report()?.runId!==value.runId)return;const uri=await FileSystem.StorageAccessFramework.createFileAsync(access.directoryUri,'Bloom_Inspector_'+value.runId,'application/json');if(report()?.runId!==value.runId)return;await FileSystem.writeAsStringAsync(uri,JSON.stringify(value,null,2));setNotice('Đã xuất báo cáo JSON.');}catch{setNotice('Chưa xuất được. Có thể sao chép JSON.');}finally{setBusy(false);}};
  const copyJson=async()=>{const value=report();if(!value)return;try{await Clipboard.setStringAsync(JSON.stringify(value,null,2));setNotice('Đã sao chép JSON.');}catch{setNotice('Chưa sao chép được.');}};
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
+ if(eligible&&manualMode==='running')return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
+ <Text style={{fontSize:WEB_TYPE.cardTitle}}>Đang đo thao tác chuyển tab</Text><Text>Quay lại thanh tab và bấm chuyển như bình thường. Sau đó trở lại đây để kết thúc. Tự dừng khi ứng dụng vào nền hoặc sau 5 phút. Chỉ lưu trong bộ nhớ.</Text>
+ {button('Kết thúc và chạy Auto Test',()=>{tabSession.stop();void runAutomatic(false,true);})}
+ {button('Chỉ kết thúc đo',()=>tabSession.stop())}
+ </View></BloomCard>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
- <Text style={{color:colors.secondaryText}}>C19 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
+ <Text style={{color:colors.secondaryText}}>C22 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
+ <Text>Đo khi tự bấm tab. Kết thúc và chạy Auto Test để gộp kết quả vào một JSON.</Text>
+ {button('Bắt đầu đo thao tác của tôi',beginManual,!eligible||autoBusy||nav.running||!!state?.running)}
+ {manual&&<Text>Đã ghi {manual.summary.attempted} lượt · Xác nhận {manual.summary.route.samples} · P50 {manual.summary.route.p50Ms??'—'} ms · P95 {manual.summary.route.p95Ms??'—'} ms</Text>}
+ {manual&&comparison?.manual===manual&&<Text>Auto Test · P95 chuyển tab sau lượt vào đầu tiên {comparison?.switchesOnly?.route?.p95Ms??'—'} ms</Text>}
+ {manual&&button('Sao chép JSON thao tác',()=>{void Clipboard.setStringAsync(JSON.stringify(manual,null,2)).then(()=>setNotice('Đã sao chép JSON.')).catch(()=>setNotice('Chưa sao chép được.'));})}
  {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}
  {button('Chỉ kiểm thử chuyển tab',()=>{if(!autoTestController.start())setNotice('Chưa thể bắt đầu chuyển tab.');},!eligible||autoBusy||nav.running||!!state?.running)}
  {nav.running&&button('Dừng chuyển tab',()=>autoTestController.cancel())}

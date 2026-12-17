@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2024,
+  "fileCount": 2027,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6395,6 +6395,11 @@
       "sha256": "842e53c0af86b6b96de652cf70f0e54f36dfc53029678ddc03596164f34fa557"
     },
     {
+      "path": "scripts/tests/performance/c22.test.cjs",
+      "bytes": 2773,
+      "sha256": "4efaf7094d2df3f7cf98275ba576945b269f708f1411a74fe23d24efd4f1434e"
+    },
+    {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
       "bytes": 12353,
       "sha256": "966b338e863f46bc3a65a00b84174b653c08bdc9b30aafa10e48cd28a163be43"
@@ -7646,8 +7651,8 @@
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
-      "bytes": 22877,
-      "sha256": "ae3ce5d7d0be4cc07c064d7f1e9bc18a58929b3c06a540c10afca44f2db2a876"
+      "bytes": 23012,
+      "sha256": "a8854b4d3750fe2fa6996d6c61286e7f1e41c6012721cfab6173a56048be83ce"
     },
     {
       "path": "src/app/(tabs)/family.tsx",
@@ -8336,8 +8341,8 @@
     },
     {
       "path": "src/context/TabStartupContext.tsx",
-      "bytes": 4515,
-      "sha256": "50b50b65bd13e0a57aeb2a4c876a3ff44e2b08a476494cb2e1d529d872b24e8f"
+      "bytes": 4921,
+      "sha256": "9c776468c156306057aa0087955f9387dbe6d0c6bcf4952e40ea5dcd102f51ab"
     },
     {
       "path": "src/data/games/homeGameQuestionBank.ts",
@@ -9411,8 +9416,8 @@
     },
     {
       "path": "src/services/moments/momentsService.ts",
-      "bytes": 31104,
-      "sha256": "dd42c55476d990c03b7a68ec66e9ec481edcc330e077a688f2f733f7cea5173d"
+      "bytes": 31295,
+      "sha256": "3c5d6228a35468246c6cc98428ed9278a968b3cc5eeb2ce0b2f17aff401a811f"
     },
     {
       "path": "src/services/moments/reactionMutation.cjs",
@@ -9501,23 +9506,23 @@
     },
     {
       "path": "src/services/performance/AutoTestRoot.tsx",
-      "bytes": 3364,
-      "sha256": "a5a5d50006b252ccaaba6fef1b65584cb306d500ee620454de36db4338b9eefd"
+      "bytes": 3570,
+      "sha256": "54c2493e1ed275936daaeeaf5e10763f2eb5ec0c5f1875449b90a56d1c25acea"
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 16376,
-      "sha256": "5f492724b2ef8a5c1e0a55d2bca8ca6a063d72039abad76de79808d773753016"
+      "bytes": 18269,
+      "sha256": "d6fa3fda0d1e6e2f121a3dbdf537977b1e5d08e42b8de9ac4f11b502d923c700"
     },
     {
       "path": "src/services/performance/auditParity.cjs",
       "bytes": 1177,
-      "sha256": "b6a3c71ca54c71a91559179fdb46396e92c2446b2b2913b979e1bdb6db11aeb9"
+      "sha256": "aaa9ba31ef87ac2d3edac19e61dca9eabde9d4e9ddb040678d00e33fabf27939"
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 15424,
-      "sha256": "74ceff1193fa992011bba084fa4c2ceb6026cb0c773bd45d6672dd44d2dab1d0"
+      "bytes": 15829,
+      "sha256": "06f5f50c7be15188e42de06ae1b64e6dad53ff4ed6ee19c8894abed53b1e6bf9"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
@@ -9733,6 +9738,16 @@
       "path": "src/services/performance/tabReadiness.d.cts",
       "bytes": 530,
       "sha256": "61d7d3d92b1b7930bfa36e55fddc00788ace4c231dad8e9bfe9331734cc838bb"
+    },
+    {
+      "path": "src/services/performance/tabSession.cjs",
+      "bytes": 4190,
+      "sha256": "e7df93471cf631123e4c142779c9c78b2aac3ed47e12e4a0426a47d0b259a4b2"
+    },
+    {
+      "path": "src/services/performance/tabSession.d.cts",
+      "bytes": 579,
+      "sha256": "92207c1a5c832761e8034ce768d9c217306a64ff117d41853e82edfaf5a43f4d"
     },
     {
       "path": "src/services/performance/transportAudit.cjs",
