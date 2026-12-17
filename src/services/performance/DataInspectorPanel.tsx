@@ -122,7 +122,7 @@ function ScopedInspector(){
  </View></BloomCard>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
- <Text style={{color:colors.secondaryText}}>C22 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
+ <Text style={{color:colors.secondaryText}}>C23 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
  <Text>Đo khi tự bấm tab. Kết thúc và chạy Auto Test để gộp kết quả vào một JSON.</Text>
  {button('Bắt đầu đo thao tác của tôi',beginManual,!eligible||autoBusy||nav.running||!!state?.running)}
  {manual&&<Text>Đã ghi {manual.summary.attempted} lượt · Xác nhận {manual.summary.route.samples} · P50 {manual.summary.route.p50Ms??'—'} ms · P95 {manual.summary.route.p95Ms??'—'} ms</Text>}

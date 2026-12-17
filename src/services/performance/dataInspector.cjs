@@ -39,7 +39,7 @@ function span(startMetric,okMetric,errorMetric){
  return ok=>{if(done)return;done=true;record(target,ok===true?okMetric:errorMetric,Math.max(0,now()-t));};
 }
 // Attempt identifiers are local to the run. Never retain raw identifiers, URLs, errors or payloads.
-const serverPhases=Object.freeze(['firebaseVerify','membershipInitial','membershipFinal','communityAuthorMembership','communityPointerGet','articleGet','revisionRead','revisionHeaderGet','revisionVerify','articleMediaMetadataBatch','assetMetadataGet','cloudinaryDownload','cloudinaryHeaders','cloudinaryBody','cloudinaryBase64','integrityCheck','binaryPrepare','service']);
+const serverPhases=Object.freeze(['handlerModules','runtimeInit','firebaseInit','providerInit','firebaseVerify','membershipInitial','membershipFinal','communityAuthorMembership','communityPointerGet','articleGet','revisionRead','revisionHeaderGet','revisionVerify','articleMediaMetadataBatch','assetMetadataGet','cloudinaryDownload','cloudinaryHeaders','cloudinaryBody','cloudinaryBase64','integrityCheck','binaryPrepare','service']);
 const serverCounters=Object.freeze(['documentGetAttempts','queryGetAttempts','queryDocsReturned']);
 const articleReadActions=['readArticle','readCommunityArticle'];
 const mediaReadActions=['readArticleMedia','readCommunityArticleMedia','readArticleMediaBatch'];

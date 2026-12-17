@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2027,
+  "fileCount": 2028,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6400,6 +6400,11 @@
       "sha256": "4efaf7094d2df3f7cf98275ba576945b269f708f1411a74fe23d24efd4f1434e"
     },
     {
+      "path": "scripts/tests/performance/c23.test.cjs",
+      "bytes": 3161,
+      "sha256": "44065ba392b5eab076a31e73bde65fa96a495cb72c093619e1c5e5c327a4d68e"
+    },
+    {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
       "bytes": 12353,
       "sha256": "966b338e863f46bc3a65a00b84174b653c08bdc9b30aafa10e48cd28a163be43"
@@ -8446,8 +8451,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 45916,
-      "sha256": "1c66b1afb2b086f085855116a4d7c4adfbb7649a49f5f81f25f1046e1c3fab37"
+      "bytes": 46279,
+      "sha256": "827c2c89669ec19c4afab038341843650415970c4896a284156349dd0a8c39ea"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -8536,13 +8541,13 @@
     },
     {
       "path": "src/features/learning/articleReaderCache.cjs",
-      "bytes": 5121,
-      "sha256": "2b38aa1ce5ddc9445581dcebf76dde3b1eaa9fd226a3153aec5da50c7d713050"
+      "bytes": 5462,
+      "sha256": "0eea243ff6ef65c650cda504124a3ea190d59fd76d7afcb30ed9a266308fae40"
     },
     {
       "path": "src/features/learning/articleReaderCache.d.cts",
-      "bytes": 854,
-      "sha256": "256c4e2103a113ae019e90e45c63bf0e6c2f1ee90a933179523cb652e3b5e53f"
+      "bytes": 973,
+      "sha256": "e097f2b6a0a970b1c25a105e38378c6ab3eef4b4820451ea8a0604fcd00e9dc8"
     },
     {
       "path": "src/features/learning/articleReadingLayout.cjs",
@@ -8571,8 +8576,8 @@
     },
     {
       "path": "src/features/learning/articleViewport.ts",
-      "bytes": 1471,
-      "sha256": "3e7601a545228bf854ab281a1152c554ac469f4d3693bdcc95bb7a9e4a1cb71f"
+      "bytes": 1763,
+      "sha256": "88bd13e2aa012244376e2568f54f974b97bc21d054428f88ecd3fbbdb043e2d4"
     },
     {
       "path": "src/features/learning/familyDocument/DraftCatalogue.tsx",
@@ -8961,8 +8966,8 @@
     },
     {
       "path": "src/media/articleReaderPolicy.cjs",
-      "bytes": 5381,
-      "sha256": "63e71c320da11d14309dc6596426b935d98e43560af7d19c34cde952e3b5653f"
+      "bytes": 6351,
+      "sha256": "477dff191b7893d13d2e90f07aab07772ed6d5c2a0a3cca61f70547ce088c1e2"
     },
     {
       "path": "src/media/articleReaderPolicy.d.cts",
@@ -9512,17 +9517,17 @@
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
       "bytes": 18269,
-      "sha256": "d6fa3fda0d1e6e2f121a3dbdf537977b1e5d08e42b8de9ac4f11b502d923c700"
+      "sha256": "79696610f2dca83a7d563cf24bc9a1ff4623f6757d704f34529aa5c9f64e0efc"
     },
     {
       "path": "src/services/performance/auditParity.cjs",
       "bytes": 1177,
-      "sha256": "aaa9ba31ef87ac2d3edac19e61dca9eabde9d4e9ddb040678d00e33fabf27939"
+      "sha256": "c8c6423d5d13922970c23f8d38659065f7f16596570ffce15eebfbbf65f17518"
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
       "bytes": 15829,
-      "sha256": "06f5f50c7be15188e42de06ae1b64e6dad53ff4ed6ee19c8894abed53b1e6bf9"
+      "sha256": "f176cf5a31563e86a2c0ebce7c0ba8b4e05070466fb9e1b1d1b3824213c0ba01"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
@@ -9581,8 +9586,8 @@
     },
     {
       "path": "src/services/performance/dataInspector.cjs",
-      "bytes": 11632,
-      "sha256": "dcb1ae3c770281f6a7047cc3df3a819babbc7fa1c2d6e97eba65515959a3cbd4"
+      "bytes": 11693,
+      "sha256": "02eb08bad82f2c61012cf41d908c896f86ea3641486c6ec1009aa23cd997ca71"
     },
     {
       "path": "src/services/performance/dataInspector.d.cts",
@@ -9656,13 +9661,13 @@
     },
     {
       "path": "src/services/performance/nativeReaderAudit.cjs",
-      "bytes": 3090,
-      "sha256": "3fe90711deb40a287f2430c4bf35a3c98ef3d0495b547348bb7e8f2164b3d41e"
+      "bytes": 3137,
+      "sha256": "8b37e92e971f54f340dbf14a1c4d3782c34563f449de2799ce3b1e03e1fcb07e"
     },
     {
       "path": "src/services/performance/nativeReaderAudit.d.cts",
-      "bytes": 385,
-      "sha256": "af0f963be1080801cfae304db702fb86b7645e3278949580ff265ecc44e47dd0"
+      "bytes": 424,
+      "sha256": "c4da5ea0c05d98d05bc3a4a9428386aedec2096a78aef7e50736e9ff04d46ef3"
     },
     {
       "path": "src/services/performance/offlinePilot.cjs",
@@ -9742,7 +9747,7 @@
     {
       "path": "src/services/performance/tabSession.cjs",
       "bytes": 4190,
-      "sha256": "e7df93471cf631123e4c142779c9c78b2aac3ed47e12e4a0426a47d0b259a4b2"
+      "sha256": "fa84e89e203e022669739d5e39ad03d966b15883858a733ed2add099f9ea2954"
     },
     {
       "path": "src/services/performance/tabSession.d.cts",
@@ -9751,8 +9756,8 @@
     },
     {
       "path": "src/services/performance/transportAudit.cjs",
-      "bytes": 2690,
-      "sha256": "d542b34da90096df307e055dd041631a12b4fe2ccbf7ea4c43b02bc882bb9503"
+      "bytes": 3085,
+      "sha256": "62ec07ffb070300dcdff29dc82a91a5ea37594e44e4d822d647a3edba8c7bb9f"
     },
     {
       "path": "src/services/performance/uiFrameBudget.ts",

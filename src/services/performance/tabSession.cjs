@@ -36,7 +36,7 @@ function createTabSession(clock=now){
   if(!record)return;
   clearTimeout(expiry);
   const rows=record.rows;
-  saved={kind:'bloom-manual-tabs',version:'C22',platform,startedAt:record.startedAt,finishedAt:new Date().toISOString(),
+  saved={kind:'bloom-manual-tabs',version:'C23',platform,startedAt:record.startedAt,finishedAt:new Date().toISOString(),
    reason,summary:summarize(rows),steps:rows,semantics:'Tab selection to committed path, focus effect, frame opportunity and reported state. No physical paint measurement. Null means unobserved. Snapshot arrival is relative to selection, not query duration.'};
   record=cursor=null;notify();
  }
@@ -68,7 +68,7 @@ function createTabSession(clock=now){
  function select(tab){return !!dock&&tabs.includes(tab)&&dock(tab);}
  function comparison(steps){
   const rows=steps.slice(0,25).map(s=>s.eventTiming).filter(Boolean);
-  return {version:'C22',automatic:summarize(rows),switchesOnly:summarize(rows.slice(1)),manual:saved,
+  return {version:'C23',automatic:summarize(rows),switchesOnly:summarize(rows.slice(1)),manual:saved,
    semantics:'First automatic entry includes opening tabs. Compare repeated switches separately. Missing events remain null.'};
  }
  return {observing:()=>!!cursor,bind,start,stop,begin,event,route,wait,attach,select,comparison,

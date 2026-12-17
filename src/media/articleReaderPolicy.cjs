@@ -28,12 +28,41 @@ function createWarmPolicy({store,scope,article,mediaIds,metadata,valid,warmValid
 function createMediaScheduler({limit,live,maxQueued=32}){
  if(!Number.isSafeInteger(limit)||limit<1||limit>4||typeof live!=='function')throw Error('MEDIA_SCHEDULER_CONFIG');
  let active=0,highStreak=0;const waiting=[],fail=()=>Error('READER_SCOPE_CHANGED');
+ // A subscription lives only while the exact reader job is queued.
+ // Multiple picture instances may share one request.
+ const detach=job=>{for(const stop of job.stops||[])stop();};
+ function watch(turn,assetId,observe){
+  const job=waiting.find(j=>j.turn===turn&&j.assetId===assetId);
+  if(!job)return ()=>{};
+  const stops=job.stops??=new Set();
+  let visible=false,closed=false,release;
+  const stop=()=>{
+   if(closed)return;
+   closed=true;stops.delete(stop);
+   if(visible)job.visible--;
+   try{release?.();}catch{}
+  };
+  stops.add(stop);
+  try{
+   release=observe(next=>{
+    if(closed||visible===!!next)return;
+    visible=!!next;job.visible=(job.visible||0)+(visible?1:-1);
+   });
+  }catch{stop();}
+  return stop;
+ }
+ const rank=j=>j.priority===3?3:j.visible?2:j.priority===1?1:0;
  const drain=()=>{while(active<limit&&waiting.length){
-  const high=waiting.findIndex(j=>j.priority===1),normal=waiting.findIndex(j=>j.priority!==1),index=high>=0&&(highStreak<3||normal<0)?high:normal>=0?normal:0,job=waiting.splice(index,1)[0];
-  if(!live(job.turn)){job.reject(fail());continue;}highStreak=job.priority===1?Math.min(3,highStreak+1):0;active++;
-  void Promise.resolve().then(()=>{if(!live(job.turn))throw fail();return job.work();}).then(job.resolve,job.reject).finally(()=>{active--;drain();});
+  // FIFO within each class. After three priority starts serve the oldest job.
+  let index=0;
+  if(highStreak<3)for(let i=1;i<waiting.length;i++)if(rank(waiting[i])>rank(waiting[index]))index=i;
+  const job=waiting.splice(index,1)[0],level=rank(job),visible=!!job.visible;
+  detach(job);
+  if(!live(job.turn)){job.reject(fail());continue;}
+  highStreak=level>0&&highStreak<3?highStreak+1:0;active++;
+  void Promise.resolve().then(()=>{if(!live(job.turn))throw fail();return job.work({visible,level,advanced:index>0});}).then(job.resolve,job.reject).finally(()=>{active--;drain();});
  }};
- return {schedule(turn,assetId,priority,work){return new Promise((resolve,reject)=>{if(!live(turn)){reject(fail());return;}if(waiting.length>=maxQueued){reject(Error('MEDIA_QUEUE_FULL'));return;}waiting.push({turn,assetId,priority,work,resolve,reject});drain();});},promote(turn,assetId){const j=waiting.find(j=>j.turn===turn&&j.assetId===assetId);if(j)j.priority=1;},cancel(){for(const j of waiting.splice(0))j.reject(fail());highStreak=0;},drain,stats:()=>({active,queued:waiting.length})};
+ return {schedule(turn,assetId,priority,work){return new Promise((resolve,reject)=>{if(!live(turn)){reject(fail());return;}if(waiting.length>=maxQueued){reject(Error('MEDIA_QUEUE_FULL'));return;}waiting.push({turn,assetId,priority,work,resolve,reject});drain();});},watch,promote(turn,assetId,level=1){const j=waiting.find(j=>j.turn===turn&&j.assetId===assetId);if(j)j.priority=Math.max(j.priority,level);},cancel(){for(const j of waiting.splice(0)){detach(j);j.reject(fail());}highStreak=0;},drain,stats:()=>({active,queued:waiting.length})};
 }
 function nearViewport(r,v,margin=VIEWPORT_MARGIN){return !!r&&!!v&&[r.x,r.y,r.width,r.height,v.x,v.y,v.width,v.height,margin].every(Number.isFinite)&&r.width>0&&r.height>0&&v.width>0&&v.height>0&&r.x<v.x+v.width&&r.x+r.width>v.x&&r.y<v.y+v.height+margin&&r.y+r.height>v.y-margin;}
 // Diagnostic only: validated count hints are upper bounds, not authorization.

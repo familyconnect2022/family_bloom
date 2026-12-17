@@ -25,7 +25,7 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   return promise;
  }
  const paired=warm?.pairReads?require('./articlePairReader.cjs').createPairReader(request,live,warm.sizeOf):request;
- const queue={samples:0,totalMs:0,maxMs:0,retries:0,recovered:0};
+ const queue={advanced:0,visibleStarts:0,visibleWaitMs:0,visibleMaxMs:0,samples:0,totalMs:0,maxMs:0,retries:0,recovered:0};
  async function readMedia(body,turn,retry){
   // Only pair later misses with verified size hints. A cold reader has no proof yet.
   const solo=warm?.independentLeading&&(warm.isLeading(body.assetId)||!warm.sizeOf(body.assetId));
@@ -48,9 +48,10 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   if(!live(turn))return Promise.reject(fail());
   if(!validId(assetId))return Promise.reject(Error('INVALID_IMAGE'));
   // Promote only demand already admitted by viewport or explicit tap.
-  if(warm?.pairReads&&warm.isLeading?.(assetId))priority=1;
+  if(priority===1)priority=3;
+  else if(warm?.pairReads&&warm.isLeading?.(assetId))priority=1;
   const pending=flights.get(assetId);
-  if(pending){if(priority===1)scheduler.promote(turn,assetId);mark('imageCacheReuse');return pending;}
+  if(pending){if(priority>0)scheduler.promote(turn,assetId,priority);mark('imageCacheReuse');return pending;}
   if(retry){images.delete(assetId);warm?.drop(assetId);mark('imageRetry');}
   const hit=images.get(assetId);
   if(hit){mark('imageCacheReuse');return display(assetId,hit.value,turn);}
@@ -58,8 +59,10 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   if(reused){images.put(assetId,reused,reused.data.byteLength);mark('imageCacheReuse');return display(assetId,reused,turn);}
   mark('imageCacheMiss');
   const queuedAt=clock();
-  const promise=scheduler.schedule(turn,assetId,priority,async()=>{
+  const promise=scheduler.schedule(turn,assetId,priority,async({visible,advanced})=>{
    const wait=Math.max(0,Math.round(clock()-queuedAt));
+   if(advanced)queue.advanced++;
+   if(visible){queue.visibleStarts++;queue.visibleWaitMs+=wait;queue.visibleMaxMs=Math.max(queue.visibleMaxMs,wait);}
    queue.samples++;queue.totalMs+=wait;queue.maxMs=Math.max(queue.maxMs,wait);
    const r=await readMedia({action:'readArticleMedia',articleId,expectedArticleRevision:articleRevision,assetId,_clientArticleBinary:true},turn,retry);
    if(!live(turn))throw fail();
@@ -76,6 +79,7 @@ function createArticleReaderCache(request,articleId,articleRevision,{mark=()=>{}
   flights.set(assetId,promise);
   const clear=()=>{if(flights.get(assetId)===promise)flights.delete(assetId);};void promise.then(clear,clear);return promise;
  }
+ load.watchQueued=(id,observe)=>scheduler.watch(generation,id,observe);
  load.activate=()=>{closed=false;scheduler.drain();};
  load.close=()=>{if(closed)return;closed=true;generation++;images.clear();flights.clear();scheduler.cancel();};
  load.conversionStats=()=>({...conversion});

@@ -43,7 +43,7 @@ type Envelope={title:string;contentJson:Node;mediaIds:string[]};
 const labels:Record<string,string>={EDITOR_DRAFTS_DISABLED:'Tính năng đăng bài tạm thời chưa sẵn sàng. Bản nháp của bạn vẫn được giữ.',REVISION_CONFLICT:'Bản nháp đã thay đổi. Hãy đồng bộ và tải lại trước khi đăng.',ARTICLE_REVISION_CONFLICT:'Bài viết đã thay đổi. Hãy tải lại.',ARTICLE_CHANGED:'Bài viết đã thay đổi hoặc đã thu hồi.',ARTICLE_TITLE_AND_BODY_REQUIRED:'Cần có tiêu đề và nội dung trước khi đăng.',ARTICLE_DOCUMENT_LIMIT:'Nội dung bài viết quá dài. Hãy chia thành nhiều bài nhỏ.',ARTICLE_IMAGE_LIMIT:'Mỗi bài hỗ trợ tối đa 20 ảnh.',ARTICLE_UNSUPPORTED_NODE:'Bài viết quá phức tạp hoặc có khối chưa hỗ trợ.',ARTICLE_INVALID_COVER:'Ảnh đại diện không còn trong bài viết. Hãy chọn ảnh khác.',ARTICLE_INVALID_FORMULA:'Công thức chưa hợp lệ.',ARTICLE_INVALID_LINK:'Liên kết chưa hợp lệ.',NOT_FAMILY_MEMBER:'Bạn không còn quyền truy cập nhà này.'};
 function errorText(e:unknown){const code=(e as {code?:string})?.code;return code&&labels[code]||'Chưa hoàn tất thao tác. Hãy kiểm tra kết nối rồi tải lại. Bản nháp không bị xóa.';}
 function checkedEnvelope(e:any):Envelope{if(!e||typeof e.title!=='string'||e.contentJson?.type!=='doc'||!Array.isArray(e.mediaIds)||e.mediaIds.length>21||e.mediaIds.some((x:unknown)=>!hex(x)))throw Error('INVALID_ARTICLE');let count=0;const visit=(n:Node,depth:number)=>{if(!n||typeof n.type!=='string'||depth>64||++count>5000||n.content!==undefined&&!Array.isArray(n.content))throw Error('INVALID_ARTICLE');n.content?.forEach(c=>visit(c,depth+1));};visit(e.contentJson,0);return e;}
-type PictureProps={asset:Record<string,any>;load:(id:string,retry?:boolean)=>Promise<string>;open:()=>void;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number};
+type PictureProps={asset:Record<string,any>;load:ReturnType<typeof articleImages>;open:()=>void;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number};
 const ReaderAuditContext=React.createContext<ReaderProbe|null>(null);
 function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
  const [src,setSrc]=useState(''),[error,setError]=useState(false);
@@ -55,9 +55,11 @@ function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
   if(lock.current===generation)return;lock.current=generation;
   // An explicit tap consumes the same one-shot demand as the viewport observer.
   stopDemand.current?.();stopDemand.current=null;setError(false);
-  try{const uri=await load(asset.mediaId,retry);if(turn.current===generation)setSrc(uri);}
-  catch{if(turn.current===generation&&probe)probe.failed=true;if(turn.current===generation)setError(true);}finally{if(lock.current===generation)lock.current=null;}
- },[load,asset.mediaId,probe]);
+  const pending=load(asset.mediaId,retry);
+  const detach=viewport?load.watchQueued(asset.mediaId,notify=>viewport.watch(cb=>anchor.current?.measureInWindow(cb),notify)):undefined;
+  try{const uri=await pending;if(turn.current===generation)setSrc(uri);}
+  catch{if(turn.current===generation&&probe)probe.failed=true;if(turn.current===generation)setError(true);}finally{detach?.();if(lock.current===generation)lock.current=null;}
+ },[load,asset.mediaId,probe,viewport]);
  useEffect(()=>{turn.current++;lock.current=null;setSrc('');setError(false);stopDemand.current=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),()=>void read()):null;if(!viewport)void read();return()=>{turn.current++;lock.current=null;stopDemand.current?.();stopDemand.current=null;};},[read,viewport]);
  return <View ref={anchor} collapsable={false} onLayout={viewport?.refresh} style={{marginVertical:groupHeight?0:8,alignSelf:imageAlignment(asset),width:`${groupHeight&&fit==='cover'?100:clamp(asset.width,20,100,70)}%`}}><View style={{gap:5}}>
   {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onDecoded={probe?()=>probe.decoded.add(anchor):undefined} onError={()=>{if(probe)probe.failed=true;setSrc('');setError(true);}}/></Pressable>
@@ -89,7 +91,12 @@ function ArticleBody({envelope,article,request,colors,renderFormula,warm}:{envel
  const viewer=useRef<ImageViewerHandle>(null);
  const {photos,indexByAsset}=useMemo(()=>articlePhotos(envelope.contentJson),[envelope]);
  const load=useMemo(()=>articleImages(request,article.articleId,article.articleRevision,warm),[request,article.articleId,article.articleRevision,warm]);
- useEffect(()=>{load.activate();return()=>load.close();},[load]);
+ const queueProbe=React.useContext(ReaderAuditContext);
+ useEffect(()=>{
+  load.activate();
+  if(queueProbe)queueProbe.queueTiming=()=>load.stats().queueTiming;
+  return()=>{if(queueProbe)delete queueProbe.queueTiming;load.close();};
+ },[load,queueProbe]);
  const picture=(asset:Record<string,any>,key:number,groupHeight?:number,fit?:'cover'|'contain',radius?:number)=>
   <Picture key={key} asset={asset} load={load} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius}
    open={()=>{const index=indexByAsset.get(asset);if(index!==undefined)viewer.current?.open(index);}}/>;

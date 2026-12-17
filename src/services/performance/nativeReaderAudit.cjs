@@ -48,7 +48,7 @@ async function runNativeReader(sample,fixture,guard,{sleep=ms=>new Promise(r=>se
    reason=['READER_AUDIT_INTERRUPTED','READER_AUDIT_TIMEOUT','READER_LOAD_FAILED','PICTURE_LIMIT'].includes(e?.message)?e.message:'READER_AUDIT_ERROR';
   }finally{
    active=false;
-   result.decoded=probe.decoded.size;
+   result.decoded=probe.decoded.size;result.queueTiming=probe.queueTiming?.()??null;
    entry.adapter.close(probe);
    passes.push(result);
   }
