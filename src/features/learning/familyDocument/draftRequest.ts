@@ -1,4 +1,5 @@
 import {fetch as expoFetch} from 'expo/fetch';
+import {readArticleBatch} from '../../../media/nativeBatch.cjs';
 import {readNativeBinaryImage} from '../../../media/nativeArticleBinary.cjs';
 import {beginApiAttempt} from '../../../services/performance/dataInspector.cjs';
 import {getAuth} from '@react-native-firebase/auth';
@@ -37,7 +38,6 @@ export async function nativeDraftRequest(uid:string,familyId:string,body:Record<
  const bodyStarted=Date.now(),type=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
  if(batch&&response.ok){
   if(!binary||type!=='application/vnd.bloom.image-batch.v1')throw Error('INVALID_IMAGE_BATCH');
-  const {readArticleBatch}=require('../../../media/nativeBatch.cjs');
   const {value,size}=await readArticleBatch(response,body.assetIds);
   if(getAuth().currentUser?.uid!==uid||signal.aborted)throw Error('READER_SCOPE_CHANGED');
   trace?.mediaTransport('binary',authMs,Math.max(0,Date.now()-bodyStarted),undefined,size);

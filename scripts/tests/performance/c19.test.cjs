@@ -42,7 +42,7 @@ test('C19 scope-bound outbox survives process exit and offline transport, dedupl
   const [row]=await o.restore();if(row?.id!==intent.id)throw Error('missing row');
   await dispatchCommentIntent(o,row,async()=>{const r=await fetch('http://127.0.0.1:'+process.argv[3],{method:'POST',body:row.id});if(!r.ok)throw Error('denied');},()=>true).catch(e=>{if(process.argv[2]!=='lost'||!e.cause)throw e;});
  }
- console.log((await o.restore()).length);
+ process.stdout.write(String((await o.restore()).length));
  })().catch(e=>{console.error(e);process.exitCode=1;});`;
  const server=require('node:http').createServer(),ids=new Set();let attempts=0;
  server.on('request',(req,res)=>{let id='';req.on('data',b=>id+=b);req.on('end',()=>{ids.add(id);if(++attempts===1)res.destroy();else res.end('ok');});});

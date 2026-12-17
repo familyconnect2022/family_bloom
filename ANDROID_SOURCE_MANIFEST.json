@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2021,
+  "fileCount": 2022,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6381,8 +6381,8 @@
     },
     {
       "path": "scripts/tests/performance/c19.test.cjs",
-      "bytes": 6116,
-      "sha256": "8975d85d5794a0471fea0344c8d1d64558f5140c67ef1ee854b2d19d51daca41"
+      "bytes": 6133,
+      "sha256": "ab4ca067e1778710a0b7e8dc947f42987d8dd8d924115a835da3e575c33659e5"
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
@@ -8606,8 +8606,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 6355,
-      "sha256": "0fb9557d3a73e56df1fcaf96107d23d9aaf481aee0e69242e24112648fd5a871"
+      "bytes": 6350,
+      "sha256": "5f793873babceb16a4a66e5a43d5f0584744bd0f2cef2e7b17e6ae63e6ca6ac9"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -8968,6 +8968,11 @@
       "path": "src/media/nativeBatch.cjs",
       "bytes": 2229,
       "sha256": "f51074fcf751121d9b1a14abc63374535c6f400f8f56c09cf07bd91a8629820d"
+    },
+    {
+      "path": "src/media/nativeBatch.d.cts",
+      "bytes": 344,
+      "sha256": "18e0532f67f57d7a97b22c7279ac1d5a5061eed144d13e422c1ef1713c7a943a"
     },
     {
       "path": "src/media/scopedMemoryCache.cjs",
