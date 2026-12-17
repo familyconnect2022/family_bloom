@@ -2,7 +2,7 @@
 // Real authenticated family reader with an isolated RAM cache; no production mutations.
 const {selectBenchmarkArticle,runBoundedDemand}=require('../../media/articleReaderPolicy.cjs');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-async function runIntelligentReaderBenchmark({request,validArticle,photos,makeReader,makeProbe,decode,guard,compareConcurrency=false,reverseOrder=false,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
+async function runIntelligentReaderBenchmark({onFixture,request,validArticle,photos,makeReader,makeProbe,decode,guard,compareConcurrency=false,reverseOrder=false,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
  const cases=[],id='G2.3B-FAMILY-COLD-WARM',started=clock(),elapsed=t=>Math.max(0,Math.round(clock()-t));
  const check=()=>{if(!guard())throw Error('SCOPE_CHANGED');};
  let probe=makeProbe(),metrics={};
@@ -26,6 +26,7 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
    metrics={inspected,selectionPolicy,selectionMs:elapsed(selection),imageCount:chosen?.ids.length??0,initialDemand:3,networkPolicy:'fresh authenticated requests; isolated compact binary RAM cache; simulated demand; native Image onLoad'};
    if(!chosen?.ids.length)record('BLOCKED','NO_IMAGE_FIXTURE');
    else{
+    fence();onFixture?.({articleId:chosen.article.articleId,articleRevision:chosen.article.articleRevision});
     const pass=async(warm,limit=2)=>{
      progress(id+(warm?' warm':' cold'));const start=clock(),v=await open(chosen.article,warm),articleMs=elapsed(start);
      if(JSON.stringify(v.ids)!==JSON.stringify(chosen.ids))throw Error('ARTICLE_CHANGED');

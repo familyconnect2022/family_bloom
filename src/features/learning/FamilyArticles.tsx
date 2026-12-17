@@ -1,3 +1,6 @@
+import {registerGarden,type ReaderProbe} from '../../services/performance/nativeReaderAudit.cjs';
+import {autoTestController} from '../../services/performance/autoTestController.cjs';
+import {nativeArticleRequest} from './familyDocument/draftRequest';
 import {useAuditScreen} from '../../services/performance/useAuditScreen';
 import {ArticleViewportContext,createArticleViewport,useArticleViewport} from './articleViewport';
 import {PublishedArticleGraph} from './PublishedArticleGraph';
@@ -41,8 +44,10 @@ const labels:Record<string,string>={EDITOR_DRAFTS_DISABLED:'Tính năng đăng b
 function errorText(e:unknown){const code=(e as {code?:string})?.code;return code&&labels[code]||'Chưa hoàn tất thao tác. Hãy kiểm tra kết nối rồi tải lại. Bản nháp không bị xóa.';}
 function checkedEnvelope(e:any):Envelope{if(!e||typeof e.title!=='string'||e.contentJson?.type!=='doc'||!Array.isArray(e.mediaIds)||e.mediaIds.length>21||e.mediaIds.some((x:unknown)=>!hex(x)))throw Error('INVALID_ARTICLE');let count=0;const visit=(n:Node,depth:number)=>{if(!n||typeof n.type!=='string'||depth>64||++count>5000||n.content!==undefined&&!Array.isArray(n.content))throw Error('INVALID_ARTICLE');n.content?.forEach(c=>visit(c,depth+1));};visit(e.contentJson,0);return e;}
 type PictureProps={asset:Record<string,any>;load:(id:string,retry?:boolean)=>Promise<string>;open:()=>void;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number};
+const ReaderAuditContext=React.createContext<ReaderProbe|null>(null);
 function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
  const [src,setSrc]=useState(''),[error,setError]=useState(false);
+ const probe=React.useContext(ReaderAuditContext);
  const turn=useRef(0),anchor=useRef<View>(null),lock=useRef<number|null>(null),stopDemand=useRef<(()=>void)|null>(null);
  const viewport=useArticleViewport();
  const read=useCallback(async(retry=false)=>{
@@ -51,11 +56,11 @@ function Picture({asset,load,open,colors,groupHeight,fit,radius}:PictureProps){
   // An explicit tap consumes the same one-shot demand as the viewport observer.
   stopDemand.current?.();stopDemand.current=null;setError(false);
   try{const uri=await load(asset.mediaId,retry);if(turn.current===generation)setSrc(uri);}
-  catch{if(turn.current===generation)setError(true);}finally{if(lock.current===generation)lock.current=null;}
- },[load,asset.mediaId]);
+  catch{if(turn.current===generation&&probe)probe.failed=true;if(turn.current===generation)setError(true);}finally{if(lock.current===generation)lock.current=null;}
+ },[load,asset.mediaId,probe]);
  useEffect(()=>{turn.current++;lock.current=null;setSrc('');setError(false);stopDemand.current=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),()=>void read()):null;if(!viewport)void read();return()=>{turn.current++;lock.current=null;stopDemand.current?.();stopDemand.current=null;};},[read,viewport]);
  return <View ref={anchor} collapsable={false} onLayout={viewport?.refresh} style={{marginVertical:groupHeight?0:8,alignSelf:imageAlignment(asset),width:`${groupHeight&&fit==='cover'?100:clamp(asset.width,20,100,70)}%`}}><View style={{gap:5}}>
-  {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onError={()=>{setSrc('');setError(true);}}/></Pressable>
+  {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onDecoded={probe?()=>probe.decoded.add(anchor):undefined} onError={()=>{if(probe)probe.failed=true;setSrc('');setError(true);}}/></Pressable>
    :error?<Pressable accessibilityRole="button" onPress={()=>void read(true)} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,justifyContent:'center'}}><Text style={{color:colors.primary,textAlign:'center'}}>Chưa tải được ảnh · Thử lại</Text></Pressable>
    :<Pressable accessibilityRole="button" onPress={()=>void read()} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,alignItems:'center',justifyContent:'center',gap:8}}><ActivityIndicator color={colors.primary}/><Text style={{color:colors.secondaryText,textAlign:'center'}}>Ảnh sẽ tự tải…</Text></Pressable>}
   {!!asset.caption&&<Text style={{color:colors.secondaryText,textAlign:'center'}}>{String(asset.caption)}</Text>}
@@ -120,7 +125,7 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
  const patchFeed=(key:FeedKey,patch:(f:FeedState)=>FeedState)=>{const next={...feedRef.current,[key]:patch(feedRef.current[key])};feedRef.current=next;setFeeds(next);};
  useAuditScreen('garden',feeds.family.status==='idle'?'loading':feeds.family.status,garden&&!catalogEnabled);
  const [deletion,setDeletion]=useState<Article|null>(null);
- const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[reader,setReader]=useState<{article:ReadableArticle;envelope:Envelope;community:boolean;warm?:WarmReaderHandle}|null>(null),[confirmation,setConfirmation]=useState<Article|null>(null),[community,setCommunity]=useState(!mineOnly&&!familyOnly&&(garden||initialCommunity)),[tab,setTab]=useState(initialTab),[personalQuery,setPersonalQuery]=useState('');
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[reader,setReader]=useState<{article:ReadableArticle;envelope:Envelope;community:boolean;warm?:WarmReaderHandle;probe?:ReaderProbe;auditRequest?:Request}|null>(null),[confirmation,setConfirmation]=useState<Article|null>(null),[community,setCommunity]=useState(!mineOnly&&!familyOnly&&(garden||initialCommunity)),[tab,setTab]=useState(initialTab),[personalQuery,setPersonalQuery]=useState('');
  useEffect(()=>{const t=setTimeout(()=>setPersonalQuery(normalize(feeds.family.search)),450);return()=>clearTimeout(t);},[feeds.family.search]);
  const {showToast}=useBloomToast();const lock=useRef(false),alive=useRef(true),turn=useRef(0);
  const communityRequest=useCallback<Request>(body=>request({...body,action:body.action==='readArticleMedia'?'readCommunityArticleMedia':body.action==='readArticle'?'readCommunityArticle':body.action}),[request]);
@@ -147,8 +152,35 @@ export function FamilyArticles({request,uid,familyId,colors,onBack,onEditor,rend
  useEffect(()=>{shelf.activate();return()=>shelf.dispose();},[shelf]);
  const viewportRoot=useRef<View>(null),viewport=useMemo(()=>createArticleViewport(()=>viewportRoot.current),[reader?.article.articleId,reader?.article.articleRevision,reader?.community]);
  useEffect(()=>{viewport.activate();return()=>viewport.dispose();},[viewport]);
+ const sample=React.useSyncExternalStore(autoTestController.subscribe,autoTestController.sampleId);
+ React.useLayoutEffect(()=>{
+  if(!garden||!familyOnly||!sample||autoTestController.snapshot().step?.tab!=='garden')return;
+  return registerGarden(sample,{
+   async open(fixture,probe,valid){
+    const base=nativeArticleRequest(uid,familyId,{performanceTrace:true});
+    const auditRequest:Request=async body=>{
+     if(!valid()||!['readArticle','readArticleMedia'].includes(String(body.action)))throw Error('READER_AUDIT_INTERRUPTED');
+     const response=await base(body);
+     if(!valid())throw Error('READER_AUDIT_INTERRUPTED');
+     return response;
+    };
+    const feed=getCatalogFeed(uid,familyId,'family'),wantsWarm=hasWarmReaderBytes(feed,fixture);
+    const r=await auditRequest({action:'readArticle',articleId:fixture.articleId,expectedArticleRevision:fixture.articleRevision,...(wantsWarm?{includeMediaMetadata:true}:{})});
+    if(!valid()||!alive.current||!validArticle(r.article)||!r.article.visible||r.article.articleId!==fixture.articleId||r.article.articleRevision!==fixture.articleRevision)throw Error('INVALID_ARTICLE');
+    const envelope=checkedEnvelope(r.envelope);
+    probe.pictures=articlePhotos(envelope.contentJson).photos.length;
+    if(!probe.pictures||probe.pictures>20)throw Error('PICTURE_LIMIT');
+    setReader({article:r.article,envelope,community:false,probe,auditRequest,warm:createWarmReaderHandle(feed,r.article,envelope,wantsWarm?r.mediaMetadata:undefined)});
+   },
+   close(probe){if(alive.current)setReader(current=>current?.probe===probe?null:current);}
+  });
+ },[garden,familyOnly,sample,uid,familyId]);
+ const auditProbe=reader?.probe;
+ const attachScroll=useCallback((node:ScrollView|null)=>{
+  if(auditProbe)auditProbe.scroll=node?y=>node.scrollTo({y,animated:false}):null;
+ },[auditProbe]);
  const closeReader=()=>{if(!lock.current){if(returnToStudio)onBack();else setReader(null);}};
- const readerPane=reader?<><BloomStickyHeader centered title="Đọc bài viết" onBack={closeReader}/><View ref={viewportRoot} collapsable={false} onLayout={viewport.refresh} style={{flex:1,minHeight:0}}><ArticleViewportContext.Provider value={viewport}><ScrollView style={{flex:1,minHeight:0}} onScroll={viewport.refresh} onContentSizeChange={viewport.refresh} scrollEventThrottle={100} keyboardShouldPersistTaps="handled" contentContainerStyle={scrollContent}><Text style={{...body,fontSize:24,fontWeight:'800'}}>{reader.article.title}</Text><Text style={muted}>{reader.community?'Cộng đồng Bloom':'Tri thức nhà mình'} · {new Date(reader.article.publishedAt).toLocaleString('vi-VN')}</Text><ArticleRenderBoundary key={reader.article.articleId+':'+reader.article.articleRevision} context="article_reader" fallback={<Text style={body}>Chưa thể hiển thị nội dung bài này. Hãy quay lại danh sách và mở lại.</Text>}><ArticleBody key={reader.article.articleId+':'+reader.article.articleRevision} envelope={reader.envelope} article={reader.article} request={reader.community?communityRequest:request} warm={reader.warm} colors={colors} renderFormula={renderFormula}/></ArticleRenderBoundary>{reader.article.authorName&&<Text style={{...body,textAlign:'right',fontStyle:'italic',fontWeight:'700',marginTop:16}}>{reader.article.authorName}</Text>}{feedback}</ScrollView></ArticleViewportContext.Provider></View></>:null;
+ const readerPane=reader?<><BloomStickyHeader centered title="Đọc bài viết" onBack={closeReader}/><View ref={viewportRoot} collapsable={false} onLayout={viewport.refresh} style={{flex:1,minHeight:0}}><ArticleViewportContext.Provider value={viewport}><ScrollView ref={attachScroll} onLayout={e=>{if(auditProbe)auditProbe.height=e.nativeEvent.layout.height;}} style={{flex:1,minHeight:0}} onScroll={viewport.refresh} onContentSizeChange={(_,height)=>{if(auditProbe)auditProbe.content=height;viewport.refresh();}} scrollEventThrottle={100} keyboardShouldPersistTaps="handled" contentContainerStyle={scrollContent}><Text style={{...body,fontSize:24,fontWeight:'800'}}>{reader.article.title}</Text><Text style={muted}>{reader.community?'Cộng đồng Bloom':'Tri thức nhà mình'} · {new Date(reader.article.publishedAt).toLocaleString('vi-VN')}</Text><ArticleRenderBoundary key={reader.article.articleId+':'+reader.article.articleRevision} context="article_reader" fallback={<Text style={body}>Chưa thể hiển thị nội dung bài này. Hãy quay lại danh sách và mở lại.</Text>}><ReaderAuditContext.Provider value={auditProbe??null}><ArticleBody key={reader.article.articleId+':'+reader.article.articleRevision} envelope={reader.envelope} article={reader.article} request={reader.auditRequest??(reader.community?communityRequest:request)} warm={reader.warm} colors={colors} renderFormula={renderFormula}/></ReaderAuditContext.Provider></ArticleRenderBoundary>{reader.article.authorName&&<Text style={{...body,textAlign:'right',fontStyle:'italic',fontWeight:'700',marginTop:16}}>{reader.article.authorName}</Text>}{feedback}</ScrollView></ArticleViewportContext.Provider></View></>:null;
  const renderFeed=(scope:boolean)=>{const key=feedKey(scope),f=feeds[key],{articles,cursor,status:listState,search,category}=f;const active=community===scope&&!reader;
  const base=articles.filter(a=>scope||validArticle(a)&&(mineOnly?a.ownerUid===uid&&(tab==='published'?a.visible:!a.visible):a.visible));const displayed=base.filter(a=>mineOnly?normalize(a.title).includes(personalQuery):matchesArticleSearch(a,search)&&categoryMatches(a.categoryId,category));
  const groups=new Map<string,ReadableArticle[]>();if(mineOnly)for(const a of displayed){const id=categoryInfo(a.categoryId)?.id||'uncategorized';let group=groups.get(id);if(!group){group=[];groups.set(id,group);}group.push(a);}

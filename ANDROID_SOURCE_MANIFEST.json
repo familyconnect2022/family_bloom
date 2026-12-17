@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2013,
+  "fileCount": 2015,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6346,8 +6346,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 39489,
-      "sha256": "89abe94774d29b65b41dd4757f75177f3f4845bee7239cd8aba16775dfa35897"
+      "bytes": 40890,
+      "sha256": "6299c46dc7202c13dcbc057787d1fae43e68f55c28a1537af80a92991d93e58f"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -8426,8 +8426,8 @@
     },
     {
       "path": "src/features/learning/FamilyArticles.tsx",
-      "bytes": 43233,
-      "sha256": "3a17f4a3c534901b531e46b5fc0d20d8ce46e38fabdab0ff61ee83bf08f56735"
+      "bytes": 45892,
+      "sha256": "cb62d174b6bf54112e3931bbfed5c00f6466ad8b91437c75a2f886d7c7ab1f88"
     },
     {
       "path": "src/features/learning/GardenCategorySelect.tsx",
@@ -8451,8 +8451,8 @@
     },
     {
       "path": "src/features/learning/PublishedArticleImage.tsx",
-      "bytes": 4082,
-      "sha256": "f49afd409abdf7388744b39b840ceb15c20ae0d9f6c2ce5c7e3929516f86768d"
+      "bytes": 4126,
+      "sha256": "d6f03c53f1be1314bf20eb375853a5ed456e3c6dcf21583d9665200175dafd62"
     },
     {
       "path": "src/features/learning/articleCatalogSession.cjs",
@@ -9476,8 +9476,8 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 14296,
-      "sha256": "c9eab791b8293304c92dffc17ce07013c0954fa6989908e7292034ac70fafca3"
+      "bytes": 14611,
+      "sha256": "2c4eed68deb1cf352043d53189a27ea7866df6d2050f87a2977e4480a1912bee"
     },
     {
       "path": "src/services/performance/auditParity.cjs",
@@ -9486,13 +9486,13 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 11601,
-      "sha256": "93cc17bf92aeaf9e7589de323d55fcca5236484bd488fc4c59199446d0948300"
+      "bytes": 12155,
+      "sha256": "f5b5c85056adf195b590f530af607e6a6fc100137ab597edec3496bb70a1eb79"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 1583,
-      "sha256": "eb0dbe774bd7d016375e6297ec378b26f0bef9c9ba5477014ca2d2006538e835"
+      "bytes": 1640,
+      "sha256": "fb30447b89c972e22582c655d03b8af0a22685f53d749464ffe54b088b63db76"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9576,13 +9576,13 @@
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.cjs",
-      "bytes": 8839,
-      "sha256": "4a297a5524c0eb927c406a4112839d63b98e027efe5ae1208beadf7972ad6ff8"
+      "bytes": 8959,
+      "sha256": "a8054dbd15e45a9fcc219ad28bbc3d98dffbc139d36d9fa20fcc0d40c6a3a4c2"
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.d.cts",
-      "bytes": 791,
-      "sha256": "396a18d90d3836e59d19ce8dc124e9cef71b9a4507a697e10a799edcc946cae3"
+      "bytes": 866,
+      "sha256": "4df00dbc172eb6025f03feff235306b4cdf797cb75301d1cc695afa7d658637a"
     },
     {
       "path": "src/services/performance/keyedSerial.cjs",
@@ -9608,6 +9608,16 @@
       "path": "src/services/performance/moduleWatch.ts",
       "bytes": 1335,
       "sha256": "500880f367cafe6379695638dfe942ab6157b4bff7aa361a011558205aa55eff"
+    },
+    {
+      "path": "src/services/performance/nativeReaderAudit.cjs",
+      "bytes": 2914,
+      "sha256": "987d64a2b1f45771605c41a5575e304150f08bc50e3d8cc3dec258a65e4c18f6"
+    },
+    {
+      "path": "src/services/performance/nativeReaderAudit.d.cts",
+      "bytes": 385,
+      "sha256": "af0f963be1080801cfae304db702fb86b7645e3278949580ff265ecc44e47dd0"
     },
     {
       "path": "src/services/performance/offlinePilot.cjs",

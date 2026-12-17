@@ -6,13 +6,13 @@ import {clamp,resolvedLayout,layoutPlan,imageGeometry,gridGeometry} from './arti
 type Colors={background:string;surface:string;primaryText:string;secondaryText:string};
 type Asset=Record<string,any>;
 export const imageAlignment=(asset:Asset)=>asset.align==='left'?'flex-start' as const:asset.align==='right'?'flex-end' as const:'center' as const;
-export function PublishedImageFrame({asset,src,colors,groupHeight,fit,radius,onError}:{asset:Asset;src:string;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number;onError:()=>void}){
+export function PublishedImageFrame({asset,src,colors,groupHeight,fit,radius,onDecoded,onError}:{onDecoded?:()=>void;asset:Asset;src:string;colors:Colors;groupHeight?:number;fit?:'cover'|'contain';radius?:number;onError:()=>void}){
  const [width,setWidth]=useState(0),[naturalRatio,setNaturalRatio]=useState(4/3);
  const g=imageGeometry(asset,width||1,naturalRatio,groupHeight,fit);
  return <View onLayout={e=>{
   const measured=e.nativeEvent.layout.width;
   if(Number.isFinite(measured)&&measured>0)setWidth(previous=>Math.abs(previous-measured)<.5?previous:measured);
- }} style={{width:'100%',height:width?g.height:groupHeight??120,overflow:'hidden',borderRadius:radius??clamp(asset.radius,0,24,8),backgroundColor:colors.background}}><View style={{position:'absolute',width:g.rw,height:g.rh,left:(g.width-g.rw)/2,top:(g.height-g.rh)/2,transform:[{rotate:g.rotation+'deg'}],overflow:'hidden'}}><View style={{position:'absolute',width:g.ww,height:g.wh,left:(g.rw-g.ww)/2,top:(g.rh-g.wh)/2,overflow:'hidden'}}><Image accessibilityLabel={String(asset.alt||asset.caption||'Ảnh bài viết')} source={{uri:src}} resizeMode="stretch" onLoad={e=>{const source=e.nativeEvent.source;if(source&&source.width>0&&source.height>0)setNaturalRatio(source.width/source.height);}} onError={onError} style={{position:'absolute',width:g.iw,height:g.ih,left:g.ix,top:g.iy}}/></View></View></View>;
+ }} style={{width:'100%',height:width?g.height:groupHeight??120,overflow:'hidden',borderRadius:radius??clamp(asset.radius,0,24,8),backgroundColor:colors.background}}><View style={{position:'absolute',width:g.rw,height:g.rh,left:(g.width-g.rw)/2,top:(g.height-g.rh)/2,transform:[{rotate:g.rotation+'deg'}],overflow:'hidden'}}><View style={{position:'absolute',width:g.ww,height:g.wh,left:(g.rw-g.ww)/2,top:(g.rh-g.wh)/2,overflow:'hidden'}}><Image accessibilityLabel={String(asset.alt||asset.caption||'Ảnh bài viết')} source={{uri:src}} resizeMode="stretch" onLoad={e=>{onDecoded?.();const source=e.nativeEvent.source;if(source&&source.width>0&&source.height>0)setNaturalRatio(source.width/source.height);}} onError={onError} style={{position:'absolute',width:g.iw,height:g.ih,left:g.ix,top:g.iy}}/></View></View></View>;
 }
 export function PublishedImageGroup({asset,colors,render}:{asset:Asset;colors:Colors;render:(item:Asset,index:number,height:number,fit:'cover'|'contain',radius:number)=>React.ReactNode}){
  const viewport=useArticleViewport();

@@ -507,3 +507,24 @@ test('C17 warm binary hits share conversion within a flight and respect close',a
  assert.equal(load.conversionStats().calls,1);
  const pending=load(id);load.close();await assert.rejects(pending,/READER_SCOPE_CHANGED/);
 });
+
+test('C17 native UI driver waits for decoded pictures, scrolls, closes and reopens privately',async()=>{
+ const {registerGarden,runNativeReader}=require('../../../src/services/performance/nativeReaderAudit.cjs');
+ let t=0,opens=0,closes=0;const fixture={articleId:'private',articleRevision:7};
+ const off=registerGarden('s',{
+  open:async(f,p,valid)=>{assert(valid());assert.equal(f,fixture);opens++;p.height=100;p.content=210;p.pictures=1;p.scroll=y=>{if(y===110)p.decoded.add({});};},
+  close:p=>{p.scroll=null;closes++;}
+ });
+ const options={clock:()=>t,sleep:async ms=>{t+=ms;}};
+ assert.equal((await runNativeReader('wrong',fixture,()=>true,options)).status,'BLOCKED');
+ const r=await runNativeReader('s',fixture,()=>true,options);
+ assert.deepEqual([r.status,opens,closes],['MEASURED',2,2]);assert(!JSON.stringify(r).includes('private'));
+ off();
+});
+test('C17 UI timeout invalidates late responses and never starts second pass',async()=>{
+ const {registerGarden,runNativeReader}=require('../../../src/services/performance/nativeReaderAudit.cjs');
+ let t=0,valid,closed=0;
+ const off=registerGarden('s',{open:(_,p,guard)=>{valid=guard;return new Promise(()=>{});},close:()=>closed++});
+ const r=await runNativeReader('s',{},()=>true,{clock:()=>t,sleep:async ms=>{t+=ms;},timeout:400});
+ assert.deepEqual([valid(),closed,r.status,r.reason],[false,1,'PARTIAL','READER_AUDIT_TIMEOUT']);off();
+});

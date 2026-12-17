@@ -33,7 +33,7 @@ function ScopedInspector(){
  const {user,activeFamilyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const eligible=isVerifiedDeveloperAccount(user)&&!!activeFamilyId&&!!learningSessionEpoch&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off');
  const nav=useSyncExternalStore(autoTestController.subscribe,autoTestController.snapshot,autoTestController.snapshot);
- const result=nav.report as null|{auditParity?:{routeLatency:{samples:number;p50Ms:number|null;p95Ms:number|null};readiness:{observed:number;error:number}};navigation:{plannedSteps:number;steps:{tab:string;status:string;readiness?:{state?:string}}[];tabLatency:{p50Ms:number|null}}};
+ const result=nav.report as null|{readerUI?:{status:string};auditParity?:{routeLatency:{samples:number;p50Ms:number|null;p95Ms:number|null};readiness:{observed:number;error:number}};navigation:{plannedSteps:number;steps:{tab:string;status:string;readiness?:{state?:string}}[];tabLatency:{p50Ms:number|null}}};
  const summary17=result?.auditParity;
  const live=useRef(true),locked=useRef(false),owner=useRef<string|null>(null);
  const [automatic,setAutomatic]=useState<{diagnostic:DiagnosticResult;inspector:ReturnType<typeof report>;platform:'android';imageProbe:'native-image-on-load'}|null>(null),[autoBusy,setAutoBusy]=useState(false),[step,setStep]=useState('');
@@ -58,6 +58,7 @@ function ScopedInspector(){
    const common={request:nativeArticleRequest(user.uid,activeFamilyId,{performanceTrace:true}),validArticle,photos:(root:any)=>articlePhotos(root).photos,guard,progress:setStep,decode};
    if(suite){
     const stages:unknown[]=[];
+    let fixture:import('./nativeReaderAudit.cjs').ReaderFixture|undefined;
     const stage=async(name:string,work:()=>Promise<DiagnosticResult>)=>{
      if(!guard())throw Error('SCOPE_CHANGED');
      try{const diagnostic=await work();if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,diagnostic});}
@@ -66,9 +67,9 @@ function ScopedInspector(){
     await stage('c10-core-synthetic',()=>runC10SyntheticAudit({guard}));
     await stage('c11-offline-synthetic',()=>runOfflinePilot(guard));
     await stage('baseline',()=>runReadOnlyDiagnostics({...common,makeReader:articleImages}));
-    await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
+    await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,onFixture:value=>{fixture=value;},compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
     if(!guard())return;stop();
-    if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:report()}))throw Error('NAVIGATION_NOT_READY');
+    if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:report(),fixture}))throw Error('NAVIGATION_NOT_READY');
     return;
    }
    const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
@@ -86,7 +87,7 @@ function ScopedInspector(){
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
- <Text style={{color:colors.secondaryText}}>C17 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
+ <Text style={{color:colors.secondaryText}}>C17 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
  {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}
  {button('Chỉ kiểm thử chuyển tab',()=>{if(!autoTestController.start())setNotice('Chưa thể bắt đầu chuyển tab.');},!eligible||autoBusy||nav.running||!!state?.running)}
  {nav.running&&button('Dừng chuyển tab',()=>autoTestController.cancel())}
@@ -94,6 +95,7 @@ function ScopedInspector(){
   <Text>Đường dẫn {summary17.routeLatency.samples}/25 · p50 {summary17.routeLatency.p50Ms??'—'} ms · p95 {summary17.routeLatency.p95Ms??'—'} ms</Text>
   <Text>Tab hoạt động p50 {result.navigation.tabLatency.p50Ms??'—'} ms</Text>
   {result.navigation.plannedSteps===28&&<Text>Ghi nhận trạng thái {summary17.readiness.observed}/28 · Báo lỗi {summary17.readiness.error}</Text>}
+  {result.readerUI&&<Text>Đọc và cuộn bài hai lượt · {result.readerUI.status}</Text>}
   {result.navigation.steps.slice(25).map(s=><Text key={s.tab}>{s.tab==='learning'?'Góc học tập':s.tab==='garden'?'Vườn tri thức':'Thông báo'} · {s.readiness?.state??s.status}</Text>)}
  </View>}
  {nav.report!==null&&eligible&&button('Sao chép JSON Auto Test 2.0',()=>{void Clipboard.setStringAsync(JSON.stringify(nav.report,null,2)).then(()=>setNotice('Đã sao chép JSON.'),()=>setNotice('Không thể sao chép JSON.'));})}

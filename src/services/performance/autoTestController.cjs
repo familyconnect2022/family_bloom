@@ -1,4 +1,5 @@
 'use strict';
+const {runNativeReader}=require('./nativeReaderAudit.cjs');
 const {auditParity}=require('./auditParity.cjs');
 // Developer-only, in-memory navigation driver. It owns the run independently
 // of any inspector screen, and never stores account/family identifiers in a report.
@@ -74,7 +75,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   return {durationMs,routeAckMs,...(run.routes.some(t=>t.id===target.id)?{liveReadyMs:durationMs}:{}),readiness};
  }
  async function execute(run){
-  const steps=[];let failure=null,returned=false,trace=null;
+  const steps=[];let readerUI,failure=null,returned=false,trace=null;
   try{
    for(const {cycle,target} of run.plan){
     check(run);
@@ -85,6 +86,14 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
      const readiness=timed??(!run.extended&&sample?{state:sample.state,frameOpportunity:sample.frameOpportunity,criticalReady:sample.criticalReady}:undefined);
      steps.push({cycle,tab:target.id,status:'MEASURED',durationMs,routeAckMs,liveReadyMs,...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
     catch(e){const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
+    if(run.extended&&target.id==='garden'){
+     const guard=()=>valid(run)&&ctx.path===target.path;
+     const state=steps[steps.length-1].readiness?.state;
+     readerUI=['ready','cached'].includes(state)
+      ?await runNativeReader(run.sampleId,run.fixture,guard,{clock,sleep})
+      :{status:'BLOCKED',reason:'GARDEN_NOT_READY'};
+     check(run);if(!guard())throw Error('UNEXPECTED_ROUTE');
+    }
    }
   }catch(e){failure=!valid(run)?reason(run):navigationErrors.includes(e?.message)?e.message:'NAVIGATION_ERROR';}
   // Never hijack an unexpected route or re-enter a revoked/backgrounded scope.
@@ -114,7 +123,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
    reportVersion:'2.2.6',runMode:run.extended?'production-audit':'suite',runId:run.id,
    startedAt:run.startedAt,finishedAt:new Date().toISOString(),runStatus:status==='MEASURED'?'COMPLETE':'PARTIAL',
-   ...(run.extended?{auditVersion:'1.1',readinessSummary:auditParity(steps).readiness}:{}),
+   ...(run.extended?{auditVersion:'1.1',readerUI:readerUI??{status:'BLOCKED',reason:'GARDEN_NOT_MEASURED'},readinessSummary:auditParity(steps).readiness}:{}),
    ...(listenerLifecycle?{listenerLifecycle}:{}),
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
    auditParity:auditParity(steps),
@@ -123,13 +132,13 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01','AW-C10-READ','AW-C10-MUTATION','AW-C10-PERFORMANCE']
   }});
  }
- function start({benchmarkStages=[],benchmarkInspector=null}={}){
+ function start({fixture,benchmarkStages=[],benchmarkInspector=null}={}){
   if(active||!ctx?.scope||!ctx.foreground()||ctx.path!==ctx.origin.path||ctx.routes.length!==5)return false;
   const trace=ctx.startTrace();if(!trace)return false;
   const plan=Array.from({length:5},(_,i)=>ctx.routes.map(target=>({cycle:i+1,target:{...target}}))).flat();
   const extended=!!ctx.extended&&benchmarkStages.length>0;
   if(extended)for(const target of auditRoutes)plan.push({cycle:1,target});
-  const run={plan,extended,id:trace,startedAt:new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
+  const run={fixture,plan,extended,id:trace,startedAt:new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
   active=run;emit({running:true,report:null,completed:0,total:plan.length,step:null});
   void execute(run);
   return true;
