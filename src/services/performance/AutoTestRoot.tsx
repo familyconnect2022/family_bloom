@@ -3,6 +3,7 @@ import {AppState} from 'react-native';
 import {usePathname,useRouter,useSegments} from 'expo-router';
 import {useAuth} from '../../context/AuthContext';
 import {isVerifiedDeveloperAccount} from '../../constants/performanceTest';
+import {readListenerSnapshot} from '../realtime/sharedRealtimeRegistry';
 import {start,stop,discard,summary,report} from './dataInspector.cjs';
 import {autoTestController,navigateNativeTab,type NativeDock} from './autoTestController.cjs';
 
@@ -38,6 +39,7 @@ export function AutoTestRoot({enabled}:{enabled:boolean}){
     if(!target)throw Error('UNEXPECTED_ROUTE');
     await navigateNativeTab({target,origin,routes,readRoute:()=>current.current,readDock:()=>nativeDock,openRoute:value=>router.navigate(value as never),guard});
    },
+   readListenerSnapshot,
    startTrace:()=>start('android','G1-T02')?summary()?.runId??null:null,
    finishTrace:(id,drop)=>{if(summary()?.runId!==id)return null;if(drop){discard();return null;}stop();return report();}
   });

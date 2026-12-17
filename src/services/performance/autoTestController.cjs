@@ -66,12 +66,28 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   if(valid(run)&&failure!=='UNEXPECTED_ROUTE'&&[run.origin.path,...run.routes.map(t=>t.path)].includes(ctx.path)){
    try{await go(run,run.origin,false);returned=true;}catch{if(!failure)failure='RETURN_TIMEOUT';}
   }
+  let listenerLifecycle;
+  if(returned&&valid(run)&&ctx.readListenerSnapshot){
+   try{
+    const atReturn=ctx.readListenerSnapshot();
+    // Includes Dashboard (1200ms) and Planner (1800ms) release windows.
+    await sleep(2000);
+    if(valid(run)&&ctx.path===run.origin.path){
+     listenerLifecycle={status:'MEASURED',settleMs:2000,atReturn,afterSettle:ctx.readListenerSnapshot(),
+      semantics:'shared registry only; retained subscribers are not proof of leaks or billed reads'};
+    }else{
+     failure=valid(run)?'UNEXPECTED_ROUTE':reason(run);
+     listenerLifecycle={status:'BLOCKED',reason:failure};
+    }
+   }catch{failure='LISTENER_SNAPSHOT_ERROR';}
+  }
   if(active!==run)return;
   try{trace=traceEnd(run,false);}catch{if(!failure)failure='TRACE_ERROR';}
   active=null;
   const status=failure?(['BACKGROUND','CANCELLED','SCOPE_CHANGED'].includes(failure)?'BLOCKED':'FAIL'):returned&&steps.length===25?'MEASURED':'FAIL';
   emit({running:false,completed:steps.filter(s=>s.status==='MEASURED').length,total:25,step:null,report:{
    kind:'bloom-auto-test-v2',schemaVersion:1,platform:run.platform,mode:'in-app-read-only',
+   ...(listenerLifecycle?{listenerLifecycle}:{}),
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,steps,tabLatency:tabLatency(steps),returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},

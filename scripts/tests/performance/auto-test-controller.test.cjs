@@ -3,12 +3,12 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createAutoTestController,navigateNativeTab}=require('../../../src/services/performance/autoTestController.cjs');
 const routes=['home','moments','planner','family','play'].map(id=>({id,path:'/'+id,href:'/(tabs)/'+id}));
-function harness({stuck=false,unexpected=false,delays=[]}={}){
+function harness({stuck=false,unexpected=false,delays=[],readListenerSnapshot}={}){
  let now=0,traceFinished=0,discarded=0,foreground=true;
  const actions=[];
  const controller=createAutoTestController({clock:()=>now,sleep:async ms=>{now+=ms;},timeoutMs:150,settleMs:10});
  const origin={id:'inspector',path:'/developer-inspector',href:'/developer-inspector'};
- let context={scope:'private-scope',platform:'web',path:origin.path,origin,routes,foreground:()=>foreground,
+ let context={readListenerSnapshot,scope:'private-scope',platform:'web',path:origin.path,origin,routes,foreground:()=>foreground,
   navigate:href=>{now+=delays[actions.length]??0;actions.push(href);if(stuck)return;context={...context,path:unexpected?'/other':href.replace('/(tabs)','')};controller.configure(context);},
   startTrace:()=> 'trace',finishTrace:(id,drop)=>{assert.equal(id,'trace');traceFinished++;if(drop)discarded++;return drop?null:{events:[]};}};
  controller.configure(context);
@@ -95,4 +95,13 @@ test('C10 failed first attempt leaves both percentiles unmeasured',async()=>{
  const m=h.controller.snapshot().report.navigation.tabLatency;
  assert.deepEqual([m.planned,m.attempted,m.samples,m.excluded,m.p50Ms,m.p95Ms],[25,1,0,1,null,null]);
  assert.equal(m.byTab[0].p50Ms,null);
+});
+
+test('C14 native audit distinguishes idle entries at return from settled entries',async()=>{
+ let n=0;
+ const h=harness({readListenerSnapshot:()=>({active:n++?0:3,idle:n===1?3:0,subscribers:0,suspended:0})});
+ h.controller.start();await h.done();
+ const r=h.controller.snapshot().report.listenerLifecycle;
+ assert.equal(r.status,'MEASURED');assert.equal(r.atReturn.idle,3);
+ assert.equal(r.afterSettle.active,0);assert.equal(r.settleMs,2000);
 });

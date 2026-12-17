@@ -3,8 +3,8 @@ import {Directory,File,Paths} from 'expo-file-system';
 import type {LocalMomentRecord,LocalMomentStore} from './localMomentJournal.cjs';
 // Durable app-private documents, not cache. Pointer flip after writing the inactive slot.
 // Two slots per scope bound storage even if a process dies before cleanup.
-const queue=new Map<string,Promise<unknown>>();
-function serial<T>(scope:string,fn:()=>Promise<T>):Promise<T>{const task=(queue.get(scope)??Promise.resolve()).catch(()=>{}).then(fn);queue.set(scope,task);void task.finally(()=>{if(queue.get(scope)===task)queue.delete(scope);}).catch(()=>{});return task;}
+import {createKeyedSerial} from '../../../services/performance/keyedSerial.cjs';
+const serial=createKeyedSerial();
 const pointerKey=(scope:string)=>'family-bloom:local-moment:v1:'+scope;
 function file(scope:string,slot:string){const dir=new Directory(Paths.document,'family-bloom-local-moment-v1');dir.create({idempotent:true,intermediates:true});const encoded=Array.from(scope).map(c=>c.codePointAt(0)!.toString(16)+'-').join('');if(encoded.length>1500)throw Error('LOCAL_DRAFT_SCOPE');const folder=new Directory(dir,...encoded.match(/.{1,120}/g)!);folder.create({idempotent:true,intermediates:true});return new File(folder,slot+'.json');}
 async function readPointer(scope:string){const slot=await AsyncStorage.getItem(pointerKey(scope));if(slot!==null&&slot!=='a'&&slot!=='b')throw Error('LOCAL_DRAFT_INVALID');return slot;}

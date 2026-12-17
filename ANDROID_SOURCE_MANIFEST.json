@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2001,
+  "fileCount": 2003,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -46,8 +46,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 175,
-      "sha256": "f531e66684f7e37a624700e08cddce6b4989590a09fc9f083d5e558ec013f23a"
+      "bytes": 905,
+      "sha256": "0737dd1f23be8b9548cfc17bf1d7b21253d8baaef45e026977fc65683b495810"
     },
     {
       "path": "Family_Bloom_BUILD_APK_TO_SHARE.bat",
@@ -5711,8 +5711,8 @@
     },
     {
       "path": "scripts/tests/features/test-sharedRealtimeRegistry.js",
-      "bytes": 14487,
-      "sha256": "03e97f2cf8f9010b373a8f832e86baaf55aecd30a02744eaac33b7d8a6344ee4"
+      "bytes": 15078,
+      "sha256": "7f659aafb4adab341c92a88f38e005484f735de2bbb7bc69dee1cc82a1d86a21"
     },
     {
       "path": "scripts/tests/features/test-tabStartup.js",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 8349,
-      "sha256": "08a056d62576bdd03a854ef3c380ff682c1835804fa52e16db5f8fdbb78880ee"
+      "bytes": 8839,
+      "sha256": "d69a5709a0e01ca742dcf99041be153ef05353310af16b364495625dbdaa6a84"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -6356,8 +6356,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-comment-outbox.test.cjs",
-      "bytes": 6130,
-      "sha256": "dff99428e2969a278fe3325815f36cc085242149ddd21c7634f12e82705df6f5"
+      "bytes": 7963,
+      "sha256": "f68d744681d90436835f552e2880f41c901ebe382cb4b2ec9366aaf4bf6456df"
     },
     {
       "path": "scripts/tests/performance/c10-optimistic-value.test.cjs",
@@ -6381,8 +6381,8 @@
     },
     {
       "path": "scripts/tests/performance/g1-data-inspector.test.cjs",
-      "bytes": 12159,
-      "sha256": "6c9a41d0c7539a8bc6dcad614f0a0ec375e50b1ab39a4a916c25fe82ecd6b171"
+      "bytes": 12353,
+      "sha256": "966b338e863f46bc3a65a00b84174b653c08bdc9b30aafa10e48cd28a163be43"
     },
     {
       "path": "scripts/tests/performance/garden-fixture.cjs",
@@ -6491,8 +6491,8 @@
     },
     {
       "path": "scripts/tests/release/test-family-articles.cjs",
-      "bytes": 33815,
-      "sha256": "fc92133cccb0cec7452f338c580751c84c2c9301fc6967d9704532b21ab67118"
+      "bytes": 33845,
+      "sha256": "898bf028c9dc9e2ff7860c3cf9a31961bf39f156d9621dd28e5f4696bf1539e1"
     },
     {
       "path": "scripts/tests/release/test-family-cv-r7-contract.cjs",
@@ -8641,8 +8641,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/localMomentStore.ts",
-      "bytes": 2598,
-      "sha256": "53621b7b2041b3b0d9ae6d3907a5fb96c4198512f5ba556e005e11d3ee550ff5"
+      "bytes": 2408,
+      "sha256": "8a75b53367c5b46e1ded991da3b7dbb30dd595c9ed1ed82c54b16e5adeeca421"
     },
     {
       "path": "src/features/learning/familyDocument/momentDraftImages.ts",
@@ -8736,8 +8736,8 @@
     },
     {
       "path": "src/features/learning/nativeRecentArticles.ts",
-      "bytes": 1826,
-      "sha256": "a7a0e132f293c9e7ae23275fc6eaa8ab1915bfc625e17538efc05e3549e6e71e"
+      "bytes": 1721,
+      "sha256": "fcb7ab22ca0d34567a7860e023d13144eaff38cd3125ee2bf474ed9bf563acf9"
     },
     {
       "path": "src/features/learning/penName.cjs",
@@ -8946,8 +8946,8 @@
     },
     {
       "path": "src/media/nativeArticleBinary.cjs",
-      "bytes": 3626,
-      "sha256": "87d7d105350aed2e9d66dc37acee57e4ff82ae73ca86cf4483eb2c2224cdffb7"
+      "bytes": 3812,
+      "sha256": "5fa9f05658fe62aabb33951b1dbeffa7336a8e4f8f961e2cdc3be2cec4842d53"
     },
     {
       "path": "src/media/nativeArticleBinary.d.cts",
@@ -8956,8 +8956,8 @@
     },
     {
       "path": "src/media/scopedMemoryCache.cjs",
-      "bytes": 5926,
-      "sha256": "882fca38a5c3b318322bba06b5bcf1e5cb39dcab2a6adc6193e359b1ef5cb688"
+      "bytes": 6195,
+      "sha256": "82c2696f694206d58ee30d0c5ed63fab4a07f10d9c5849365891d1b081f1bd7a"
     },
     {
       "path": "src/motion/BloomMotion.tsx",
@@ -9131,8 +9131,8 @@
     },
     {
       "path": "src/services/familyGraph/personReadScope.cjs",
-      "bytes": 2580,
-      "sha256": "1d5cf6bd270bd8afde8513e06cb5636610da1976f02a594d2a6eaa487534b9b2"
+      "bytes": 2864,
+      "sha256": "7d3bde2ddd76c62d6fcd9fdc94c05abc7c7c07d29a5cbf42bf4efa737c70e4a3"
     },
     {
       "path": "src/services/familyGraph/personReadScope.d.cts",
@@ -9471,23 +9471,23 @@
     },
     {
       "path": "src/services/performance/AutoTestRoot.tsx",
-      "bytes": 2979,
-      "sha256": "b3861ea2943098ab9f547f131d1eacce2acef33bafa3508a88708d37b4b7234c"
+      "bytes": 3077,
+      "sha256": "4d004646cb297227504aab185ba46af92ae831b64be51d36ecbd28418f36d8d2"
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 12881,
-      "sha256": "18f2034f2ccfdc64646354136aa7cc386ba7373561e17d574a87da34ec69ea5d"
+      "bytes": 13149,
+      "sha256": "f39e9c5466d39c48a91618048f206492c04c00096130b55a7e50ea9ccb18b66a"
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 7819,
-      "sha256": "ddb759a1bfe0695d95cfaa920cba3d74f84a345158bf1e92af257d277f1d1a4e"
+      "bytes": 8535,
+      "sha256": "a6c37bbf69c2f04a05742f8ef72aece49402ab49466ef84d6afd5e9a938de54c"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 1370,
-      "sha256": "ffc1737a62977a51937aa87d1d2eaba0de46628eab91951af35cc76ccf3b1341"
+      "bytes": 1460,
+      "sha256": "8f2d938ec2831091508903e4ff93378afcf06f828e0c494c187b67c1ec27b35b"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9496,8 +9496,8 @@
     },
     {
       "path": "src/services/performance/c10SyntheticAudit.cjs",
-      "bytes": 4160,
-      "sha256": "ffa427a56e42145f7880968b0c191f5d727c9cab18cec28b337bccc0326301cb"
+      "bytes": 4734,
+      "sha256": "73311dd951df7b8efb3267aeb1dac2f508dfaf00a10ecf393e838bb1eb9e0048"
     },
     {
       "path": "src/services/performance/c10SyntheticAudit.d.cts",
@@ -9536,8 +9536,8 @@
     },
     {
       "path": "src/services/performance/commentOutboxStore.ts",
-      "bytes": 1070,
-      "sha256": "1817314e72ad5acc8176d5e8a33fada8f84124ba5e22034ecff0b6654b5d1727"
+      "bytes": 825,
+      "sha256": "e45c2dab3b894248db48e7037c4db825bd50c12336c25150f9b02df99149f20b"
     },
     {
       "path": "src/services/performance/dataInspector.cjs",
@@ -9556,13 +9556,23 @@
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.cjs",
-      "bytes": 8515,
-      "sha256": "e03f831db5eac158bdd33185d79145fac4581327dca8e819971d68173c4bff3f"
+      "bytes": 8839,
+      "sha256": "4a297a5524c0eb927c406a4112839d63b98e027efe5ae1208beadf7972ad6ff8"
     },
     {
       "path": "src/services/performance/intelligentReaderBenchmark.d.cts",
-      "bytes": 769,
-      "sha256": "31f525da2ba5f623525c05ded339959297664e598a2d43263e027b5ef7afe905"
+      "bytes": 791,
+      "sha256": "396a18d90d3836e59d19ce8dc124e9cef71b9a4507a697e10a799edcc946cae3"
+    },
+    {
+      "path": "src/services/performance/keyedSerial.cjs",
+      "bytes": 642,
+      "sha256": "bb5ea90c18ef054645f82dd19310c40e8c99f4f723b120d5bf09e3a749dce44e"
+    },
+    {
+      "path": "src/services/performance/keyedSerial.d.cts",
+      "bytes": 87,
+      "sha256": "b02795ff55c5c7b681be607a08c10b4cc223085469bd689fc2085a15f86a8141"
     },
     {
       "path": "src/services/performance/listenerDelivery.cjs",
@@ -9656,8 +9666,8 @@
     },
     {
       "path": "src/services/realtime/sharedRealtimeRegistry.ts",
-      "bytes": 8855,
-      "sha256": "37566c2c64429a731e9c1b807814fdb554401a6b357ce1fdcda186eecfbd1e3c"
+      "bytes": 9279,
+      "sha256": "223c77be315b8505d7537801aad2894446d9a54b9f55a8126c8b973fbdbf5514"
     },
     {
       "path": "src/services/realtime/uiSignalStore.ts",

@@ -83,3 +83,35 @@ test('confirmed listener reconciles exact author, post, ID and content without r
  assert.deepEqual(await a.restore(),[intent(2)]);
  assert.deepEqual(await a.reconcileConfirmed([row]),[]);
 });
+
+test('C14 local queue orders writes, survives failure and releases independent scopes',async()=>{
+ const {createKeyedSerial}=require('../../../src/services/performance/keyedSerial.cjs');
+ const serial=createKeyedSerial(),seen=[];let release;
+ const a=serial('a',()=>new Promise(r=>{release=r}));
+ const b=serial('a',()=>{seen.push('failed');throw Error('IO')});
+ const c=serial('a',()=>seen.push('last'));
+ await serial('b',()=>seen.push('other'));
+ assert.deepEqual(seen,['other']);release(1);
+ assert.equal(await a,1);await assert.rejects(b,/IO/);await c;
+ assert.deepEqual(seen,['other','failed','last']);
+ await assert.rejects(serial('',()=>{}),/INVALID_LOCAL_OPERATION/);
+});
+test('C14 explicit refresh invalidates only the matching display query',async()=>{
+ const x=require('../../../src/services/familyGraph/personReadScope.cjs').createPersonReadScope();
+ x.setScope('u','f','session');let finish;
+ const read=(key,fn)=>x.read('u','f',key,fn,{reuse:true});
+ await read('directory',async()=>1);await read('other',async()=>4);
+ await x.read('u','f','directory',async()=>2,{forceServer:true});
+ assert.equal(await read('directory',async()=>3),3);
+ assert.equal(await read('other',async()=>5),4);
+ const old=read('late',()=>new Promise(r=>{finish=r}));
+ await x.read('u','f','late',async()=>6,{forceServer:true});
+ finish(0);await assert.rejects(old,/GRAPH_DATA_CHANGED/);
+});
+test('C14 expired MRU never displaces a fresh media entry under pressure',()=>{
+ const {createBoundedMemoryStore}=require('../../../src/media/scopedMemoryCache.cjs');
+ const s=createBoundedMemoryStore({maxEntries:2,maxBytes:4,ttlMs:10});
+ s.put('old',1,2,0);s.put('fresh',2,2,5);s.get('old',9);s.put('new',3,2,10);
+ assert.equal(s.get('fresh',10).value,2);assert.equal(s.get('old',10),undefined);
+ assert.deepEqual(s.stats(),{entries:2,bytes:4});
+});

@@ -1,4 +1,5 @@
 'use strict';
+const {createKeyedSerial}=require('./keyedSerial.cjs');
 const {createRouteReadOwner}=require('./routeReadOwner.cjs');
 const {isCacheFresh,isServerConfirmed}=require('./cachePolicy.cjs');
 const {createOptimisticValue}=require('./optimisticValue.cjs');
@@ -24,6 +25,15 @@ async function runC10SyntheticAudit({guard,clock=()=>globalThis.performance?.now
  });
  await run('C10-OUTBOX-SIM',async()=>{
   // Simulated atomic memory store and lost acknowledgment; not a disk test.
+  const serial=createKeyedSerial(),order=[];
+  let resume;
+  const first=serial('fixture',()=>new Promise(resolve=>{resume=resolve;}));
+  const failed=serial('fixture',()=>{order.push(1);throw Error('FIXTURE');}).catch(()=>true);
+  const last=serial('fixture',()=>order.push(2));
+  await serial('independent',()=>order.push(0));
+  const independentKeys=order.join(',')==='0';
+  resume();await Promise.all([first,failed,last]);
+  const orderedAfterFailure=order.join(',')==='0,1,2';
   const state=new Map(),receipts=new Set(),store={read:async k=>state.get(k)??null,update:async(k,change)=>{const next=change(state.get(k)??null);if(next===null)state.delete(k);else state.set(k,next);}};
   const scope={uid:'fixture-user',familyId:'fixture-family',postId:'fixture-post'},intent={id:'fixture-comment-001',text:'synthetic',createdAt:1};
   let attempts=0,durableBeforeDispatch=false,lostAckObserved=false;
@@ -32,7 +42,7 @@ async function runC10SyntheticAudit({guard,clock=()=>globalThis.performance?.now
   const restored=createCommentOutbox(store,scope),recovered=(await restored.restore()).length===1;
   const isolated=(await createCommentOutbox(store,{...scope,uid:'other-fixture'}).restore()).length===0;
   const result=await dispatchCommentIntent(restored,intent,send,()=>true);
-  return {durableBeforeDispatch,lostAckObserved,recovered,isolated,oneSyntheticRemoteIdentity:receipts.size===1,settled:result.status==='acked'&&(await restored.restore()).length===0,syntheticAttempts:attempts};
+  return {independentKeys,orderedAfterFailure,durableBeforeDispatch,lostAckObserved,recovered,isolated,oneSyntheticRemoteIdentity:receipts.size===1,settled:result.status==='acked'&&(await restored.restore()).length===0,syntheticAttempts:attempts};
  });
  return {kind:'bloom-c10-synthetic-audit',schemaVersion:1,mode:'synthetic-core-only',limits:{routeOwners:1,outboxIntents:1},cases,unmeasured:['actual shared store/cache hit rates','physical Firebase requests/listeners and billed reads','persistent storage after process death','authenticated mutations and revocation','native/web render and memory','whole-app C10 coverage']};
 }

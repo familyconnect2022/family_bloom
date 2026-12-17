@@ -22,6 +22,9 @@ function createPersonReadScope({clock=Date.now,scopeError='GRAPH_SCOPE_CHANGED',
   const share=matched&&!forceServer&&!mutations.has(fid);
   const key=JSON.stringify([uid,fid,kind]);
   const check=()=>{if(se!==scopeEpoch)throw Error(scopeError);if(matched&&de!==dataEpoch)throw Error(dataError);};
+  // An explicit refresh supersedes older display work for this query only.
+  // It still bypasses sharing and never populates the display cache.
+  if(matched&&forceServer){settled.delete(key);pending.delete(key);}
   if(share&&pending.has(key))return pending.get(key);
   const cached=settled.get(key);
   if(share&&reuse&&cached&&isCacheFresh(cached.at,clock(),DISPLAY_TTL_MS)){
@@ -31,12 +34,13 @@ function createPersonReadScope({clock=Date.now,scopeError='GRAPH_SCOPE_CHANGED',
   let raw;try{check();raw=Promise.resolve(work());}catch(e){raw=Promise.reject(e);}
   const request=raw.then(value=>{
    check();
-   if(share&&reuse&&pending.get(key)===request&&cacheable(value)){
+   if(share&&pending.get(key)!==request)throw Error(dataError);
+   if(share&&reuse&&cacheable(value)){
     settled.set(key,{at:clock(),value});while(settled.size>8)settled.delete(settled.keys().next().value);
    }
    return value;
   },error=>{if(matched&&se===scopeEpoch&&de===dataEpoch&&isAuthorizationError(error))invalidate(fid);throw error;});
-  if(share)pending.set(key,request);
+  if(share&&se===scopeEpoch&&de===dataEpoch)pending.set(key,request);
   const release=()=>{if(pending.get(key)===request)pending.delete(key);};
   void request.then(release,release);
   return request;

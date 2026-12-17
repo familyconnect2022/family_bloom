@@ -2,7 +2,7 @@
 // Real authenticated family reader with an isolated RAM cache; no production mutations.
 const {selectBenchmarkArticle,runBoundedDemand}=require('../../media/articleReaderPolicy.cjs');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-async function runIntelligentReaderBenchmark({request,validArticle,photos,makeReader,makeProbe,decode,guard,compareConcurrency=false,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
+async function runIntelligentReaderBenchmark({request,validArticle,photos,makeReader,makeProbe,decode,guard,compareConcurrency=false,reverseOrder=false,progress=()=>{},clock=()=>globalThis.performance?.now?.()??Date.now()}){
  const cases=[],id='G2.3B-FAMILY-COLD-WARM',started=clock(),elapsed=t=>Math.max(0,Math.round(clock()-t));
  const check=()=>{if(!guard())throw Error('SCOPE_CHANGED');};
  let probe=makeProbe(),metrics={};
@@ -46,23 +46,26 @@ async function runIntelligentReaderBenchmark({request,validArticle,photos,makeRe
       load.close();return {...result,afterCloseReader:load.stats()};
      }finally{load.close();}
     };
-    metrics.cold=await pass(false);metrics.warm=await pass(true);
+    // Counterbalance across runs without doubling private media traffic.
+    const reversed=compareConcurrency&&reverseOrder;
+    const firstLimit=reversed?3:2,secondLimit=reversed?2:3;
+    metrics.cold=await pass(false,firstLimit);metrics.warm=await pass(true,firstLimit);
     const c=metrics.cold,w=metrics.warm;metrics.warmMediaRequestsAvoided=c.mediaRequests-w.mediaRequests;metrics.warmCacheHits=w.cacheDiagnostics.hit;metrics.optimizationTarget={allWarmHits:w.cacheDiagnostics.hit===chosen.ids.length,zeroWarmMediaRequests:w.mediaRequests===0,allColdResponsesBinary:c.binaryResponses===chosen.ids.length,withinBudget:c.cache.bytes<=24*1024*1024&&w.cache.bytes<=24*1024*1024};
     const safe=[c,w].every(x=>x.readCount===chosen.ids.length&&x.probeCount===chosen.ids.length&&x.afterCloseReader.entries===0&&x.afterCloseReader.queued===0&&x.duplicateRequests===0&&x.duplicateShared);
     record(safe?'MEASURED':'FAIL',!safe?'READER_OR_NATIVE_PROBE_FAILED':chosen.ids.length<20?'PARTIAL_FIXTURE_UNDER_20_IMAGES':undefined);
     if(compareConcurrency&&safe){
      // Independent reader and cache on exactly the same authorized revision.
-     // One fixed-order observation, not a production concurrency decision.
-     const comparisonStart=clock(),comparison={order:'2-then-3',sampleCountPerLimit:1,imageCount:chosen.ids.length,referenceLimit:2,comparisonLimit:3};
+     // One pair per run. The per-pass demandLimit identifies the measured limit.
+     const comparisonStart=clock(),comparison={order:reversed?'3-then-2':'2-then-3',sampleCountPerLimit:1,imageCount:chosen.ids.length,referenceLimit:firstLimit,comparisonLimit:secondLimit};
      let status='FAIL',reason='COMPARISON_FAILED';
      try{
       probe.close();probe=makeProbe();fence();
-      comparison.cold=await pass(false,3);comparison.warm=await pass(true,3);
+      comparison.cold=await pass(false,secondLimit);comparison.warm=await pass(true,secondLimit);
       const x=comparison.cold,y=comparison.warm;
       const ok=[x,y].every(v=>v.readCount===chosen.ids.length&&v.probeCount===chosen.ids.length&&v.afterCloseReader.entries===0&&v.afterCloseReader.queued===0&&v.duplicateRequests===0&&v.duplicateShared);
-      status=ok?'MEASURED':'FAIL';reason=ok?'SINGLE_FIXED_ORDER_OBSERVATION':'READER_OR_NATIVE_PROBE_FAILED';
+      status=ok?'MEASURED':'FAIL';reason=ok?'SINGLE_PAIR_OBSERVATION':'READER_OR_NATIVE_PROBE_FAILED';
      }catch(e){check();if(['READER_SCOPE_CHANGED','MEDIA_METADATA_UNAVAILABLE','ARTICLE_CHANGED'].includes(e?.message)){status='BLOCKED';reason=e.message;}}
-     cases.push({id:'G2.5-ANDROID-CONCURRENCY-3',status,durationMs:elapsed(comparisonStart),metrics:comparison,reason});
+     cases.push({id:reversed?'G2.5-ANDROID-CONCURRENCY-2':'G2.5-ANDROID-CONCURRENCY-3',status,durationMs:elapsed(comparisonStart),metrics:comparison,reason});
     }
    }
   }

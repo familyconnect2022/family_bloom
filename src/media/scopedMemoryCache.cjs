@@ -15,6 +15,11 @@ function createBoundedMemoryStore({maxEntries,maxBytes,ttlMs,clock=Date.now}){
   if(!positive(size)||!Number.isFinite(at))throw Error('CACHE_VALUE');
   remove(key);
   if(size>maxBytes)return false;
+  // An old entry can become most-recently-used just before it expires.
+  // Reclaim stale entries before evicting a fresh LRU under pressure.
+  if(entries.size>=maxEntries||bytes+size>maxBytes){
+   for(const [k,e] of entries)if(at>=e.at&&at-e.at>=ttlMs)remove(k);
+  }
   entries.set(key,{value,bytes:size,at});bytes+=size;
   while(entries.size>maxEntries||bytes>maxBytes)remove(entries.keys().next().value);
   return true;

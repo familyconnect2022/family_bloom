@@ -192,6 +192,20 @@ export function subscribeSharedRealtime<T>({
   };
 }
 
+// Diagnostics export aggregate counts only, never keys, payloads or user IDs.
+export function readListenerSnapshot(){
+  let active=0,subscribers=0,idle=0,suspended=0;
+  for(const entry of entries.values()){
+    subscribers+=entry.subscribers.size;
+    if(entry.suspended)suspended++;
+    if(entry.running){
+      active++;
+      if(!entry.subscribers.size)idle++;
+    }
+  }
+  return {active,subscribers,idle,suspended};
+}
+
 export type SharedRealtimeRegistryRow = {
   key: string;
   listenerName: string;

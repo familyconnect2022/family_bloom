@@ -19,6 +19,10 @@ import {runIntelligentReaderBenchmark} from './intelligentReaderBenchmark.cjs';
 import {runReadOnlyDiagnostics,type DiagnosticResult} from './readOnlyDiagnostics.cjs';
 import {autoTestController} from './autoTestController.cjs';
 const cases=guidedCases;
+// Previous audits always ran two first. Alternate the first limit per process.
+let reverseNext=true;
+function nextComparisonOrder(){const current=reverseNext;reverseNext=!current;return current;}
+
 export function DataInspectorPanel(){
  const {user,activeFamilyId,learningSessionEpoch,authStatus,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const scope=JSON.stringify([user?.uid,user?.emailVerified,activeFamilyId,learningSessionEpoch,authStatus,profileStatus,membershipStatus,singleSessionStatus]);
@@ -58,12 +62,12 @@ function ScopedInspector(){
     };
     await stage('c10-core-synthetic',()=>runC10SyntheticAudit({guard}));
     await stage('baseline',()=>runReadOnlyDiagnostics({...common,makeReader:articleImages}));
-    await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,compareConcurrency:true,makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
+    await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
     if(!guard())return;stop();
     if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:report()}))throw Error('NAVIGATION_NOT_READY');
     return;
    }
-   const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,compareConcurrency:true,makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
+   const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
    if(!guard())return;stop();setAutomatic({diagnostic,inspector:report(),platform:'android',imageProbe:'native-image-on-load'});setNotice('Đã đo xong. Sao chép JSON để gửi phân tích.');
   }catch{if(live.current)setNotice('Kiểm thử bị gián đoạn. Hãy chạy lại khi phiên đã xác minh.');}
   finally{if(owner.current&&summary()?.runId===owner.current)stop();owner.current=null;locked.current=false;if(live.current){setAutoBusy(false);setState(summary());}}
