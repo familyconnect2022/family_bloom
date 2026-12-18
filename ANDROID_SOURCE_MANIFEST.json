@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2032,
+  "fileCount": 2034,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 10474,
-      "sha256": "8c0a8fc5215f709bf507089629750bb819ceaf29b979b4bc2f3b871bd972550f"
+      "bytes": 12379,
+      "sha256": "f61e8ba235c3a14aac22b0cdeeae53564e1e9903729bddeaef7cbe98fca410c8"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -7371,8 +7371,8 @@
     },
     {
       "path": "src/app/(activity)/(notifications)/notifications.tsx",
-      "bytes": 21077,
-      "sha256": "6743ec61451d9b220ed15f8e62b18b4d21233e1ff41c8c654fd5914b6653ab43"
+      "bytes": 21306,
+      "sha256": "b33096f159ce7f6d19d3daaf753246c180cb08334c1b76cda3a16a9654d96e87"
     },
     {
       "path": "src/app/(activity)/event/[eventId].tsx",
@@ -9021,8 +9021,8 @@
     },
     {
       "path": "src/services/activity/activityService.ts",
-      "bytes": 19466,
-      "sha256": "45771f180ed27e7767329946cacb5e8d3e087948c8d18354d162ec6877b8d346"
+      "bytes": 19687,
+      "sha256": "a2d684ef06ad8731b85082ffe98c0ebfb72df1e31877f0f6a3c83a4bc1541c70"
     },
     {
       "path": "src/services/activity/graphActivitySessionService.ts",
@@ -9031,8 +9031,8 @@
     },
     {
       "path": "src/services/activity/smartReminderService.ts",
-      "bytes": 11137,
-      "sha256": "69b16410d496eaf918d575fab6a19de0e0013bfb3343be9be18d6e3d2e409a8e"
+      "bytes": 11510,
+      "sha256": "4b8867a4a74b35984336f99a4768bf73c88f70b3f960cf2e7a27fa775e4460d9"
     },
     {
       "path": "src/services/auth/androidSingleSession.ts",
@@ -9531,8 +9531,8 @@
     },
     {
       "path": "src/services/performance/auditParity.cjs",
-      "bytes": 1177,
-      "sha256": "b566eb00b5cb384cdecfefde0ea74f8972d106d714ab097815851f58bc6f96f7"
+      "bytes": 2235,
+      "sha256": "c9f5afa020bd2051f9e992e09aa877acd7bac19e6f25852dbd0f1ce3774f601c"
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
@@ -9678,6 +9678,16 @@
       "path": "src/services/performance/nativeReaderAudit.d.cts",
       "bytes": 424,
       "sha256": "c4da5ea0c05d98d05bc3a4a9428386aedec2096a78aef7e50736e9ff04d46ef3"
+    },
+    {
+      "path": "src/services/performance/notificationPlan.cjs",
+      "bytes": 721,
+      "sha256": "b1aa5b82bd8f7c283c5b2fed179e2077ec96fe2de088a004db29db31cd986274"
+    },
+    {
+      "path": "src/services/performance/notificationPlan.d.cts",
+      "bytes": 311,
+      "sha256": "9acd1e8fcdb680f8f8b51fb30f150126b5596b5af008580871739791b8d93891"
     },
     {
       "path": "src/services/performance/offlinePilot.cjs",

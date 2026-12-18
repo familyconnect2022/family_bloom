@@ -129,3 +129,30 @@ test('C18 server samples are bounded and never export raw moment documents',asyn
  const d=await runMomentFeedAudit({guard:()=>true,read:async()=>({pageCount:1,familyVisibleCount:1,fetchMs:1,totalMs:1,normalizeMs:0,fromCache:false,private:'sensitive'})});
  assert.equal(d.cases[0].metrics.samples.length,3);assert(!JSON.stringify(d).includes('sensitive'));
 });
+
+require('node:test')('C26 reminder preferences and per-load membership isolation',async()=>{
+ const assert=require('node:assert/strict');
+ const {memberForLoad,reminderPlan}=require('../../../src/services/performance/notificationPlan.cjs');
+ for(let bits=0;bits<16;bits++){
+  const prefs={birthdays:!!(bits&1),memorials:!!(bits&2),events:!!(bits&4),onThisDay:!!(bits&8)};
+  for(const discovery of [false,true]) assert.deepEqual(reminderPlan(prefs,discovery),{calendar:!!(bits&7),history:!!(bits&8)&&discovery});
+ }
+ let calls=0;
+ const create=()=>memberForLoad('h','u',async()=>++calls);
+ const read=create();
+ await assert.rejects(read('other','u'));await assert.rejects(read('h','other'));assert.equal(calls,0);
+ assert.deepEqual(await Promise.all([read('h','u'),read('h','u')]),[1,1]);
+ const denied=memberForLoad('h','u',async()=>{calls++;throw Error('denied')});
+ await Promise.all([assert.rejects(denied('h','u')),assert.rejects(denied('h','u'))]);
+ assert.equal(await create()('h','u'),3);
+});
+require('node:test')('C26 coverage separates first, repeated, static and unavailable observations',()=>{
+ const assert=require('node:assert/strict');
+ const {auditParity}=require('../../../src/services/performance/auditParity.cjs');
+ const sample=(tab,state,dataStateMs)=>({status:'MEASURED',tab,readiness:{state,dataStateMs}});
+ const data=auditParity([sample('moments','ready',700),sample('moments','cached',0),sample('moments','error',99),sample('play','static',200),sample('private-name','ready',2)]).screenCoverage;
+ assert.equal(data.screens.length,8);assert.ok(!JSON.stringify(data).includes('private-name'));
+ const row=tab=>data.screens.find(r=>r.tab===tab);
+ assert.equal(row('moments').firstDataMs,700);assert.equal(row('moments').repeatMedianMs,0);
+ assert.equal(row('moments').errors,1);assert.equal(row('play').firstDataMs,null);assert.equal(row('notifications').repeatMedianMs,null);
+});

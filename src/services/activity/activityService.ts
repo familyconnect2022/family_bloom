@@ -177,6 +177,10 @@ const sourceRoute = (activity: FamilyActivity) => {
   return null;
 };
 
+// Only share the physical member read inside one notification request.
+export const readNotificationMember = (familyId:string,uid:string) =>
+  getDoc(doc(getFirestore(), FIRESTORE_PATHS.familyMember(familyId, uid)));
+
 export const activityService = {
   routeFor(activity: FamilyActivity) {
     return sourceRoute(activity);
@@ -393,13 +397,13 @@ export const activityService = {
     });
   },
 
-  async listForUser(familyId: string, uid: string, pageSize = 60): Promise<FamilyActivityPage> {
+  async listForUser(familyId: string, uid: string, pageSize = 60, readMember = readNotificationMember): Promise<FamilyActivityPage> {
     if (!familyId || !uid) return { items: [], lastSeenAt: null, unreadBadgeCount: 0 };
     const db = getFirestore();
     const [familySnapshot, inboxSnapshot, memberSnapshot] = await Promise.all([
       getDocs(query(collection(db, FIRESTORE_PATHS.familyActivities(familyId)), orderBy("createdAt", "desc"), limit(pageSize))),
       getDocs(query(collection(db, FIRESTORE_PATHS.memberActivities(familyId, uid)), orderBy("createdAt", "desc"), limit(pageSize))),
-      getDoc(doc(db, FIRESTORE_PATHS.familyMember(familyId, uid))),
+      readMember(familyId, uid),
     ]);
 
     const familyItems = familySnapshot.docs.map((item) => normalizeActivity(item.data() as Record<string, unknown>, item.id, familyId));

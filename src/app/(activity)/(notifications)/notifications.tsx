@@ -19,7 +19,8 @@ import { BloomLoadingOverlay } from "../../../components/ui/BloomLoadingOverlay"
 import { COLORS } from "../../../constants/theme";
 import { useAuth } from "../../../context/AuthContext";
 import { useBloomToast } from "../../../components/ui/BloomToast";
-import { activityService } from "../../../services/activity/activityService";
+import { memberForLoad } from "../../../services/performance/notificationPlan.cjs";
+import { activityService, readNotificationMember } from "../../../services/activity/activityService";
 import { smartReminderService } from "../../../services/activity/smartReminderService";
 import { momentsService } from "../../../services/moments/momentsService";
 import { momentDeepLinkCache } from "../../../services/moments/momentDeepLinkCache";
@@ -139,13 +140,14 @@ function NotificationsScoped() {
     setLoadError(false);
     try {
       const pages = await Promise.all(families.map(async (membership) => {
+        const readMember = memberForLoad(membership.familyId, user.uid, readNotificationMember);
         const [activityResult, reminderResult] = await Promise.allSettled([
-          activityService.listForUser(membership.familyId, user.uid, 60),
+          activityService.listForUser(membership.familyId, user.uid, 60, readMember),
           smartReminderService.listForUser(
             membership.familyId,
             user.uid,
             userProfile?.smartReminderPreferences,
-            { includeDiscovery: true },
+            { includeDiscovery: true, readMember },
           ),
         ]);
         return {

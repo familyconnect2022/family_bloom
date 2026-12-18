@@ -1,3 +1,5 @@
+import {reminderPlan} from '../performance/notificationPlan.cjs';
+import type {readNotificationMember} from './activityService';
 import {displayRead} from '../performance/displayRead';
 import { doc, getDoc, getFirestore, updateDoc } from "@react-native-firebase/firestore";
 import type { FamilyActivity, FamilyActivityImportance, FamilyEvent, SmartReminderPreferences } from "../../types";
@@ -170,10 +172,10 @@ const loadOnThisDay = async (familyId: string, now: Date, force = false) => {
   }, force);
 };
 
-const lastSeenFor = async (familyId: string, uid: string) => {
+const lastSeenFor = async (familyId: string, uid: string, readMember?:typeof readNotificationMember) => {
   const key = `${familyId}:${uid}`;
   return seenCache.read(key, async () => {
-    const snapshot = await getDoc(doc(getFirestore(), FIRESTORE_PATHS.familyMember(familyId, uid)));
+    const snapshot = readMember ? await readMember(familyId,uid) : await getDoc(doc(getFirestore(), FIRESTORE_PATHS.familyMember(familyId, uid)));
     if (!snapshot.exists()) {
       return null;
     }
@@ -190,16 +192,17 @@ export const smartReminderService = {
     familyId: string,
     uid: string,
     preferencesInput?: Partial<SmartReminderPreferences> | null,
-    options?: { includeDiscovery?: boolean; force?: boolean; now?: Date },
+    options?: { readMember?:typeof readNotificationMember; includeDiscovery?: boolean; force?: boolean; now?: Date },
   ): Promise<SmartReminderPage> {
     if (!familyId || !uid) return { items: [], lastSeenAt: null, unreadBadgeCount: 0 };
     const preferences = cleanPreferences(preferencesInput);
     const now = options?.now ?? new Date();
+    const plan = reminderPlan(preferences, !!options?.includeDiscovery);
     const [events, lastSeenAt, memories] = await Promise.all([
-      loadEventWindow(familyId, now, options?.force === true),
-      lastSeenFor(familyId, uid),
-      options?.includeDiscovery && preferences.onThisDay
-        ? loadOnThisDay(familyId, now, options.force === true).catch(() => [])
+      plan.calendar ? loadEventWindow(familyId, now, options?.force === true) : Promise.resolve([] as FamilyEvent[]),
+      lastSeenFor(familyId, uid, options?.readMember),
+      plan.history
+        ? loadOnThisDay(familyId, now, options?.force === true).catch(() => [])
         : Promise.resolve([]),
     ]);
 
