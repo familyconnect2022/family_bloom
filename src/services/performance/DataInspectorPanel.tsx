@@ -133,11 +133,11 @@ function ScopedInspector(){
  </View></BloomCard>;
  return <View style={{gap:WEB_SPACE.xs}}><BloomSectionHeader title="Bloom Data Inspector" subtitle="G1 · bản đo thử nghiệm, không gửi dữ liệu lên server"/><BloomCard><View style={{gap:WEB_SPACE.xs,padding:WEB_SPACE.sm}}>
  <Text style={{fontSize:WEB_TYPE.cardTitle}}>Bloom Auto Test 2.0</Text>
- <Text style={{color:colors.secondaryText}}>C24 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
+ <Text style={{color:colors.secondaryText}}>C25 · Đo bài viết, ảnh, 5 tab × 5 vòng, Góc học tập, Vườn tri thức và Thông báo. Khi có bài phù hợp, ứng dụng tự mở và cuộn bài hai lần. Thời gian xác nhận đường dẫn và thời gian tab hoạt động được tách riêng. Chưa đo lúc màn hình vẽ xong.</Text>
  <Text>Đo khi tự bấm tab. Kết thúc và chạy Auto Test để gộp kết quả vào một JSON.</Text>
  {eligible&&!nav.running&&!autoBusy&&reading.requested()&&reading.report()?.manual.map((r,i)=><Text key={'manual'+i}>Tự đọc {i+1} · Mở {r.openMs} ms · Ảnh đầu {r.firstImageMs??'—'} ms · Sẵn sàng khi cuộn tới {r.readyAtEntry}/{r.visible}</Text>)}
  {eligible&&!nav.running&&!autoBusy&&reading.requested()&&reading.report()?.automatic.map((r,i)=><Text key={'auto'+i}>Tự động {i+1} · Mở {r.openMs} ms · Ảnh đầu {r.firstImageMs??'—'} ms · Sẵn sàng khi cuộn tới {r.readyAtEntry}/{r.visible}</Text>)}
- <Text>C24 · BLOOM TEST C24 · 18 ảnh</Text>
+ <Text>C25 · BLOOM TEST C25 · 18 ảnh</Text>
  <Text>Đọc tự nhiên rồi quay lại đây để so với Auto Test trong một JSON. Chỉ lưu số liệu trong phiên.</Text>
  {button('Bắt đầu đo trải nghiệm đọc',()=>{reading.start()},!eligible||autoBusy||nav.running||!!state?.running)}
  {readMode==='empty'&&<Text>Chưa ghi được bài. Kiểm tra tên, số ảnh và phạm vi Nhà mình.</Text>}

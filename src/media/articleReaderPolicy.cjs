@@ -55,14 +55,20 @@ function createMediaScheduler({limit,live,maxQueued=32}){
  const drain=()=>{while(active<limit&&waiting.length){
   // FIFO within each class. After three priority starts serve the oldest job.
   let index=0;
-  if(highStreak<3)for(let i=1;i<waiting.length;i++)if(rank(waiting[i])>rank(waiting[index]))index=i;
+  if(highStreak<3||waiting.some(j=>j.priority===3))for(let i=1;i<waiting.length;i++)if(rank(waiting[i])>rank(waiting[index]))index=i;
   const job=waiting.splice(index,1)[0],level=rank(job),visible=!!job.visible;
   detach(job);
   if(!live(job.turn)){job.reject(fail());continue;}
   highStreak=level>0&&highStreak<3?highStreak+1:0;active++;
   void Promise.resolve().then(()=>{if(!live(job.turn))throw fail();return job.work({visible,level,advanced:index>0});}).then(job.resolve,job.reject).finally(()=>{active--;drain();});
  }};
- return {schedule(turn,assetId,priority,work){return new Promise((resolve,reject)=>{if(!live(turn)){reject(fail());return;}if(waiting.length>=maxQueued){reject(Error('MEDIA_QUEUE_FULL'));return;}waiting.push({turn,assetId,priority,work,resolve,reject});drain();});},watch,promote(turn,assetId,level=1){const j=waiting.find(j=>j.turn===turn&&j.assetId===assetId);if(j)j.priority=Math.max(j.priority,level);},cancel(){for(const j of waiting.splice(0)){detach(j);j.reject(fail());}highStreak=0;},drain,stats:()=>({active,queued:waiting.length})};
+ return {schedule(turn,assetId,priority,work){return new Promise((resolve,reject)=>{if(!live(turn)){reject(fail());return;}if(waiting.length>=maxQueued){reject(Error('MEDIA_QUEUE_FULL'));return;}waiting.push({turn,assetId,priority,work,resolve,reject});drain();});},watch,withdraw(turn,assetId,cancel,base){
+  const index=waiting.findIndex(j=>j.turn===turn&&j.assetId===assetId);
+  if(index<0)return;
+  const j=waiting[index];
+  if(cancel){waiting.splice(index,1);detach(j);j.reject(Error('VIEWER_CLOSED'));}
+  else if(j.priority===3)j.priority=j.beforeViewer??base;
+ },promote(turn,assetId,level=1){const j=waiting.find(j=>j.turn===turn&&j.assetId===assetId);if(j){if(level===3&&j.priority!==3)j.beforeViewer=j.priority;j.priority=Math.max(j.priority,level);}},cancel(){for(const j of waiting.splice(0)){detach(j);j.reject(fail());}highStreak=0;},drain,stats:()=>({active,queued:waiting.length})};
 }
 function nearViewport(r,v,margin=VIEWPORT_MARGIN){return !!r&&!!v&&[r.x,r.y,r.width,r.height,v.x,v.y,v.width,v.height,margin].every(Number.isFinite)&&r.width>0&&r.height>0&&v.width>0&&v.height>0&&r.x<v.x+v.width&&r.x+r.width>v.x&&r.y<v.y+v.height+margin&&r.y+r.height>v.y-margin;}
 // Diagnostic only: validated count hints are upper bounds, not authorization.
@@ -80,4 +86,98 @@ async function runBoundedDemand(items,limit,work){
  const worker=async()=>{while(!failed&&next<items.length){const item=items[next++];try{await work(item);}catch(e){if(!failed){failed=true;firstError=e;}}}};
  await Promise.all(Array.from({length:Math.min(limit,items.length)},worker));if(failed)throw firstError;
 }
-module.exports={selectBenchmarkArticle,runBoundedDemand,VIEWPORT_MARGIN,MAX_IMAGE_BYTES,createWarmPolicy,createMediaScheduler,nearViewport};
+// Admission policy only. All reads still use the scoped reader's existing scheduler.
+function createReadAhead({live,stats,limit,sizeOf,network=()=>globalThis.navigator,clock=Date.now,
+ schedule=setTimeout,unschedule=clearTimeout}){
+ const rows=new Map();
+ let edge=-1,timer=null,slow=false,paused=false,viewers=0,started=0;
+ function wake(delay=40){
+  if(timer!==null||!rows.size||paused||viewers)return;
+  timer=schedule(()=>{timer=null;pump();},delay);
+ }
+ function admit(row,ahead){
+  if(!row||row.started)return;
+  row.started=true;
+  if(ahead)started++;
+  const t=clock();
+  const done=()=>{
+   if(rows.get(row.index)!==row)return;
+   row.busy=false;
+   if(ahead)slow=clock()-t>2500;
+   wake();
+  };
+  row.busy=ahead;
+  Promise.resolve(row.run(ahead)).then(done,done);
+ }
+ function pump(){
+  if(paused||viewers||!live())return;
+  const nav=network(),c=nav?.connection;
+  if(c?.saveData||nav?.onLine===false||['slow-2g','2g'].includes(c?.effectiveType))return;
+  const reduced=slow||c?.effectiveType==='3g'||nav?.deviceMemory<4;
+  const cap=reduced?1:2,window=reduced?3:8;
+  const state=stats();
+  if(state.queued||state.active>=limit()-1)return wake(200);
+  let free=Math.min(cap-[...rows.values()].filter(r=>r.busy).length,limit()-1-state.active);
+  // Reserve headroom for actual demand. Cold readers have no trusted size metadata.
+  let budget=(reduced?3:8)*1024*1024-state.bytes;
+  for(let i=edge+1;i<=edge+window&&free>0;i++){
+   const row=rows.get(i);if(!row||row.started)continue;
+   const estimate=sizeOf?.(row.id)??524288;
+   if(budget<estimate)break;
+   budget-=estimate;free--;admit(row,true);
+  }
+ }
+ function register(index,id,run){
+  const row={index,id,run,started:false,busy:false};
+  rows.set(index,row);wake(180);
+  return {near(){
+   if(rows.get(index)!==row)return;
+   edge=index;admit(row,false);wake();
+  },stop(){
+   if(rows.get(index)!==row)return;
+   rows.delete(index);
+   if(!rows.size){unschedule(timer);timer=null;edge=-1;}
+  }};
+ }
+ return {register,started:()=>started,
+  pause(value){paused=value;if(!value)wake();},
+  viewing(delta){viewers=Math.max(0,viewers+delta);if(!viewers)wake();},
+  clear(){unschedule(timer);timer=null;rows.clear();edge=-1;viewers=0;slow=false;started=0;}};
+}
+
+// Viewer ownership is independent of ordinary inline demand. Only a dedicated
+// single request can be aborted. A shared pair must never lose its sibling.
+function createViewerDemand({scheduler,flights,plan,turn}){
+ const owners=new Map(),dedicated=new Map();
+ function focus(id){
+  const generation=turn();
+  plan.viewing(1);owners.set(id,(owners.get(id)||0)+1);
+  let closed=false;
+  return ()=>{
+   if(closed||turn()!==generation)return;
+   closed=true;plan.viewing(-1);
+   const count=owners.get(id)-1;
+   if(count){owners.set(id,count);return;}
+   owners.delete(id);
+   const entry=dedicated.get(id);
+   const cancel=entry&&!entry.shared;
+   scheduler.withdraw(generation,id,cancel,entry?.base??0);
+   if(cancel){
+    dedicated.delete(id);flights.delete(id);entry.controller.abort();
+   }
+  };
+ }
+ function start(id,priority){
+  if(priority!==3||!owners.has(id))return;
+  const entry={controller:new AbortController(),shared:false,base:0};
+  dedicated.set(id,entry);return entry;
+ }
+ function join(id,priority){
+  const entry=dedicated.get(id);
+  if(entry&&priority!==3){entry.shared=true;entry.base=Math.max(entry.base,priority);}
+ }
+ return {focus,start,join,viewing:id=>owners.has(id),
+  done(id,entry){if(entry&&dedicated.get(id)===entry)dedicated.delete(id);},
+  clear(){for(const e of dedicated.values())e.controller.abort();dedicated.clear();owners.clear();}};
+}
+module.exports={createReadAhead,createViewerDemand,selectBenchmarkArticle,runBoundedDemand,VIEWPORT_MARGIN,MAX_IMAGE_BYTES,createWarmPolicy,createMediaScheduler,nearViewport};

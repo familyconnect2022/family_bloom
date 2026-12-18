@@ -11,7 +11,7 @@ import {useA3Theme} from '../../appearance3/useAppearance3';
 
 import type {ArticlePhoto} from './articleImageSession';
 export type ImageViewerHandle = {open:(index:number)=>void};
-type Props = {photos:ArticlePhoto[];load:(id:string,retry?:boolean,priority?:0|1)=>Promise<string>};
+type Props = {photos:ArticlePhoto[];load:import('./articleReaderCache.cjs').ReaderLoad};
 
 export const BloomImageViewer = forwardRef<ImageViewerHandle,Props>(function BloomImageViewer({photos,load},ref){
  const [index,setIndex]=useState<number|null>(null);
@@ -48,13 +48,13 @@ function ViewerPhoto({photo,load,move}:{photo:ArticlePhoto;load:Props['load'];mo
  const [position,setPosition]=useState(center);
  const current=useRef(center),panStart=useRef(center),pinchStart=useRef(center),pinching=useRef(false);
  const size=useRef({width:0,height:0,ratio:1});
- const alive=useRef(true);
+ const alive=useRef(true),ticket=useRef(0);
  const read=useCallback(async(retry=false)=>{
-  setFailed(false);
-  try{const uri=await load(photo.mediaId,retry,1);if(alive.current)setSrc(uri);}
-  catch{if(alive.current)setFailed(true);}
+  const token=++ticket.current;setFailed(false);
+  try{const uri=await load(photo.mediaId,retry,1);if(alive.current&&ticket.current===token)setSrc(uri);}
+  catch{if(alive.current&&ticket.current===token)setFailed(true);}
  },[load,photo.mediaId]);
- useEffect(()=>{alive.current=true;void read();return()=>{alive.current=false;};},[read]);
+ useEffect(()=>{const release=load.focus(photo.mediaId);alive.current=true;void read();return()=>{alive.current=false;release();};},[read,load,photo.mediaId]);
  const update=(next:Position)=>{
   const {width,height,ratio}=size.current;
   const imageWidth=Math.min(width,height*ratio)*next.zoom;

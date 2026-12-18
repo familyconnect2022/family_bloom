@@ -58,4 +58,11 @@ export async function nativeDraftRequest(uid:string,familyId:string,body:Record<
  }catch(e){trace?.finish(false,(e as {code?:unknown})?.code,signal.aborted);throw e;}finally{trace?.finish(false,undefined,signal.aborted);}
 }
 
-export function nativeArticleRequest(uid:string,familyId:string,options?:{performanceTrace?:boolean}){return async(body:Record<string,unknown>)=>{const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);try{return await nativeDraftRequest(uid,familyId,body,ctrl.signal,options);}finally{clearTimeout(timer);}};}
+export function nativeArticleRequest(uid:string,familyId:string,options?:{performanceTrace?:boolean}){return async(body:Record<string,unknown>)=>{const ctrl=new AbortController(),abort=()=>ctrl.abort();
+ const {_clientArticleSignal,...payload}=body;
+ const external=_clientArticleSignal as AbortSignal|undefined;
+ if(external?.aborted)abort();
+ external?.addEventListener('abort',abort);
+ const timer=setTimeout(abort,35000);
+ try{return await nativeDraftRequest(uid,familyId,payload,ctrl.signal,options);}
+ finally{clearTimeout(timer);external?.removeEventListener('abort',abort);}};}

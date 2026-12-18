@@ -28,7 +28,7 @@ import {ArticleReaderPanes} from './ArticleReaderPanes';
 import {ArticleRenderBoundary} from './ArticleRenderBoundary';
 import {createArticleFormulaBudget} from './articleFormulaBudget.cjs';
 import {ArticleConfirmationDialog} from './ArticleConfirmationDialog';
-import {ActivityIndicator,Image,Linking,Pressable,ScrollView,FlatList,View,useWindowDimensions,type TextStyle} from 'react-native';
+import {AppState,ActivityIndicator,Image,Linking,Pressable,ScrollView,FlatList,View,useWindowDimensions,type TextStyle} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {BloomScaledInput} from '../../components/ui/BloomScaledInput';
 import {categoryMatches,categoryInfo} from './articleCategories.cjs';
@@ -52,17 +52,22 @@ function Picture({ordinal,asset,load,open,colors,groupHeight,fit,radius}:Picture
  const turn=useRef(0),anchor=useRef<View>(null),lock=useRef<number|null>(null),stopDemand=useRef<(()=>void)|null>(null);
  const viewport=useArticleViewport();
  useEffect(()=>viewport?reading.owner(load)?.watch(ordinal,notify=>viewport.watch(cb=>anchor.current?.measureInWindow(cb),notify)):undefined,[load,ordinal,viewport]);
- const read=useCallback(async(retry=false)=>{
+ const read=useCallback(async(retry=false,ahead=false)=>{
   const generation=turn.current;
   if(lock.current===generation)return;lock.current=generation;
   // An explicit tap consumes the same one-shot demand as the viewport observer.
-  stopDemand.current?.();stopDemand.current=null;setError(false);
+  if(!ahead){stopDemand.current?.();stopDemand.current=null;setError(false);}
   const pending=load(asset.mediaId,retry);
   const detach=viewport?load.watchQueued(asset.mediaId,notify=>viewport.watch(cb=>anchor.current?.measureInWindow(cb),notify)):undefined;
   try{const uri=await pending;if(turn.current===generation)setSrc(uri);}
   catch{if(turn.current===generation&&probe)probe.failed=true;if(turn.current===generation)setError(true);}finally{detach?.();if(lock.current===generation)lock.current=null;}
  },[load,asset.mediaId,probe,viewport]);
- useEffect(()=>{turn.current++;lock.current=null;setSrc('');setError(false);stopDemand.current=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),()=>void read()):null;if(!viewport)void read();return()=>{turn.current++;lock.current=null;stopDemand.current?.();stopDemand.current=null;};},[read,viewport]);
+ useEffect(()=>{turn.current++;lock.current=null;setSrc('');setError(false);
+  const row=load.ahead.register(ordinal,asset.mediaId,ahead=>read(false,ahead));
+  stopDemand.current=viewport?viewport.observe(cb=>anchor.current?.measureInWindow(cb),row.near):null;
+  if(!viewport)row.near();
+  return()=>{row.stop();turn.current++;lock.current=null;stopDemand.current?.();stopDemand.current=null;};
+ },[read,viewport,load,ordinal,asset.mediaId]);
  return <View ref={anchor} collapsable={false} onLayout={viewport?.refresh} style={{marginVertical:groupHeight?0:8,alignSelf:imageAlignment(asset),width:`${groupHeight&&fit==='cover'?100:clamp(asset.width,20,100,70)}%`}}><View style={{gap:5}}>
   {src?<Pressable accessibilityRole="button" accessibilityLabel={imageLabel(asset)} onPress={open}><PublishedImageFrame asset={asset} src={src} colors={colors} groupHeight={groupHeight} fit={fit} radius={radius} onDecoded={()=>{probe?.decoded.add(anchor);reading.owner(load)?.loaded(ordinal);}} onError={()=>{if(probe)probe.failed=true;setSrc('');setError(true);}}/></Pressable>
    :error?<Pressable accessibilityRole="button" onPress={()=>void read(true)} style={{minHeight:groupHeight??120,padding:10,borderRadius:12,borderWidth:1,borderColor:colors.border,justifyContent:'center'}}><Text style={{color:colors.primary,textAlign:'center'}}>Chưa tải được ảnh · Thử lại</Text></Pressable>
@@ -94,6 +99,12 @@ function ArticleBody({envelope,article,request,colors,renderFormula,warm}:{envel
  const {photos,indexByAsset}=useMemo(()=>articlePhotos(envelope.contentJson),[envelope]);
  const load=useMemo(()=>articleImages(request,article.articleId,article.articleRevision,warm),[request,article.articleId,article.articleRevision,warm]);
  React.useLayoutEffect(()=>reading.mount(load,article,photos),[load,article,photos]);
+ useEffect(()=>{
+  const pause=(state:string|null)=>load.ahead.pause(state!=='active');
+  pause(AppState.currentState);
+  const listener=AppState.addEventListener('change',pause);
+  return ()=>listener.remove();
+ },[load]);
  const queueProbe=React.useContext(ReaderAuditContext);
  useEffect(()=>{
   load.activate();

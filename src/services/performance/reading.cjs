@@ -91,7 +91,7 @@ function createReading(clock=()=>globalThis.performance?.now?.()??Date.now()){
  }
  function report(){
   if(!requested())return null;
-  return {version:'C24',fixture:'C24-18',sameRevisionVerified:matched&&manual.length>0&&automatic.length>0,selectionVerified:matched,reason,manual:manual.slice(),automatic:automatic.slice(),
+  return {version:'C25',fixture:'C24-18',sameRevisionVerified:matched&&manual.length>0&&automatic.length>0,selectionVerified:matched,reason,manual:manual.slice(),automatic:automatic.slice(),
    semantics:'Open starts at reader request. Visibility sampled in body, image load event is not physical paint. Wait accumulates only during visible intervals per picture. Bytes are completed reader payloads before close, excluding cache hits. Viewer swipes and missed viewport samples may inflate the outside-body estimate. No cold-cache assumption.'};
  }
  return {bind,start,stop,reset,begin,mount,select,prepare,requested,report,
