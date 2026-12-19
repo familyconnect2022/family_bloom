@@ -2,7 +2,7 @@
 const {reading}=require('./reading.cjs');
 const {tabSession}=require('./tabSession.cjs');
 const {runNativeReader}=require('./nativeReaderAudit.cjs');
-const {auditParity}=require('./auditParity.cjs');
+const {auditParity,measurementV1}=require('./auditParity.cjs');
 // Developer-only, in-memory navigation driver. It owns the run independently
 // of any inspector screen, and never stores account/family identifiers in a report.
 // AW-T02 has five tabs over five cycles. Additional audit routes have a
@@ -82,18 +82,18 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   }
   const durationMs=Math.max(0,Math.round(clock()-started));
   pathSeen();
-  let readiness;
+  let readiness,measurementEvents;
   if(settle&&run.extended){
    let focusEffectMs=null,frameOpportunityMs=null,dataStateMs=null,criticalReadyMs=null,last=null;
    const deadline=clock()+4000;
    while(true){check(run);if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');const sample=tabReadiness.read(run.sampleId,target.id);
-    if(sample){last=sample.state;const ms=Math.max(0,Math.round(clock()-started));if(focusEffectMs===null)focusEffectMs=ms;if(sample.frameOpportunity&&frameOpportunityMs===null)frameOpportunityMs=ms;if(sample.criticalReady===true&&criticalReadyMs===null)criticalReadyMs=ms;if(sample.state!=='loading'&&dataStateMs===null)dataStateMs=ms;if(frameOpportunityMs!==null&&dataStateMs!==null)break;}
+    if(sample){last=sample.state;const ms=Math.max(0,Math.round(clock()-started));const timing=tabReadiness.timing(run.sampleId,target.id,sample.token);if(timing){measurementEvents??={};const relative=t=>Number.isFinite(t)&&t>=started&&t<=clock()?Math.round(t-started):null;measurementEvents.focusEventMs??=relative(timing.eventAt);if(['ready','cached','static','error'].includes(sample.state))measurementEvents.dataEventMs??=relative(timing.eventAt);measurementEvents.frameEventMs??=relative(timing.frameAt);}if(focusEffectMs===null)focusEffectMs=ms;if(sample.frameOpportunity&&frameOpportunityMs===null)frameOpportunityMs=ms;if(sample.criticalReady===true&&criticalReadyMs===null)criticalReadyMs=ms;if(sample.state!=='loading'&&dataStateMs===null)dataStateMs=ms;if(frameOpportunityMs!==null&&dataStateMs!==null)break;}
     if(clock()>=deadline)break;await (tabSession.observing()?tabSession.wait(75):sleep(75));
    }
    readiness={status:focusEffectMs===null?'UNMEASURED':dataStateMs===null||frameOpportunityMs===null?'PARTIAL':'MEASURED',focusEffectMs,frameOpportunityMs,dataStateMs,...(target.id==='home'?{criticalReadyMs}:{}),state:last,frameOpportunity:frameOpportunityMs!==null,criticalReady:criticalReadyMs!==null,semantics:'observed focused screen effect and reported data state; may reuse retained data; frame opportunity is not screen paint'};
   }
   if(settle){await sleep(settleMs);check(run);if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');}
-  return {durationMs,routeAckMs,...(run.routes.some(t=>t.id===target.id)?{liveReadyMs:durationMs}:{}),readiness};
+  return {durationMs,routeAckMs,...(run.routes.some(t=>t.id===target.id)?{liveReadyMs:durationMs}:{}),readiness,measurementEvents};
  }
  async function execute(run){
   const steps=[];let readerUI,failure=null,returned=false,trace=null;
@@ -117,13 +117,13 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
     const before=enteringFamily?sampleRegistry():null;
     emit({...state,step:{cycle,tab:target.id}});
     const eventTiming=tabSession.begin(target.id,'auto');
-    try{const {durationMs,routeAckMs,liveReadyMs,readiness:timed}=await go(run,target);
+    try{const {durationMs,routeAckMs,liveReadyMs,measurementEvents,readiness:timed}=await go(run,target);
      const sample=tabReadiness.read(run.sampleId,target.id);
      const readiness=timed??(!run.extended&&sample?{state:sample.state,frameOpportunity:sample.frameOpportunity,criticalReady:sample.criticalReady}:undefined);
      if(familyVisit){familyVisit.nextRoute=sampleRegistry();familyVisit=null;}
      if(enteringFamily)familyVisit={before,onFamily:sampleRegistry(),nextRoute:null};
      tabSession.finishAuto();
-     steps.push({cycle,tab:target.id,status:'MEASURED',...(eventTiming?{eventTiming}:{}),...(familyVisit?{registryAtFamilyVisit:familyVisit}:{}),durationMs,routeAckMs:eventTiming?.routeMs??routeAckMs,liveReadyMs,...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
+     steps.push({cycle,tab:target.id,status:'MEASURED',...(eventTiming?{eventTiming}:{}),...(familyVisit?{registryAtFamilyVisit:familyVisit}:{}),durationMs,routeAckMs:eventTiming?.routeMs??routeAckMs,liveReadyMs,...(measurementEvents?{measurementEvents}:{}),...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
     catch(e){tabSession.finishAuto();const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
     if(run.extended&&target.id==='garden'){
      const guard=()=>valid(run)&&ctx.path===target.path;
@@ -176,7 +176,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    ...(listenerLifecycle?{listenerLifecycle}:{}),
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
    ...(run.extended&&reading.requested()?{readingExperience:reading.report()}:{}),
-   auditParity:auditParity(steps),tabComparison:tabSession.comparison(steps),
+   measurementV1:measurementV1(steps,run.platform,run.plan.length),auditParity:auditParity(steps),tabComparison:tabSession.comparison(steps),
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,plannedSteps:run.plan.length,steps,tabLatency:tabLatency(steps),returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
    blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01','AW-C10-READ','AW-C10-MUTATION','AW-C10-PERFORMANCE']
