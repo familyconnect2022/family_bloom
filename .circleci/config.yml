@@ -18,7 +18,7 @@ jobs:
             set -euo pipefail
             test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
             test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
-            case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/c10-unified-data-core) ;; *) exit 1 ;; esac
+            case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/?*) ;; *) exit 1 ;; esac
             mkdir -p /tmp/bloom-ci
             echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
             echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
@@ -280,7 +280,7 @@ jobs:
             set -euo pipefail
             test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
             test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
-            case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/c10-unified-data-core) ;; *) exit 1 ;; esac
+            case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/?*) ;; *) exit 1 ;; esac
             mkdir -p /tmp/bloom-ci
             echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
             echo 'export BLOOM_CI_SOURCE_SHA="$BLOOM_CHECKOUT_SHA"' >> "$BASH_ENV"
@@ -311,7 +311,7 @@ workflows:
             branches:
               only:
                 - dev/g1-auto-test-android
-                - test/c10-unified-data-core
+                - /^test\/.+/
             tags:
               ignore: /.*/
       - bloom-android-private-rules:
@@ -319,6 +319,6 @@ workflows:
             branches:
               only:
                 - dev/g1-auto-test-android
-                - test/c10-unified-data-core
+                - /^test\/.+/
             tags:
               ignore: /.*/
