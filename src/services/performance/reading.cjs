@@ -10,9 +10,9 @@ function createReading(clock=()=>globalThis.performance?.now?.()??Date.now()){
   current?.finish();clearTimeout(timer);current=pending=target=reason=null;manual=[];automatic=[];matched=false;mode='idle';notify();
  }
  function bind(next){if(scope!==next){scope=next;reset();}}
- function start(auto=false){
+ function start(auto=false,pace=false){
   if(!scope)return;
-  reset();mode=auto?'named':'recording';
+  reset();mode=auto?(pace?'paced':'named'):'recording';
   if(!auto)timer=setTimeout(()=>stop('TIME_LIMIT'),600000);
   notify();
  }
@@ -64,6 +64,8 @@ function createReading(clock=()=>globalThis.performance?.now?.()??Date.now()){
     const t=elapsed();for(const r of visible.keys())settle(r,t);
     const seen=rows.filter(r=>r.visits);
     Object.assign(pass,{durationMs:t,visible:seen.length,readyAtEntry:seen.filter(r=>r.readyOnEntry).length,
+     ...(mode==='paced'?{readyPercent:seen.length?Math.round(100*seen.filter(r=>r.readyOnEntry).length/seen.length):null,
+      visibleWaitOver500ms:seen.filter(r=>r.visibleWaitMs>500).length,unobserved:rows.length-seen.length}:{}),
      loaded:rows.filter(r=>r.loadedMs!==null).length,maxVisibleWaitMs:seen.length?Math.max(...seen.map(r=>r.visibleWaitMs)):null,
      receivedImageBytes:[...bytes.values()].reduce((a,b)=>a+b,0),
      bytesOutsideObservedBody:[...bytes].reduce((n,[key,size])=>n+(used.has(key)?0:size),0),
@@ -78,7 +80,7 @@ function createReading(clock=()=>globalThis.performance?.now?.()??Date.now()){
   return ()=>owner.finish();
  }
  function prepare(){automatic=[];matched=false;pending=null;}
- function requested(){return mode==='saved'||mode==='named';}
+ function requested(){return mode==='saved'||mode==='named'||mode==='paced';}
  async function select(rows,open){
   const epoch=scope,expected=target,choices=expected?[expected]:rows.filter(named);
   const result={chosen:null,inspected:0,selectionPolicy:expected?'manual-revision':'named-c24'};
@@ -91,10 +93,10 @@ function createReading(clock=()=>globalThis.performance?.now?.()??Date.now()){
  }
  function report(){
   if(!requested())return null;
-  return {version:'C25',fixture:'C24-18',sameRevisionVerified:matched&&manual.length>0&&automatic.length>0,selectionVerified:matched,reason,manual:manual.slice(),automatic:automatic.slice(),
+  return {version:'C25',...(mode==='paced'?{profile:'C30-paced'}:{}),fixture:'C24-18',sameRevisionVerified:matched&&manual.length>0&&automatic.length>0,selectionVerified:matched,reason,manual:manual.slice(),automatic:automatic.slice(),
    semantics:'Open starts at reader request. Visibility sampled in body, image load event is not physical paint. Wait accumulates only during visible intervals per picture. Bytes are completed reader payloads before close, excluding cache hits. Viewer swipes and missed viewport samples may inflate the outside-body estimate. No cold-cache assumption.'};
  }
- return {bind,start,stop,reset,begin,mount,select,prepare,requested,report,
+ return {paced:()=>mode==='paced',bind,start,stop,reset,begin,mount,select,prepare,requested,report,
   owner:load=>owners.get(load),snapshot:()=>mode+':'+manual.length,
   subscribe:fn=>{listeners.add(fn);return ()=>listeners.delete(fn);}};
 }

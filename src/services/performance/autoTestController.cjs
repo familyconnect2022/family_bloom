@@ -60,19 +60,33 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  function emit(next){
   if(series?.phase==='running'&&next.report&&!next.running){
    const report=next.report, nav=report.navigation;
+   if(series.endurance){
+    const passes=report.readingExperience?.automatic;
+    if(report.readerUI?.status!=='MEASURED'||passes?.length!==2||
+       !nav?.steps?.every(s=>s.readiness?.status==='MEASURED'&&s.readiness.state!=='error')||
+       report.listenerLifecycle?.status!=='MEASURED'||nav.inspector?.counts?.apiFailed!==0||
+       !passes.every(p=>p.visible===18&&p.loaded===18)||report.benchmarkInspector?.counts?.apiFailed!==0)
+     report.runStatus='PARTIAL';
+   }
    const runs=[...series.runs,report];
    const measured=nav?.returned===true&&nav.status==='MEASURED'&&nav.steps?.length===(series.navigationOnly?25:28);
    const complete=measured&&runs.length===3&&runs.every(r=>r.runStatus==='COMPLETE');
    const phase=complete?'complete':!measured||runs.length===3?'partial':'waiting';
    series={...series,runs,phase};
+   if(series.endurance&&phase!=='waiting')reading.reset();
   }
   state=series?{...next,series}:next;
   for(const f of [...listeners])f();
  }
- function beginSeries(navigationOnly=false){
+ function beginSeries(navigationOnly=false,endurance=false){
   if(active||!ctx?.scope||!ctx.foreground()||ctx.path!==ctx.origin.path||
      series?.phase==='waiting'||series?.phase==='running')return false;
-  series={kind:'bloom-audit-series',version:1,platform:ctx.platform,planned:3,navigationOnly:navigationOnly===true,phase:'waiting',runs:[]};
+  if(endurance){
+   if(navigationOnly||reading.snapshot()!=='idle:0')return false;
+   reading.start(true,true);
+   if(!reading.paced())return false;
+  }
+  series={...(endurance?{endurance:true,profile:'C30',tabDwellMs:24000}:{}),kind:'bloom-audit-series',version:1,platform:ctx.platform,planned:3,navigationOnly:navigationOnly===true,phase:'waiting',runs:[]};
   emit(empty());
   return true;
  }
@@ -89,6 +103,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  function stopSeries(){
   if(!series||!['waiting','running'].includes(series.phase))return;
   series={...series,phase:'partial'};
+  if(series.endurance)reading.reset();
   if(active)cancel();
   emit({...state,series});
  }
@@ -100,6 +115,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  const traceEnd=(run,discard=false)=>{if(!run.trace)return null;const id=run.trace;run.trace=null;return run.finishTrace(id,discard);};
  function configure(next){
   if(ctx?.scope!==next?.scope){
+   if(series?.endurance&&reading.paced())reading.reset();
    series=null;
    const old=active;old?.diagnostic?.finish(true);tabSession.release(old?.visit);active=null;ctx=next;
    if(old)traceEnd(old,true);
@@ -136,7 +152,16 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    }
    readiness={status:focusEffectMs===null?'UNMEASURED':dataStateMs===null||frameOpportunityMs===null?'PARTIAL':'MEASURED',focusEffectMs,frameOpportunityMs,dataStateMs,...(target.id==='home'?{criticalReadyMs}:{}),state:last,frameOpportunity:frameOpportunityMs!==null,criticalReady:criticalReadyMs!==null,semantics:'observed focused screen effect and reported data state; may reuse retained data; frame opportunity is not screen paint'};
   }
-  if(settle){await sleep(settleMs);check(run);if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');}
+  if(settle){
+   // Keep idle time out of the route acknowledgement. Check ownership during every dwell.
+   const dwell=series?.phase==='running'&&series.endurance&&ctx.routes.some(t=>t.id===target.id);
+   if(dwell){
+    for(let left=series.tabDwellMs;left>0;left-=1000){
+     await sleep(Math.min(left,1000));check(run);
+     if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');
+    }
+   }else{await sleep(settleMs);check(run);if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');}
+  }
   return {durationMs,routeAckMs,...(run.routes.some(t=>t.id===target.id)&&before!==target.path&&ctx.evidence==='native-focused-committed-tab-and-live-lifecycle'?{liveReadyMs:durationMs}:{}),readiness,measurementEvents};
  }
  async function execute(run){

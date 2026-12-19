@@ -182,7 +182,7 @@ function ScopedInspector(){
   return ()=>{disposed=true;clearTimeout(timer);};
  },[series,seriesReady,visible]);
  if(visible&&eligible&&series&&seriesActive)return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
- <Text>{series.navigationOnly?'Chỉ chuyển tab':'Kiểm tra tổng hợp'} · Lượt {series.runs.length+1}/3</Text>
+ <Text>{series.endurance?'C30 · 24 giây mỗi tab':series.navigationOnly?'Chỉ chuyển tab':'Kiểm tra tổng hợp'} · Lượt {series.runs.length+1}/3</Text>
  {autoBusy&&<AuditElapsed key={series.runs.length}/>}
  <Text>{nav.running?'Đang chuyển màn hình '+nav.completed+'/'+nav.total:autoBusy?step:summary()?.running?'Đang chờ bộ ghi, tối đa 10 giây':'Đang chuẩn bị lượt đo'}</Text>
  <Text>Giữ ứng dụng ở phía trước và chờ đo xong.</Text>
@@ -235,10 +235,12 @@ function ScopedInspector(){
  {manual&&comparison?.manual===manual&&<Text>Auto Test · P95 chuyển tab sau lượt vào đầu tiên {comparison?.switchesOnly?.route?.p95Ms??'—'} ms</Text>}
  {manual&&button('Sao chép JSON thao tác',()=>{void Clipboard.setStringAsync(JSON.stringify(manual,null,2)).then(()=>setNotice('Đã sao chép JSON.')).catch(()=>setNotice('Chưa sao chép được.'));})}
  <Text>Mỗi lượt gồm bài kiểm tra tổng hợp và 28 bước chuyển màn hình. Kết quả được gộp vào một tệp JSON.</Text>
+ <Text>C30 cần bài BLOOM TEST C24 có 18 ảnh. Giữ màn hình sáng và ứng dụng ở phía trước. Ba lượt gồm 30 phút ở các tab, cộng thời gian đo và đọc. Chuyển ứng dụng để dừng.</Text>
+ {button('C30 · Đọc và kiểm tra độ bền',()=>{if(locked.current||summary()?.running||!autoTestController.beginSeries(false,true))setNotice('Phiên chưa sẵn sàng.');},!seriesReady||busy||readMode!=='idle')}
  {button('Chạy tự động 3 lượt',()=>{if(locked.current||summary()?.running||!autoTestController.beginSeries())setNotice('Phiên chưa sẵn sàng.');},!seriesReady||busy)}
  {button('Chỉ chuyển tab · 3 lượt × 25 bước',()=>{if(locked.current||summary()?.running||!autoTestController.beginSeries(true))setNotice('Phiên chưa sẵn sàng.');},!seriesReady||busy)}
  {eligible&&series&&<View style={{gap:WEB_SPACE.xs}}>
- <Text>{series.navigationOnly?'Chỉ chuyển tab':'Tổng hợp'} · {series.phase==='complete'?'Đã đo đủ 3 lượt':'Đo chưa đầy đủ'} · {series.runs.length}/3 báo cáo</Text>
+ <Text>{series.endurance?'C30 · 24 giây mỗi tab':series.navigationOnly?'Chỉ chuyển tab':'Tổng hợp'} · {series.phase==='complete'?'Đã đo đủ 3 lượt':'Đo chưa đầy đủ'} · {series.runs.length}/3 báo cáo</Text>
  {series.runs.length>0&&button('Lưu JSON các lượt đo',()=>void saveSeries(),busy||nav.running||autoBusy)}
  </View>}
  {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}

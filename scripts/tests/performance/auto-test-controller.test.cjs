@@ -13,7 +13,7 @@ function harness({stuck=false,unexpected=false,delays=[],readListenerSnapshot}={
   startTrace:()=> 'trace',finishTrace:(id,drop)=>{assert.equal(id,'trace');traceFinished++;if(drop)discarded++;return drop?null:{events:[]};}};
  controller.configure(context);
  const done=()=>new Promise(resolve=>{if(!controller.snapshot().running)return resolve();const unsub=controller.subscribe(()=>{if(!controller.snapshot().running){unsub();resolve();}});});
- return {controller,actions,done,scopeChange:()=>controller.configure({...context,scope:'other-scope'}),background:()=>{foreground=false;},trace:()=>({traceFinished,discarded})};
+ return {controller,actions,done,elapsed:()=>now,scopeChange:()=>controller.configure({...context,scope:'other-scope'}),background:()=>{foreground=false;},trace:()=>({traceFinished,discarded})};
 }
 test('five cycles use actual route acknowledgements, return and preserve benchmark evidence',async()=>{
  const h=harness();assert.equal(h.controller.start({benchmarkStages:[{id:'baseline'}]}),true);assert.equal(h.controller.start(),false);await h.done();
@@ -381,4 +381,130 @@ test('C29 native image probes release timers on blur and ignore late callbacks',
  probe.pending.current.get(3).finish(true);await ok;
  assert.equal(timers.size,0);assert.equal(probe.pending.current.size,0);
  assert.deepEqual(probe.probeCounts.current,{loaded:1,failed:0,timedOut:1,cancelled:1});
+});
+
+const {reading:c30Reading,createReading:createC30Reading}=require('../../../src/services/performance/reading.cjs');
+test('C30 keeps 25 foreground dwells out of route latency and rejects incomplete reader evidence',async()=>{
+ const h=harness(),c=h.controller;
+ c30Reading.bind('fixture');
+ try{
+  assert.equal(c.beginSeries(true,true),false);
+  assert(c.beginSeries(false,true));assert(c30Reading.paced());
+  assert(c.claimSeries(c.snapshot().series));assert(c.start());await h.done();
+  assert.equal(h.elapsed(),600000);
+  const series=c.snapshot().series;
+  assert.equal(series.phase,'partial');assert.equal(series.runs[0].runStatus,'PARTIAL');
+  assert.equal(series.runs[0].navigation.tabLatency.p50Ms,0);
+  assert.equal(c30Reading.paced(),false);
+ }finally{c30Reading.bind(null);}
+});
+test('C30 cancellation releases only its own reader, protects a manual session',async()=>{
+ const h=harness(),c=h.controller;
+ c30Reading.bind('fixture');
+ try{
+  c30Reading.start();assert.equal(c.beginSeries(false,true),false);assert.equal(c30Reading.snapshot(),'recording:0');
+  c30Reading.reset();assert(c.beginSeries(false,true));c.claimSeries(c.snapshot().series);
+  assert(c.start());await Promise.resolve();c.stopSeries();await h.done();
+  assert.equal(c.snapshot().series.phase,'partial');assert.equal(c30Reading.snapshot(),'idle:0');
+  assert(h.elapsed()<24000);assert.equal(h.actions.length,1);
+ }finally{c30Reading.bind(null);}
+});
+test('C30 reports only observed first entries and visible waits, excluding time away',async()=>{
+ let t=0;const r=createC30Reading(()=>t);
+ const article={articleId:'private',articleRevision:1,title:'BLOOM TEST C24'};
+ const photos=Array.from({length:18},(_,i)=>({mediaId:'secret'+i}));
+ r.bind('fixture');r.start(true,true);r.prepare();
+ await r.select([article],async()=>({article,ids:photos}));r.begin(article,true);
+ const load={stats:()=>({})},close=r.mount(load,article,photos),owner=r.owner(load);
+ let show;owner.watch(0,f=>{show=f;return ()=>{};});
+ show(true);t=200;show(false);t=2000;show(true);t=2400;owner.loaded(0);
+ owner.loaded(1);owner.watch(1,f=>{f(true);return ()=>{};});close();
+ const p=r.report().automatic[0];
+ assert.equal(p.readyPercent,50);assert.equal(p.unobserved,16);assert.equal(p.maxVisibleWaitMs,600);
+ assert.equal(p.visibleWaitOver500ms,1);assert.doesNotMatch(JSON.stringify(p),/secret|private/);
+});
+
+test('C30 Android scrolls half a viewport on both opens and closes each probe',async()=>{
+ const {registerGarden,runNativeReader}=require('../../../src/services/performance/nativeReaderAudit.cjs');
+ let t=0;const visits=[];
+ c30Reading.bind('fixture');c30Reading.start(true,true);
+ const release=registerGarden('sample',{open:(_,probe)=>{
+  Object.assign(probe,{pictures:18,height:100,content:300,scroll:y=>{visits.push(y);if(y===200)for(let i=0;i<18;i++)probe.decoded.add(i);}});
+ },close:probe=>{probe.scroll=null;}});
+ try{
+  const result=await runNativeReader('sample',{},()=>true,{clock:()=>t,sleep:async ms=>{t+=ms;}});
+  assert.equal(result.status,'MEASURED');assert.deepEqual(visits,[50,100,150,200,50,100,150,200]);
+  assert(t>=16000);assert(result.passes.every(p=>p.closed));
+ }finally{release();c30Reading.bind(null);}
+});
+test('C30 Android HTTP 200 isolates stream and JSON failures without exposing payloads or retrying',async()=>{
+ const inspector=require('../../../src/services/performance/dataInspector.cjs');
+ const {stripTypeScriptTypes}=require('node:module');
+ const source=require('node:fs').readFileSync('src/features/learning/familyDocument/draftRequest.ts','utf8');
+ const user={uid:'private',getIdToken:async()=>'secret'};
+ let calls=0;
+ const env={getAuth:()=>({currentUser:user}),ENV:{momentMediaApiUrl:'https://example.invalid'},
+  beginApiAttempt:inspector.beginApiAttempt,readNativeBinaryImage:async()=>{throw Error('secret');},
+  expoFetch:async()=>{calls++;return {ok:true,status:200,headers:{get:()=>calls===1?'image/png':'application/json'},json:async()=>({ok:false,code:'SECRET_VALUE'})};}};
+ const body=source.slice(source.indexOf('const actions=')).replaceAll('export async function','async function').replaceAll('export function','function');
+ const request=Function(...Object.keys(env),stripTypeScriptTypes(body)+';return nativeDraftRequest;')(...Object.values(env));
+ inspector.start('android','G1-T05A');
+ try{
+  for(let n=0;n<2;n++)await assert.rejects(request(user.uid,'private',{action:'readArticleMedia',_clientArticleBinary:true},new AbortController().signal));
+  const fake=inspector.beginApiAttempt('readArticleMedia','gateway');fake.response(200);fake.finish(false,'secret',false,'private');
+ }finally{inspector.stop();}
+ const events=inspector.report().events.filter(e=>e.metric==='apiFailed');
+ assert.deepEqual(events.map(e=>e.mediaFailurePhase),['binary-body','json-envelope',undefined]);
+ assert.equal(calls,2);assert.doesNotMatch(JSON.stringify(events),/private|secret/i);
+ inspector.discard();
+});
+
+test('C30 full three-round series preserves six independent reading samples over 30 virtual minutes',async()=>{
+ let time=0,ctx,release,token=0;
+ const c=createAutoTestController({clock:()=>time,sleep:async ms=>{time+=ms;}});
+ const origin={id:'inspector',path:'/developer-inspector',href:'/developer-inspector'};
+ const article={articleId:'private',articleRevision:2,title:'BLOOM TEST C24'};
+ const photos=Array.from({length:18},(_,i)=>({mediaId:'secret'+i}));
+ const pass=()=>{
+  c30Reading.begin(article,true);
+  const load={stats:()=>({})},close=c30Reading.mount(load,article,photos),owner=c30Reading.owner(load);
+  photos.forEach((_,i)=>{owner.loaded(i);owner.watch(i,f=>{f(true);return ()=>{};});});close();
+ };
+ const auditRoutes=[{id:'learning',path:'/learning-library',href:'/learning-library'},{id:'garden',path:'/learning-articles',href:'/learning-articles?garden=1'},{id:'notifications',path:'/notifications',href:'/notifications'}];
+ const trace={counts:{apiFailed:0,apiAttempt:0,apiCompleted:0}};
+ ctx={scope:'fixture',origin,path:origin.path,platform:'android',routes,auditRoutes,extended:true,foreground:()=>true,
+  startTrace:()=>'trace',finishTrace:()=>trace,readListenerSnapshot:()=>({active:4,subscribers:4}),
+  readReadiness:()=>({token,state:'ready',frameOpportunity:true}),
+  runReaderAudit:async()=>{pass();pass();return {status:'MEASURED'};},
+  navigate:href=>{
+   const path=href.split('?')[0].replace(/\/\([^)]+\)/g,'');
+   ctx={...ctx,path};token++;c.configure(ctx);
+   const {tabReadiness}=require('../../../src/services/performance/tabReadiness.cjs');
+   const tab=c.snapshot().step?.tab,sample=c.sampleId();
+   tabReadiness.frame(sample,tab,tabReadiness.commit(sample,tab,'ready'));
+   if(tab==='garden'){
+    release?.();release=require('../../../src/services/performance/nativeReaderAudit.cjs').registerGarden(sample,{
+     open:(_,probe)=>{pass();Object.assign(probe,{height:100,content:100,pictures:18,scroll:()=>{},decoded:new Set(photos)});},
+     close:probe=>{probe.scroll=null;}
+    });
+   }
+  }};
+ c30Reading.bind('fixture');c.configure(ctx);
+ try{
+  assert(c.beginSeries(false,true));
+  for(let n=0;n<3;n++){
+   assert(c.claimSeries(c.snapshot().series));c30Reading.prepare();
+   await c30Reading.select([article],async()=>({article,ids:photos}));
+   assert(c.start({ fixture:article,benchmarkStages:[{}],benchmarkInspector:trace}));
+   await new Promise(resolve=>{const unsub=c.subscribe(()=>{if(!c.snapshot().running){unsub();resolve();}});});
+  }
+  const series=c.snapshot().series;
+  assert.equal(series.runs.length,3);assert.equal(series.phase,'complete');
+  assert(time>=1800000);assert.equal(c30Reading.snapshot(),'idle:0');
+  for(const run of series.runs){
+   assert.equal(run.navigation.steps.length,28);assert.equal(run.readingExperience.automatic.length,2);
+   assert(run.readingExperience.automatic.every(p=>p.readyPercent===100));
+  }
+  assert.doesNotMatch(JSON.stringify(series),/secret|private/);
+ }finally{release?.();c.disconnect();c30Reading.bind(null);}
 });

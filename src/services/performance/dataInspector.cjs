@@ -78,7 +78,12 @@ function beginApiAttempt(action,route){
   },
   serverTiming(raw){if(ended||!responded||httpStatus!==200||![...mediaReadActions,...articleReadActions].includes(detail.action))return;const parsed=parseServerTiming(raw,detail.action);if(parsed)serverDetail=parsed;},
   retry(reason){if(ended||!retryReasons.has(reason))return;record(target,'apiRetry',undefined,{...detail,retryReason:reason});},
-  finish(ok,code,aborted=false){if(ended)return;ended=true;const end=now();const failure=aborted===true?'ABORTED':safeErrors.has(code)?code:'OTHER';
+  finish(ok,code,aborted=false,phase){if(ended)return;ended=true;const end=now();const failure=aborted===true?'ABORTED':safeErrors.has(code)?code:'OTHER';
+   // Only local, fixed stage names. Never serialize an exception or response body.
+   if(ok!==true&&httpStatus===200&&detail.action==='readArticleMedia'&&
+      ['headers','binary-body','binary-verified','json-body','json-envelope'].includes(phase)){
+    mediaDetail={...mediaDetail,mediaFailurePhase:phase};
+   }
    if(!responded)record(target,'apiTransportError',end-t,{...detail,errorCategory:failure});
    record(target,ok===true&&responded?'apiCompleted':'apiFailed',end-t,{...detail,...(httpStatus===undefined?{}:{httpStatus}),...(responded?{responseToCompletionMs:Math.max(0,Math.round(end-headersAt))}:{}),...mediaDetail,...(ok===true&&responded&&serverDetail?{serverTiming:serverDetail}:{}),...(ok===true&&responded?{}:{errorCategory:failure})});
   }

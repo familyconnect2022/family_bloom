@@ -29,6 +29,7 @@ export async function nativeDraftRequest(uid:string,familyId:string,body:Record<
  const authStarted=Date.now();
  let authTimer:ReturnType<typeof setTimeout>|undefined;const pendingToken=acquireToken(user,binary);const token=await Promise.race([pendingToken,new Promise<never>((_,reject)=>{authTimer=setTimeout(()=>{if(mediaTokens.get(user)===pendingToken)mediaTokens.delete(user);reject(Object.assign(Error('AUTH_TIMEOUT'),{code:'AUTH_TIMEOUT'}));},15000);})]).finally(()=>{if(authTimer)clearTimeout(authTimer);});if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
  const authMs=Math.max(0,Date.now()-authStarted),trace=beginApiAttempt(body.action,'gateway');
+ let phase='headers';
  try{
  const payload=JSON.stringify({...wireBody,familyId,...(binary?{responseFormat:batch?'binary-batch-v1':'binary'}:{}),...(performanceTrace?{performanceTrace:true}:{})});
  const init={method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:payload,signal};
@@ -44,7 +45,9 @@ export async function nativeDraftRequest(uid:string,familyId:string,body:Record<
   trace?.finish(true);return value;
  }
  if(binary&&response.ok&&type?.startsWith('image/')){
+  phase='binary-body';
   const imageBytes=await readNativeBinaryImage(response);
+  phase='binary-verified';
   if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});
   if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
   trace?.mediaTransport('binary',authMs,Math.max(0,Date.now()-bodyStarted),undefined,imageBytes.data.byteLength);
@@ -52,10 +55,12 @@ export async function nativeDraftRequest(uid:string,familyId:string,body:Record<
  }
  // Legacy JSON response is supported for older gateways; a denied or invalid
  // binary request is not silently retried.
+ phase='json-body';
  const value=await response.json().catch(()=>{throw Object.assign(Error('INVALID_RESPONSE'),{code:'INVALID_RESPONSE'});});
+ phase='json-envelope';
  if(media)trace?.mediaTransport('json',authMs,Math.max(0,Date.now()-bodyStarted));if(getAuth().currentUser?.uid!==uid)throw Object.assign(Error('AUTH_CHANGED'),{code:'AUTH_CHANGED'});if(signal.aborted)throw Object.assign(Error('DRAFT_REQUEST_ABORTED'),{code:'REQUEST_TIMEOUT'});
  if(!response.ok||value?.ok!==true){const code=typeof value?.code==='string'&&/^[A-Z][A-Z0-9_]{2,63}$/.test(value.code)?value.code:'SYNC_HTTP_ERROR';throw Object.assign(Error(code),{code});}trace?.finish(true);return value;
- }catch(e){trace?.finish(false,(e as {code?:unknown})?.code,signal.aborted);throw e;}finally{trace?.finish(false,undefined,signal.aborted);}
+ }catch(e){trace?.finish(false,(e as {code?:unknown})?.code,signal.aborted,phase);throw e;}finally{trace?.finish(false,undefined,signal.aborted);}
 }
 
 export function nativeArticleRequest(uid:string,familyId:string,options?:{performanceTrace?:boolean}){return async(body:Record<string,unknown>)=>{const ctrl=new AbortController(),abort=()=>ctrl.abort();

@@ -9,6 +9,8 @@ function registerGarden(sample,adapter){
  return ()=>{if(slot===owner)slot=null;};
 }
 async function runNativeReader(sample,fixture,guard,{sleep=ms=>new Promise(r=>setTimeout(r,ms)),clock=()=>globalThis.performance?.now?.()??Date.now(),timeout=30000}={}){
+ const paced=reading.paced();
+ if(paced)timeout+=120000;
  const entry=slot;
  if(!fixture||!entry||entry.sample!==sample||!guard())return {status:'BLOCKED',reason:!fixture?'NO_IMAGE_FIXTURE':'READER_ADAPTER_UNAVAILABLE'};
  const passes=[];
@@ -35,7 +37,10 @@ async function runNativeReader(sample,fixture,guard,{sleep=ms=>new Promise(r=>se
    }
    result.openMs=elapsed();result.pictures=probe.pictures;result.initialDecoded=probe.decoded.size;
    if(!probe.pictures||probe.pictures>20)throw Error('PICTURE_LIMIT');
-   if(reading.requested()){
+   if(paced){
+    await sleep(2000);check();result.stationaryLoaded=probe.decoded.size;
+    result.pace='half-viewport-per-1.5s';
+   }else if(reading.requested()){
     await sleep(2000);check();result.stationaryLoaded=probe.decoded.size;
     for(const step of [.65,1.3,2,Infinity,0]){
      check();if(!probe.scroll)throw Error('READER_AUDIT_INTERRUPTED');
@@ -50,8 +55,9 @@ async function runNativeReader(sample,fixture,guard,{sleep=ms=>new Promise(r=>se
     if(!probe.scroll)throw Error('READER_AUDIT_INTERRUPTED');
     const end=Math.max(0,probe.content-probe.height);
     if(y>=end&&probe.decoded.size===probe.pictures)break;
-    if(y<end){y=Math.min(end,y+Math.max(1,Math.floor(probe.height*.7)));probe.scroll(y);scrollEnd=elapsed();}
-    await sleep(180);
+    const moved=y<end;
+    if(moved){y=Math.min(end,y+Math.max(1,Math.floor(probe.height*(paced ? 0.5 : 0.7))));probe.scroll(y);scrollEnd=elapsed();}
+    await sleep(paced&&moved?1500:180);
    }
    result.allDecodedMs=elapsed();result.scrollCommandsMs=scrollEnd-scrollStart;result.afterLastCommandMs=result.allDecodedMs-scrollEnd;result.status='MEASURED';
   }catch(e){

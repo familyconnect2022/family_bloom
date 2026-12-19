@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 26457,
-      "sha256": "d27fee5a144f715c2adf5da5f11f89245b374e628e083ed4ecca064e1f0c6355"
+      "bytes": 34416,
+      "sha256": "031a5a2967d5302621a4e5fc647a4d549b5839c4469346b87f1648f31fbf3186"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -8636,8 +8636,8 @@
     },
     {
       "path": "src/features/learning/familyDocument/draftRequest.ts",
-      "bytes": 6607,
-      "sha256": "15ab3c2e76ad354922a6344443975a50435c57a56ac37dae75654d44e0ac8831"
+      "bytes": 6729,
+      "sha256": "873ab9daa8162097722bc1e3d415bc945cf5cf65d5e7ac52fa27433a62e5ccd2"
     },
     {
       "path": "src/features/learning/familyDocument/formDocument.cjs",
@@ -9526,8 +9526,8 @@
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 26328,
-      "sha256": "c0cb647c7673176381eb622514bbbd6e123130dcf168e791c5db9559830f7240"
+      "bytes": 26868,
+      "sha256": "ebc95875feafadadb79f237794e9af840783f649bbef04f34455a939b4138885"
     },
     {
       "path": "src/services/performance/auditParity.cjs",
@@ -9536,13 +9536,13 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 19416,
-      "sha256": "efa1fdff3cf5831653eae581a4366dc7f6dd2390952a01c3accb2740ab826286"
+      "bytes": 20675,
+      "sha256": "f48ce6ebdae0e2da2995e19c473c90e73aa4bb95a8ea1ef54be43041a16c116f"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 2722,
-      "sha256": "a707bd880cc0d0cc6e56e5de8aba7dad6d2c122bf92405e0c9024555721ba6c2"
+      "bytes": 2760,
+      "sha256": "c5de1c2e18289040e02892d8f79aaa119af1534bf4a81590184f8108d8ff6345"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9596,13 +9596,13 @@
     },
     {
       "path": "src/services/performance/dataInspector.cjs",
-      "bytes": 11693,
-      "sha256": "02eb08bad82f2c61012cf41d908c896f86ea3641486c6ec1009aa23cd997ca71"
+      "bytes": 12014,
+      "sha256": "2369a83e571652c9076fd7a067c5ee2b4604b60e143ca2bc85ec9d1aaa23e42c"
     },
     {
       "path": "src/services/performance/dataInspector.d.cts",
-      "bytes": 1740,
-      "sha256": "aa9c599d4b69cc4fe74a9cd33f318b9309569bdd052d5901cfbf7f0630023270"
+      "bytes": 1754,
+      "sha256": "414427c0a39eb322eb1b2ef2f8bddc8b6a35754bb7134741ba78bfb2b69c58cf"
     },
     {
       "path": "src/services/performance/displayQueue.cjs",
@@ -9671,8 +9671,8 @@
     },
     {
       "path": "src/services/performance/nativeReaderAudit.cjs",
-      "bytes": 3598,
-      "sha256": "d73da7b407e5860013e5eb5fa3a943758ff7af8ec7cc0177b5fa5556d83c004e"
+      "bytes": 3849,
+      "sha256": "5cdef60251f2e3c30ab2833fb279b057b4e8f4dffab9e986ec462b89ccd4dab2"
     },
     {
       "path": "src/services/performance/nativeReaderAudit.d.cts",
@@ -9736,8 +9736,8 @@
     },
     {
       "path": "src/services/performance/reading.cjs",
-      "bytes": 5459,
-      "sha256": "db6b6c6f2256f8a7212e882d6814b9b1de49607505b3442d513ee12111359b77"
+      "bytes": 5804,
+      "sha256": "b04028924508f5cb36a286361937e8100edbf6d8f1326810bf78557a90312a47"
     },
     {
       "path": "src/services/performance/reading.d.cts",
