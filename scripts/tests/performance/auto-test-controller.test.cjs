@@ -156,3 +156,16 @@ require('node:test')('C26 coverage separates first, repeated, static and unavail
  assert.equal(row('moments').firstDataMs,700);assert.equal(row('moments').repeatMedianMs,0);
  assert.equal(row('moments').errors,1);assert.equal(row('play').firstDataMs,null);assert.equal(row('notifications').repeatMedianMs,null);
 });
+
+test('C27 measurement separates initial, switches, extra and missing events',()=>{
+ const {measurementV1}=require("../../../src/services/performance/auditParity.cjs");
+ const rows=Array.from({length:28},(_,i)=>({tab:i<25?'home':'notifications',status:'MEASURED',routeAckMs:40,liveReadyMs:300,readiness:{status:'MEASURED',state:'ready',focusEffectMs:385,frameOpportunityMs:390,dataStateMs:385},measurementEvents:{focusEventMs:310}}));
+ rows[2]={tab:'home',status:'FAIL'};
+ rows[3]={tab:'home',status:'MEASURED',readiness:{status:'UNMEASURED'}};
+ const a=measurementV1(rows,'android',28),w=measurementV1(rows,'web',28);
+ assert.equal(a.initial.attempted,1);assert.equal(a.switches.attempted,24);assert.equal(a.extra.attempted,3);
+ assert.equal(a.switches.failed,1);assert.equal(a.switches.unmeasured,1);
+ assert.equal(a.samples[0].focusObservationLagMs,75);assert.equal(a.samples[0].nativeLiveObservedMs,300);
+ assert.equal(w.samples[0].nativeLiveObservedMs,null);assert.equal(a.samples[3].routeAckMs,null);
+ assert.equal(a.samples[0].physicalPaintMs,null);assert.equal(measurementV1([], 'web',28).switches.notAttempted,24);
+});
