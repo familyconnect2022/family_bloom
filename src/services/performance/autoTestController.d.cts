@@ -1,6 +1,7 @@
+export type MeasurementV1={version:1;samples:ReadonlyArray<{ordinal:number;tab:string|null;predicate:string|null;status:'measured'|'partial'|'unmeasured'|'failed';routeAckMs:number|null;driverDurationMs:number|null;nativeLiveEventMs:number|null;nativeLiveObservedMs:number|null;focusObservationLagMs:number|null}>};
 type Route={id:string;path:string;href:string};
 export const auditRoutes:readonly Route[];
-type Snapshot={running:boolean;completed:number;total:number;step:{cycle:number;tab:string}|null;report:unknown|null};
+type Snapshot={running:boolean;completed:number;total:number;step:{cycle:number;tab:string}|null;report:({measurementV1?:MeasurementV1}&Record<string,unknown>)|null};
 type Context={extended?:boolean;scope:string|null;platform:'web'|'android';path:string;origin:Route;routes:readonly Route[];foreground:()=>boolean;evidence?:string;navigate:(href:string,guard:()=>boolean,pathSeen:()=>void)=>void|Promise<void>;readPending?:()=>number|null;readListenerSnapshot?:()=>{active:number;subscribers:number;idle:number;suspended:number};startTrace:()=>string|null;finishTrace:(id:string,discard:boolean)=>unknown};
 export type AutoTestController={commitScreen:(sample:string,tab:string)=>void;beginImage:()=>((ok:boolean|null)=>void)|undefined;sampleId:()=>string|null;configure:(context:Context|null)=>void;disconnect:()=>void;snapshot:()=>Snapshot;subscribe:(listener:()=>void)=>()=>void;start:(input?:{suiteStartedAt?:string;fixture?:import('./nativeReaderAudit.cjs').ReaderFixture;benchmarkStages?:unknown[];benchmarkInspector?:unknown})=>boolean;cancel:()=>void};
 export function createAutoTestController(options?:{clock?:()=>number;sleep?:(ms:number)=>Promise<void>;timeoutMs?:number;settleMs?:number}):AutoTestController;

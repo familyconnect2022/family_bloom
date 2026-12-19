@@ -1,4 +1,6 @@
 export const tabSession:{
+ capture(tab:string,owner?:string):object|null;
+ mark(handle:object|null,key:'scheduledMs'|'firedMs'|'restoringMs'|'nativeLiveEventMs'):void;
  bind(scope:string|null,platform:string):void;
  start():boolean;stop(reason?:string):void;active():boolean;
  snapshot():string;subscribe(fn:()=>void):()=>void;

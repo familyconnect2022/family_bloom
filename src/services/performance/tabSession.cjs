@@ -23,10 +23,24 @@ function createTabSession(clock=now){
   const finish=()=>{clearTimeout(id);waiters.delete(finish);resolve();};
   const id=setTimeout(finish,ms);waiters.add(finish);
  });}
+ // Independent from the legacy manual cursor. A capture belongs to one visit.
+ let visit=null;
+ function observe(owner,tab,start){
+  visit=scope&&scope===owner?{tab,start,marks:{}}:null;
+  return visit;
+ }
+ function capture(tab,owner=scope){
+  return owner&&owner===scope&&visit?.tab===tab?visit:null;
+ }
+ function mark(handle,key){
+  if(!handle||handle!==visit||!['scheduledMs','firedMs','restoringMs','nativeLiveEventMs'].includes(key))return;
+  const elapsed=clock()-handle.start;
+  if(Number.isFinite(elapsed)&&elapsed>=0)handle.marks[key]??=Math.round(elapsed);
+ }
  function bind(next,device){
   reading.bind(next);
   if(next!==scope||device!==platform){
-   clearTimeout(expiry);scope=next;platform=device;cursor=record=saved=null;notify();wake();
+   visit=null;clearTimeout(expiry);scope=next;platform=device;cursor=record=saved=null;notify();wake();
   }
  }
  function start(){
@@ -74,7 +88,7 @@ function createTabSession(clock=now){
   return {version:'C25',automatic:summarize(rows),switchesOnly:summarize(rows.slice(1)),manual:saved,
    semantics:'First automatic entry includes opening tabs. Compare repeated switches separately. Missing events remain null.'};
  }
- return {observing:()=>!!cursor,bind,start,stop,begin,event,route,wait,attach,select,comparison,
+ return {observe,capture,mark,release:handle=>{if(handle===visit)visit=null;},observing:()=>!!cursor,bind,start,stop,begin,event,route,wait,attach,select,comparison,
   active:()=>!!record,report:()=>saved,snapshot:()=>record?'running':saved?'finished':'idle',
   subscribe:fn=>{subscribers.add(fn);return ()=>subscribers.delete(fn);},
   finishAuto:()=>{if(cursor?.mode==='auto')cursor=null;},

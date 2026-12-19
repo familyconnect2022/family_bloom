@@ -36,6 +36,7 @@ function measurementV1(steps,platform,planned=steps.length){
  const ms=x=>valid(x)?x:null;
  const states=['loading','ready','cached','static','error','unknown'];
  const allowed=['home','moments','planner','family','play','learning','garden','notifications'];
+ const predicates={home:'home-summary-boolean',moments:'moments-state',planner:'planner-state',family:'family-static',play:'play-static',learning:'learning-state',garden:'garden-state',notifications:'notifications-state'};
  const samples=steps.map((s,i)=>{
   const r=s.readiness??{}, m=s.measurementEvents??{};
   const state=states.includes(r.state)?r.state:'unknown';
@@ -44,20 +45,24 @@ function measurementV1(steps,platform,planned=steps.length){
    tab:allowed.includes(s.tab)?s.tab:null,
    status:s.status==='FAIL'?'failed':s.status!=='MEASURED'?'unmeasured':r.status==='MEASURED'&&state!=='error'?'measured':observed!==null?'partial':'unmeasured',
    state,routeAckMs:ms(s.routeAckMs),nativeLiveObservedMs:platform==='android'?ms(s.liveReadyMs):null,
-   nativeLiveEventMs:null,focusEventMs:event,focusObservedMs:observed,
+   driverDurationMs:ms(s.durationMs),
+   nativeLiveEventMs:platform==='android'?ms(m.nativeLiveEventMs):null,
+   lifecycle:platform==='android'?{scheduledMs:ms(m.scheduledMs),firedMs:ms(m.firedMs),restoringMs:ms(m.restoringMs)}:null,
+   focusEventMs:event,focusObservedMs:observed,
    dataEventMs:ms(m.dataEventMs),dataObservedMs:ms(r.dataStateMs),
    frameEventMs:ms(m.frameEventMs),frameObservedMs:ms(r.frameOpportunityMs),
    focusObservationLagMs:event!==null&&observed!==null&&observed>=event?observed-event:null,
-   predicate:'existing-screen-readiness',physicalPaintMs:null};
+   predicate:allowed.includes(s.tab)?predicates[s.tab]:null,physicalPaintMs:null};
  });
  const summarize=(rows,expected)=>{
   const values=rows.filter(r=>r.status!=='failed').map(r=>r.routeAckMs).filter(valid).sort((a,b)=>a-b);
   const rank=p=>values.length?values[Math.ceil(values.length*p)-1]:null;
   return {planned:expected,attempted:rows.length,notAttempted:Math.max(0,expected-rows.length),
    ...Object.fromEntries(['measured','partial','unmeasured','failed'].map(k=>[k,rows.filter(r=>r.status===k).length])),
+   states:Object.fromEntries(states.map(k=>[k,rows.filter(r=>r.state===k).length])),
    route:{samples:values.length,p50Ms:rank(.5),p95Ms:rank(.95)}};
  };
- return {version:1,semantics:'Event and sampled observation are distinct; frame opportunity is not physical paint.',
+ return {version:1,legacy:{tabLatency:'driver-duration',readyIncludesStatic:platform==='web'},semantics:'Event and sampled observation are distinct; frame opportunity is not physical paint.',
   initial:summarize(samples.slice(0,1),Math.min(1,planned)),switches:summarize(samples.slice(1,25),Math.max(0,Math.min(25,planned)-1)),
   extra:summarize(samples.slice(25),Math.max(0,planned-25)),samples};
 }

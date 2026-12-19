@@ -432,9 +432,12 @@ function TabNavigatorControllerBridge({ state, navigation }: TabBridgeProps) {
 
     // P2.7: scene commit may be heavy, but it cannot trigger tabbar React work.
     // Defer feature lifecycle wake-up until the UI-thread pill has completed.
+    const visit = tabSession.capture(tabId);
+    tabSession.mark(visit, 'scheduledMs');
     restoreTimerRef.current = setTimeout(() => {
       restoreTimerRef.current = null;
       if (!mountedRef.current) return;
+      tabSession.mark(visit, 'firedMs');
       // The dock has already waited for the pill. Only defer the remainder.
       tabRuntime.restoreFocus(tabId, Math.max(0, TAB_UI_CRITICAL_WINDOW_MS - TAB_LIFECYCLE_SETTLE_MS));
     }, TAB_LIFECYCLE_SETTLE_MS);

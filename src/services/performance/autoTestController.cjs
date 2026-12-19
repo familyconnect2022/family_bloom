@@ -58,7 +58,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  const traceEnd=(run,discard=false)=>{if(!run.trace)return null;const id=run.trace;run.trace=null;return run.finishTrace(id,discard);};
  function configure(next){
   if(ctx?.scope!==next?.scope){
-   const old=active;active=null;ctx=next;
+   const old=active;tabSession.release(old?.visit);active=null;ctx=next;
    if(old)traceEnd(old,true);
    emit(empty());
   }else ctx=next;
@@ -69,6 +69,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  function check(run){if(!valid(run))throw Error(reason(run));}
  async function go(run,target,settle=true){
   check(run);const before=ctx.path,started=clock();
+  if(settle)run.visit=tabSession.observe(run.scope,target.id,started);
   // A route acknowledgement is not a paint, a physical tap or a data-ready signal.
   let routeAckMs=null;
   const pathSeen=()=>{if(routeAckMs===null&&valid(run)&&ctx.path===target.path)routeAckMs=Math.max(0,Math.round(clock()-started));};
@@ -82,18 +83,18 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   }
   const durationMs=Math.max(0,Math.round(clock()-started));
   pathSeen();
-  let readiness,measurementEvents;
+  let readiness,measurementEvents=settle&&run.visit?run.visit.marks:undefined;
   if(settle&&run.extended){
    let focusEffectMs=null,frameOpportunityMs=null,dataStateMs=null,criticalReadyMs=null,last=null;
    const deadline=clock()+4000;
    while(true){check(run);if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');const sample=tabReadiness.read(run.sampleId,target.id);
-    if(sample){last=sample.state;const ms=Math.max(0,Math.round(clock()-started));const timing=tabReadiness.timing(run.sampleId,target.id,sample.token);if(timing){measurementEvents??={};const relative=t=>Number.isFinite(t)&&t>=started&&t<=clock()?Math.round(t-started):null;measurementEvents.focusEventMs??=relative(timing.eventAt);if(['ready','cached','static','error'].includes(sample.state))measurementEvents.dataEventMs??=relative(timing.eventAt);measurementEvents.frameEventMs??=relative(timing.frameAt);}if(focusEffectMs===null)focusEffectMs=ms;if(sample.frameOpportunity&&frameOpportunityMs===null)frameOpportunityMs=ms;if(sample.criticalReady===true&&criticalReadyMs===null)criticalReadyMs=ms;if(sample.state!=='loading'&&dataStateMs===null)dataStateMs=ms;if(frameOpportunityMs!==null&&dataStateMs!==null)break;}
+    if(sample){last=sample.state;const ms=Math.max(0,Math.round(clock()-started));const timing=tabReadiness.timing(run.sampleId,target.id,sample.token);if(timing){measurementEvents??={};const relative=t=>Number.isFinite(t)&&t>=started&&t<=clock()?Math.round(t-started):null;if(focusEffectMs===null)measurementEvents.focusEventMs=relative(timing.eventAt);if(dataStateMs===null&&sample.state!=='loading')measurementEvents.dataEventMs=relative(timing.eventAt);if(frameOpportunityMs===null&&sample.frameOpportunity)measurementEvents.frameEventMs=relative(timing.frameAt);}if(focusEffectMs===null)focusEffectMs=ms;if(sample.frameOpportunity&&frameOpportunityMs===null)frameOpportunityMs=ms;if(sample.criticalReady===true&&criticalReadyMs===null)criticalReadyMs=ms;if(sample.state!=='loading'&&dataStateMs===null)dataStateMs=ms;if(frameOpportunityMs!==null&&dataStateMs!==null)break;}
     if(clock()>=deadline)break;await (tabSession.observing()?tabSession.wait(75):sleep(75));
    }
    readiness={status:focusEffectMs===null?'UNMEASURED':dataStateMs===null||frameOpportunityMs===null?'PARTIAL':'MEASURED',focusEffectMs,frameOpportunityMs,dataStateMs,...(target.id==='home'?{criticalReadyMs}:{}),state:last,frameOpportunity:frameOpportunityMs!==null,criticalReady:criticalReadyMs!==null,semantics:'observed focused screen effect and reported data state; may reuse retained data; frame opportunity is not screen paint'};
   }
   if(settle){await sleep(settleMs);check(run);if(ctx.path!==target.path)throw Error('UNEXPECTED_ROUTE');}
-  return {durationMs,routeAckMs,...(run.routes.some(t=>t.id===target.id)?{liveReadyMs:durationMs}:{}),readiness,measurementEvents};
+  return {durationMs,routeAckMs,...(run.routes.some(t=>t.id===target.id)&&before!==target.path&&ctx.evidence==='native-focused-committed-tab-and-live-lifecycle'?{liveReadyMs:durationMs}:{}),readiness,measurementEvents};
  }
  async function execute(run){
   const steps=[];let readerUI,failure=null,returned=false,trace=null;
@@ -122,9 +123,9 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
      const readiness=timed??(!run.extended&&sample?{state:sample.state,frameOpportunity:sample.frameOpportunity,criticalReady:sample.criticalReady}:undefined);
      if(familyVisit){familyVisit.nextRoute=sampleRegistry();familyVisit=null;}
      if(enteringFamily)familyVisit={before,onFamily:sampleRegistry(),nextRoute:null};
-     tabSession.finishAuto();
+     tabSession.release(run.visit);tabSession.finishAuto();
      steps.push({cycle,tab:target.id,status:'MEASURED',...(eventTiming?{eventTiming}:{}),...(familyVisit?{registryAtFamilyVisit:familyVisit}:{}),durationMs,routeAckMs:eventTiming?.routeMs??routeAckMs,liveReadyMs,...(measurementEvents?{measurementEvents}:{}),...(readiness?{readiness}:{})});emit({...state,completed:steps.length});}
-    catch(e){tabSession.finishAuto();const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
+    catch(e){tabSession.release(run.visit);tabSession.finishAuto();const code=valid(run)?e?.message:reason(run);steps.push({cycle,tab:target.id,status:'FAIL',durationMs:null,reason:navigationErrors.includes(code)?code:'NAVIGATION_ERROR'});throw e;}
     if(run.extended&&target.id==='garden'){
      const guard=()=>valid(run)&&ctx.path===target.path;
      const state=steps[steps.length-1].readiness?.state;
@@ -193,7 +194,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   void execute(run);
   return true;
  }
- function cancel(){if(active)active.cancelled=true;}
+ function cancel(){if(active){tabSession.release(active.visit);active.cancelled=true;}}
  return {configure,disconnect,snapshot,subscribe,start,cancel,commitScreen,beginImage,sampleId:()=>active?.sampleId??null};
 }
 

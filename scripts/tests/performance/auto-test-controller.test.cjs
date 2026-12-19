@@ -169,3 +169,20 @@ test('C27 measurement separates initial, switches, extra and missing events',()=
  assert.equal(w.samples[0].nativeLiveObservedMs,null);assert.equal(a.samples[3].routeAckMs,null);
  assert.equal(a.samples[0].physicalPaintMs,null);assert.equal(measurementV1([], 'web',28).switches.notAttempted,24);
 });
+
+test('C27 visit fences stale timers, same-tab retries, scope changes and static counts',()=>{
+ const {createTabSession}=require('../../../src/services/performance/tabSession.cjs');
+ const {measurementV1}=require('../../../src/services/performance/auditParity.cjs');
+ let now=0;const t=createTabSession(()=>now);t.bind('scope','android');
+ const old=t.observe('scope','family',0);t.observe('scope','home',0);
+ const v=t.observe('scope','family',0);now=300;
+ t.mark(old,'nativeLiveEventMs');assert.deepEqual(v.marks,{});
+ assert.equal(t.capture('family','wrong'),null);
+ t.mark(v,'nativeLiveEventMs');now++;t.mark(v,'nativeLiveEventMs');
+ const row={tab:'family',status:'MEASURED',durationMs:305,measurementEvents:v.marks,readiness:{state:'static',status:'MEASURED'}};
+ const a=measurementV1([row],'android');
+ assert.equal(a.samples[0].nativeLiveEventMs,300);assert.equal(a.samples[0].driverDurationMs,305);
+ assert.equal(a.initial.states.static,1);assert.equal(a.initial.states.ready,0);
+ assert.equal(measurementV1([row],'web').samples[0].nativeLiveEventMs,null);
+ t.bind(null,'android');t.mark(v,'firedMs');assert.equal(v.marks.firedMs,undefined);
+});

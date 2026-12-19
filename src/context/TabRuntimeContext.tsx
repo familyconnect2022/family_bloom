@@ -1,3 +1,4 @@
+import {tabSession} from '../services/performance/tabSession.cjs';
 import { useFocusEffect } from "expo-router";
 import React, {
   createContext,
@@ -242,10 +243,13 @@ class TabRuntimeStore {
 
   private scheduleRestore(tabId: MainTabId, delay: number) {
     this.clearRestoreTimer(tabId);
+    const visit = tabSession.capture(tabId);
+    tabSession.mark(visit, 'restoringMs');
     this.restoreTimers.set(tabId, setTimeout(() => {
       this.restoreTimers.delete(tabId);
       if (!this.appActive || this.focusedTab !== tabId) return;
       this.transition(tabId, "active", { focused: true, incrementEpoch: false });
+      if (visit && this.getSnapshot(tabId).live) tabSession.mark(visit, 'nativeLiveEventMs');
     }, delay));
   }
 
