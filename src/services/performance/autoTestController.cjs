@@ -51,7 +51,45 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   };
  }
  const pending=()=>ctx?.readPending?.()??null;
- const emit=next=>{state=next;for(const f of [...listeners])f();};
+ // Keep the series in the controller across inspector unmounts. Each
+ // iteration still uses the platform's full, independently timed suite.
+ let series=null;
+ function emit(next){
+  if(series?.phase==='running'&&next.report&&!next.running){
+   const report=next.report, nav=report.navigation;
+   const runs=[...series.runs,report];
+   const measured=nav?.returned===true&&nav.status==='MEASURED'&&nav.steps?.length===28;
+   const complete=measured&&runs.length===3&&runs.every(r=>r.runStatus==='COMPLETE');
+   const phase=complete?'complete':!measured||runs.length===3?'partial':'waiting';
+   series={...series,runs,phase};
+  }
+  state=series?{...next,series}:next;
+  for(const f of [...listeners])f();
+ }
+ function beginSeries(){
+  if(active||!ctx?.scope||!ctx.foreground()||ctx.path!==ctx.origin.path||
+     series?.phase==='waiting'||series?.phase==='running')return false;
+  series={kind:'bloom-audit-series',version:1,platform:ctx.platform,planned:3,phase:'waiting',runs:[]};
+  emit(empty());
+  return true;
+ }
+ function claimSeries(expected){
+  if(!series||series!==expected||series.phase!=='waiting')return null;
+  if(!ctx?.scope||!ctx.foreground()||ctx.path!==ctx.origin.path){stopSeries();return null;}
+  const ticket=series={...series,phase:'running'};
+  emit(empty());
+  return ticket;
+ }
+ function finishLaunch(ticket){
+  if(ticket===series&&!active)stopSeries();
+ }
+ function stopSeries(){
+  if(!series||!['waiting','running'].includes(series.phase))return;
+  series={...series,phase:'partial'};
+  if(active)cancel();
+  emit({...state,series});
+ }
+
  const empty=()=>({running:false,report:null,completed:0,total:25,step:null});
  const snapshot=()=>state;
  const subscribe=f=>{listeners.add(f);return()=>listeners.delete(f);};
@@ -59,6 +97,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  const traceEnd=(run,discard=false)=>{if(!run.trace)return null;const id=run.trace;run.trace=null;return run.finishTrace(id,discard);};
  function configure(next){
   if(ctx?.scope!==next?.scope){
+   series=null;
    const old=active;old?.diagnostic?.finish(true);tabSession.release(old?.visit);active=null;ctx=next;
    if(old)traceEnd(old,true);
    emit(empty());
@@ -202,7 +241,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   if(active?.diagnostic&&state.step?.tab==='notifications'&&valid(active)&&
      active.visit&&active.visit===tabSession.capture('notifications',active.scope))return active.diagnostic.load();
  }
- return {notificationLoad,configure,disconnect,snapshot,subscribe,start,cancel,commitScreen,beginImage,sampleId:()=>active?.sampleId??null};
+ return {beginSeries,claimSeries,finishLaunch,stopSeries,notificationLoad,configure,disconnect,snapshot,subscribe,start,cancel,commitScreen,beginImage,sampleId:()=>active?.sampleId??null};
 }
 
 // Native-only adapter. Wait for a focused native navigator, a committed tab

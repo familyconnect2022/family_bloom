@@ -50,7 +50,7 @@ export function AutoTestRoot({enabled}:{enabled:boolean}){
   });
  },[scope,path,router,inTabs]);
  useEffect(()=>{
-  const subscription=AppState.addEventListener('change',state=>{if(state!=='active'){tabSession.stop('BACKGROUND');autoTestController.cancel();}});
+  const subscription=AppState.addEventListener('change',state=>{if(state!=='active'){tabSession.stop('BACKGROUND');autoTestController.stopSeries();autoTestController.cancel();}});
   return ()=>{subscription.remove();tabSession.bind(null,"android");autoTestController.disconnect();};
  },[]);
  return null;

@@ -242,3 +242,59 @@ test('C27 Android 32 plans, coalesced member demand, rejection and fresh retry',
  const first=read();assert.equal(first,read());await assert.rejects(first,/offline/);
  assert.equal(await fresh()('h','u'),2);
 });
+
+test('three full audit rounds keep independent results and survive inspector remounts',async()=>{
+ let now=0,ctx,visits=0;
+ const origin={id:'inspector',path:'/developer-inspector',href:'/developer-inspector'};
+ const auditRoutes=['learning','garden','notifications'].map((id,i)=>{
+  const path=['/learning-library','/learning-articles','/notifications'][i];
+  return {id,path,href:path+(i===1?'?garden=1':'')};
+ });
+ const c=createAutoTestController({clock:()=>now,sleep:async ms=>{now+=ms;},settleMs:0});
+ ctx={scope:'private-scope',platform:'android',extended:true,path:origin.path,origin,routes,auditRoutes,foreground:()=>true,
+  readReadiness:()=>({token:visits,state:'ready',frameOpportunity:true}),runReaderAudit:async()=>({status:'MEASURED',passes:[{},{}]}),
+  navigate:href=>{visits++;ctx={...ctx,path:href.split('?')[0].replace(/\/\([^)]+\)/g,'')};c.configure(ctx);},
+  startTrace:()=>String(visits),finishTrace:()=>null};
+ c.configure(ctx);
+ assert(c.beginSeries());assert(!c.beginSeries());
+ for(let i=0;i<3;i++){
+  const prior=c.snapshot().series;
+  assert.equal(prior.phase,'waiting');assert.equal(prior.runs.length,i);
+  const ticket=c.claimSeries(prior);assert(ticket);assert.equal(c.claimSeries(prior),null);
+  assert(c.start({benchmarkStages:[{id:'round'+i}],attemptId:c.prepare?.('production-audit')}));
+  c.finishLaunch(ticket);
+  while(c.snapshot().running)await new Promise(r=>setImmediate(r));
+  assert.equal(c.snapshot().series.runs.length,i+1);
+ }
+ const result=c.snapshot().series;
+ assert.equal(visits,87);assert.equal(result.phase,result.runs.every(r=>r.runStatus==='COMPLETE')?'complete':'partial');
+ assert.equal(c.claimSeries(result),null);
+ assert.deepEqual(result.runs.map(r=>r.navigation.steps.length),[28,28,28]);
+ assert.deepEqual(result.runs.map(r=>r.benchmarkStages[0].id),['round0','round1','round2']);
+ assert(!JSON.stringify(result).includes('private-scope'));
+ c.disconnect();assert.equal(c.snapshot().series,undefined);
+});
+test('series refuses stale launches and stops on interruption or a failed recorder',async()=>{
+ const h=harness(),c=h.controller;
+ c.beginSeries();const stale=c.snapshot().series;h.scopeChange();assert.equal(c.claimSeries(stale),null);
+ c.beginSeries();const ticket=c.claimSeries(c.snapshot().series);c.finishLaunch(ticket);
+ assert.equal(c.snapshot().series.phase,'partial');
+ c.beginSeries();c.finishLaunch(ticket);assert.equal(c.snapshot().series.phase,'waiting');
+ c.stopSeries();assert.equal(c.snapshot().series.phase,'partial');
+ c.beginSeries();h.background();assert.equal(c.claimSeries(c.snapshot().series),null);
+ assert.equal(c.snapshot().series.phase,'partial');
+});
+test('navigation failure ends a series after the first report',async()=>{
+ const h=harness({stuck:true}),c=h.controller;c.beginSeries();c.claimSeries(c.snapshot().series);
+ assert(c.start());await h.done();assert.equal(c.snapshot().series.phase,'partial');
+ assert.equal(c.snapshot().series.runs.length,1);
+});
+test('series stop cancels active navigation without launching a second round',async()=>{
+ const h=harness(),c=h.controller;
+ assert(c.beginSeries());const ticket=c.claimSeries(c.snapshot().series);
+ assert(c.start());c.stopSeries();await h.done();c.finishLaunch(ticket);
+ assert.equal(c.snapshot().report.navigation.reason,'CANCELLED');
+ assert.equal(c.snapshot().series.phase,'partial');
+ assert.equal(c.snapshot().series.runs.length,0);
+ assert.equal(h.actions.length,1);
+});

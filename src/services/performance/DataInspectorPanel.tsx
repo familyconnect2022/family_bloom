@@ -63,6 +63,8 @@ function ScopedInspector(){
  });
  useEffect(()=>()=>{for(const entry of [...pending.current.values()])entry.finish(false);},[]);
  const runAutomatic=async(intelligent=false,suite=false)=>{
+  const batchTicket=autoTestController.snapshot().series;
+  const launchValid=()=>batchTicket?.phase!=='running'||autoTestController.snapshot().series===batchTicket;
   if(!eligible||!user?.uid||!activeFamilyId||locked.current||autoTestController.snapshot().running||summary()?.running)return;
   if(suite)reading.prepare();
   locked.current=true;setAutoBusy(true);setAutomatic(null);setNotice('');
@@ -70,7 +72,7 @@ function ScopedInspector(){
    const suiteStartedAt=new Date().toISOString();
    if(!start('android','G1-T05A'))throw Error('RECORDER_BUSY');
    const id=summary()?.runId;if(!id)throw Error('RECORDER_MISSING');owner.current=id;
-   const guard=()=>live.current&&AppState.currentState==='active'&&summary()?.runId===id&&summary()?.running===true;
+   const guard=()=>launchValid()&&live.current&&AppState.currentState==='active'&&summary()?.runId===id&&summary()?.running===true;
    const common={request:nativeArticleRequest(user.uid,activeFamilyId,{performanceTrace:true}),validArticle,photos:(root:any)=>articlePhotos(root).photos,guard,progress:setStep,decode};
    if(suite){
     const stages:unknown[]=[];
@@ -119,6 +121,46 @@ function ScopedInspector(){
  const exportJson=async()=>{const value=report();if(!value||busy)return;setBusy(true);try{const access=await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();if(!access.granted)return;if(report()?.runId!==value.runId)return;const uri=await FileSystem.StorageAccessFramework.createFileAsync(access.directoryUri,'Bloom_Inspector_'+value.runId,'application/json');if(report()?.runId!==value.runId)return;await FileSystem.writeAsStringAsync(uri,JSON.stringify(value,null,2));setNotice('Đã xuất báo cáo JSON.');}catch{setNotice('Chưa xuất được. Có thể sao chép JSON.');}finally{setBusy(false);}};
  const copyJson=async()=>{const value=report();if(!value)return;try{await Clipboard.setStringAsync(JSON.stringify(value,null,2));setNotice('Đã sao chép JSON.');}catch{setNotice('Chưa sao chép được.');}};
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
+ const series=nav.series;
+ const seriesActive=series?.phase==='waiting'||series?.phase==='running';
+ const seriesReady=eligible&&!summary()?.running&&!nav.running&&!autoBusy;
+ const launchRound=useRef(runAutomatic);
+ useEffect(()=>{launchRound.current=runAutomatic;});
+ useEffect(()=>{
+  if(!series||series.phase!=='waiting'||!seriesReady)return;
+  const timer=setTimeout(()=>{
+   if(autoTestController.snapshot().series!==series)return;
+   if(!live.current||!(AppState.currentState==='active')){autoTestController.stopSeries();return;}
+   const ticket=autoTestController.claimSeries(series);
+   if(!ticket)return;
+   const finish=()=>autoTestController.finishLaunch(ticket);
+   void launchRound.current(false,true).then(finish,finish);
+  },series.runs.length?1000:0);
+  return ()=>clearTimeout(timer);
+ },[series,seriesReady]);
+ if(eligible&&series&&seriesActive)return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
+ <Text>Auto Test · Lượt {series.runs.length+1}/3</Text>
+ <Text>{nav.running?'Đang chuyển màn hình '+nav.completed+'/'+nav.total:autoBusy?step:'Đang chuẩn bị lượt đo'}</Text>
+ <Text>Giữ ứng dụng ở phía trước và chờ đo xong.</Text>
+ {button('Dừng chuỗi',()=>autoTestController.stopSeries())}
+ {!!probeImages.length&&<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{flexDirection:'row',gap:WEB_SPACE.xs}}>{probeImages.map(v=><Image key={v.id} source={{uri:v.uri}} resizeMode="contain" style={{width:BLOOM_UI.button.standard,height:BLOOM_UI.button.standard}} onLoad={e=>{const s=e.nativeEvent.source;pending.current.get(v.id)?.finish(!!s&&s.width>0&&s.height>0);}} onError={()=>pending.current.get(v.id)?.finish(false)}/>)}</View>}
+ </View></BloomCard>;
+
+ const saveSeries=async()=>{
+  const valid=()=>!!series&&live.current&&eligible&&series===autoTestController.snapshot().series;
+  if(!valid()||busy)return;
+  setBusy(true);
+  try{
+   const saf=FileSystem.StorageAccessFramework;
+   const access=await saf.requestDirectoryPermissionsAsync();
+   if(!access.granted||!valid())return;
+   const uri=await saf.createFileAsync(access.directoryUri,'bloom-android-audit-'+Date.now()+'.json','application/json');
+   if(!valid())return;
+   await FileSystem.writeAsStringAsync(uri,JSON.stringify(series));
+   if(valid())setNotice('Đã lưu báo cáo các lượt đo.');
+  }catch{if(valid())setNotice('Chưa lưu được báo cáo. Hãy chọn lại thư mục.');}
+  finally{if(live.current)setBusy(false);}
+ };
  if(eligible&&readMode==='recording')return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
  <Text>Đang đo trải nghiệm đọc · BLOOM TEST C24</Text>
  <Text>Mở bài 18 ảnh trong Nhà mình, đọc bình thường, thoát bài rồi quay lại đây. Tự dừng sau 10 phút hoặc khi vào nền.</Text>
@@ -148,6 +190,12 @@ function ScopedInspector(){
  {manual&&<Text>Đã ghi {manual.summary.attempted} lượt · Xác nhận {manual.summary.route.samples} · P50 {manual.summary.route.p50Ms??'—'} ms · P95 {manual.summary.route.p95Ms??'—'} ms</Text>}
  {manual&&comparison?.manual===manual&&<Text>Auto Test · P95 chuyển tab sau lượt vào đầu tiên {comparison?.switchesOnly?.route?.p95Ms??'—'} ms</Text>}
  {manual&&button('Sao chép JSON thao tác',()=>{void Clipboard.setStringAsync(JSON.stringify(manual,null,2)).then(()=>setNotice('Đã sao chép JSON.')).catch(()=>setNotice('Chưa sao chép được.'));})}
+ <Text>Mỗi lượt gồm bài kiểm tra tổng hợp và 28 bước chuyển màn hình. Kết quả được gộp vào một tệp JSON.</Text>
+ {button('Chạy tự động 3 lượt',()=>{if(locked.current||summary()?.running||!autoTestController.beginSeries())setNotice('Phiên chưa sẵn sàng.');},!seriesReady||busy)}
+ {eligible&&series&&<View style={{gap:WEB_SPACE.xs}}>
+ <Text>{series.phase==='complete'?'Đã đo đủ 3 lượt':'Đo chưa đầy đủ'} · {series.runs.length}/3 báo cáo</Text>
+ {series.runs.length>0&&button('Lưu JSON các lượt đo',()=>void saveSeries(),busy||!seriesReady)}
+ </View>}
  {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}
  {button('Chỉ kiểm thử chuyển tab',()=>{if(!autoTestController.start())setNotice('Chưa thể bắt đầu chuyển tab.');},!eligible||autoBusy||nav.running||!!state?.running)}
  {nav.running&&button('Dừng chuyển tab',()=>autoTestController.cancel())}

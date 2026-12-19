@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 18481,
-      "sha256": "4348f5b16bfbbe48e7df9593a2582891799e1465bc7c43362ef2d4587c8519d8"
+      "bytes": 21916,
+      "sha256": "88521ef8ba2ca33fd7c8f125666e62d596de1cdc8ba65ae8daaa8c1d645b8a3a"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -9521,13 +9521,13 @@
     },
     {
       "path": "src/services/performance/AutoTestRoot.tsx",
-      "bytes": 3570,
-      "sha256": "54c2493e1ed275936daaeeaf5e10763f2eb5ec0c5f1875449b90a56d1c25acea"
+      "bytes": 3602,
+      "sha256": "55247d4c325ac67ca751d6dc48d96968fd05b8269610c27ba909770124a19f57"
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 20514,
-      "sha256": "baa71d25f41c72f7dafd8674888437cdc6fe355e8f1b106d91488fb82874531f"
+      "bytes": 23820,
+      "sha256": "6094c771ac50a68864aa316432aba0e7d628b4c8ec177e87527f09c55161b949"
     },
     {
       "path": "src/services/performance/auditParity.cjs",
@@ -9536,13 +9536,13 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 17543,
-      "sha256": "9afba65c5a644861f3094172a2f2cd33227e17e08ec8d8fb665ff8918fc4cbce"
+      "bytes": 19105,
+      "sha256": "5f8e517b94874326cfae6bd3ea865cf27835e412dcbf70069030c3a7df425daf"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 2315,
-      "sha256": "08e75988259d739f7a04bf568b0317854ca5702f04b4a8a7d1443c5b4527facf"
+      "bytes": 2644,
+      "sha256": "5a240d419357c3f8d6d28528f8f32567c6540c969a304133750bd9ad8a710b07"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
