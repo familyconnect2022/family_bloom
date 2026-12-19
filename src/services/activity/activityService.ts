@@ -1,3 +1,4 @@
+import {observeRead,type NotificationLoad} from '../performance/notificationTiming.cjs';
 import {displayRead} from '../performance/displayRead';
 import {
   collection,
@@ -397,13 +398,13 @@ export const activityService = {
     });
   },
 
-  async listForUser(familyId: string, uid: string, pageSize = 60, readMember = readNotificationMember): Promise<FamilyActivityPage> {
+  async listForUser(familyId: string, uid: string, pageSize = 60, readMember = readNotificationMember, timing?: NotificationLoad): Promise<FamilyActivityPage> {
     if (!familyId || !uid) return { items: [], lastSeenAt: null, unreadBadgeCount: 0 };
     const db = getFirestore();
     const [familySnapshot, inboxSnapshot, memberSnapshot] = await Promise.all([
-      getDocs(query(collection(db, FIRESTORE_PATHS.familyActivities(familyId)), orderBy("createdAt", "desc"), limit(pageSize))),
-      getDocs(query(collection(db, FIRESTORE_PATHS.memberActivities(familyId, uid)), orderBy("createdAt", "desc"), limit(pageSize))),
-      readMember(familyId, uid),
+      observeRead(timing, 'shared', () => getDocs(query(collection(db, FIRESTORE_PATHS.familyActivities(familyId)), orderBy("createdAt", "desc"), limit(pageSize)))),
+      observeRead(timing, 'personal', () => getDocs(query(collection(db, FIRESTORE_PATHS.memberActivities(familyId, uid)), orderBy("createdAt", "desc"), limit(pageSize)))),
+      observeRead(timing, 'memberDemand', () => readMember(familyId, uid)),
     ]);
 
     const familyItems = familySnapshot.docs.map((item) => normalizeActivity(item.data() as Record<string, unknown>, item.id, familyId));

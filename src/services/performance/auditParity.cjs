@@ -36,7 +36,7 @@ function measurementV1(steps,platform,planned=steps.length){
  const ms=x=>valid(x)?x:null;
  const states=['loading','ready','cached','static','error','unknown'];
  const allowed=['home','moments','planner','family','play','learning','garden','notifications'];
- const predicates={home:'home-summary-boolean',moments:'moments-state',planner:'planner-state',family:'family-static',play:'play-static',learning:'learning-state',garden:'garden-state',notifications:'notifications-state'};
+ const predicates={home:platform==='web'?'home-summary-state':'home-boolean',moments:'moments-state',planner:'planner-state',family:'family-static',play:'play-static',learning:'learning-state',garden:'garden-state',notifications:'notifications-state'};
  const samples=steps.map((s,i)=>{
   const r=s.readiness??{}, m=s.measurementEvents??{};
   const state=states.includes(r.state)?r.state:'unknown';

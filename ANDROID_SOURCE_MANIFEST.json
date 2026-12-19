@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2034,
+  "fileCount": 2036,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -1021,8 +1021,8 @@
     },
     {
       "path": "document/guides/agents/AGENTS.md",
-      "bytes": 3876,
-      "sha256": "46cf8d0c059697dd4836bccb9f5749767b97cf8d6fd073ff014de66832897ad7"
+      "bytes": 2460,
+      "sha256": "2b725e2138c193b589eaff2f79dbf787b8ab9e91c3ab1039f0f46af12047bfec"
     },
     {
       "path": "document/guides/agents/CLAUDE.md",
@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 12379,
-      "sha256": "f61e8ba235c3a14aac22b0cdeeae53564e1e9903729bddeaef7cbe98fca410c8"
+      "bytes": 18481,
+      "sha256": "4348f5b16bfbbe48e7df9593a2582891799e1465bc7c43362ef2d4587c8519d8"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -7371,8 +7371,8 @@
     },
     {
       "path": "src/app/(activity)/(notifications)/notifications.tsx",
-      "bytes": 21306,
-      "sha256": "b33096f159ce7f6d19d3daaf753246c180cb08334c1b76cda3a16a9654d96e87"
+      "bytes": 22710,
+      "sha256": "ac6a53d9727f619add197bc5cbcec5eb1feb975cf4735de11f6338b99987bfc4"
     },
     {
       "path": "src/app/(activity)/event/[eventId].tsx",
@@ -7666,8 +7666,8 @@
     },
     {
       "path": "src/app/(tabs)/_layout.tsx",
-      "bytes": 23012,
-      "sha256": "a8854b4d3750fe2fa6996d6c61286e7f1e41c6012721cfab6173a56048be83ce"
+      "bytes": 23141,
+      "sha256": "a89bfd37c9685e9c0300a7ad7ad350e26fe9127faa55f8fdc3c957cd48517b36"
     },
     {
       "path": "src/app/(tabs)/family.tsx",
@@ -8351,8 +8351,8 @@
     },
     {
       "path": "src/context/TabRuntimeContext.tsx",
-      "bytes": 18300,
-      "sha256": "5e0cc16e167aaebe66d94e8ba178e7685c7eb97bad3e2ee964023e4539cb9384"
+      "bytes": 18549,
+      "sha256": "9cadb6e12f846f88219c0eb494840cb1940ac5b4bfc0d9bc311f67cf7aeead7e"
     },
     {
       "path": "src/context/TabStartupContext.tsx",
@@ -9021,8 +9021,8 @@
     },
     {
       "path": "src/services/activity/activityService.ts",
-      "bytes": 19687,
-      "sha256": "a2d684ef06ad8731b85082ffe98c0ebfb72df1e31877f0f6a3c83a4bc1541c70"
+      "bytes": 19922,
+      "sha256": "bca6e51746a81320833ff1a8e03e1b5203964fb90b857bddb73dcbddd7c8a90b"
     },
     {
       "path": "src/services/activity/graphActivitySessionService.ts",
@@ -9031,8 +9031,8 @@
     },
     {
       "path": "src/services/activity/smartReminderService.ts",
-      "bytes": 11510,
-      "sha256": "4b8867a4a74b35984336f99a4768bf73c88f70b3f960cf2e7a27fa775e4460d9"
+      "bytes": 11894,
+      "sha256": "034a30adef4bd517ef7dec601ac548f1a5fa36cd0e4c73cb9be6729bb6803fdf"
     },
     {
       "path": "src/services/auth/androidSingleSession.ts",
@@ -9531,18 +9531,18 @@
     },
     {
       "path": "src/services/performance/auditParity.cjs",
-      "bytes": 2235,
-      "sha256": "c9f5afa020bd2051f9e992e09aa877acd7bac19e6f25852dbd0f1ce3774f601c"
+      "bytes": 5141,
+      "sha256": "de7243d9c20201097f023519a03a0cc69f0319193887f3054962ecfddb8c1c2c"
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 16036,
-      "sha256": "22b8d9eca8a4517bf7f274733dcf9aef05b10d838edc35438ad518bbe9033283"
+      "bytes": 17543,
+      "sha256": "9afba65c5a644861f3094172a2f2cd33227e17e08ec8d8fb665ff8918fc4cbce"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 1789,
-      "sha256": "ae96eff5a04449d99bb73ee01ba1413a82d047833f48e21850f33905ac9ae9ad"
+      "bytes": 2315,
+      "sha256": "08e75988259d739f7a04bf568b0317854ca5702f04b4a8a7d1443c5b4527facf"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",
@@ -9766,23 +9766,23 @@
     },
     {
       "path": "src/services/performance/tabReadiness.cjs",
-      "bytes": 1094,
-      "sha256": "13483e6dbc44e43439089e7956b24e51d32c8d842d11e2e97df06ea1592873f9"
+      "bytes": 1349,
+      "sha256": "675888b4de407dd480176687efcf01cee48cd203bbd1d217510d6f36b5398047"
     },
     {
       "path": "src/services/performance/tabReadiness.d.cts",
-      "bytes": 530,
-      "sha256": "61d7d3d92b1b7930bfa36e55fddc00788ace4c231dad8e9bfe9331734cc838bb"
+      "bytes": 636,
+      "sha256": "ca7c41b7dc9b70d3bfc9fd82906610765578697a2eee6ee5ca227514b593c8f2"
     },
     {
       "path": "src/services/performance/tabSession.cjs",
-      "bytes": 4303,
-      "sha256": "9762399d23c9d27884327475b24c164e4e882bacf6b89cb926614083d9973cbf"
+      "bytes": 4954,
+      "sha256": "a2017cd495d163a89cea4f4bcf9ab95380db11b9d1e8774abeb740ef10d82aa2"
     },
     {
       "path": "src/services/performance/tabSession.d.cts",
-      "bytes": 579,
-      "sha256": "92207c1a5c832761e8034ce768d9c217306a64ff117d41853e82edfaf5a43f4d"
+      "bytes": 721,
+      "sha256": "1f02bde05513a4d0bfb15b385527ca2d295637692f1e42e6091165688610b99a"
     },
     {
       "path": "src/services/performance/transportAudit.cjs",
@@ -10173,6 +10173,16 @@
       "path": "updates/android-web-split/tools/apply.cjs",
       "bytes": 7802,
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
+    },
+    {
+      "path": "src/services/performance/notificationTiming.cjs",
+      "bytes": 2700,
+      "sha256": "afb3e7492cf22d68fbcdbde6c39c156ab8ab112878c16eb507ab7b167c9d1a15"
+    },
+    {
+      "path": "src/services/performance/notificationTiming.d.cts",
+      "bytes": 911,
+      "sha256": "6649efa9567d7bc5050fca8019fd1eddfbddc2dd98b47cda4405b6fa8fafc4e7"
     }
   ],
   "candidate": "C12-ANDROID-SHELF-MEDIA",

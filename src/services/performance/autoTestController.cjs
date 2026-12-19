@@ -1,4 +1,5 @@
 'use strict';
+const {createNotificationTiming}=require('./notificationTiming.cjs');
 const {reading}=require('./reading.cjs');
 const {tabSession}=require('./tabSession.cjs');
 const {runNativeReader}=require('./nativeReaderAudit.cjs');
@@ -58,7 +59,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  const traceEnd=(run,discard=false)=>{if(!run.trace)return null;const id=run.trace;run.trace=null;return run.finishTrace(id,discard);};
  function configure(next){
   if(ctx?.scope!==next?.scope){
-   const old=active;tabSession.release(old?.visit);active=null;ctx=next;
+   const old=active;old?.diagnostic?.finish(true);tabSession.release(old?.visit);active=null;ctx=next;
    if(old)traceEnd(old,true);
    emit(empty());
   }else ctx=next;
@@ -177,6 +178,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    ...(listenerLifecycle?{listenerLifecycle}:{}),
    benchmarkStages:run.benchmarkStages,benchmarkInspector:run.benchmarkInspector,
    ...(run.extended&&reading.requested()?{readingExperience:reading.report()}:{}),
+   ...(run.diagnostic?{notificationTimingV1:run.diagnostic.finish()}:{}),
    measurementV1:measurementV1(steps,run.platform,run.plan.length),auditParity:auditParity(steps),tabComparison:tabSession.comparison(steps),
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,plannedSteps:run.plan.length,steps,tabLatency:tabLatency(steps),returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
@@ -190,12 +192,17 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   const extended=!!ctx.extended&&benchmarkStages.length>0;
   if(extended)for(const target of auditRoutes)plan.push({cycle:1,target});
   const run={commits:new Map(),images:{started:0,loaded:0,errors:0,interrupted:0,totalMs:0},fixture,plan,extended,id:trace,startedAt:suiteStartedAt??new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
+  if(run.extended)run.diagnostic=createNotificationTiming(clock);
   active=run;emit({running:true,report:null,completed:0,total:plan.length,step:null});
   void execute(run);
   return true;
  }
- function cancel(){if(active){tabSession.release(active.visit);active.cancelled=true;}}
- return {configure,disconnect,snapshot,subscribe,start,cancel,commitScreen,beginImage,sampleId:()=>active?.sampleId??null};
+ function cancel(){if(active){active.diagnostic?.finish(true);tabSession.release(active.visit);active.cancelled=true;}}
+ function notificationLoad(){
+  if(active?.diagnostic&&state.step?.tab==='notifications'&&valid(active)&&
+     active.visit&&active.visit===tabSession.capture('notifications',active.scope))return active.diagnostic.load();
+ }
+ return {notificationLoad,configure,disconnect,snapshot,subscribe,start,cancel,commitScreen,beginImage,sampleId:()=>active?.sampleId??null};
 }
 
 // Native-only adapter. Wait for a focused native navigator, a committed tab

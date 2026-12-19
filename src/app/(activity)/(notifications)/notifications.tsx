@@ -1,3 +1,4 @@
+import {observeRead} from '../../../services/performance/notificationTiming.cjs';
 import {autoTestController} from '../../../services/performance/autoTestController.cjs';
 import {useAuditScreen} from '../../../services/performance/useAuditScreen';
 import { getBloomStatusBarStyle } from "../../../constants/theme";
@@ -115,6 +116,15 @@ function NotificationsScoped() {
   itemsRef.current = items;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+ // Match the actual committed list by reference; superseded updates stay unobserved.
+ const pendingCommit=useRef<{rows:ActivityWithFamily[];finish:()=>void}|null>(null);
+ useLayoutEffect(()=>{
+  const pending=pendingCommit.current;
+  if(pending&&items===pending.rows){
+   pendingCommit.current=null;
+   pending.finish();
+  }
+ },[items]);
   useAuditScreen('notifications',loading?'loading':loadError?'error':'ready');
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openingStage, setOpeningStage] = useState<string | null>(null);
@@ -128,27 +138,39 @@ function NotificationsScoped() {
       setLoading(false);
       return;
     }
+    const timing = autoTestController.notificationLoad();
+    const total = timing?.begin('total');
     const cached = cacheRef.current;
     const cacheFresh = !!cached && isCacheFresh(cached.loadedAt,Date.now(),NOTIFICATIONS_FOCUS_TTL_MS);
     if (!options.force && cacheFresh) {
+      timing?.point('cacheReuse');
+      total?.();
       if (!itemsRef.current.length && cached.items.length) setItems(cached.items);
       setLoading(false);
       return;
     }
-    const ticket=readOwner.begin();if(!ticket)return;
+    const ticket=readOwner.begin();if(!ticket){total?.('skipped');return;}
+    timing?.point('preferences',userProfile?.smartReminderPreferences?'available':'unknown');
     if (options.blocking !== false && itemsRef.current.length === 0) setLoading(true);
     setLoadError(false);
     try {
       const pages = await Promise.all(families.map(async (membership) => {
-        const readMember = memberForLoad(membership.familyId, user.uid, readNotificationMember);
+        const member = memberForLoad(membership.familyId, user.uid, timing ? (family, uid) => {
+          timing.point('memberStart');
+          return readNotificationMember(family, uid);
+        } : readNotificationMember);
+        const readMember = timing ? (family:string, uid:string) => {
+          timing.point('memberDemand');
+          return member(family, uid);
+        } : member;
         const [activityResult, reminderResult] = await Promise.allSettled([
-          activityService.listForUser(membership.familyId, user.uid, 60, readMember),
-          smartReminderService.listForUser(
+          observeRead(timing,'activity',()=>activityService.listForUser(membership.familyId, user.uid, 60, member, timing)),
+          observeRead(timing,'reminders',()=>smartReminderService.listForUser(
             membership.familyId,
             user.uid,
             userProfile?.smartReminderPreferences,
-            { includeDiscovery: true, readMember },
-          ),
+            { includeDiscovery: true, readMember, timing },
+          )),
         ]);
         return {
           membership,
@@ -157,6 +179,7 @@ function NotificationsScoped() {
         };
       }));
       if(!ticket.isCurrent())return;
+      const merge = timing?.begin('merge');
       const successfulPages = pages.filter((item) => item.activityPage || item.reminderPage);
       const merged = successfulPages
         .flatMap(({ membership, activityPage, reminderPage }) => [
@@ -175,7 +198,14 @@ function NotificationsScoped() {
         ])
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .slice(0, 120);
+      merge?.();
+      if(timing){
+        const finish=timing.begin('commit');
+        if(finish)pendingCommit.current={rows:merged,finish};
+      }
       setItems(merged);
+      timing?.point('commitRequested');
+      total?.(pages.every(p=>p.activityPage&&p.reminderPage)?'ok':'partial');
       cacheRef.current=!auditRead&&pages.every(p=>p.activityPage&&p.reminderPage)?{items:merged,loadedAt:Date.now()}:null;
       setLoadError(successfulPages.length === 0 && families.length > 0);
       // Opening Chuyện trong nhà means both persisted activity and smart reminders
@@ -187,6 +217,7 @@ function NotificationsScoped() {
         reminderPage ? smartReminderService.markAllSeen(membership.familyId, user.uid).catch(() => undefined) : Promise.resolve(undefined),
       ]));
     } catch {
+      total?.('failed');
       if(ticket.isCurrent()){cacheRef.current=null;setLoadError(true);}
     } finally {
       if(ticket.finish())setLoading(false);

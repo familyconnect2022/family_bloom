@@ -1,3 +1,4 @@
+import {observeRead,type NotificationLoad} from '../performance/notificationTiming.cjs';
 import {reminderPlan} from '../performance/notificationPlan.cjs';
 import type {readNotificationMember} from './activityService';
 import {displayRead} from '../performance/displayRead';
@@ -192,17 +193,20 @@ export const smartReminderService = {
     familyId: string,
     uid: string,
     preferencesInput?: Partial<SmartReminderPreferences> | null,
-    options?: { readMember?:typeof readNotificationMember; includeDiscovery?: boolean; force?: boolean; now?: Date },
+    options?: { timing?: NotificationLoad; readMember?:typeof readNotificationMember; includeDiscovery?: boolean; force?: boolean; now?: Date },
   ): Promise<SmartReminderPage> {
     if (!familyId || !uid) return { items: [], lastSeenAt: null, unreadBadgeCount: 0 };
     const preferences = cleanPreferences(preferencesInput);
     const now = options?.now ?? new Date();
     const plan = reminderPlan(preferences, !!options?.includeDiscovery);
+    const timing = options?.timing;
+    if (!plan.calendar) timing?.point('calendar','skipped');
+    if (!plan.history) timing?.point('history','skipped');
     const [events, lastSeenAt, memories] = await Promise.all([
-      plan.calendar ? loadEventWindow(familyId, now, options?.force === true) : Promise.resolve([] as FamilyEvent[]),
-      lastSeenFor(familyId, uid, options?.readMember),
+      plan.calendar ? observeRead(timing, 'calendar', () => loadEventWindow(familyId, now, options?.force === true)) : Promise.resolve([] as FamilyEvent[]),
+      observeRead(timing, 'seen', () => lastSeenFor(familyId, uid, options?.readMember)),
       plan.history
-        ? loadOnThisDay(familyId, now, options?.force === true).catch(() => [])
+        ? observeRead(timing, 'history', () => loadOnThisDay(familyId, now, options?.force === true)).catch(() => [])
         : Promise.resolve([]),
     ]);
 

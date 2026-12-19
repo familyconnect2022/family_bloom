@@ -186,3 +186,59 @@ test('C27 visit fences stale timers, same-tab retries, scope changes and static 
  assert.equal(measurementV1([row],'web').samples[0].nativeLiveEventMs,null);
  t.bind(null,'android');t.mark(v,'firedMs');assert.equal(v.marks.firedMs,undefined);
 });
+
+test('C27 overlapping caller durations, redaction, dropped records and discard',async()=>{
+ const {createNotificationTiming,observeRead}=require('../../../src/services/performance/notificationTiming.cjs');
+ let now=100;const audit=createNotificationTiming(()=>now),a=audit.load();
+ const total=a.begin('total');let resolve;const value=new Promise(r=>{resolve=r;});
+ assert.equal(observeRead(a,'shared',()=>value),value);
+ now+=5;const rejected=Object.assign(Error('private-message'),{code:'permission-denied'});
+ const err=Promise.reject(rejected);
+ assert.equal(observeRead(a,'personal',()=>err),err);
+ await assert.rejects(err,e=>e===rejected);
+ now+=10;resolve('private-body');await value;total('partial');
+ const b=audit.load();b.point('private-id');for(let i=0;i<130;i++)b.point('history','skipped');
+ const result=audit.finish();
+ assert.equal(result.status,'PARTIAL');assert.equal(result.records.length,128);assert.equal(result.dropped,5);
+ assert.deepEqual(result.records.slice(0,3).map(x=>x.elapsedMs),[15,15,0]);
+ assert.equal(result.records[2].outcome,'denied');assert.equal(result.records[3].load,2);
+ assert(!JSON.stringify(result).includes('private'));assert.equal(result.queueWaitMs,null);
+ assert.equal(a.begin('history'),undefined);
+ const other=createNotificationTiming(),stale=other.load();other.finish(true);
+ assert.equal(stale.begin('shared'),undefined);assert.equal(other.finish(),undefined);
+ const broken=createNotificationTiming(()=>{throw Error('clock');});
+ let calls=0;const read=()=>{calls++;return value;};
+ assert.equal(observeRead(undefined,'shared',read),value);
+ assert.equal(observeRead(broken.load(),'shared',read),value);await value;
+ assert.equal(calls,2);assert.equal(broken.finish().status,'PARTIAL');
+});
+
+test('C27 measurement preserves nearest rank and reports only fixed predicates',()=>{
+ const {measurementV1}=require('../../../src/services/performance/auditParity.cjs');
+ const rows=['home','moments','planner','family','play','learning','garden','notifications','private'].map((tab,i)=>({tab,status:'MEASURED',routeAckMs:i,readiness:{status:'PARTIAL',state:'loading',focusEffectMs:4},measurementEvents:{focusEventMs:5}}));
+ const report=measurementV1(rows,'web',28);
+ assert.equal(report.switches.route.p50Ms,4);assert.equal(report.switches.route.p95Ms,8);
+ assert.equal(report.samples[0].focusObservationLagMs,null);assert.equal(report.samples[8].predicate,null);
+ assert.equal(new Set(report.samples.slice(0,8).map(s=>s.predicate)).size,8);
+ assert(!JSON.stringify(report).includes('private'));
+});
+
+test('C27 Android 32 plans, coalesced member demand, rejection and fresh retry',async()=>{
+ const {reminderPlan,memberForLoad}=require('../../../src/services/performance/notificationPlan.cjs');
+ const {observeRead,createNotificationTiming}=require('../../../src/services/performance/notificationTiming.cjs');
+ for(let mask=0;mask<16;mask++)for(const discovery of [false,true]){
+  const audit=createNotificationTiming(),timing=audit.load(),calls=[];
+  const plan=reminderPlan({birthdays:!!(mask&1),memorials:!!(mask&2),events:!!(mask&4),onThisDay:!!(mask&8)},discovery);
+  for(const phase of ['calendar','history']){
+   if(plan[phase])await observeRead(timing,phase,async()=>calls.push(phase));
+   else timing.point(phase,'skipped');
+  }
+  assert.deepEqual(calls,[...(mask&7?['calendar']:[]),...(discovery&&mask&8?['history']:[])]);
+  assert.equal(audit.finish().records.length,2);
+ }
+ let calls=0;const timing=createNotificationTiming().load();
+ const fresh=()=>memberForLoad('h','u',async()=>{if(++calls===1)throw Error('offline');return calls;});
+ const member=fresh(),read=()=>observeRead(timing,'memberDemand',()=>member('h','u'));
+ const first=read();assert.equal(first,read());await assert.rejects(first,/offline/);
+ assert.equal(await fresh()('h','u'),2);
+});
