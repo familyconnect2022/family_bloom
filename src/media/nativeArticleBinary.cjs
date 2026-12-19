@@ -9,11 +9,15 @@ function dataInfo(value){
  return bytes>0&&bytes<=MAX?{format:m[1],bytes}:null;
 }
 function validBinary(value){return !!value&&formats.has(value.format)&&value.data instanceof Uint8Array&&value.data.byteLength>0&&value.data.byteLength<=MAX;}
+// Only fixed alphabet indices are retained. dataInfo validates the input first.
+// Padding entries are zero, and writes are bounded by the decoded length.
+const decodeTable=new Uint8Array(128);
+for(let i=0;i<alphabet.length;i++)decodeTable[alphabet.charCodeAt(i)]=i;
 function fromDataUrl(value){
  const info=dataInfo(value);if(!info)return null;
  const start=value.indexOf(',')+1,out=new Uint8Array(info.bytes);let j=0;
  for(let i=start;i<value.length;i+=4){
-  const a=alphabet.indexOf(value[i]),b=alphabet.indexOf(value[i+1]),c=Math.max(0,alphabet.indexOf(value[i+2])),d=Math.max(0,alphabet.indexOf(value[i+3]));
+  const a=decodeTable[value.charCodeAt(i)],b=decodeTable[value.charCodeAt(i+1)],c=decodeTable[value.charCodeAt(i+2)],d=decodeTable[value.charCodeAt(i+3)];
   const n=(a<<18)|(b<<12)|(c<<6)|d;
   out[j++]=n>>>16;if(j<out.length)out[j++]=n>>>8;if(j<out.length)out[j++]=n;
  }

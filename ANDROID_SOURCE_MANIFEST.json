@@ -6341,8 +6341,8 @@
     },
     {
       "path": "scripts/tests/performance/auto-test-controller.test.cjs",
-      "bytes": 21916,
-      "sha256": "88521ef8ba2ca33fd7c8f125666e62d596de1cdc8ba65ae8daaa8c1d645b8a3a"
+      "bytes": 26457,
+      "sha256": "d27fee5a144f715c2adf5da5f11f89245b374e628e083ed4ecca064e1f0c6355"
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
@@ -8986,8 +8986,8 @@
     },
     {
       "path": "src/media/nativeArticleBinary.cjs",
-      "bytes": 3844,
-      "sha256": "456401c2019e7447bebd10e9499f2859ae245bcd17adef081b7a40b91b978bad"
+      "bytes": 4112,
+      "sha256": "9a37f8e5640a7947db59190beb7c6aa061f198ee6a46681e60d313c353875197"
     },
     {
       "path": "src/media/nativeArticleBinary.d.cts",
@@ -9521,13 +9521,13 @@
     },
     {
       "path": "src/services/performance/AutoTestRoot.tsx",
-      "bytes": 3602,
-      "sha256": "55247d4c325ac67ca751d6dc48d96968fd05b8269610c27ba909770124a19f57"
+      "bytes": 3769,
+      "sha256": "5fd5f41ea1ecde23dd1530bb4aa8f5ed866e04b61f3d2132f49a5f5153234848"
     },
     {
       "path": "src/services/performance/DataInspectorPanel.tsx",
-      "bytes": 23820,
-      "sha256": "6094c771ac50a68864aa316432aba0e7d628b4c8ec177e87527f09c55161b949"
+      "bytes": 26328,
+      "sha256": "c0cb647c7673176381eb622514bbbd6e123130dcf168e791c5db9559830f7240"
     },
     {
       "path": "src/services/performance/auditParity.cjs",
@@ -9536,13 +9536,13 @@
     },
     {
       "path": "src/services/performance/autoTestController.cjs",
-      "bytes": 19105,
-      "sha256": "5f8e517b94874326cfae6bd3ea865cf27835e412dcbf70069030c3a7df425daf"
+      "bytes": 19416,
+      "sha256": "efa1fdff3cf5831653eae581a4366dc7f6dd2390952a01c3accb2740ab826286"
     },
     {
       "path": "src/services/performance/autoTestController.d.cts",
-      "bytes": 2644,
-      "sha256": "5a240d419357c3f8d6d28528f8f32567c6540c969a304133750bd9ad8a710b07"
+      "bytes": 2722,
+      "sha256": "a707bd880cc0d0cc6e56e5de8aba7dad6d2c122bf92405e0c9024555721ba6c2"
     },
     {
       "path": "src/services/performance/bloomTaskScheduler.ts",

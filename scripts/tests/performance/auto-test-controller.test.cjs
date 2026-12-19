@@ -8,7 +8,7 @@ function harness({stuck=false,unexpected=false,delays=[],readListenerSnapshot}={
  const actions=[];
  const controller=createAutoTestController({clock:()=>now,sleep:async ms=>{now+=ms;},timeoutMs:150,settleMs:10});
  const origin={id:'inspector',path:'/developer-inspector',href:'/developer-inspector'};
- let context={readListenerSnapshot,scope:'private-scope',platform:'web',path:origin.path,origin,routes,foreground:()=>foreground,
+ let context={readStackDepth:()=>2,readListenerSnapshot,scope:'private-scope',platform:'web',path:origin.path,origin,routes,foreground:()=>foreground,
   navigate:href=>{now+=delays[actions.length]??0;actions.push(href);if(stuck)return;context={...context,path:unexpected?'/other':href.replace('/(tabs)','')};controller.configure(context);},
   startTrace:()=> 'trace',finishTrace:(id,drop)=>{assert.equal(id,'trace');traceFinished++;if(drop)discarded++;return drop?null:{events:[]};}};
  controller.configure(context);
@@ -297,4 +297,88 @@ test('series stop cancels active navigation without launching a second round',as
  assert.equal(c.snapshot().series.phase,'partial');
  assert.equal(c.snapshot().series.runs.length,0);
  assert.equal(h.actions.length,1);
+});
+
+test('C29 control series runs only 25 tab steps each and records stack depth without route data',async()=>{
+ const h=harness(),c=h.controller;
+ assert(c.beginSeries(true));
+ for(let i=0;i<3;i++){
+  const prior=c.snapshot().series;
+  assert(prior.navigationOnly);
+  assert.equal(prior.phase,'waiting');
+  const ticket=c.claimSeries(prior);assert(ticket);
+  assert(c.start());c.finishLaunch(ticket);await h.done();
+  assert.deepEqual(c.snapshot().report.auditStack,{before:2,after:2});
+  assert.equal(c.snapshot().report.benchmarkStages.length,0);
+ }
+ assert.equal(c.snapshot().series.phase,'complete');
+ assert.equal(h.actions.length,78);
+ assert.deepEqual(c.snapshot().series.runs.map(r=>r.navigation.steps.length),[25,25,25]);
+ assert(!JSON.stringify(c.snapshot().series).includes('private-scope'));
+});
+
+test('C29 root adapter returns to the existing inspector and leaves earlier screens intact',async()=>{
+ const {stripTypeScriptTypes}=require('node:module');
+ const source=require('node:fs').readFileSync('src/services/performance/AutoTestRoot.tsx','utf8');
+ const root=source.slice(source.indexOf('const origin=')).replaceAll('export function','function');
+ const code=stripTypeScriptTypes(root);
+ const stack=['original','/(internal)/developer-tools'];
+ let ctx;
+ const router={navigate:v=>stack.push(v),push:v=>stack.push(v),dismissTo:v=>{
+  const index=stack.lastIndexOf(v);assert(index>=0);stack.splice(index+1);
+ }};
+ const env={useNavigationContainerRef:()=>({current:{getRootState:()=>({routes:stack})}}),
+  usePathname:()=>'/developer-tools',useRouter:()=>router,useSegments:()=>[],useAuth:()=>({}),useSession:()=>({}),
+  useLayoutEffect:f=>f(),useEffect:()=>{},useRef:current=>({current}),tabSession:{bind(){},route(){}},
+  webPilot:{enter(){},verify(){}},autoTestController:{configure:value=>{ctx=value;}},
+  auditRoutes:[{href:'/(activity)/(notifications)/notifications'}],
+  navigateNativeTab:async options=>options.openRoute('/(tabs)')};
+ Function(...Object.keys(env),code+';AutoTestRoot({enabled:true});')(...Object.values(env));
+ for(let i=0;i<3;i++){
+  assert.equal(ctx.readStackDepth(),2);
+  await ctx.navigate(ctx.routes[0].href,()=>true,()=>{});
+  assert.equal(stack.length,3);
+  await ctx.navigate('/(activity)/(notifications)/notifications',()=>true,()=>{});
+  assert.equal(stack.length,4);
+  await ctx.navigate(ctx.origin.href,()=>true,()=>{});
+  assert.deepEqual(stack,['original',ctx.origin.href]);
+ }
+});
+
+test('C29 native fallback preserves validated image bytes across padding and size limits',()=>{
+ const {fromDataUrl}=require('../../../src/media/nativeArticleBinary.cjs');
+ for(const n of [1,2,3,255,256,257,3072,3073,2097152]){
+  const expected=Buffer.alloc(n);
+  for(let i=0;i<n;i++)expected[i]=i%256;
+  const decoded=fromDataUrl('data:image/jpeg;base64,'+expected.toString('base64'));
+  assert.equal(decoded.format,'jpeg');
+  assert(Buffer.from(decoded.data).equals(expected));
+ }
+ for(const invalid of ['','a','AA?=','AB==AZ==',Buffer.alloc(2097153).toString('base64')])
+  assert.equal(fromDataUrl('data:image/png;base64,'+invalid),null);
+});
+
+test('C29 native image probes release timers on blur and ignore late callbacks',async()=>{
+ const {stripTypeScriptTypes}=require('node:module');
+ const source=require('node:fs').readFileSync('src/services/performance/DataInspectorPanel.tsx','utf8');
+ const body=source.slice(source.indexOf(' const [visible,setVisible]'),source.indexOf(' const runAutomatic='));
+ let focus;
+ const timers=new Map();
+ const env={live:{current:true},useState:()=>[false,()=>{}],useRef:current=>({current}),
+  useEffect:()=>{},useFocusEffect:fn=>{focus=fn;},useCallback:fn=>fn,
+  setTimeout:fn=>{timers.set(fn,true);return fn;},clearTimeout:fn=>timers.delete(fn)};
+ const probe=Function(...Object.keys(env),stripTypeScriptTypes(body)+';return {decode,pending,probeCounts};')(...Object.values(env));
+ await assert.rejects(probe.decode('fixture'),/CANCELLED/);
+ const blur=focus();
+ const pending=probe.decode('fixture');
+ const late=probe.pending.current.get(1);
+ blur();await assert.rejects(pending,/IMAGE_PROBE_FAILED/);
+ late.finish(true);assert.equal(timers.size,0);
+ focus();
+ const timeout=probe.decode('fixture');
+ timers.keys().next().value();await assert.rejects(timeout,/IMAGE_PROBE_FAILED/);
+ const ok=probe.decode('fixture');
+ probe.pending.current.get(3).finish(true);await ok;
+ assert.equal(timers.size,0);assert.equal(probe.pending.current.size,0);
+ assert.deepEqual(probe.probeCounts.current,{loaded:1,failed:0,timedOut:1,cancelled:1});
 });

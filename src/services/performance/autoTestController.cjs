@@ -54,11 +54,14 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
  // Keep the series in the controller across inspector unmounts. Each
  // iteration still uses the platform's full, independently timed suite.
  let series=null;
+ function stackDepth(){
+  try{const n=ctx?.readStackDepth?.();return Number.isSafeInteger(n)&&n>0?n:null;}catch{return null;}
+ }
  function emit(next){
   if(series?.phase==='running'&&next.report&&!next.running){
    const report=next.report, nav=report.navigation;
    const runs=[...series.runs,report];
-   const measured=nav?.returned===true&&nav.status==='MEASURED'&&nav.steps?.length===28;
+   const measured=nav?.returned===true&&nav.status==='MEASURED'&&nav.steps?.length===(series.navigationOnly?25:28);
    const complete=measured&&runs.length===3&&runs.every(r=>r.runStatus==='COMPLETE');
    const phase=complete?'complete':!measured||runs.length===3?'partial':'waiting';
    series={...series,runs,phase};
@@ -66,10 +69,10 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   state=series?{...next,series}:next;
   for(const f of [...listeners])f();
  }
- function beginSeries(){
+ function beginSeries(navigationOnly=false){
   if(active||!ctx?.scope||!ctx.foreground()||ctx.path!==ctx.origin.path||
      series?.phase==='waiting'||series?.phase==='running')return false;
-  series={kind:'bloom-audit-series',version:1,platform:ctx.platform,planned:3,phase:'waiting',runs:[]};
+  series={kind:'bloom-audit-series',version:1,platform:ctx.platform,planned:3,navigationOnly:navigationOnly===true,phase:'waiting',runs:[]};
   emit(empty());
   return true;
  }
@@ -219,6 +222,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
    ...(run.extended&&reading.requested()?{readingExperience:reading.report()}:{}),
    ...(run.diagnostic?{notificationTimingV1:run.diagnostic.finish()}:{}),
    measurementV1:measurementV1(steps,run.platform,run.plan.length),auditParity:auditParity(steps),tabComparison:tabSession.comparison(steps),
+   auditStack:{before:run.depthBefore,after:returned?stackDepth():null},
    navigation:{id:'AW-T02-ROUTE',status,reason:failure??undefined,cycles:5,plannedSteps:run.plan.length,steps,tabLatency:tabLatency(steps),returned,inspector:trace,
     evidence:run.evidence,unmeasured:['physicalTap','screenPaint','dataReady','noDuplicateListeners','firestoreBilledReads','cpu','ram','networkWireBytes']},
    blocked:['AW-T01','AW-T03','AW-T04','AW-T06','AW-T07-LOCAL','AW-T07','AW-T08','AW-T09','AW-T10','AW-T11','AW-01','AW-C10-READ','AW-C10-MUTATION','AW-C10-PERFORMANCE']
@@ -230,7 +234,7 @@ function createAutoTestController({clock=()=>globalThis.performance?.now?.()??Da
   const plan=Array.from({length:5},(_,i)=>ctx.routes.map(target=>({cycle:i+1,target:{...target}}))).flat();
   const extended=!!ctx.extended&&benchmarkStages.length>0;
   if(extended)for(const target of auditRoutes)plan.push({cycle:1,target});
-  const run={commits:new Map(),images:{started:0,loaded:0,errors:0,interrupted:0,totalMs:0},fixture,plan,extended,id:trace,startedAt:suiteStartedAt??new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
+  const run={depthBefore:stackDepth(),commits:new Map(),images:{started:0,loaded:0,errors:0,interrupted:0,totalMs:0},fixture,plan,extended,id:trace,startedAt:suiteStartedAt??new Date().toISOString(),scope:ctx.scope,platform:ctx.platform,evidence:ctx.evidence??'committed-path-only',routes:ctx.routes.map(t=>({...t})),origin:{...ctx.origin},trace,finishTrace:ctx.finishTrace,benchmarkStages,benchmarkInspector,cancelled:false};
   if(run.extended)run.diagnostic=createNotificationTiming(clock);
   active=run;emit({running:true,report:null,completed:0,total:plan.length,step:null});
   void execute(run);

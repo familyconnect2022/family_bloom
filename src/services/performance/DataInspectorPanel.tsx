@@ -5,7 +5,8 @@ import {reading} from './reading.cjs';
 import {tabSession} from './tabSession.cjs';
 import {runOfflinePilot} from './offlinePilot.cjs';
 import {runC10SyntheticAudit} from './c10SyntheticAudit.cjs';
-import {useEffect,useState,useRef,useSyncExternalStore} from 'react';
+import {useFocusEffect} from 'expo-router';
+import {useCallback,useEffect,useState,useRef,useSyncExternalStore} from 'react';
 import {View,Pressable,Image,AppState} from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Clipboard from 'expo-clipboard';
@@ -34,6 +35,15 @@ export function DataInspectorPanel(){
  const scope=JSON.stringify([user?.uid,user?.emailVerified,activeFamilyId,learningSessionEpoch,authStatus,profileStatus,membershipStatus,singleSessionStatus]);
  return <ScopedInspector key={scope}/>;
 }
+function AuditElapsed(){
+ const [start]=useState(()=>Date.now());
+ const [seconds,setSeconds]=useState(0);
+ useEffect(()=>{
+  const timer=setInterval(()=>setSeconds(Math.max(0,Math.floor((Date.now()-start)/1000))),1000);
+  return ()=>clearInterval(timer);
+ },[start]);
+ return <Text>Đã đo bước chuẩn bị {seconds} giây{seconds>=180?' · Đang đo lâu hơn dự kiến. Bạn có thể dừng chuỗi.':''}</Text>;
+}
 function ScopedInspector(){
  const {user,activeFamilyId,learningSessionEpoch,profileStatus,membershipStatus,singleSessionStatus}=useAuth();
  const eligible=isVerifiedDeveloperAccount(user)&&!!activeFamilyId&&!!learningSessionEpoch&&profileStatus==='ready'&&membershipStatus==='ready'&&(singleSessionStatus==='active'||singleSessionStatus==='off');
@@ -53,32 +63,50 @@ function ScopedInspector(){
  const [automatic,setAutomatic]=useState<{diagnostic:DiagnosticResult;inspector:ReturnType<typeof report>;platform:'android';imageProbe:'native-image-on-load'}|null>(null),[autoBusy,setAutoBusy]=useState(false),[step,setStep]=useState('');
  useEffect(()=>{live.current=true;return()=>{live.current=false;if(owner.current&&summary()?.runId===owner.current)stop();};},[]);
  // Mount the actual native Image, rather than relying on getSize for data URLs.
- const probeId=useRef(0),pending=useRef(new Map<number,{finish:(ok:boolean)=>void}>());
+ // A retained inspector may still be mounted behind the current screen.
+ const [visible,setVisible]=useState(false);
+ const focused=useRef(false);
+ const probeCounts=useRef({loaded:0,failed:0,timedOut:0,cancelled:0});
+ const probeId=useRef(0),pending=useRef(new Map<number,{finish:(ok:boolean,reason?:'cancelled'|'timedOut')=>void}>());
  const [probeImages,setProbeImages]=useState<{id:number;uri:string}[]>([]);
  const decode=(uri:string)=>new Promise<void>((resolve,reject)=>{
-  if(!live.current){reject(Error('PROBE_CANCELLED'));return;}
+  if(!live.current||!focused.current){reject(Error('PROBE_CANCELLED'));return;}
   const id=++probeId.current;
-  const finish=(ok:boolean)=>{if(!pending.current.has(id))return;pending.current.delete(id);clearTimeout(timer);if(live.current)setProbeImages(old=>old.filter(v=>v.id!==id));if(ok)resolve();else reject(Error('IMAGE_PROBE_FAILED'));};
-  const timer=setTimeout(()=>finish(false),10000);pending.current.set(id,{finish});setProbeImages(old=>[...old,{id,uri}]);
+  const finish=(ok:boolean,reason?:'cancelled'|'timedOut')=>{
+   if(!pending.current.has(id))return;
+   probeCounts.current[ok?'loaded':(reason??'failed')]++;
+   pending.current.delete(id);clearTimeout(timer);if(live.current)setProbeImages(old=>old.filter(v=>v.id!==id));if(ok)resolve();else reject(Error('IMAGE_PROBE_FAILED'));};
+  const timer=setTimeout(()=>finish(false,'timedOut'),10000);pending.current.set(id,{finish});setProbeImages(old=>[...old,{id,uri}]);
  });
- useEffect(()=>()=>{for(const entry of [...pending.current.values()])entry.finish(false);},[]);
+ const cancelProbes=useCallback(()=>{
+  for(const entry of [...pending.current.values()])entry.finish(false,'cancelled');
+ },[]);
+ useFocusEffect(useCallback(()=>{
+  focused.current=true;setVisible(true);
+  return ()=>{focused.current=false;setVisible(false);cancelProbes();};
+ },[cancelProbes]));
+ useEffect(()=>{
+  const sub=AppState.addEventListener('change',next=>{if(next!=='active')cancelProbes();});
+  return ()=>sub.remove();
+ },[cancelProbes]);
  const runAutomatic=async(intelligent=false,suite=false)=>{
   const batchTicket=autoTestController.snapshot().series;
   const launchValid=()=>batchTicket?.phase!=='running'||autoTestController.snapshot().series===batchTicket;
-  if(!eligible||!user?.uid||!activeFamilyId||locked.current||autoTestController.snapshot().running||summary()?.running)return;
+  if(!focused.current||!eligible||!user?.uid||!activeFamilyId||locked.current||autoTestController.snapshot().running||summary()?.running)return;
+  probeCounts.current={loaded:0,failed:0,timedOut:0,cancelled:0};
   if(suite)reading.prepare();
   locked.current=true;setAutoBusy(true);setAutomatic(null);setNotice('');
   try{
    const suiteStartedAt=new Date().toISOString();
    if(!start('android','G1-T05A'))throw Error('RECORDER_BUSY');
    const id=summary()?.runId;if(!id)throw Error('RECORDER_MISSING');owner.current=id;
-   const guard=()=>launchValid()&&live.current&&AppState.currentState==='active'&&summary()?.runId===id&&summary()?.running===true;
+   const guard=()=>launchValid()&&focused.current&&live.current&&AppState.currentState==='active'&&summary()?.runId===id&&summary()?.running===true;
    const common={request:nativeArticleRequest(user.uid,activeFamilyId,{performanceTrace:true}),validArticle,photos:(root:any)=>articlePhotos(root).photos,guard,progress:setStep,decode};
    if(suite){
     const stages:unknown[]=[];
     let fixture:import('./nativeReaderAudit.cjs').ReaderFixture|undefined;
     const stage=async(name:string,work:()=>Promise<DiagnosticResult>)=>{
-     if(!guard())throw Error('SCOPE_CHANGED');
+     if(!guard())throw Error('SCOPE_CHANGED');setStep(name);
      try{const diagnostic=await work();if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,diagnostic});}
      catch{if(!guard())throw Error('SCOPE_CHANGED');stages.push({name,status:'FAIL',reason:'DIAGNOSTIC_FAILED'});}
     };
@@ -105,7 +133,7 @@ function ScopedInspector(){
     await stage('moments-feed-audit',()=>runMomentFeedAudit({guard,progress:setStep,read:async()=>(await momentPage()).timing}));
     await stage('intelligent-reader',()=>runIntelligentReaderBenchmark({...common,onFixture:value=>{fixture=value;},compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}));
     if(!guard())return;stop();
-    if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:report(),fixture,suiteStartedAt}))throw Error('NAVIGATION_NOT_READY');
+    if(!autoTestController.start({benchmarkStages:stages,benchmarkInspector:{...report(),nativeProbeCounts:{...probeCounts.current}},fixture,suiteStartedAt}))throw Error('NAVIGATION_NOT_READY');
     return;
    }
    const diagnostic=intelligent?await runIntelligentReaderBenchmark({...common,compareConcurrency:true,reverseOrder:nextComparisonOrder(),makeReader:(request,id,revision,warm,limit)=>createArticleReaderCache(request,id,revision,{mark,warm,limit}),makeProbe:()=>createWarmReaderProbe(getCatalogFeed(user.uid,activeFamilyId,'family'))}):await runReadOnlyDiagnostics({...common,makeReader:articleImages});
@@ -123,26 +151,42 @@ function ScopedInspector(){
  const button=(label:string,onPress:()=>void,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={{minHeight:BLOOM_UI.button.standard,justifyContent:'center',opacity:disabled?.45:1}}><Text style={{fontSize:WEB_TYPE.body,color:colors.primary}}>{label}</Text></Pressable>;
  const series=nav.series;
  const seriesActive=series?.phase==='waiting'||series?.phase==='running';
- const seriesReady=eligible&&!summary()?.running&&!nav.running&&!autoBusy;
+ const seriesReady=visible&&eligible&&!nav.running&&!autoBusy;
  const launchRound=useRef(runAutomatic);
  useEffect(()=>{launchRound.current=runAutomatic;});
  useEffect(()=>{
-  if(!series||series.phase!=='waiting'||!seriesReady)return;
-  const timer=setTimeout(()=>{
-   if(autoTestController.snapshot().series!==series)return;
-   if(!live.current||!(AppState.currentState==='active')){autoTestController.stopSeries();return;}
+  if(!series||series.phase!=='waiting'||!seriesReady||!visible)return;
+  // Recorder ownership can change without notifying React. Recheck it at
+  // launch time and leave unrelated recordings untouched on timeout.
+  let disposed=false,retries=0;
+  let timer:ReturnType<typeof setTimeout>;
+  const attempt=()=>{
+   if(disposed||!live.current||autoTestController.snapshot().series!==series)return;
+   if(!focused.current||AppState.currentState!=='active'){autoTestController.stopSeries();return;}
+   if(locked.current||summary()?.running){
+    if(retries++<36){timer=setTimeout(attempt,250);return;}
+    autoTestController.stopSeries();
+    setNotice('Bộ ghi vẫn bận. Chuỗi đã dừng, bạn có thể tải các lượt đã đo.');
+    return;
+   }
    const ticket=autoTestController.claimSeries(series);
    if(!ticket)return;
    const finish=()=>autoTestController.finishLaunch(ticket);
+   if(ticket.navigationOnly){
+    try{autoTestController.start();}finally{finish();}
+    return;
+   }
    void launchRound.current(false,true).then(finish,finish);
-  },series.runs.length?1000:0);
-  return ()=>clearTimeout(timer);
- },[series,seriesReady]);
- if(eligible&&series&&seriesActive)return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
- <Text>Auto Test · Lượt {series.runs.length+1}/3</Text>
- <Text>{nav.running?'Đang chuyển màn hình '+nav.completed+'/'+nav.total:autoBusy?step:'Đang chuẩn bị lượt đo'}</Text>
+  };
+  timer=setTimeout(attempt,series.runs.length?1000:0);
+  return ()=>{disposed=true;clearTimeout(timer);};
+ },[series,seriesReady,visible]);
+ if(visible&&eligible&&series&&seriesActive)return <BloomCard><View style={{gap:WEB_SPACE.sm}}>
+ <Text>{series.navigationOnly?'Chỉ chuyển tab':'Kiểm tra tổng hợp'} · Lượt {series.runs.length+1}/3</Text>
+ {autoBusy&&<AuditElapsed key={series.runs.length}/>}
+ <Text>{nav.running?'Đang chuyển màn hình '+nav.completed+'/'+nav.total:autoBusy?step:summary()?.running?'Đang chờ bộ ghi, tối đa 10 giây':'Đang chuẩn bị lượt đo'}</Text>
  <Text>Giữ ứng dụng ở phía trước và chờ đo xong.</Text>
- {button('Dừng chuỗi',()=>autoTestController.stopSeries())}
+ {button('Dừng chuỗi',()=>{autoTestController.stopSeries();cancelProbes();})}
  {!!probeImages.length&&<View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{flexDirection:'row',gap:WEB_SPACE.xs}}>{probeImages.map(v=><Image key={v.id} source={{uri:v.uri}} resizeMode="contain" style={{width:BLOOM_UI.button.standard,height:BLOOM_UI.button.standard}} onLoad={e=>{const s=e.nativeEvent.source;pending.current.get(v.id)?.finish(!!s&&s.width>0&&s.height>0);}} onError={()=>pending.current.get(v.id)?.finish(false)}/>)}</View>}
  </View></BloomCard>;
 
@@ -192,9 +236,10 @@ function ScopedInspector(){
  {manual&&button('Sao chép JSON thao tác',()=>{void Clipboard.setStringAsync(JSON.stringify(manual,null,2)).then(()=>setNotice('Đã sao chép JSON.')).catch(()=>setNotice('Chưa sao chép được.'));})}
  <Text>Mỗi lượt gồm bài kiểm tra tổng hợp và 28 bước chuyển màn hình. Kết quả được gộp vào một tệp JSON.</Text>
  {button('Chạy tự động 3 lượt',()=>{if(locked.current||summary()?.running||!autoTestController.beginSeries())setNotice('Phiên chưa sẵn sàng.');},!seriesReady||busy)}
+ {button('Chỉ chuyển tab · 3 lượt × 25 bước',()=>{if(locked.current||summary()?.running||!autoTestController.beginSeries(true))setNotice('Phiên chưa sẵn sàng.');},!seriesReady||busy)}
  {eligible&&series&&<View style={{gap:WEB_SPACE.xs}}>
- <Text>{series.phase==='complete'?'Đã đo đủ 3 lượt':'Đo chưa đầy đủ'} · {series.runs.length}/3 báo cáo</Text>
- {series.runs.length>0&&button('Lưu JSON các lượt đo',()=>void saveSeries(),busy||!seriesReady)}
+ <Text>{series.navigationOnly?'Chỉ chuyển tab':'Tổng hợp'} · {series.phase==='complete'?'Đã đo đủ 3 lượt':'Đo chưa đầy đủ'} · {series.runs.length}/3 báo cáo</Text>
+ {series.runs.length>0&&button('Lưu JSON các lượt đo',()=>void saveSeries(),busy||nav.running||autoBusy)}
  </View>}
  {button(nav.running?'Đang chuyển tab '+nav.completed+'/'+nav.total:autoBusy?'Đang đo: '+step:'Chạy Auto Test 2.0',()=>void runAutomatic(false,true),!eligible||autoBusy||nav.running||!!state?.running)}
  {button('Chỉ kiểm thử chuyển tab',()=>{if(!autoTestController.start())setNotice('Chưa thể bắt đầu chuyển tab.');},!eligible||autoBusy||nav.running||!!state?.running)}
