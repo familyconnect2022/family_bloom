@@ -1,4 +1,8 @@
 version: 2.1
+parameters:
+  run_backup_ci:
+    type: boolean
+    default: false
 # Owner-approved 2026-12-12: routine CI source + private rules only; owner builds APK locally.
 # Run only explicit Android source/private-rules candidates; never main or arbitrary test branches.
 jobs:
@@ -17,7 +21,15 @@ jobs:
           command: |
             set -euo pipefail
             test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
-            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            case "$BLOOM_CONFIG_SHA" in
+              ""|"<nil>")
+                echo "Config SHA unavailable; same-repository OAuth checkout; bridge verifies config source independently"
+                git cat-file -e "$BLOOM_CHECKOUT_SHA:.circleci/config.yml"
+                ;;
+              *)
+                test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+                ;;
+            esac
             case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/?*) ;; *) exit 1 ;; esac
             mkdir -p /tmp/bloom-ci
             echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
@@ -279,7 +291,15 @@ jobs:
           command: |
             set -euo pipefail
             test "$(git rev-parse HEAD)" = "$BLOOM_CHECKOUT_SHA"
-            test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+            case "$BLOOM_CONFIG_SHA" in
+              ""|"<nil>")
+                echo "Config SHA unavailable; same-repository OAuth checkout; bridge verifies config source independently"
+                git cat-file -e "$BLOOM_CHECKOUT_SHA:.circleci/config.yml"
+                ;;
+              *)
+                test "$BLOOM_CONFIG_SHA" = "$BLOOM_CHECKOUT_SHA"
+                ;;
+            esac
             case "$CIRCLE_BRANCH" in dev/g1-auto-test-android|test/?*) ;; *) exit 1 ;; esac
             mkdir -p /tmp/bloom-ci
             echo 'export RUNNER_TEMP=/tmp/bloom-ci' >> "$BASH_ENV"
@@ -305,6 +325,7 @@ jobs:
           no_output_timeout: 20m
 workflows:
   bloom-android-pilot:
+    when: << pipeline.parameters.run_backup_ci >>
     jobs:
       - bloom-android-source:
           filters:

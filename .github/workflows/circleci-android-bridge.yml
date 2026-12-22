@@ -1,0 +1,192 @@
+name: Android source and private rules via CircleCI
+on:
+  push:
+    branches:
+      - 'test/**'
+      - 'dev/g1-auto-test-android'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  circleci-android-bridge:
+    if: ${{ startsWith(github.ref, 'refs/heads/test/') || github.ref == 'refs/heads/dev/g1-auto-test-android' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    concurrency:
+      group: circleci-android-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Trigger once, verify exact SHA and collect CircleCI result
+        env:
+          CIRCLECI_API_TOKEN: ${{ secrets.CIRCLECI_API_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, time, subprocess
+          from pathlib import Path
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import urlencode, quote
+          from urllib.error import HTTPError, URLError
+          
+          # Do not follow redirects with the CircleCI token, or log response bodies.
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          
+          def main():
+              token = os.environ.get("CIRCLECI_API_TOKEN", "")
+              branch = os.environ["GITHUB_REF_NAME"]
+              sha = os.environ["GITHUB_SHA"]
+              attempt = int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
+              repo = os.environ["GITHUB_REPOSITORY"]
+              if not token:
+                  raise RuntimeError("Missing CIRCLECI_API_TOKEN repository secret")
+              if repo != "familyconnect2022/family_bloom" or not (branch.startswith("test/") or branch == "dev/g1-auto-test-android"):
+                  raise RuntimeError("Only trusted test branches of this repository are allowed")
+              if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  raise RuntimeError("Unexpected candidate SHA")
+              if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != sha:
+                  raise RuntimeError("GitHub checkout SHA mismatch")
+              slug = "gh/" + repo
+              project = "/project/" + slug
+              opener = build_opener(NoRedirect())
+              deadline = time.monotonic() + 65 * 60
+              required = {"bloom-android-source", "bloom-android-private-rules"}
+              summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
+              config = subprocess.check_output(["git", "show", sha + ":.circleci/config.yml"]).decode("utf-8")
+              def summary(line):
+                  print(line, flush=True)
+                  with summary_path.open("a", encoding="utf-8") as f:
+                      f.write(line + "\n")
+              def api(path, payload=None):
+                  if not path.startswith("/") or time.monotonic() >= deadline:
+                      raise RuntimeError("API request rejected or CI wait deadline exceeded")
+                  req = Request("https://circleci.com/api/v2" + path,
+                                data=None if payload is None else json.dumps(payload).encode(),
+                                headers={"Circle-Token": token, "Accept": "application/json",
+                                         "Content-Type": "application/json"},
+                                method="GET" if payload is None else "POST")
+                  # Newly created CircleCI resources may not be visible immediately.
+                  # Retry only GET; never retry a POST with ambiguous outcome.
+                  resource_read = path.startswith(("/pipeline/", "/workflow/")) or path.split("?", 1)[0].endswith("/artifacts")
+                  attempts = 5 if payload is None and resource_read else (3 if payload is None else 1)
+                  for n in range(attempts):
+                      if time.monotonic() >= deadline:
+                          raise RuntimeError("CI wait deadline exceeded before API retry")
+                      try:
+                          with opener.open(req, timeout=20) as res:
+                              return json.load(res)
+                      except HTTPError as e:
+                          transient = e.code in (429, 500, 502, 503, 504) or (resource_read and e.code == 404)
+                          if payload is None and transient and n + 1 < attempts:
+                              delay = min(2 ** (n + 1), 16)
+                              print(f"CircleCI GET temporarily returned HTTP {e.code}; retrying read in {delay}s (no POST)", flush=True)
+                              time.sleep(delay)
+                              continue
+                          raise RuntimeError(f"CircleCI {'GET' if payload is None else 'POST'} returned HTTP {e.code}; no automatic re-trigger") from None
+                      except (URLError, TimeoutError):
+                          if payload is None and n + 1 < attempts:
+                              time.sleep(min(2 ** (n + 1), 16))
+                              continue
+                          raise RuntimeError("CircleCI connection failed; no automatic re-trigger") from None
+              def pages(path, query=None):
+                  params = dict(query or {})
+                  for _ in range(10):
+                      data = api(path + ("?" + urlencode(params) if params else ""))
+                      yield from data["items"]
+                      next_page = data.get("next_page_token")
+                      if not next_page:
+                          return
+                      params["page-token"] = next_page
+                  raise RuntimeError("CircleCI pagination limit reached; refusing uncertain duplicate trigger")
+              def uid(value):
+                  if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F-]{36}", value):
+                      raise RuntimeError("Invalid CircleCI resource ID")
+                  return value
+              def workflows(pipeline_id):
+                  return [w for w in pages("/pipeline/" + uid(pipeline_id) + "/workflow")
+                          if w.get("name") == "bloom-android-pilot"]
+              def exact(p):
+                  vcs = p.get("vcs") or {}
+                  return vcs.get("branch") == branch and vcs.get("revision") == sha
+              # Reuse an already requested run for the same SHA (including a failed one).
+              # A normal webhook with no enabled workflows is not an actual CI run.
+              chosen = None
+              for p in pages(project + "/pipeline", {"branch": branch}):
+                  if not exact(p):
+                      continue
+                  ws = workflows(p["id"])
+                  is_api = (p.get("trigger") or {}).get("type") == "api"
+                  if ws or is_api:
+                      chosen = p
+                      break
+              if chosen is None:
+                  if attempt > 1:
+                      raise RuntimeError("Rerun has no existing CircleCI pipeline; refusing a duplicate POST")
+                  # OAuth API v2 uses the same repository branch for config and checkout.
+                  chosen = api(project + "/pipeline", {"branch": branch, "parameters": {"run_backup_ci": True}})
+                  summary("CircleCI pipeline requested once.")
+              else:
+                  summary("Reusing existing CircleCI pipeline for the exact candidate.")
+              pid = uid(chosen["id"])
+              summary(f"Candidate: `{sha}`")
+              summary(f"CircleCI pipeline: https://app.circleci.com/pipelines/github/{repo}/{int(chosen['number'])}")
+              verified_config = False
+              while time.monotonic() < deadline:
+                  p = api("/pipeline/" + pid)
+                  if p.get("state") == "errored" or p.get("errors"):
+                      raise RuntimeError("CircleCI pipeline configuration error; inspect linked pipeline")
+                  if not exact(p):
+                      raise RuntimeError("CircleCI returned a different or missing candidate SHA/branch; not PASS")
+                  matches = workflows(pid)
+                  if len(matches) > 1:
+                      raise RuntimeError("Multiple matching workflows; refusing ambiguous result")
+                  if matches:
+                      wf = matches[0]
+                      wid = uid(wf["id"])
+                      if not verified_config:
+                          source = api("/pipeline/" + pid + "/config").get("source")
+                          if not isinstance(source, str) or source.replace("\r\n", "\n").rstrip("\n") != config.replace("\r\n", "\n").rstrip("\n"):
+                              raise RuntimeError("CircleCI source configuration does not match the candidate file")
+                          verified_config = True
+                          summary("Exact pipeline revision and config source verified (line endings normalized).")
+                      status = wf.get("status")
+                      print("CircleCI workflow status:", status, flush=True)
+                      if status == "success":
+                          jobs = list(pages("/workflow/" + wid + "/job"))
+                          by_name = {j["name"]: j for j in jobs if j.get("name") in required}
+                          if set(by_name) != required or any(j.get("status") != "success" for j in by_name.values()):
+                              raise RuntimeError("All required CircleCI jobs must PASS")
+                          for name in sorted(required):
+                              summary(f"- {name}: PASS (job {int(by_name[name]['job_number'])})")
+                          job = int(by_name["bloom-android-source"]["job_number"])
+                          artifacts = list(pages(project + "/" + str(job) + "/artifacts"))
+                          paths = {a.get("path", "") for a in artifacts}
+                          expected = ["garden-performance-metrics","resolved-lock"]
+                          for filename in expected:
+                              if not any(path.split("/")[-1] in (filename, {"garden-performance-metrics": "garden-performance-metrics.jsonl", "resolved-lock": "package-lock.json"}[filename]) for path in paths):
+                                  raise RuntimeError("Required CI artifact missing: " + filename)
+                          summary(f"CircleCI artifacts listed: {len(paths)}; required evidence found.")
+                          summary(f"Workflow: https://app.circleci.com/workflow/{wid}")
+                          summary("PASS: required gates and artifact listing verified for this SHA. No artifacts uploaded to GitHub.")
+                          return
+                      if status not in {"running", "on_hold", "queued"}:
+                          raise RuntimeError(f"CircleCI workflow did not pass: {status}")
+                  time.sleep(30)
+              raise RuntimeError("CircleCI wait exceeded 65 minutes; check linked pipeline; do not re-trigger automatically")
+          
+          if __name__ == "__main__":
+              try:
+                  main()
+              except Exception as e:
+                  # Expected exceptions contain only controlled messages, not token or API payload.
+                  if isinstance(e, RuntimeError):
+                      print("CI BRIDGE FAILED:", str(e), file=sys.stderr)
+                  else:
+                      print("CI BRIDGE FAILED:", type(e).__name__, file=sys.stderr)
+                  sys.exit(1)
+          PY
