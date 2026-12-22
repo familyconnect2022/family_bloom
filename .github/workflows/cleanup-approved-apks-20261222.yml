@@ -1,0 +1,37 @@
+name: One-time approved APK artifact cleanup
+on:
+  push:
+    branches: [maintenance/cleanup-apk-20261222]
+permissions: {}
+jobs:
+  remove-approved-apk-artifacts:
+    if: github.repository == 'familyconnect2022/family_bloom'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Validate all six approved IDs, then delete only them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/approved-apks.txt" <<'LIST'
+          17101918573 android-candidate-apks-d098f5a54fc3ec7c0aaf5943dcaac28d8cd4ee27
+          17076871145 android-candidate-apks-5734806420668fb2b08f6fb49ef84e1190e122e5
+          17024846693 android-candidate-apks-d177c77c1f4c447096aeb30f440c73b565de45d2
+          16977124590 android-candidate-apks-af759b89de32e21c09dd36b8b57a5bdb4a07baac
+          16971104380 android-candidate-apks-627fe9e3ec5c3d41d52793a0fa4019d9e02bfaa7
+          16053666139 android-candidate-apks-f597b0231c8e1f1e20bc92640a9982d220ab8989
+          LIST
+          test "$(wc -l < "$RUNNER_TEMP/approved-apks.txt")" -eq 6
+          while read -r id expected; do
+            actual="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" --jq '.name')"
+            test "$actual" = "$expected"
+            case "$actual" in android-candidate-apks-*) ;; *) exit 1 ;; esac
+          done < "$RUNNER_TEMP/approved-apks.txt"
+          while read -r id expected; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            echo "Deleted artifact $id ($expected)"
+          done < "$RUNNER_TEMP/approved-apks.txt"
