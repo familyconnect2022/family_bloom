@@ -867,47 +867,47 @@
     {
       "path": "bcs-pilot/app.json",
       "bytes": 290,
-      "sha256": "5aade24437d4b072d48b06c64329908e66217cff3bfab1df71bbaa7e151193be"
+      "sha256": "ac8070820829248fb24dc1995726cdced211a71a602defece873f1799cfbe8a3"
     },
     {
       "path": "bcs-pilot/bcs-core.mjs",
-      "bytes": 6290,
-      "sha256": "4a9742494cb52910ba932574913cf0f3001ff19c1a3a6351306f6aff91764065"
+      "bytes": 25371,
+      "sha256": "874168f1d46eb776ebad4dd9dcff4d478d91804afd6378ff82fdf82407725552"
     },
     {
       "path": "bcs-pilot/bcs-core.test.mjs",
-      "bytes": 1922,
-      "sha256": "dc70c8d73c7bc12040eb503cc85d738d7d8f8b32e049bcaa8132b9b72efa59b9"
+      "bytes": 5900,
+      "sha256": "3ed7d777d41a4bc6d6ae71d50d5447bf5bd426014fd691fb128d22417841ebad"
     },
     {
       "path": "bcs-pilot/bcs-fixtures.mjs",
-      "bytes": 1073,
-      "sha256": "4b364b5960e2da73e8f05c69dd743ad378b3953931bcad4229757313cebf4d75"
+      "bytes": 2166,
+      "sha256": "99f59c6ad69dfe30b4e623a7b5ab68e26e658f0309f444713e3bf95037e09726"
     },
     {
       "path": "bcs-pilot/bcs-live.mjs",
-      "bytes": 2013,
-      "sha256": "311deeb7de9f1d5c0387e5ddb28d89c31baa9bcdbd941759770a4546d41b1b83"
+      "bytes": 2578,
+      "sha256": "14fc0671891755481e3d903b2cb8270ab4bfd0baf0dbcd27f051c9babc34ae1a"
     },
     {
       "path": "bcs-pilot/bcs-live.test.mjs",
-      "bytes": 2060,
-      "sha256": "21e5d6c178dad82821925145e71725431431b00d1325dc312901b4cbc0d9db80"
+      "bytes": 3163,
+      "sha256": "b018085991f1513c23a9eeb9e1ea8a22cae1861cc625ffebfcf3aceb5e4d6e85"
     },
     {
       "path": "bcs-pilot/index.js",
-      "bytes": 4535,
-      "sha256": "fd046474c0e1d084d899045834a6f3dab86191c31914324bfa0f296cf4a4fa56"
+      "bytes": 12622,
+      "sha256": "260ec305e0f9d876ceac5375d7c32e55b7dab7ec690d8d0fa830755abd28c00d"
     },
     {
       "path": "bcs-pilot/package.json",
-      "bytes": 222,
-      "sha256": "b9a64d0af5426fc887b6d87f1d2b47215879781025433e7b4eca98926abdb039"
+      "bytes": 292,
+      "sha256": "0ae61478c40c324b0b7f6f3d4787a919ad1081eb29ea64638862aa1bd4e6eabd"
     },
     {
       "path": "bcs-pilot/verify-entry.cjs",
-      "bytes": 1525,
-      "sha256": "dd3de38a3bd41cbb213a50c803d8e3d16e931521f5494ac58b7a7490bf602ca0"
+      "bytes": 1629,
+      "sha256": "a0a8c0f22af94000c3c2f9ca1d7c190075eda423239cd0fe319bad9f2b3e2844"
     },
     {
       "path": "document/ANDROID_METRO_LOGGING_POLICY_2026-11-03.md",

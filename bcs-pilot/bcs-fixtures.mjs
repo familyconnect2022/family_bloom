@@ -7,3 +7,14 @@ export function fixture(kind='rose'){
  return {kind:'bloom-bcs-test',schemaVersion:1,classes:{primary:s},components:{'button.primary':{kind:'button',classId:'primary',tree:{id:'root',type:'row',children:kind==='gold'?[art('left'),title,art('right')]:kind==='olive'?[title]:[art('left'),title]}}},assets:kind==='olive'?{}:{[asset]:image}};
 }
 export const initial=()=>seal(fixture(),0);
+
+// Reusable reference classes: vector double border and corner-preserving artwork.
+export function royal(){
+ const base=fixture('gold'),c=base.components['button.primary'];
+ const shape=(id,geometry,fill,more={})=>({id,type:'shape',geometry,fill,...more});
+ return {...base,schemaVersion:2,classes:{
+ 'velvet':{style:{background:'#45101A',foreground:'#F7EBD8',border:'#C8A252',radius:4,padding:14,gap:10,minHeight:56},regions:{
+ surface:[shape('velvet',{type:'notched',corner:8},{type:'linear',angle:90,stops:[{at:0,color:'#701F3D'},{at:.5,color:'#501421'},{at:1,color:'#320B13'}]})]}},
+ 'royal.frame':{extends:['velvet'],regions:{frame:[shape('frame',{type:'notched',corner:8},'none',{strokes:[{color:'#BA9147',width:2,inset:0},{color:'#F1D298',width:1,inset:4}]})]},modes:{dark:{style:{foreground:'#FFF4E1'}}},states:{pressed:{style:{scale:.98}},disabled:{style:{opacity:.45}},focus:{regions:{accent:[shape('focus',{type:'notched',corner:8},'none',{strokes:[{color:'#FFFFFF',width:1,inset:7}]})]}}}}
+ },components:{'button.primary':{kind:'button',classIds:['royal.frame'],tree:c.tree}}};
+}
