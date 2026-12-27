@@ -865,11 +865,6 @@
       "sha256": "cc92586b6295a2b4739c14f8a3f0495c01ec6778d58675b1feaec6645cc61c4a"
     },
     {
-      "path": "bcs-pilot/README.md",
-      "bytes": 1811,
-      "sha256": "b2cfc4ab6291c11377a37910c1c122661627d5a50f0558e51c4329350701458b"
-    },
-    {
       "path": "bcs-pilot/app.json",
       "bytes": 290,
       "sha256": "5aade24437d4b072d48b06c64329908e66217cff3bfab1df71bbaa7e151193be"
@@ -993,6 +988,11 @@
       "path": "document/firebase/FIREBASE_DATA_SOURCE_CONTRACT_A14.md",
       "bytes": 5934,
       "sha256": "cdf8a7102e0b2e156fb20aeb7d25e44cb01ee8c1aba379ad70536a324a16075f"
+    },
+    {
+      "path": "document/guides/BCS_ANDROID_TEST_README.md",
+      "bytes": 1811,
+      "sha256": "b2cfc4ab6291c11377a37910c1c122661627d5a50f0558e51c4329350701458b"
     },
     {
       "path": "document/guides/BLOOM_DESIGN_SYSTEM.md",
