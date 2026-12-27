@@ -1,0 +1,21 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {registerRootComponent} from 'expo';
+import {AppState,Image,Pressable,SafeAreaView,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {initial} from './bcs-fixtures.mjs';import {plan} from './bcs-core.mjs';import {connect,parsePair} from './bcs-live.mjs';
+// Isolated entry: no production auth, Firebase SDK, notification, upload or root bootstrap.
+function App(){
+ const [active,setActive]=useState(initial),[pairing,setPairing]=useState(''),[status,setStatus]=useState('Chưa kết nối'),[count,setCount]=useState(0),[draft,setDraft]=useState(''),[disabled,setDisabled]=useState(false),[cid,setCid]=useState('button.primary');const stop=useRef(null);
+ const reset=()=>{stop.current?.();stop.current=null;setActive(initial());setPairing('');setDraft('');setCount(0);setCid('button.primary');setStatus('Đã ngắt kết nối');};
+ useEffect(()=>()=>stop.current?.(),[]);
+ const start=()=>{try{const p=parsePair(pairing);reset();setStatus('Đang kết nối');stop.current=connect({pair:p,initial:initial(),visible:()=>AppState.currentState==='active',onValue:setActive,onStatus:s=>{if(s==='denied'){reset();setStatus('Mã hết hạn hoặc bị thu hồi');}else setStatus(s==='ready'?'Đã đồng bộ':'Mất mạng hoặc gói lỗi · giữ bản hợp lệ');}});}catch{setStatus('Mã ghép nối không hợp lệ');}};
+ const selected=Object.hasOwn(active.design.components,cid)?cid:'button.primary',p=plan(active,selected),s=p.style;
+ return <SafeAreaView style={styles.shell}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+ <View style={styles.header}><Text style={styles.heading}>Family Bloom Android Test</Text><Text style={styles.white}>BCS Live Test · Dữ liệu mẫu · Chỉ đọc</Text></View>
+ <View style={styles.card}><Text style={styles.title}>Ghép nối Bloom Theme</Text><TextInput style={styles.input} placeholder="Dán mã ghép nối" value={pairing} onChangeText={setPairing} multiline autoCapitalize="none" autoCorrect={false} accessibilityLabel="Mã ghép nối"/><Control label="Kết nối" onPress={start}/><Control label="Ngắt kết nối" onPress={reset}/><Text accessibilityLiveRegion="polite">{status}</Text></View>
+ <View style={styles.card}><Text style={styles.title}>Component Gallery</Text>{Object.keys(active.design.components).map(id=><Control key={id} label={(selected===id?'✓ ':'')+id} onPress={()=>setCid(id)}/>)}<TextInput value={draft} onChangeText={setDraft} style={styles.input} placeholder="Nhập nội dung thử (cục bộ)"/><Pressable accessibilityRole="button" accessibilityLabel="Xác nhận" accessibilityState={{disabled}} disabled={disabled} onPress={()=>setCount(v=>v+1)} style={[styles.target,{backgroundColor:s.background,borderColor:s.border,borderRadius:s.radius,padding:s.padding,gap:s.gap},disabled&&styles.disabled]}>
+ {p.nodes.map(n=>n.type==='title'?<Text key={n.id} style={[styles.label,{color:s.foreground}]}>Xác nhận</Text>:<Image key={n.id} accessible={false} source={{uri:n.uri}} style={{width:n.size,height:n.size}} resizeMode="contain"/>)}</Pressable>
+ <Text>{count} lần bấm (cục bộ)</Text><Text>Revision {active.revision} · {p.nodeCount} render node</Text><Control label={disabled?'Bật Button':'Tắt Button'} onPress={()=>setDisabled(v=>!v)}/></View></ScrollView></SafeAreaView>;
+}
+function Control({label,onPress}){return <Pressable accessibilityRole="button" onPress={onPress} style={styles.control}><Text style={styles.white}>{label}</Text></Pressable>;}
+const styles=StyleSheet.create({shell:{flex:1,backgroundColor:'#f1f5f0'},content:{padding:16,gap:16},header:{backgroundColor:'#173f33',borderRadius:16,padding:20,gap:8},heading:{fontSize:22,fontWeight:'700',color:'#fff'},white:{color:'#fff',fontSize:14},card:{backgroundColor:'#fff',borderRadius:16,padding:16,gap:12},title:{fontSize:18,fontWeight:'700',color:'#203a31'},input:{borderWidth:1,borderColor:'#93ae9e',borderRadius:10,padding:12,minHeight:48,color:'#203a31'},control:{backgroundColor:'#276349',borderRadius:10,padding:12,minHeight:44,justifyContent:'center',alignItems:'center'},target:{minHeight:48,borderWidth:2,flexDirection:'row',alignItems:'center',justifyContent:'center'},label:{fontSize:16,fontWeight:'700'},disabled:{opacity:.5}});
+registerRootComponent(App);

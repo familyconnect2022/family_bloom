@@ -1,0 +1,1 @@
+{"name":"family-bloom-bcs-pilot","version":"0.1.0","private":true,"main":"index.js","scripts":{"start":"expo start","android":"expo run:android"},"dependencies":{"expo":"~57.0.28","react":"19.2.3","react-native":"0.86.3"}}
