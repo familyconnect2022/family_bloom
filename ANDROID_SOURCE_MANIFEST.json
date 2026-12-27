@@ -2,12 +2,12 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2038,
+  "fileCount": 2050,
   "files": [
     {
       "path": ".circleci/config.yml",
-      "bytes": 20132,
-      "sha256": "744ddf22d6a583b4befdd93c6d578d39676a37d485d7fd236aef3550c478029a"
+      "bytes": 20385,
+      "sha256": "a0a913292883be19c2e0b0279e8ec8520e96714314c1732e40caf1157371be17"
     },
     {
       "path": ".easignore",
@@ -853,6 +853,66 @@
       "path": "assets/xiangqi/red_soldier.png",
       "bytes": 138408,
       "sha256": "e6818c0ed6055040a5f762a2b03b31084623bedab122fea1ea2a529e2f47f6e0"
+    },
+    {
+      "path": "bcs-pilot/.gitignore",
+      "bytes": 70,
+      "sha256": "c50eb50354f87a52a3ab34435d35ed389f0e35f86d54fd4ce2eaadf2362c6124"
+    },
+    {
+      "path": "bcs-pilot/BUILD_BCS_TEST_APK.bat",
+      "bytes": 923,
+      "sha256": "cc92586b6295a2b4739c14f8a3f0495c01ec6778d58675b1feaec6645cc61c4a"
+    },
+    {
+      "path": "bcs-pilot/README.md",
+      "bytes": 1811,
+      "sha256": "b2cfc4ab6291c11377a37910c1c122661627d5a50f0558e51c4329350701458b"
+    },
+    {
+      "path": "bcs-pilot/app.json",
+      "bytes": 290,
+      "sha256": "5aade24437d4b072d48b06c64329908e66217cff3bfab1df71bbaa7e151193be"
+    },
+    {
+      "path": "bcs-pilot/bcs-core.mjs",
+      "bytes": 6290,
+      "sha256": "4a9742494cb52910ba932574913cf0f3001ff19c1a3a6351306f6aff91764065"
+    },
+    {
+      "path": "bcs-pilot/bcs-core.test.mjs",
+      "bytes": 1922,
+      "sha256": "dc70c8d73c7bc12040eb503cc85d738d7d8f8b32e049bcaa8132b9b72efa59b9"
+    },
+    {
+      "path": "bcs-pilot/bcs-fixtures.mjs",
+      "bytes": 1073,
+      "sha256": "4b364b5960e2da73e8f05c69dd743ad378b3953931bcad4229757313cebf4d75"
+    },
+    {
+      "path": "bcs-pilot/bcs-live.mjs",
+      "bytes": 2013,
+      "sha256": "311deeb7de9f1d5c0387e5ddb28d89c31baa9bcdbd941759770a4546d41b1b83"
+    },
+    {
+      "path": "bcs-pilot/bcs-live.test.mjs",
+      "bytes": 2060,
+      "sha256": "21e5d6c178dad82821925145e71725431431b00d1325dc312901b4cbc0d9db80"
+    },
+    {
+      "path": "bcs-pilot/index.js",
+      "bytes": 4535,
+      "sha256": "fd046474c0e1d084d899045834a6f3dab86191c31914324bfa0f296cf4a4fa56"
+    },
+    {
+      "path": "bcs-pilot/package.json",
+      "bytes": 222,
+      "sha256": "b9a64d0af5426fc887b6d87f1d2b47215879781025433e7b4eca98926abdb039"
+    },
+    {
+      "path": "bcs-pilot/verify-entry.cjs",
+      "bytes": 1525,
+      "sha256": "dd3de38a3bd41cbb213a50c803d8e3d16e931521f5494ac58b7a7490bf602ca0"
     },
     {
       "path": "document/ANDROID_METRO_LOGGING_POLICY_2026-11-03.md",
@@ -9700,6 +9760,16 @@
       "sha256": "9acd1e8fcdb680f8f8b51fb30f150126b5596b5af008580871739791b8d93891"
     },
     {
+      "path": "src/services/performance/notificationTiming.cjs",
+      "bytes": 2700,
+      "sha256": "afb3e7492cf22d68fbcdbde6c39c156ab8ab112878c16eb507ab7b167c9d1a15"
+    },
+    {
+      "path": "src/services/performance/notificationTiming.d.cts",
+      "bytes": 911,
+      "sha256": "6649efa9567d7bc5050fca8019fd1eddfbddc2dd98b47cda4405b6fa8fafc4e7"
+    },
+    {
       "path": "src/services/performance/offlinePilot.cjs",
       "bytes": 1924,
       "sha256": "94e971ef3c0a947a3743a0e88932437d02aab7908a77b0522f67992203e3f26a"
@@ -10183,16 +10253,6 @@
       "path": "updates/android-web-split/tools/apply.cjs",
       "bytes": 7802,
       "sha256": "69ae20998148e921d6249ee682b3dd12a4130a5ae2cb9a59126851802e99be87"
-    },
-    {
-      "path": "src/services/performance/notificationTiming.cjs",
-      "bytes": 2700,
-      "sha256": "afb3e7492cf22d68fbcdbde6c39c156ab8ab112878c16eb507ab7b167c9d1a15"
-    },
-    {
-      "path": "src/services/performance/notificationTiming.d.cts",
-      "bytes": 911,
-      "sha256": "6649efa9567d7bc5050fca8019fd1eddfbddc2dd98b47cda4405b6fa8fafc4e7"
     }
   ],
   "candidate": "C12-ANDROID-SHELF-MEDIA",

@@ -12,9 +12,11 @@ export function connect({pair,initial,onValue,onStatus,fetcher=fetch,visible=()=
   if(!visible()){timer=setTimeout(run,interval);return;}
   const ticket=++epoch;controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),8000);
   try{
-   const r=await fetcher(pair.endpoint,{method:'GET',headers:{Authorization:'Bearer '+pair.token},credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal});
+   const r=await fetcher(pair.endpoint,{method:'GET',headers:{Authorization:'Bearer '+pair.token,'If-None-Match':'"'+current.revision+'-'+current.sha256+'"'},credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal});
    if(stopped||ticket!==epoch)return;
+   if(r.url&&r.url!==pair.endpoint)throw Error('Unexpected endpoint');
    if(r.status===401||r.status===403){stop();onStatus('denied');return;}
+   if(r.status===304){onStatus('ready');return;}
    if(!r.ok)throw Error('Connection');
    const body=await r.text();if(body.length>MAX_BYTES+2000)throw Error('Oversize');
    const next=accept(current,JSON.parse(body));if(stopped||ticket!==epoch)return;
