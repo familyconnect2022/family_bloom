@@ -1,5 +1,5 @@
 name: BCS Test APK (Owner exception)
-run-name: BCS Test APK from 1e69ccce79ef
+run-name: BCS Test APK from d8c78b8a76e9
 on:
   push:
     branches: ['build/bcs-apk-test']
@@ -15,14 +15,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
-      BCS_SOURCE_SHA: 1e69ccce79ef8fdeedd67d5fb99bd199423a89a6
+      BCS_SOURCE_SHA: d8c78b8a76e9ab6690ea3e2afbf2b6994e068dd9
       CI: 'true'
       EXPO_NO_TELEMETRY: '1'
     steps:
       - name: Checkout exact Owner/Dot PASS source
         uses: actions/checkout@v4
         with:
-          ref: 1e69ccce79ef8fdeedd67d5fb99bd199423a89a6
+          ref: d8c78b8a76e9ab6690ea3e2afbf2b6994e068dd9
           persist-credentials: false
           sparse-checkout: bcs-pilot
       - uses: actions/setup-node@v4
@@ -89,7 +89,7 @@ jobs:
       - name: Upload installable APK (private repository, 7 days)
         uses: actions/upload-artifact@v4
         with:
-          name: Family_Bloom_BCS_Test-1e69ccce79ef
+          name: Family_Bloom_BCS_Test-d8c78b8a76e9
           path: ${{ runner.temp }}/bcs-test-apk/
           if-no-files-found: error
           retention-days: 7
