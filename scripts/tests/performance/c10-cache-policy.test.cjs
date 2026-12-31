@@ -533,3 +533,33 @@ test('C17 UI timeout invalidates late responses and never starts second pass',as
 });
 
 require('./c19.test.cjs');
+
+// CP13: execute exact Home live-effect body with isolated auth and registry adapters.
+test('CP13 Home gates all three heads on verified scope and ignores retired callbacks',()=>{
+ const fs=require('node:fs'),ts=require('typescript');
+ const src=fs.readFileSync(require.resolve('../../../src/hooks/family/useFamilyDashboard.ts'),'utf8');
+ const body=src.slice(src.indexOf('  useTabLiveEffect("home", (scope) => {'),src.indexOf('  const upcomingEvents = useMemo('));
+ assert.ok(body.includes('return () => stops.forEach'));
+ function install(yearlyScope,ref,live=true){
+  const registered=[],updates=[],stops=[];
+  const noop=()=>{},track=(...v)=>updates.push(v);
+  const register=o=>{registered.push(o);return()=>stops.push(o.listenerName)};
+  const args={useTabLiveEffect:(_tab,effect)=>{args.dispose=effect({isCurrent:()=>live});},familyId:'f',user:{uid:'u'},yearlyScope,yearlyScopeRef:ref,
+   subscribeSharedRealtime:register,subscribeSharedYearlyEvents:(_f,_scope,key,name,options)=>register({key,listenerName:name,...options}),
+   DATA_LIMITS:{dashboard:{upcomingEvents:4,recentMoments:3}},calendarService:{},momentsService:{},familyHomeWarmCache:{update:track},
+   setUpcomingBase:track,setUpcomingHasMoreBase:track,setEventsLoading:noop,setYearlyEvents:track,setRecentMoments:track,setMomentsHaveMore:track,setMomentsLoading:noop,setError:track};
+  args.dispose=undefined;
+  new Function(...Object.keys(args),ts.transpile(body,{target:ts.ScriptTarget.ES2022}))(...Object.values(args));
+  return {registered,updates,stops,dispose:args.dispose};
+ }
+ const ref={current:null};assert.equal(install(null,ref).registered.length,0);
+ ref.current='epoch-1';const old=install('epoch-1',ref);assert.equal(old.registered.length,3);
+ assert.ok(old.registered[0].key.includes('epoch-1'));assert.ok(old.registered[2].key.includes('epoch-1'));
+ const page={items:[],hasMore:false};old.registered[0].onData(page);old.registered[1].onData([]);old.registered[2].onData(page);
+ assert.ok(old.updates.length>0);const previous=old.updates.length;
+ ref.current=null;for(const owner of old.registered){owner.onData(page);owner.onError(Error('retired'))}
+ assert.equal(old.updates.length,previous);old.dispose();assert.equal(old.stops.length,3);
+ ref.current='epoch-2';const fresh=install('epoch-2',ref);
+ assert.equal(fresh.registered.length,3);assert.notEqual(fresh.registered[0].key,old.registered[0].key);assert.notEqual(fresh.registered[2].key,old.registered[2].key);
+ const inactive=install('epoch-2',ref,false);for(const owner of inactive.registered)owner.onError(Error('inactive'));assert.equal(inactive.updates.length,0);
+});
