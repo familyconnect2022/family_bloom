@@ -6356,8 +6356,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 41297,
-      "sha256": "61ddbf7b368b11bacef0ba8805cacf07f13f85045a39e68da70994924dd7cfa8"
+      "bytes": 43916,
+      "sha256": "2ddbdad0aae852f62803dc9de97647e4ff02e56eccfb520bc1ea62d21a1ac219"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -6381,8 +6381,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-reaction-mutation.test.cjs",
-      "bytes": 5002,
-      "sha256": "e1e706aa5c9cdf6496259d7bbfc314ff1becb264f0745cd6dd78ec4b1999385d"
+      "bytes": 7793,
+      "sha256": "8fc4c5e793bfc493be022a3d4a5ef73a7fce0299cfabbb594ffe54bcf5060b50"
     },
     {
       "path": "scripts/tests/performance/c10-warm-cache.test.cjs",
@@ -7996,8 +7996,8 @@
     },
     {
       "path": "src/components/moments/MomentCard.tsx",
-      "bytes": 63212,
-      "sha256": "8a54f1efe350b35e68160273d44615cd9a4e5d727597d15fb84d4c96d8e71d7e"
+      "bytes": 64862,
+      "sha256": "4e268834f7996e8d454b62c486a1ac94c4be48537c2c675eb4e37cf30de23735"
     },
     {
       "path": "src/components/moments/MomentFamilyMultiPicker.tsx",
@@ -8901,8 +8901,8 @@
     },
     {
       "path": "src/hooks/family/useFamilyDashboard.ts",
-      "bytes": 6933,
-      "sha256": "c16c2a4050af2755b27006179c68757aec9aee9b2772382ab613876bcabad5ad"
+      "bytes": 7011,
+      "sha256": "4e2f4732cc54021e68d190bffb452286556fa61ffe185d43402f09fea6848886"
     },
     {
       "path": "src/hooks/family/useFamilyEvent.ts",
