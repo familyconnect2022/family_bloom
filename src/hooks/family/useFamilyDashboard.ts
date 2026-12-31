@@ -52,10 +52,12 @@ export const useFamilyDashboard = (familyId: string | null | undefined) => {
   }, [familyId, sharedEvents?.upcomingPage, sharedEvents?.yearlyEvents, sharedEventsMatch, sharedMoments?.page, sharedMomentsMatch]);
 
   useTabLiveEffect("home", (scope) => {
-    if (!familyId) return;
+    // Like Web CP12D: no Home head acquisition while authority is unverified.
+    if (!familyId || !user?.uid || !yearlyScope) return;
+    const current = () => scope.isCurrent() && yearlyScopeRef.current === yearlyScope;
     const stops = [
       subscribeSharedRealtime<EventPage>({
-        key: `home.events.upcoming:${familyId}:${DATA_LIMITS.dashboard.upcomingEvents}`,
+        key: `home.events.upcoming:${yearlyScope}:${DATA_LIMITS.dashboard.upcomingEvents}`,
         listenerName: "home.events.upcoming",
         start: (onData, onError) => calendarService.subscribeUpcoming(
           familyId,
@@ -64,14 +66,14 @@ export const useFamilyDashboard = (familyId: string | null | undefined) => {
           DATA_LIMITS.dashboard.upcomingEvents,
         ),
         onData: (page) => {
-          if (!scope.isCurrent()) return;
+          if (!current()) return;
           setUpcomingBase(page.items);
           setUpcomingHasMoreBase(page.hasMore);
           setEventsLoading(false);
           if (user?.uid) familyHomeWarmCache.update(user.uid, familyId, { upcomingEvents: page.items, upcomingHasMore: page.hasMore });
         },
         onError: (nextError) => {
-          if (!scope.isCurrent()) return;
+          if (!current()) return;
           setError(nextError);
           setEventsLoading(false);
         },
@@ -79,20 +81,20 @@ export const useFamilyDashboard = (familyId: string | null | undefined) => {
       }),
       subscribeSharedYearlyEvents(familyId,yearlyScope,`home.events.yearly:${familyId}`,"home.events.yearly",{
         onData: (items) => {
-          if (!scope.isCurrent()||yearlyScopeRef.current!==yearlyScope) return;
+          if (!current()) return;
           setYearlyEvents(items);
           setEventsLoading(false);
           if (user?.uid) familyHomeWarmCache.update(user.uid, familyId, { yearlyEvents: items });
         },
         onError: (nextError) => {
-          if (!scope.isCurrent()||yearlyScopeRef.current!==yearlyScope) return;
+          if (!current()) return;
           setError(nextError);
           setEventsLoading(false);
         },
         keepAliveMs: 1200,
       }),
       subscribeSharedRealtime<MomentPage>({
-        key: `home.moments.latest:${familyId}:${DATA_LIMITS.dashboard.recentMoments}`,
+        key: `home.moments.latest:${yearlyScope}:${DATA_LIMITS.dashboard.recentMoments}`,
         listenerName: "home.moments.latest",
         start: (onData, onError) => momentsService.subscribeLatest(
           familyId,
@@ -101,7 +103,7 @@ export const useFamilyDashboard = (familyId: string | null | undefined) => {
           DATA_LIMITS.dashboard.recentMoments,
         ),
         onData: (page) => {
-          if (!scope.isCurrent()) return;
+          if (!current()) return;
           const next = page.items.slice(0, DATA_LIMITS.dashboard.recentMoments);
           setRecentMoments(next);
           setMomentsHaveMore(page.hasMore);
@@ -109,7 +111,7 @@ export const useFamilyDashboard = (familyId: string | null | undefined) => {
           if (user?.uid) familyHomeWarmCache.update(user.uid, familyId, { moments: next, momentsHaveMore: page.hasMore });
         },
         onError: (nextError) => {
-          if (!scope.isCurrent()) return;
+          if (!current()) return;
           setError(nextError);
           setMomentsLoading(false);
         },
