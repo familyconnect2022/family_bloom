@@ -38,15 +38,15 @@ function setupQueue(read=async()=>null){
  const ts=require('typescript'),fs=require('node:fs');
  const src=fs.readFileSync(require.resolve('../../../src/components/moments/MomentCard.tsx'),'utf8');
  const body=src.slice(src.indexOf('type ReactionState ='),src.indexOf('const reactionQueues ='));
- let run,view,idles=0;
+ let run,view,idles=0,now=0,due=0;
  const writes=[];
  const create=new Function('reactionPlan','setTimeout','clearTimeout',
    ts.transpile(body,{target:ts.ScriptTarget.ES2022})+'\nreturn createReactionQueue')(
-   reactionPlan,fn=>{run=fn;return 1},()=>{run=null});
- const queue=create({...empty(),love:2},()=>idles++);
+   reactionPlan,(fn,delay)=>{run=fn;due=now+delay;return 1},()=>{run=null});
+ const queue=create({...empty(),love:2},()=>idles++,()=>now);
  const subscribe=()=>queue.subscribe({show:v=>{view=v},read,
    write:kind=>new Promise((resolve,reject)=>writes.push({kind,resolve,reject}))});
- return {queue,subscribe,stop:subscribe(),writes,start:()=>run(),view:()=>view,idles:()=>idles};
+ return {queue,subscribe,stop:subscribe(),writes,start:()=>{assert.ok(run);now=due;return run()},advance:time=>{assert.ok(time>=now);now=time;if(run&&due<=now)return run();},due:()=>run?due:null,view:()=>view,idles:()=>idles};
 }
 test('late personal read reprojects the first tap and restores the previous reaction on failure',async()=>{
  const q=setupQueue(async()=>'love');
@@ -70,11 +70,13 @@ test('one writer survives remount, coalesces taps and rolls back to latest ackno
  assert.equal(q.view().reaction,'wow');
  assert.equal(q.writes.length,1);
  q.writes[0].resolve({reaction:'like',reactionCounts:{...empty(),like:4,love:2}});
- await Promise.resolve();
+ await done;
+ assert.deepEqual(q.writes.map(x=>x.kind),['like']);
+ const latest=q.start();
  assert.deepEqual(q.writes.map(x=>x.kind),['like','wow']);
  assert.deepEqual(q.view().reactionCounts,{...empty(),like:3,love:2,wow:1});
  q.writes[1].reject(Error('denied'));
- await done;
+ await latest;
  assert.equal(q.view().reaction,'like');
  assert.equal(q.view().reactionCounts.like,4);
  detach();
@@ -99,4 +101,48 @@ test('a stale read cannot overwrite a successful write',async()=>{
  await done;
  finish('love');await loading;
  assert.equal(q.view().reaction,'wow');
+});
+
+test('continuous taps cannot postpone first dispatch beyond 500 ms',async()=>{
+ const q=setupQueue();
+ q.queue.tap('like');
+ for(const t of [100,200,300,400,490]){q.advance(t);q.queue.tap('like');}
+ assert.equal(q.due(),500);
+ assert.equal(q.writes.length,0);
+ const pending=q.advance(500);
+ assert.equal(q.writes.length,1);
+ assert.equal(q.writes[0].kind,null);
+ q.writes[0].resolve({reaction:null,reactionCounts:empty()});
+ await pending;
+ assert.equal(q.writes.length,1);
+});
+test('taps around a slow ACK share one remaining quiet window instead of two writes',async()=>{
+ const q=setupQueue();
+ q.queue.tap('like');
+ const first=q.start(); // t=180
+ q.advance(200);q.queue.tap('sad');
+ q.advance(210);q.writes[0].resolve({reaction:'like',reactionCounts:{...empty(),like:1}});
+ await first;
+ assert.equal(q.writes.length,1);assert.equal(q.due(),380);
+ q.advance(250);q.queue.tap('wow');assert.equal(q.due(),430);
+ q.advance(429);assert.equal(q.writes.length,1);
+ const last=q.advance(430);assert.deepEqual(q.writes.map(w=>w.kind),['like','wow']);
+ q.writes[1].resolve({reaction:'wow',reactionCounts:{...empty(),wow:1}});
+ await last;assert.equal(q.view().reaction,'wow');
+});
+test('same desired intent confirmed by exact ACK never dispatches again',async()=>{
+ const q=setupQueue();q.queue.tap('love');const first=q.start();
+ q.advance(200);q.queue.tap('love');q.queue.tap('love');
+ q.writes[0].resolve({reaction:'love',reactionCounts:{...empty(),love:3}});
+ await first; assert.equal(q.due(),null);assert.equal(q.writes.length,1);
+});
+test('reaction write guards native physical transaction across scope changes',async()=>{
+ const fs=require('node:fs'),src=fs.readFileSync(require.resolve('../../../src/components/moments/MomentCard.tsx'),'utf8');
+ const start=src.indexOf('      async write(desired) {'),end=src.indexOf('      async read()',start);
+ const body=src.slice(start,end);
+ const flights=new Set();let active=true,release;let calls=0;
+ const worker=new Function('authorized','reactionPhysicalFlights','reactionResource','momentsService','familyId','post','currentUid','return ({'+body+'}).write')(()=>active,flights,'synthetic', {setReaction:()=>{calls++;return new Promise(r=>{release=r})}},'f',{id:'p'},'u');
+ const first=worker('like');await assert.rejects(worker('wow'),/REACTION_IN_FLIGHT/);assert.equal(calls,1);
+ active=false;release({reaction:'like',reactionCounts:empty()});await assert.rejects(first,/AUTH_CHANGED/);assert.equal(flights.size,0);
+ await assert.rejects(worker('love'),/AUTH_CHANGED/);assert.equal(calls,1);
 });
