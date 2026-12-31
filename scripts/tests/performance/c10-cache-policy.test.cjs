@@ -563,3 +563,29 @@ test('CP13 Home gates all three heads on verified scope and ignores retired call
  assert.equal(fresh.registered.length,3);assert.notEqual(fresh.registered[0].key,old.registered[0].key);assert.notEqual(fresh.registered[2].key,old.registered[2].key);
  const inactive=install('epoch-2',ref,false);for(const owner of inactive.registered)owner.onError(Error('inactive'));assert.equal(inactive.updates.length,0);
 });
+
+// CP14: execute the exact Home card handlers through the native navigation contract.
+test('CP14 recent Home Moment opens the selected scoped post; section opens general feed',()=>{
+ const fs=require('node:fs'),ts=require('typescript');
+ const home=fs.readFileSync(require.resolve('../../../src/app/(tabs)/index.tsx'),'utf8');
+ const source=home.slice(home.indexOf('const HomeMomentsIsland ='),home.indexOf('const HomeMembersIsland ='));
+ assert.ok(source.includes('DashboardMomentCard'));
+ assert.ok(home.includes('<HomeMomentsIsland moments={recentMoments} loading={momentsLoading} familyId={activeFamilyId} />'));
+ const calls=[],router={push:href=>calls.push(['push',href]),navigate:href=>calls.push(['navigate',href])};
+ const h=(type,props,...children)=>({type,props,children:children.flat(Infinity).filter(x=>x&&typeof x==='object')});
+ const adapters={memo:f=>f,useA3LegacyStyles:()=>({}),styles:{},useRouter:()=>router,h,
+  View:'View',BloomSectionHeader:'Header',DashboardMomentCard:'Card',HomeSectionSkeleton:'Skeleton',BloomEmptyState:'Empty'};
+ const output=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,jsxFactory:'h'}}).outputText;
+ const render=new Function(...Object.keys(adapters),output+'\nreturn HomeMomentsIsland;')(...Object.values(adapters));
+ const collect=node=>[node,...node.children.flatMap(collect)];
+ const posts=[{id:'a',familyId:'f'},{id:'b',familyId:'f'},{id:'foreign',familyId:'other'},{id:'',familyId:'f'}];
+ const rendered=collect(render({moments:posts,loading:false,familyId:'f'}));
+ const cards=rendered.filter(x=>x.type==='Card');assert.equal(cards.length,4);assert.equal(calls.length,0);
+ cards[1].props.onPress();cards[0].props.onPress();cards[2].props.onPress();cards[3].props.onPress();
+ rendered.find(x=>x.type==='Header').props.onAction();
+ const missingScope=collect(render({moments:[posts[0]],loading:false,familyId:null}));missingScope.find(x=>x.type==='Card').props.onPress();
+ assert.deepEqual(calls,[['navigate',{pathname:'/(tabs)/moments',params:{highlightMomentId:'b',highlightFamilyId:'f'}}],['navigate',{pathname:'/(tabs)/moments',params:{highlightMomentId:'a',highlightFamilyId:'f'}}],['push','/moments']]);
+ const feed=fs.readFileSync(require.resolve('../../../src/app/(tabs)/moments.tsx'),'utf8');
+ assert.ok(feed.includes('if (highlightFamilyId && highlightFamilyId !== activeFamilyId) return;'));
+ assert.ok(feed.indexOf('if (existingIndex >= 0)')<feed.indexOf('const targetPromise=momentDeepLinkCache.getPending'));
+});

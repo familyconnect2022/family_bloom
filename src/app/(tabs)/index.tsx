@@ -351,7 +351,7 @@ const HomeUpcomingIsland = memo(function HomeUpcomingIsland({
   );
 });
 
-const HomeMomentsIsland = memo(function HomeMomentsIsland({ moments, loading }: { moments: MomentPost[]; loading: boolean }) {
+const HomeMomentsIsland = memo(function HomeMomentsIsland({ moments, loading, familyId }: { moments: MomentPost[]; loading: boolean; familyId?: string | null }) {
   const __a3_styles = useA3LegacyStyles(styles);
 
   
@@ -361,7 +361,11 @@ const HomeMomentsIsland = memo(function HomeMomentsIsland({ moments, loading }: 
       <BloomSectionHeader title="Kỷ niệm mới nở" subtitle="Một vài điều vừa được giữ lại cho nhà mình" actionIcon="images-outline" onAction={() => router.push("/moments")} />
       {moments.length ? (
         <View style={__a3_styles.momentGrid}>
-          {moments.slice(0, 4).map((post) => <DashboardMomentCard key={post.id} post={post} onPress={() => router.push("/moments")} />)}
+          {moments.slice(0, 4).map((post) => <DashboardMomentCard key={post.id} post={post} onPress={() => {
+            // Reuse the scoped native detail/scroll path; never fetch on Home merely to navigate.
+            if (!familyId || post.familyId !== familyId || !post.id) return;
+            router.navigate({ pathname: "/(tabs)/moments", params: { highlightMomentId: post.id, highlightFamilyId: familyId } } as never);
+          }} />)}
         </View>
       ) : loading ? <HomeSectionSkeleton kind="grid" /> : (
         <BloomEmptyState icon="images-outline" title="Tường nhà đang chờ chuyện mới" description="Một bức ảnh nhỏ cũng đủ làm ngôi nhà ấm hơn đó 🌸" compact />
@@ -519,7 +523,7 @@ export default function HomeScreen() {
 
         <HomeOnThisDayIsland posts={onThisDay} loading={onThisDayLoading} />
 
-        <HomeMomentsIsland moments={recentMoments} loading={momentsLoading} />
+        <HomeMomentsIsland moments={recentMoments} loading={momentsLoading} familyId={activeFamilyId} />
 
         <HomeMembersIsland members={members} loading={membersLoading} />
 

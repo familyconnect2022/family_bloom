@@ -6356,8 +6356,8 @@
     },
     {
       "path": "scripts/tests/performance/c10-cache-policy.test.cjs",
-      "bytes": 43916,
-      "sha256": "2ddbdad0aae852f62803dc9de97647e4ff02e56eccfb520bc1ea62d21a1ac219"
+      "bytes": 46446,
+      "sha256": "80ddc7230d4bba85ed36d426c2d40986aea9abc27dae542b6322c91473075a55"
     },
     {
       "path": "scripts/tests/performance/c10-comment-delivery.test.cjs",
@@ -7686,8 +7686,8 @@
     },
     {
       "path": "src/app/(tabs)/index.tsx",
-      "bytes": 37838,
-      "sha256": "3a4899eb94441e2d439344db22e4b753409146521a84774e861f283a5904b257"
+      "bytes": 38206,
+      "sha256": "bc864de8f7e53bc47e66e92e19897396f46d57ce6813d02309aa62b42bd2a3e5"
     },
     {
       "path": "src/app/(tabs)/moments.tsx",
