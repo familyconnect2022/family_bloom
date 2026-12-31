@@ -140,7 +140,7 @@ const EMPTY_MEDIA: MomentMedia[] = [];
 
 type ReactionState = Pick<MomentPost, "reactionCounts"> & {reaction: MomentReaction | null};
 function createReactionQueue(initial: MomentPost["reactionCounts"],
-  idle: () => void) {
+  idle: () => void, clock: () => number = () => performance.now()) {
   type Client = {
     show: (view: ReactionState) => void;
     write: (desired: MomentReaction | null) => Promise<ReactionState>;
@@ -151,6 +151,9 @@ function createReactionQueue(initial: MomentPost["reactionCounts"],
   let desired: MomentReaction | null = null;
   let hydrated = false, reading = false, writing = false, dirty = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let firstPending: number | null = null, lastPending: number | null = null;
+  // Same bounded quiet/max window as the accepted Web reaction burst.
+  const quietMs = 180, maxMs = 500;
   const observers = new Set<Client>();
 
   function notify() {
@@ -173,28 +176,48 @@ function createReactionQueue(initial: MomentPost["reactionCounts"],
     } catch { /* A later viewport entry may retry. */ }
     finally { reading = false; }
   }
-  async function flush() {
-    if (timer) clearTimeout(timer);
+  function clearTimer() {
+    if (timer !== undefined) clearTimeout(timer);
     timer = undefined;
+  }
+  function clearPending() {
+    firstPending = null;
+    lastPending = null;
+  }
+  function schedule() {
+    clearTimer();
+    if (writing || !dirty) return;
+    const now = clock();
+    const due = Math.min((lastPending ?? now) + quietMs, (firstPending ?? now) + maxMs);
+    timer = setTimeout(flush, Math.max(0, due - now));
+  }
+  async function flush() {
+    clearTimer();
     if (writing || !dirty) return;
     writing = true;
-    while (dirty) {
-      const sent = desired;
-      try {
-        base = await client.write(sent);
-        hydrated = true;
-        dirty = desired !== base.reaction;
-      } catch {
-        // A failed older request must not undo a newer selection.
-        if (sent === desired) {
-          desired = base.reaction;
-          dirty = false;
-        }
+    const sent = desired;
+    clearPending();
+    try {
+      base = await client.write(sent);
+      hydrated = true;
+      // The exact ACK, rather than a possibly stale cache, settles matching intent.
+      dirty = desired !== base.reaction;
+    } catch {
+      // Preserve the known rollback behavior; never replay an obsolete toggle.
+      if (sent === desired) {
+        desired = base.reaction;
+        dirty = false;
       }
-      notify();
     }
     writing = false;
-    if (!observers.size) idle();
+    if (!dirty) clearPending();
+    notify();
+    if (dirty) {
+      // A newer tap during an ACK must still get its remaining quiet window.
+      // Ordinary row removal retains the existing last-intent flush contract.
+      if (!observers.size) await flush();
+      else schedule();
+    } else if (!observers.size) idle();
     else if (!hydrated) void hydrate();
   }
   return {
@@ -209,7 +232,7 @@ function createReactionQueue(initial: MomentPost["reactionCounts"],
           return;
         }
         if (dirty) void flush();
-        else idle();
+        else if (!writing) idle();
       };
     },
     hydrate,
@@ -222,13 +245,16 @@ function createReactionQueue(initial: MomentPost["reactionCounts"],
       desired = desired === kind ? null : kind;
       dirty = true;
       notify();
-      if (writing) return;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(flush, 180);
+      const now = clock();
+      firstPending ??= now;
+      lastPending = now;
+      schedule();
     },
   };
 }
 const reactionQueues = new Map<string, ReturnType<typeof createReactionQueue>>();
+// A native transaction cannot be cancelled on a genuine scope remount.
+const reactionPhysicalFlights = new Set<string>();
 
 function MomentCardComponent({
   post,
@@ -424,6 +450,7 @@ function MomentCardComponent({
   }, [familyId,post.id,realtimeEnabled,showComments,canComment,outbox,learningSessionEpoch,currentUid,commentReadScope]);
 
   const reactionKey = JSON.stringify([familyId, post.id, currentUid, commentReadScope]);
+  const reactionResource = JSON.stringify([familyId, post.id, currentUid]);
   const reactionQueue = useRef<ReturnType<typeof createReactionQueue> | null>(null);
   useEffect(() => {
     setMyReaction(null);
@@ -441,13 +468,24 @@ function MomentCardComponent({
     const unsubscribe = queue.subscribe({
       async write(desired) {
         if (!authorized()) throw Error("AUTH_CHANGED");
-        return momentsService.setReaction(familyId, post.id, currentUid, desired);
+        if (reactionPhysicalFlights.has(reactionResource)) throw Error("REACTION_IN_FLIGHT");
+        reactionPhysicalFlights.add(reactionResource);
+        try {
+          const result = await momentsService.setReaction(familyId, post.id, currentUid, desired);
+          if (!authorized()) throw Error("AUTH_CHANGED");
+          return result;
+        } finally {
+          reactionPhysicalFlights.delete(reactionResource);
+        }
       },
       async read() {
         if (!authorized()) throw Error("AUTH_CHANGED");
-        return (await momentsService.getMyReaction(familyId, post.id, currentUid))?.reaction ?? null;
+        const result = await momentsService.getMyReaction(familyId, post.id, currentUid);
+        if (!authorized()) throw Error("AUTH_CHANGED");
+        return result?.reaction ?? null;
       },
       show(view) {
+        if (!authorized()) return;
         setMyReaction(view.reaction);
         setReactionCounts(view.reactionCounts);
       },
