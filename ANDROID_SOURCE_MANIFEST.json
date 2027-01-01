@@ -31,8 +31,8 @@
     },
     {
       "path": ".github/workflows/circleci-android-bridge.yml",
-      "bytes": 11621,
-      "sha256": "4f853ee8d09f7c091599c72ac5501c0955582295b28d9cd83f33d7a92bd6df9f"
+      "bytes": 15631,
+      "sha256": "3a09d7344df5d0e94a9697092fdd2d57c19046eba3217ecd25bfe271bc9a0f29"
     },
     {
       "path": ".github/workflows/verify-android-candidate.yml",

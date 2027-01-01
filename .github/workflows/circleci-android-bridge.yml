@@ -1,192 +1,250 @@
-name: Android source and private rules via CircleCI
-on:
-  push:
-    branches:
-      - 'test/**'
-      - 'dev/g1-auto-test-android'
+name: Android source and private rules (GitHub native)
+'on':
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact approved test SHA after independent quota and dedup preflight
+        required: true
+        type: string
 permissions:
   contents: read
+concurrency:
+  group: android-native-${{ github.sha }}
+  cancel-in-progress: false
+env:
+  CI: 'true'
 jobs:
-  circleci-android-bridge:
-    if: ${{ startsWith(github.ref, 'refs/heads/test/') || github.ref == 'refs/heads/dev/g1-auto-test-android' }}
+  bloom-android-source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
-    concurrency:
-      group: circleci-android-${{ github.sha }}
-      cancel-in-progress: false
+    timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Trigger once, verify exact SHA and collect CircleCI result
-        env:
-          CIRCLECI_API_TOKEN: ${{ secrets.CIRCLECI_API_TOKEN }}
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import json, os, re, sys, time, subprocess
-          from pathlib import Path
-          from urllib.request import Request, build_opener, HTTPRedirectHandler
-          from urllib.parse import urlencode, quote
-          from urllib.error import HTTPError, URLError
-          
-          # Do not follow redirects with the CircleCI token, or log response bodies.
-          class NoRedirect(HTTPRedirectHandler):
-              def redirect_request(self, *args, **kwargs):
-                  return None
-          
-          def main():
-              token = os.environ.get("CIRCLECI_API_TOKEN", "")
-              branch = os.environ["GITHUB_REF_NAME"]
-              sha = os.environ["GITHUB_SHA"]
-              attempt = int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
-              repo = os.environ["GITHUB_REPOSITORY"]
-              if not token:
-                  raise RuntimeError("Missing CIRCLECI_API_TOKEN repository secret")
-              if repo != "familyconnect2022/family_bloom" or not (branch.startswith("test/") or branch == "dev/g1-auto-test-android"):
-                  raise RuntimeError("Only trusted test branches of this repository are allowed")
-              if not re.fullmatch(r"[0-9a-f]{40}", sha):
-                  raise RuntimeError("Unexpected candidate SHA")
-              if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != sha:
-                  raise RuntimeError("GitHub checkout SHA mismatch")
-              slug = "gh/" + repo
-              project = "/project/" + slug
-              opener = build_opener(NoRedirect())
-              deadline = time.monotonic() + 65 * 60
-              required = {"bloom-android-source", "bloom-android-private-rules"}
-              summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
-              config = subprocess.check_output(["git", "show", sha + ":.circleci/config.yml"]).decode("utf-8")
-              def summary(line):
-                  print(line, flush=True)
-                  with summary_path.open("a", encoding="utf-8") as f:
-                      f.write(line + "\n")
-              def api(path, payload=None):
-                  if not path.startswith("/") or time.monotonic() >= deadline:
-                      raise RuntimeError("API request rejected or CI wait deadline exceeded")
-                  req = Request("https://circleci.com/api/v2" + path,
-                                data=None if payload is None else json.dumps(payload).encode(),
-                                headers={"Circle-Token": token, "Accept": "application/json",
-                                         "Content-Type": "application/json"},
-                                method="GET" if payload is None else "POST")
-                  # Newly created CircleCI resources may not be visible immediately.
-                  # Retry only GET; never retry a POST with ambiguous outcome.
-                  resource_read = path.startswith(("/pipeline/", "/workflow/")) or path.split("?", 1)[0].endswith("/artifacts")
-                  attempts = 5 if payload is None and resource_read else (3 if payload is None else 1)
-                  for n in range(attempts):
-                      if time.monotonic() >= deadline:
-                          raise RuntimeError("CI wait deadline exceeded before API retry")
-                      try:
-                          with opener.open(req, timeout=20) as res:
-                              return json.load(res)
-                      except HTTPError as e:
-                          transient = e.code in (429, 500, 502, 503, 504) or (resource_read and e.code == 404)
-                          if payload is None and transient and n + 1 < attempts:
-                              delay = min(2 ** (n + 1), 16)
-                              print(f"CircleCI GET temporarily returned HTTP {e.code}; retrying read in {delay}s (no POST)", flush=True)
-                              time.sleep(delay)
-                              continue
-                          raise RuntimeError(f"CircleCI {'GET' if payload is None else 'POST'} returned HTTP {e.code}; no automatic re-trigger") from None
-                      except (URLError, TimeoutError):
-                          if payload is None and n + 1 < attempts:
-                              time.sleep(min(2 ** (n + 1), 16))
-                              continue
-                          raise RuntimeError("CircleCI connection failed; no automatic re-trigger") from None
-              def pages(path, query=None):
-                  params = dict(query or {})
-                  for _ in range(10):
-                      data = api(path + ("?" + urlencode(params) if params else ""))
-                      yield from data["items"]
-                      next_page = data.get("next_page_token")
-                      if not next_page:
-                          return
-                      params["page-token"] = next_page
-                  raise RuntimeError("CircleCI pagination limit reached; refusing uncertain duplicate trigger")
-              def uid(value):
-                  if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F-]{36}", value):
-                      raise RuntimeError("Invalid CircleCI resource ID")
-                  return value
-              def workflows(pipeline_id):
-                  return [w for w in pages("/pipeline/" + uid(pipeline_id) + "/workflow")
-                          if w.get("name") == "bloom-android-pilot"]
-              def exact(p):
-                  vcs = p.get("vcs") or {}
-                  return vcs.get("branch") == branch and vcs.get("revision") == sha
-              # Reuse an already requested run for the same SHA (including a failed one).
-              # A normal webhook with no enabled workflows is not an actual CI run.
-              chosen = None
-              for p in pages(project + "/pipeline", {"branch": branch}):
-                  if not exact(p):
-                      continue
-                  ws = workflows(p["id"])
-                  is_api = (p.get("trigger") or {}).get("type") == "api"
-                  if ws or is_api:
-                      chosen = p
-                      break
-              if chosen is None:
-                  if attempt > 1:
-                      raise RuntimeError("Rerun has no existing CircleCI pipeline; refusing a duplicate POST")
-                  # OAuth API v2 uses the same repository branch for config and checkout.
-                  chosen = api(project + "/pipeline", {"branch": branch, "parameters": {"run_backup_ci": True}})
-                  summary("CircleCI pipeline requested once.")
-              else:
-                  summary("Reusing existing CircleCI pipeline for the exact candidate.")
-              pid = uid(chosen["id"])
-              summary(f"Candidate: `{sha}`")
-              summary(f"CircleCI pipeline: https://app.circleci.com/pipelines/github/{repo}/{int(chosen['number'])}")
-              verified_config = False
-              while time.monotonic() < deadline:
-                  p = api("/pipeline/" + pid)
-                  if p.get("state") == "errored" or p.get("errors"):
-                      raise RuntimeError("CircleCI pipeline configuration error; inspect linked pipeline")
-                  if not exact(p):
-                      raise RuntimeError("CircleCI returned a different or missing candidate SHA/branch; not PASS")
-                  matches = workflows(pid)
-                  if len(matches) > 1:
-                      raise RuntimeError("Multiple matching workflows; refusing ambiguous result")
-                  if matches:
-                      wf = matches[0]
-                      wid = uid(wf["id"])
-                      if not verified_config:
-                          source = api("/pipeline/" + pid + "/config").get("source")
-                          if not isinstance(source, str) or source.replace("\r\n", "\n").rstrip("\n") != config.replace("\r\n", "\n").rstrip("\n"):
-                              raise RuntimeError("CircleCI source configuration does not match the candidate file")
-                          verified_config = True
-                          summary("Exact pipeline revision and config source verified (line endings normalized).")
-                      status = wf.get("status")
-                      print("CircleCI workflow status:", status, flush=True)
-                      if status == "success":
-                          jobs = list(pages("/workflow/" + wid + "/job"))
-                          by_name = {j["name"]: j for j in jobs if j.get("name") in required}
-                          if set(by_name) != required or any(j.get("status") != "success" for j in by_name.values()):
-                              raise RuntimeError("All required CircleCI jobs must PASS")
-                          for name in sorted(required):
-                              summary(f"- {name}: PASS (job {int(by_name[name]['job_number'])})")
-                          job = int(by_name["bloom-android-source"]["job_number"])
-                          artifacts = list(pages(project + "/" + str(job) + "/artifacts"))
-                          paths = {a.get("path", "") for a in artifacts}
-                          expected = ["garden-performance-metrics","resolved-lock"]
-                          for filename in expected:
-                              if not any(path.split("/")[-1] in (filename, {"garden-performance-metrics": "garden-performance-metrics.jsonl", "resolved-lock": "package-lock.json"}[filename]) for path in paths):
-                                  raise RuntimeError("Required CI artifact missing: " + filename)
-                          summary(f"CircleCI artifacts listed: {len(paths)}; required evidence found.")
-                          summary(f"Workflow: https://app.circleci.com/workflow/{wid}")
-                          summary("PASS: required gates and artifact listing verified for this SHA. No artifacts uploaded to GitHub.")
-                          return
-                      if status not in {"running", "on_hold", "queued"}:
-                          raise RuntimeError(f"CircleCI workflow did not pass: {status}")
-                  time.sleep(30)
-              raise RuntimeError("CircleCI wait exceeded 65 minutes; check linked pipeline; do not re-trigger automatically")
-          
-          if __name__ == "__main__":
-              try:
-                  main()
-              except Exception as e:
-                  # Expected exceptions contain only controlled messages, not token or API payload.
-                  if isinstance(e, RuntimeError):
-                      print("CI BRIDGE FAILED:", str(e), file=sys.stderr)
-                  else:
-                      print("CI BRIDGE FAILED:", type(e).__name__, file=sys.stderr)
-                  sys.exit(1)
-          PY
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22.16.0
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Verify exact candidate and workflow SHA
+      env:
+        EXPECTED_SHA: ${{ inputs.expected_sha }}
+      run: |
+        set -euo pipefail
+        case "$GITHUB_REF_NAME" in test/?*) ;; *) exit 1 ;; esac
+        test "$GITHUB_SHA" = "$EXPECTED_SHA"
+        test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+        test "$GITHUB_WORKFLOW_SHA" = "$EXPECTED_SHA"
+        echo "BLOOM_CI_SOURCE_SHA=$EXPECTED_SHA" >> "$GITHUB_ENV"
+        node --version
+        java -version
+    - name: Verify Android SDK available
+      run: test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+    - name: Verify exact source bytes before installing dependencies
+      run: |
+        node scripts/setup/verify-release-source.cjs
+    - name: G1 Data Inspector shared fixture
+      run: |
+        node --test scripts/tests/performance/g1-data-inspector.test.cjs scripts/tests/performance/unified-report.test.cjs scripts/tests/performance/auto-test-controller.test.cjs
+    - name: Plan 3 native garden scale and cache regression
+      run: |
+        export GARDEN_PERF_REPORT="garden-performance-metrics.jsonl"
+        node --test scripts/tests/performance/garden-performance.test.cjs
+    - name: Verify editor, publish and media contracts
+      run: |
+        node --test scripts/tests/release/test-sharing-v2-native.cjs scripts/tests/release/test-family-document-foundation.cjs scripts/tests/release/test-family-editor-offline.cjs scripts/tests/release/test-r101-native-editor-transport.cjs scripts/tests/release/test-family-publish-manager.cjs scripts/tests/release/test-family-field-document.cjs scripts/tests/release/test-family-media-review.cjs scripts/tests/release/test-moment-form-draft-client.cjs scripts/tests/release/test-moment-draft-resume.cjs scripts/tests/release/test-moment-draft-images.cjs scripts/tests/release/test-moment-local-recovery.cjs scripts/tests/release/test-r43-native-publish-journal.cjs scripts/tests/release/test-r44-draft-catalogue.cjs
+    - name: Bloom Web–Android parity gate
+      run: |
+        node --test scripts/tests/release/test-web-android-parity.cjs
+    - name: Plan 2 native formula reader regression
+      run: |
+        node --test scripts/tests/release/test-plan2-native-formula-reader.cjs
+    - name: Plan 1 crash diagnostics and formula safety
+      run: |
+        node --test scripts/tests/release/test-plan1-crash-diagnostics.cjs
+    - name: Install dependencies in isolated CI checkout
+      run: |
+        npm ci --include=dev --no-audit --no-fund
+    - name: C10 consolidated runtime and scope regression (installed dependencies)
+      run: |
+        node scripts/tests/features/test-sharedRealtimeRegistry.js
+        node --test scripts/tests/performance/c10-optimistic-value.test.cjs scripts/tests/performance/c10-reaction-mutation.test.cjs scripts/tests/performance/c10-warm-cache.test.cjs scripts/tests/performance/c10-cache-policy.test.cjs scripts/tests/performance/c10-person-read-scope.test.cjs scripts/tests/performance/c10-comment-delivery.test.cjs scripts/tests/performance/c10-comment-outbox.test.cjs
+    - name: node scripts/setup/check-package-lock.js
+      run: |
+        node scripts/setup/check-package-lock.js
+    - name: Verify Android published image layout with a recycled event
+      run: |
+        node --test scripts/tests/release/test-published-image-layout.cjs
+    - name: npm run route:check
+      run: |
+        npm run route:check
+    - name: npm run source:imports-check
+      run: |
+        npm run source:imports-check
+    - name: npm run source:syntax-check
+      run: |
+        npm run source:syntax-check
+    - name: Verify idempotent Moment media retry
+      run: |
+        node --test scripts/tests/release/test-moment-adaptive-retry.cjs
+    - name: Event transaction runtime regression
+      run: |
+        node --test scripts/tests/release/test-event-transaction-runtime.cjs
+    - name: Family article publication contract
+      run: |
+        node --test scripts/tests/release/test-family-articles.cjs scripts/tests/release/test-r101-learning-parity.cjs
+    - name: Bloom UI Gate and shared card regression
+      run: |
+        node scripts/setup/check-bloom-ui.cjs
+        node scripts/tests/release/test-r10-home-event-card-typography.cjs
+        node scripts/tests/release/test-m3r4-avatar-picker-and-progress.cjs
+        node scripts/tests/release/test-m3r4r3-background-avatar-queue.cjs
+    - name: TypeScript check
+      run: |
+        npm run typecheck
+    - name: node scripts/tests/release/test-r16r11r15-local-preflight.cjs
+      run: |
+        node scripts/tests/release/test-r16r11r15-local-preflight.cjs
+    - name: node scripts/tests/release/test-r33-lock-contract.cjs
+      run: |
+        node scripts/tests/release/test-r33-lock-contract.cjs
+    - name: npm run build:entrypoints-check
+      run: |
+        npm run build:entrypoints-check
+    - name: npm run phaseP2_37R2C:check
+      run: |
+        npm run phaseP2_37R2C:check
+    - name: Android Metro production bundle (no deploy, no signing)
+      run: |
+        export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+        export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+        export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+        npx expo export --platform android --output-dir dist-android-ci
+    - name: Generate synthetic Firebase config for CI native build only
+      run: |
+        node scripts/setup/write-ci-google-services.cjs
+    - name: Run pre-native Debug BAT and signed Release regression commands on CI
+      run: |
+        export EXPO_PUBLIC_SINGLE_SESSION_ENABLED="1"
+        export EXPO_PUBLIC_SINGLE_SESSION_API_URL="https://session.example.invalid/api/session"
+        export EXPO_PUBLIC_MOMENT_MEDIA_API_URL="https://media.example.invalid"
+        failures=0
+        # Reproduce a previously built Windows workspace without using user data.
+        mkdir -p release
+        test ! -e release/BUILD_RESULT.txt
+        printf '%s\n' 'CI synthetic signed-build report' > release/BUILD_RESULT.txt
+        trap 'rm -f release/BUILD_RESULT.txt' EXIT
+        echo '>>> node scripts/setup/check-expo-dependencies.js'
+        if ! node scripts/setup/check-expo-dependencies.js; then echo '::error::Failed: node scripts/setup/check-expo-dependencies.js'; failures=$((failures+1)); fi
+        echo '>>> node scripts/setup/check-package-lock.js'
+        if ! node scripts/setup/check-package-lock.js; then echo '::error::Failed: node scripts/setup/check-package-lock.js'; failures=$((failures+1)); fi
+        echo '>>> node scripts/setup/check-effective-expo-config.js'
+        if ! node scripts/setup/check-effective-expo-config.js; then echo '::error::Failed: node scripts/setup/check-effective-expo-config.js'; failures=$((failures+1)); fi
+        echo '>>> node scripts/setup/check-board-audio-integrity.js'
+        if ! node scripts/setup/check-board-audio-integrity.js; then echo '::error::Failed: node scripts/setup/check-board-audio-integrity.js'; failures=$((failures+1)); fi
+        echo '>>> node scripts/setup/check-build-entrypoints.js'
+        if ! node scripts/setup/check-build-entrypoints.js; then echo '::error::Failed: node scripts/setup/check-build-entrypoints.js'; failures=$((failures+1)); fi
+        echo '>>> npm run phase15a4:check'
+        if ! npm run phase15a4:check; then echo '::error::Failed: npm run phase15a4:check'; failures=$((failures+1)); fi
+        echo '>>> node scripts/tests/release/test-a3-render-backend-urls.cjs'
+        if ! node scripts/tests/release/test-a3-render-backend-urls.cjs; then echo '::error::Failed: node scripts/tests/release/test-a3-render-backend-urls.cjs'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_12_4:check'
+        if ! npm run phaseP2_12_4:check; then echo '::error::Failed: npm run phaseP2_12_4:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_12_6:check'
+        if ! npm run phaseP2_12_6:check; then echo '::error::Failed: npm run phaseP2_12_6:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_12_7:check'
+        if ! npm run phaseP2_12_7:check; then echo '::error::Failed: npm run phaseP2_12_7:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_12_8:check'
+        if ! npm run phaseP2_12_8:check; then echo '::error::Failed: npm run phaseP2_12_8:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_32:check'
+        if ! npm run phaseP2_32:check; then echo '::error::Failed: npm run phaseP2_32:check'; failures=$((failures+1)); fi
+        echo '>>> node scripts/tests/release/test-h25r2r2-release-preflight.cjs'
+        if ! node scripts/tests/release/test-h25r2r2-release-preflight.cjs; then echo '::error::Failed: node scripts/tests/release/test-h25r2r2-release-preflight.cjs'; failures=$((failures+1)); fi
+        echo '>>> node scripts/tests/release/test-h25r2r5-internet-connectivity.cjs --source-only'
+        if ! node scripts/tests/release/test-h25r2r5-internet-connectivity.cjs --source-only; then echo '::error::Failed: node scripts/tests/release/test-h25r2r5-internet-connectivity.cjs --source-only'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_34:check'
+        if ! npm run phaseP2_34:check; then echo '::error::Failed: npm run phaseP2_34:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_35:check'
+        if ! npm run phaseP2_35:check; then echo '::error::Failed: npm run phaseP2_35:check'; failures=$((failures+1)); fi
+        echo '>>> node scripts/setup/check-source-import-integrity.js'
+        if ! node scripts/setup/check-source-import-integrity.js; then echo '::error::Failed: node scripts/setup/check-source-import-integrity.js'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_37R2C:check'
+        if ! npm run phaseP2_37R2C:check; then echo '::error::Failed: npm run phaseP2_37R2C:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_37R2C_H6:check'
+        if ! npm run phaseP2_37R2C_H6:check; then echo '::error::Failed: npm run phaseP2_37R2C_H6:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_37R2C_H7:check'
+        if ! npm run phaseP2_37R2C_H7:check; then echo '::error::Failed: npm run phaseP2_37R2C_H7:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_37R2C_H8:check'
+        if ! npm run phaseP2_37R2C_H8:check; then echo '::error::Failed: npm run phaseP2_37R2C_H8:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_37R2C_H9A:check'
+        if ! npm run phaseP2_37R2C_H9A:check; then echo '::error::Failed: npm run phaseP2_37R2C_H9A:check'; failures=$((failures+1)); fi
+        echo '>>> node scripts/setup/check-expo-route-uniqueness.cjs'
+        if ! node scripts/setup/check-expo-route-uniqueness.cjs; then echo '::error::Failed: node scripts/setup/check-expo-route-uniqueness.cjs'; failures=$((failures+1)); fi
+        echo '>>> npm run structure:check'
+        if ! npm run structure:check; then echo '::error::Failed: npm run structure:check'; failures=$((failures+1)); fi
+        echo '>>> npm run phaseP2_15_5_1:check'
+        if ! npm run phaseP2_15_5_1:check; then echo '::error::Failed: npm run phaseP2_15_5_1:check'; failures=$((failures+1)); fi
+        echo '>>> npm run doctor:native-check'
+        if ! npm run doctor:native-check; then echo '::error::Failed: npm run doctor:native-check'; failures=$((failures+1)); fi
+        echo '>>> npm run release:check'
+        if ! npm run release:check; then echo '::error::Failed: npm run release:check'; failures=$((failures+1)); fi
+        echo '>>> npm run typecheck'
+        if ! npm run typecheck; then echo '::error::Failed: npm run typecheck'; failures=$((failures+1)); fi
+        echo '>>> npm run login:pill-edges-check'
+        if ! npm run login:pill-edges-check; then echo '::error::Failed: npm run login:pill-edges-check'; failures=$((failures+1)); fi
+        echo '>>> npm run single-session:config-check'
+        if ! npm run single-session:config-check; then echo '::error::Failed: npm run single-session:config-check'; failures=$((failures+1)); fi
+        echo '>>> npm run single-session:check'
+        if ! npm run single-session:check; then echo '::error::Failed: npm run single-session:check'; failures=$((failures+1)); fi
+        echo '>>> npm run graph:web-parity:check'
+        if ! npm run graph:web-parity:check; then echo '::error::Failed: npm run graph:web-parity:check'; failures=$((failures+1)); fi
+        echo '>>> npm run graph:web-dashboard:check'
+        if ! npm run graph:web-dashboard:check; then echo '::error::Failed: npm run graph:web-dashboard:check'; failures=$((failures+1)); fi
+        echo '>>> npm run graph:relation-choice:check'
+        if ! npm run graph:relation-choice:check; then echo '::error::Failed: npm run graph:relation-choice:check'; failures=$((failures+1)); fi
+        echo '>>> npm run graph:postsave:check'
+        if ! npm run graph:postsave:check; then echo '::error::Failed: npm run graph:postsave:check'; failures=$((failures+1)); fi
+        echo '>>> npm run android:separation:check'
+        if ! npm run android:separation:check; then echo '::error::Failed: npm run android:separation:check'; failures=$((failures+1)); fi
+        echo "Pre-native Debug and signed Release failures: $failures"
+        test "$failures" -eq 0
+  bloom-android-private-rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22.16.0
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '21'
+    - name: Verify exact candidate and workflow SHA
+      env:
+        EXPECTED_SHA: ${{ inputs.expected_sha }}
+      run: |
+        set -euo pipefail
+        case "$GITHUB_REF_NAME" in test/?*) ;; *) exit 1 ;; esac
+        test "$GITHUB_SHA" = "$EXPECTED_SHA"
+        test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+        test "$GITHUB_WORKFLOW_SHA" = "$EXPECTED_SHA"
+        echo "BLOOM_CI_SOURCE_SHA=$EXPECTED_SHA" >> "$GITHUB_ENV"
+        node --version
+        java -version
+    - name: Install isolated emulator test tools (no app dependency changes)
+      run: |
+        npm install --prefix "$RUNNER_TEMP/bloom-rules" --no-audit --no-fund firebase-tools@14 @firebase/rules-unit-testing@5 firebase@12
+        npm list --prefix "$RUNNER_TEMP/bloom-rules" --depth=0
+    - name: Test private paths with Firestore Emulator only
+      run: |
+        export BLOOM_RULES_TEST_DEPS="$RUNNER_TEMP/bloom-rules"
+        "$BLOOM_RULES_TEST_DEPS/node_modules/.bin/firebase" emulators:exec --only firestore --project demo-family-bloom-r44 --config firebase.json "node scripts/tests/release/test-r44-private-rules-emulator.cjs"
