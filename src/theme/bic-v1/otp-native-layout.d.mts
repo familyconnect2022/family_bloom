@@ -1,0 +1,1 @@
+export function otpNativeLayout(args:{value:string;width:number;font:number;preferredGap?:number;selection:{start:number;end:number};screenReader:boolean|null;admitted:boolean;length?:number}):{cells:boolean;gap:number;active:number};

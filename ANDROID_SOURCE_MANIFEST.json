@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2057,
+  "fileCount": 2064,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -6460,6 +6460,11 @@
       "sha256": "297670d9d3ff3a2396bcd795febb95e3de3eba1f68b9f9cbfafe46f18acff842"
     },
     {
+      "path": "scripts/tests/release/bic-native-otp-phone.test.mjs",
+      "bytes": 2247,
+      "sha256": "7e4b5cf0bb35d4bc5be5f9824258a73a6cd2aca99bb38d641fd966980a276e31"
+    },
+    {
       "path": "scripts/tests/release/test-a2-server-status-runtime.cjs",
       "bytes": 4291,
       "sha256": "751fbd934b2348b99b66ecf86f82234c661a2fb34f14ab3e9a63fd3b4424f27f"
@@ -9850,6 +9855,36 @@
       "sha256": "429434676691959339e60fdd5e4081381ec0f3db280ac94cedaf5f2f2362bac8"
     },
     {
+      "path": "src/theme/bic-v1/BicOtpInput.tsx",
+      "bytes": 5930,
+      "sha256": "33a613d8d093bc959d641ca81d517e77b5274aa737f5458e6f324e4664112aff"
+    },
+    {
+      "path": "src/theme/bic-v1/BicPhoneInput.tsx",
+      "bytes": 1714,
+      "sha256": "f579d049ecb6139519d1c592d0bcc02596cc89ad59c1d38cc78aac4866a353d4"
+    },
+    {
+      "path": "src/theme/bic-v1/input-state.d.mts",
+      "bytes": 775,
+      "sha256": "123ce9162f20cd354c79cc857aa8fd204567cdce84c4ac7e340cb5646a72c9ef"
+    },
+    {
+      "path": "src/theme/bic-v1/input-state.mjs",
+      "bytes": 1552,
+      "sha256": "d58a9d0ab3cd39dee18c92a6319f63aaed18fd5c0636668a0e3d06dc98ad28f3"
+    },
+    {
+      "path": "src/theme/bic-v1/otp-native-layout.d.mts",
+      "bytes": 235,
+      "sha256": "a3a0967bf88f21708c304186556c2830bae31b8deb6d73872a9597f2b1c77776"
+    },
+    {
+      "path": "src/theme/bic-v1/otp-native-layout.mjs",
+      "bytes": 756,
+      "sha256": "26bf23693223255d3fb36bc51ccc0b48ff677e994dca87a7250c6ec1c2911831"
+    },
+    {
       "path": "src/theme/BloomAppearanceAccountBridge.tsx",
       "bytes": 2623,
       "sha256": "89b09f3b0123ffa678298923634a5de6fed6b6b276b6b9a23377e6c67abc37b2"
@@ -10206,13 +10241,13 @@
     },
     {
       "path": "src/theme/bic-v1/P0Native.tsx",
-      "bytes": 10030,
-      "sha256": "c95fdb0227ff76c8ee13aa7bdde270d78f9a1be1f42d8dc7242a418efd2733a8"
+      "bytes": 10044,
+      "sha256": "c2948600a9af46ba673f8bbb77af11e4287cdd7019570f3b1601b23b7d667367"
     },
     {
       "path": "src/theme/bic-v1/README.md",
-      "bytes": 2316,
-      "sha256": "1a74d78fa413e6a005b8b58897e8d2eafe8c9a93ee4732d77da0369bdd7331a2"
+      "bytes": 4131,
+      "sha256": "dbeda842d1628ec59c3eaf6b9a563be62147b7a6ba90603742919034261db373"
     },
     {
       "path": "scripts/tests/release/bic-component-state.test.mjs",
@@ -10271,8 +10306,8 @@
     },
     {
       "path": "src/theme/bic-v1/native-appearance.mjs",
-      "bytes": 1967,
-      "sha256": "7573d4cb1f2ba9af6196b0a5edf9cfe6bda1ad59a3738196b321265a515926f5"
+      "bytes": 1987,
+      "sha256": "9e0add9c43e320b4f258a5d97716dbc6d43c6c7d989afde7735b803f5ea03fb7"
     },
     {
       "path": "src/theme/bic-v1/native-appearance.d.mts",
@@ -10286,10 +10321,10 @@
     },
     {
       "path": "scripts/tests/release/bic-native-appearance.test.mjs",
-      "bytes": 2179,
-      "sha256": "65b836deb1bcc03e54a8eab6b1e74e686e2fbcf0f8a491fdda54b6b9895b4910"
+      "bytes": 2229,
+      "sha256": "dc418448aa9082f1a0dfddb2889f64695a6a94e06fcfd93392324fdd82eae499"
     }
   ],
-  "candidate": "BIC-P0-B1-CANONICAL-APPEARANCE",
+  "candidate": "BIC-F01-ANDROID-OTP-PHONE",
   "candidateStatus": "UNVERIFIED"
 }

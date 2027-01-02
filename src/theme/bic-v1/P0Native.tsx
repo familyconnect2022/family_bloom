@@ -17,11 +17,11 @@ export function BicNativeAppearanceScope({phase,selection,systemMode,children}:{
  return <AppearanceScope.Provider value={{phase,session}}>{children}</AppearanceScope.Provider>;
 }
 const present=(v:unknown)=>v==null||typeof v==='boolean'?null:'native-slot';
-function useBaseAppearance(cid:string,family:string,states:string[],nativeSlots:Record<string,unknown>){
+export function useBaseAppearance(cid:string,family:string,states:string[],nativeSlots:Record<string,unknown>){
  const scope=useContext(AppearanceScope);return resolveNativeAppearance({...scope,cid,family,states,nativeSlots});
 }
 // Logical roles map to native system fonts; device/visual parity still needs verification.
-function fontRole(role?:string){switch(role){case 'body-sans':return {fontFamily:'sans-serif',fontStyle:'normal' as const};case 'display-serif':return {fontFamily:'serif',fontStyle:'normal' as const};case 'editorial-italic':return {fontFamily:'serif',fontStyle:'italic' as const};default:return {};}}
+export function fontRole(role?:string){switch(role){case 'body-sans':return {fontFamily:'sans-serif',fontStyle:'normal' as const};case 'display-serif':return {fontFamily:'serif',fontStyle:'normal' as const};case 'editorial-italic':return {fontFamily:'serif',fontStyle:'italic' as const};default:return {};}}
 function ink(s?:CanonicalStyle,slots?:SlotStyles,slot?:string,onlyOverride=false){const t=projectTypography(s,slots,slot,onlyOverride);if(!t)return undefined;const {fontRole:role,...style}=t;return {...style,...fontRole(role)};}
 type NativeIcon=(color:string)=>ReactNode;
 export type BicNativeButtonProps={label:string;variant?:'primary'|'secondary'|'ghost';icon?:NativeIcon;

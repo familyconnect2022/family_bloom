@@ -8,7 +8,7 @@ import {IDS,makeTemplate,createLocalSession} from './local-default.mjs';
 import {makeStarterVisualSeed} from './starter-visual-seed.mjs';
 import {normalizeNativePaint} from './appearance-projection.mjs';
 const scoped=new WeakSet();
-const supported=new Set(['button.primary','button.secondary','button.ghost','input.outlined','card.standard']);
+const supported=new Set(['button.primary','button.secondary','button.ghost','input.outlined','input.android.otp','card.standard']);
 const host={nativePlan(stage,cid,family,mode,states){
  const p=stage.prepared.compile(cid,mode,states);
  if(p.host!==family||p.layers.length||p.animation)throw Error('Android base native projection only');
