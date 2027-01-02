@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2043,
+  "fileCount": 2057,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -10206,20 +10206,90 @@
     },
     {
       "path": "src/theme/bic-v1/P0Native.tsx",
-      "bytes": 6472,
-      "sha256": "8e2f89886919c4dce17a91c4e0705ac19bacda500c39a451ff82e6b47a567972"
+      "bytes": 10030,
+      "sha256": "c95fdb0227ff76c8ee13aa7bdde270d78f9a1be1f42d8dc7242a418efd2733a8"
     },
     {
       "path": "src/theme/bic-v1/README.md",
-      "bytes": 1399,
-      "sha256": "30719ebfd596acf06d1407bf751a858d889cab9be568192e68f4db2908972e76"
+      "bytes": 2316,
+      "sha256": "1a74d78fa413e6a005b8b58897e8d2eafe8c9a93ee4732d77da0369bdd7331a2"
     },
     {
       "path": "scripts/tests/release/bic-component-state.test.mjs",
       "bytes": 2222,
       "sha256": "450f6eba55e31978c94ca475b3cbb8e9df86c9ed1e9ba356808cb502b9a8e137"
+    },
+    {
+      "path": "bcs-pilot/v3/bcs-core.mjs",
+      "bytes": 25913,
+      "sha256": "af8d228ee059acb8dc473423608fae4f719812d141127d3087d09aa89bb26a75"
+    },
+    {
+      "path": "bcs-pilot/v3/bcs-core-v3.mjs",
+      "bytes": 20405,
+      "sha256": "7cc4c4228603ee732ed2b0eb2ffd538ddc2182d6db93f27895e9b80c7f86c73c"
+    },
+    {
+      "path": "bcs-pilot/v3/bcs-registry-v3.mjs",
+      "bytes": 29311,
+      "sha256": "e129d273d8189caaa2b849e3b23252347d0b8d1ee9d471e280d9515b56471e45"
+    },
+    {
+      "path": "src/theme/c44/bcs-native-slots.mjs",
+      "bytes": 984,
+      "sha256": "600721db1e51de666cd4b151c68397cb44be452feacfce8b721a7b65a6568fab"
+    },
+    {
+      "path": "src/theme/bic-v1/local-default.mjs",
+      "bytes": 10696,
+      "sha256": "37dced475c10384f4310ceee256e94a87c4079a57a8d78af733a993aca93023b"
+    },
+    {
+      "path": "src/theme/bic-v1/starter-visual-seed.mjs",
+      "bytes": 1885,
+      "sha256": "cde935c1a252429cf48e54e5d9986b9733a78a9265085a95b0741dd934f30e9a"
+    },
+    {
+      "path": "src/theme/bic-v1/appearance-projection.mjs",
+      "bytes": 1807,
+      "sha256": "6258f1dd75e1ce75e8ced5ab74dd5e2e8de9cbc0747e6de688ba09b498e7534a"
+    },
+    {
+      "path": "src/theme/bic-v1/appearance-projection.d.mts",
+      "bytes": 1516,
+      "sha256": "09f67417ca0f26c85a4c24ca613fdb6e8504485fa72ac7ddb57ce7b8faeed23a"
+    },
+    {
+      "path": "src/theme/bic-v1/glass.mjs",
+      "bytes": 2661,
+      "sha256": "218c98a87f6bb21a7bcd3f5f029fe72198e449c9dbf5cc1300101740c3c1008d"
+    },
+    {
+      "path": "src/theme/bic-v1/decorations.mjs",
+      "bytes": 2615,
+      "sha256": "b5b0ad6c7a94fee4942143306c7ef2fdce21701418fec41ebd50bbbed3069983"
+    },
+    {
+      "path": "src/theme/bic-v1/native-appearance.mjs",
+      "bytes": 1967,
+      "sha256": "7573d4cb1f2ba9af6196b0a5edf9cfe6bda1ad59a3738196b321265a515926f5"
+    },
+    {
+      "path": "src/theme/bic-v1/native-appearance.d.mts",
+      "bytes": 590,
+      "sha256": "ca342da3093ab4f3ef9449d9c95217af47b1440a41e9aebf1cd21c8aa5350a6e"
+    },
+    {
+      "path": "scripts/tests/release/bic-appearance-projection.test.mjs",
+      "bytes": 3108,
+      "sha256": "a9559b807f26065710c99440368b6c894a3bd465df759a679773886c3f6dcf07"
+    },
+    {
+      "path": "scripts/tests/release/bic-native-appearance.test.mjs",
+      "bytes": 2179,
+      "sha256": "65b836deb1bcc03e54a8eab6b1e74e686e2fbcf0f8a491fdda54b6b9895b4910"
     }
   ],
-  "candidate": "BIC-P0-COMPONENT-STATE",
+  "candidate": "BIC-P0-B1-CANONICAL-APPEARANCE",
   "candidateStatus": "UNVERIFIED"
 }
