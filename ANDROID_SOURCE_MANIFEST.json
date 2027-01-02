@@ -2,7 +2,7 @@
   "release": "R16R11R126",
   "version": "1.3.82",
   "versionCode": 143092,
-  "fileCount": 2038,
+  "fileCount": 2043,
   "files": [
     {
       "path": ".circleci/config.yml",
@@ -10193,8 +10193,33 @@
       "path": "src/services/performance/notificationTiming.d.cts",
       "bytes": 911,
       "sha256": "6649efa9567d7bc5050fca8019fd1eddfbddc2dd98b47cda4405b6fa8fafc4e7"
+    },
+    {
+      "path": "src/theme/bic-v1/component-state.ts",
+      "bytes": 2694,
+      "sha256": "734e70c0da1e99ef13ad671f88f531b8130d2d07b44d9cf5178fc0b76f855100"
+    },
+    {
+      "path": "src/theme/bic-v1/use-component-state.ts",
+      "bytes": 1903,
+      "sha256": "7564f3c3214b257d905be1fbe009edb78a036fe0e252bdd378a4d3985728373e"
+    },
+    {
+      "path": "src/theme/bic-v1/P0Native.tsx",
+      "bytes": 6472,
+      "sha256": "8e2f89886919c4dce17a91c4e0705ac19bacda500c39a451ff82e6b47a567972"
+    },
+    {
+      "path": "src/theme/bic-v1/README.md",
+      "bytes": 1399,
+      "sha256": "30719ebfd596acf06d1407bf751a858d889cab9be568192e68f4db2908972e76"
+    },
+    {
+      "path": "scripts/tests/release/bic-component-state.test.mjs",
+      "bytes": 2222,
+      "sha256": "450f6eba55e31978c94ca475b3cbb8e9df86c9ed1e9ba356808cb502b9a8e137"
     }
   ],
-  "candidate": "C12-ANDROID-SHELF-MEDIA",
+  "candidate": "BIC-P0-COMPONENT-STATE",
   "candidateStatus": "UNVERIFIED"
 }
